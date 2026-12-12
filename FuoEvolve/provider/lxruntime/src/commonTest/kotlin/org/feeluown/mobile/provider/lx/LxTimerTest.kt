@@ -4,6 +4,9 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpStatusCode
+import kotlin.concurrent.atomics.AtomicInt
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.concurrent.atomics.incrementAndFetch
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -45,13 +48,18 @@ import kotlin.time.measureTime
  */
 class LxTimerTest {
 
-    /** 带请求计数的 mock client：每次 __lxHttp 调用 +1，用于证明 close 后回调未执行。 */
+    /**
+     * 带请求计数的 mock client：每次 __lxHttp 调用 +1，用于证明 close 后回调未执行。
+     *
+     * 用 [AtomicInt] 而非 `synchronized`：本文件位于 commonTest，需要同时编译到 JVM 与 Native，
+     * 而 `synchronized` 是 JVM 专有 API，在 iOS 目标上无法解析。
+     */
+    @OptIn(ExperimentalAtomicApi::class)
     private class CountedClient {
-        private val lock = Any()
-        private var count = 0
-        val calls: Int get() = synchronized(lock) { count }
+        private val count = AtomicInt(0)
+        val calls: Int get() = count.load()
         fun client(): HttpClient = HttpClient(MockEngine {
-            synchronized(lock) { count++ }
+            count.incrementAndFetch()
             respond("{}", HttpStatusCode.OK)
         })
     }
