@@ -76,6 +76,16 @@ interface CastTransportPort {
      */
     suspend fun transportSnapshot(device: CastDevice): CastTransportSnapshot =
         CastTransportSnapshot(transportState = transportState(device))
+
+    /**
+     * Asks the renderer which media formats it accepts.
+     *
+     * Returns the raw `SinkProtocolInfo` from the device's ConnectionManager service, or `null`
+     * when the device does not expose one. This is the only way to know whether a renderer will
+     * take a video URI before anything is pushed to it, so a device that answers nothing keeps
+     * the audio-only behaviour instead of failing a cast.
+     */
+    suspend fun sinkProtocolInfo(device: CastDevice): String? = null
 }
 
 /** Publishes a stream on the local network and hands back the URL a renderer should GET. */

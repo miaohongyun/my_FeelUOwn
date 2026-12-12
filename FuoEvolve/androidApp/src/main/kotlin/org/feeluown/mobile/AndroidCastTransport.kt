@@ -62,18 +62,44 @@ class AndroidCastTransport : CastTransportPort {
         )
     }
 
+    /**
+     * Reads the formats the renderer accepts from its ConnectionManager service.
+     *
+     * `GetProtocolInfo` carries no arguments and returns one comma separated `SinkProtocolInfo`
+     * list. Devices that do not implement the service answer with a SOAP fault, which is treated
+     * as "unknown" rather than as a cast failure.
+     */
+    override suspend fun sinkProtocolInfo(device: CastDevice): String? {
+        if (device.connectionManagerUrl.isBlank()) return null
+        val body = runCatching {
+            callService(
+                url = device.connectionManagerUrl,
+                service = DlnaProtocol.CONNECTION_MANAGER_SERVICE,
+                action = "GetProtocolInfo",
+                params = emptyMap(),
+            )
+        }.getOrNull() ?: return null
+        return DlnaProtocol.extractTagText(body, "SinkProtocolInfo").ifBlank { null }
+    }
+
     private suspend fun call(
         device: CastDevice,
         action: String,
         params: Map<String, String>,
+    ): String = callService(device.controlUrl, DlnaProtocol.AVTRANSPORT_SERVICE, action, params)
+
+    private suspend fun callService(
+        url: String,
+        service: String,
+        action: String,
+        params: Map<String, String>,
     ): String = withContext(Dispatchers.IO) {
-        val service = DlnaProtocol.AVTRANSPORT_SERVICE
         val payload = DlnaProtocol.buildSoapEnvelope(action, service, params).toByteArray(Charsets.UTF_8)
-        val response = if (device.controlUrl.startsWith("https://", ignoreCase = true)) {
-            httpsCall(device.controlUrl, payload, service, action)
+        val response = if (url.startsWith("https://", ignoreCase = true)) {
+            httpsCall(url, payload, service, action)
         } else {
             AndroidLanHttp.post(
-                url = device.controlUrl,
+                url = url,
                 headers = mapOf(
                     "Content-Type" to "text/xml; charset=\"utf-8\"",
                     "SOAPACTION" to DlnaProtocol.soapActionHeader(service, action),

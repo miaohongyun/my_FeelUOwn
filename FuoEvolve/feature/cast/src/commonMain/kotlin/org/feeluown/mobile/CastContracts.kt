@@ -18,6 +18,13 @@ data class CastDevice(
     val rendererType: String = "MediaRenderer",
     val manufacturer: String = "",
     val modelName: String = "",
+    /**
+     * The renderer's ConnectionManager control endpoint, used to ask which formats it accepts.
+     *
+     * Empty when the device description does not advertise the service, which only means the
+     * capability probe is unavailable — casting still works.
+     */
+    val connectionManagerUrl: String = "",
 )
 
 enum class CastStatus {
@@ -33,6 +40,13 @@ data class CastState(
     val activeDevice: CastDevice? = null,
     val status: CastStatus = CastStatus.Idle,
     val errorMessage: String? = null,
+    /**
+     * Raw `SinkProtocolInfo` per device id, filled in after discovery.
+     *
+     * A renderer only accepts what it lists here, so this is what decides whether a lyric video
+     * can be pushed to it at all.
+     */
+    val capabilities: Map<String, String> = emptyMap(),
 )
 
 /**

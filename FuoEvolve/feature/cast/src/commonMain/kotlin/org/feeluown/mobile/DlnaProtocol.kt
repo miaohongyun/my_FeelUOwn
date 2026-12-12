@@ -10,6 +10,7 @@ object DlnaProtocol {
     const val SOAP_ENCODING = "http://schemas.xmlsoap.org/soap/encoding/"
     const val AVTRANSPORT_SERVICE = "urn:schemas-upnp-org:service:AVTransport:1"
     const val RENDERING_CONTROL_SERVICE = "urn:schemas-upnp-org:service:RenderingControl:1"
+    const val CONNECTION_MANAGER_SERVICE = "urn:schemas-upnp-org:service:ConnectionManager:1"
     const val MEDIA_RENDERER_DEVICE_TYPE = "urn:schemas-upnp-org:device:MediaRenderer:1"
     const val DLNA_FLAGS = "01700000000000000000000000000000"
 
@@ -167,4 +168,20 @@ object DlnaProtocol {
         if (end < 0) return ""
         return xml.substring(start + open.length, end).trim()
     }
+
+    /**
+     * True when a renderer's `SinkProtocolInfo` lists a video format.
+     *
+     * `SinkProtocolInfo` is a comma separated list of `http-get:*:<mime>:<profile>` entries, so a
+     * plain substring test over the whole list would also match `audio/` entries that merely
+     * mention video elsewhere. Each entry is therefore checked on its own.
+     */
+    fun sinkSupportsVideo(sinkProtocolInfo: String): Boolean =
+        sinkProtocolInfo
+            .split(',')
+            .map { it.trim() }
+            .any { entry ->
+                entry.startsWith("http-get:", ignoreCase = true) &&
+                    entry.substringAfter("http-get:*:", "").startsWith("video/", ignoreCase = true)
+            }
 }

@@ -18,12 +18,15 @@ object DeviceDescriptionParser {
         } ?: return null
 
         val services = collectServices(devices)
-        val controlUrl = services[DlnaProtocol.AVTRANSPORT_SERVICE]?.let { controlUrl ->
-            resolveUrl(urlBase(root, location), controlUrl)
-        }?.let { controlUrl ->
-            rewriteHost(controlUrl, location)
-        }.orEmpty()
+        val base = urlBase(root, location)
+        val controlUrl = services[DlnaProtocol.AVTRANSPORT_SERVICE]
+            ?.let { resolveControlUrl(base, it, location) }
+            .orEmpty()
         if (controlUrl.isBlank()) return null
+
+        val connectionManagerUrl = services[DlnaProtocol.CONNECTION_MANAGER_SERVICE]
+            ?.let { resolveControlUrl(base, it, location) }
+            .orEmpty()
 
         val rootDevice = devices.first()
         val (host, port) = hostAndPort(location)
@@ -40,8 +43,13 @@ object DeviceDescriptionParser {
             rendererType = renderer.childText("deviceType"),
             manufacturer = rootDevice.childText("manufacturer"),
             modelName = rootDevice.childText("modelName"),
+            connectionManagerUrl = connectionManagerUrl,
         )
     }
+
+    /** Turns a service's relative `controlURL` into the absolute endpoint we should call. */
+    private fun resolveControlUrl(base: String, controlUrl: String, location: String): String =
+        rewriteHost(resolveUrl(base, controlUrl), location)
 
     private fun urlBase(root: XmlNode, location: String): String {
         val declared = root.childText("URLBase")

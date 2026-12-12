@@ -90,6 +90,28 @@ class DefaultCastController(
                     status = if (it.activeDevice != null) CastStatus.Casting else CastStatus.Idle,
                 )
             }
+            probeCapabilities(devices)
+        }
+    }
+
+    /**
+     * Asks every discovered renderer which formats it accepts.
+     *
+     * The answer is what decides whether a lyric video can be pushed to a device, so it is
+     * fetched as soon as the list is known instead of on the first cast. Probes run one coroutine
+     * per device and every failure is silent: a renderer without ConnectionManager simply keeps
+     * the audio-only behaviour.
+     */
+    private fun probeCapabilities(devices: List<CastDevice>) {
+        devices.forEach { device ->
+            if (device.connectionManagerUrl.isBlank()) return@forEach
+            scope.launch {
+                val info = runCatching { transport.sinkProtocolInfo(device) }.getOrNull()
+                if (info.isNullOrBlank()) return@launch
+                mutableState.update { state ->
+                    state.copy(capabilities = state.capabilities + (device.id to info))
+                }
+            }
         }
     }
 

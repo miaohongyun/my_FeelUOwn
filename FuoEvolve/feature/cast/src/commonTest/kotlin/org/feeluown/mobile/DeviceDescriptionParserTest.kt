@@ -149,6 +149,32 @@ class DeviceDescriptionParserTest {
         assertTrue(device.id.isNotEmpty())
     }
 
+    @Test
+    fun connectionManagerControlUrlIsCapturedForTheCapabilityProbe() {
+        val xml = DESCRIPTION
+            .replace(
+                "urn:schemas-upnp-org:service:RenderingControl:1",
+                "urn:schemas-upnp-org:service:ConnectionManager:1",
+            )
+            .replace("/RenderingControl/Control", "/ConnectionManager/Control")
+
+        val device = DeviceDescriptionParser.parse(xml, "http://192.168.1.5:8200/desc/device.xml")
+
+        assertNotNull(device)
+        assertEquals(
+            "http://192.168.1.5:8200/ConnectionManager/Control",
+            device.connectionManagerUrl,
+        )
+    }
+
+    @Test
+    fun aRendererWithoutConnectionManagerLeavesTheProbeUnavailable() {
+        val device = DeviceDescriptionParser.parse(DESCRIPTION, "http://192.168.1.5:8200/desc/device.xml")
+
+        assertNotNull(device)
+        assertTrue(device.connectionManagerUrl.isBlank())
+    }
+
     private companion object {
         val DESCRIPTION = """
             <?xml version="1.0" encoding="utf-8"?>

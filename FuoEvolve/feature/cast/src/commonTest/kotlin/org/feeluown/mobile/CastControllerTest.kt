@@ -31,6 +31,44 @@ class CastControllerTest {
     }
 
     @Test
+    fun discoveryProbesWhichFormatsTheRendererAccepts() = runTest {
+        val transport = FakeTransport().apply {
+            sinkInfo = "http-get:*:audio/mpeg:*,http-get:*:video/mp4:"
+        }
+        val controller = DefaultCastController(
+            discovery = FakeDiscovery(listOf(deviceWithConnectionManager())),
+            transport = transport,
+            stream = FakeStream(),
+            source = FakeSource(),
+            scope = this,
+        )
+
+        controller.discover()
+        advanceUntilIdle()
+
+        assertEquals(transport.sinkInfo, controller.state.value.capabilities["uuid:tcl"])
+    }
+
+    @Test
+    fun aRendererWithoutConnectionManagerIsNeverProbed() = runTest {
+        val transport = FakeTransport().apply {
+            sinkInfo = "http-get:*:video/mp4:"
+        }
+        val controller = DefaultCastController(
+            discovery = FakeDiscovery(listOf(device())),
+            transport = transport,
+            stream = FakeStream(),
+            source = FakeSource(),
+            scope = this,
+        )
+
+        controller.discover()
+        advanceUntilIdle()
+
+        assertTrue(controller.state.value.capabilities.isEmpty())
+    }
+
+    @Test
     fun discoveryFailureIsReported() = runTest {
         val discovery = FakeDiscovery().apply { failure = IllegalStateException("网线没插") }
         val controller = DefaultCastController(
@@ -491,6 +529,10 @@ class CastControllerTest {
         controlUrl = "http://192.168.1.5:8200/AVTransport/Control",
     )
 
+    private fun deviceWithConnectionManager(): CastDevice = device().copy(
+        connectionManagerUrl = "http://192.168.1.5:8200/ConnectionManager/Control",
+    )
+
     private class FakeDiscovery(var devices: List<CastDevice> = emptyList()) : CastDiscoveryPort {
         var failure: Exception? = null
 
@@ -506,6 +548,7 @@ class CastControllerTest {
         var snapshot: CastTransportSnapshot? = null
         var setUriUri = ""
         var setUriMetadata = ""
+        var sinkInfo: String? = null
 
         override suspend fun setUri(device: CastDevice, uri: String, metadata: String) {
             calls += "setUri"
@@ -529,6 +572,8 @@ class CastControllerTest {
 
         override suspend fun transportSnapshot(device: CastDevice): CastTransportSnapshot =
             snapshot ?: CastTransportSnapshot(transportState = state)
+
+        override suspend fun sinkProtocolInfo(device: CastDevice): String? = sinkInfo
     }
 
     private class FakeStream : CastStreamPort {

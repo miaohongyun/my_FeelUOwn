@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cast
@@ -159,6 +160,7 @@ fun CastDeviceSheet(onDismiss: () -> Unit) {
                     CastDeviceRow(
                         device = device,
                         active = state.activeDevice?.id == device.id,
+                        capability = state.capabilities[device.id],
                         onClick = { cast.castTo(device) },
                     )
                 }
@@ -170,6 +172,31 @@ fun CastDeviceSheet(onDismiss: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                 )
+            }
+
+            // The raw answer decides whether a lyric video can be pushed to this renderer, so it
+            // is shown verbatim instead of being reduced to a badge that cannot be checked.
+            val capabilityDetails = state.devices.mapNotNull { device ->
+                state.capabilities[device.id]?.let { device.name to it }
+            }
+            if (capabilityDetails.isNotEmpty()) {
+                HorizontalDivider()
+                Text(
+                    text = "电视支持的格式",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Medium,
+                )
+                SelectionContainer {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        capabilityDetails.forEach { (name, info) ->
+                            Text(
+                                text = "$name：$info",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
             }
 
             TextButton(
@@ -187,12 +214,14 @@ fun CastDeviceSheet(onDismiss: () -> Unit) {
 private fun CastDeviceRow(
     device: CastDevice,
     active: Boolean,
+    capability: String?,
     onClick: () -> Unit,
 ) {
     val subtitle = listOf(device.manufacturer, device.modelName)
         .filter { it.isNotBlank() }
         .joinToString(" ")
         .ifBlank { device.host }
+    val supportsVideo = capability?.let { DlnaProtocol.sinkSupportsVideo(it) }
 
     Row(
         modifier = Modifier
@@ -222,6 +251,17 @@ private fun CastDeviceRow(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (supportsVideo != null) {
+                Text(
+                    text = if (supportsVideo) "支持视频，可投放歌词画面" else "仅支持音频",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (supportsVideo) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
+            }
         }
         if (active) {
             Text(

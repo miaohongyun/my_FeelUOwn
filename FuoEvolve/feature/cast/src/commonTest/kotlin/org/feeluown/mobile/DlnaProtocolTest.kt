@@ -126,4 +126,23 @@ class DlnaProtocolTest {
         assertFalse(stillPlaying.indicatesEndOfTrack())
         assertFalse(paused.indicatesEndOfTrack())
     }
+
+    @Test
+    fun videoSupportIsReadFromTheSinkProtocolList() {
+        val withVideo = "http-get:*:audio/mpeg:*,http-get:*:audio/flac:*," +
+            "http-get:*:video/mp4:DLNA.ORG_PN=AVC_MP4_MP_HD_720p_AAC"
+        val audioOnly = "http-get:*:audio/mpeg:*,http-get:*:audio/flac:*"
+
+        assertTrue(DlnaProtocol.sinkSupportsVideo(withVideo))
+        assertFalse(DlnaProtocol.sinkSupportsVideo(audioOnly))
+        assertFalse(DlnaProtocol.sinkSupportsVideo(""))
+    }
+
+    @Test
+    fun aVideoWordInsideAnAudioEntryIsNotReadAsVideoSupport() {
+        // Some renderers append capability flags to an audio entry; only the mime position counts.
+        val audioEntryWithFlags = "http-get:*:audio/mpeg:DLNA.ORG_PN=MP3;video=0"
+
+        assertFalse(DlnaProtocol.sinkSupportsVideo(audioEntryWithFlags))
+    }
 }
