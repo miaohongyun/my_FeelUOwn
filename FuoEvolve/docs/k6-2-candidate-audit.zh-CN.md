@@ -4,6 +4,15 @@
 > 分支：`work/android-community-discovery`
 > 性质：**候选目录对齐 + 来源取证 + 静态审查报告**。
 > 本阶段**未执行任何脚本**，未做真实搜索、URL 解析、音频请求或播放。
+>
+> ⚠️ **本报告的静态结论已被 K6.2.1 推翻，阅读时以
+> [k6-2-1-static-reaudit.zh-CN.md](k6-2-1-static-reaudit.zh-CN.md) 为准。**
+>
+> 原因：本阶段用了 `allowedHosts = SourceStaticPolicy.extractHosts(text)`，
+> 把脚本自己声明的域名当白名单，`undeclared-host` 结构上不可能命中；
+> 另外 `obfuscated` 规则只数 `_0x`，漏掉字符串表混淆，也没有内嵌凭据检测。
+> 因此下文「玉宁熙/溯音/忆音 静态 CLEAN」是**假阴性**，三条均已复核为 `STATIC_BLOCKED`。
+> 本文保留原始记录，用于对照与追溯，不再作为判定依据。
 
 ## 0. 结论先行
 

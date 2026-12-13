@@ -7,30 +7,28 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * K6.2 字节级复核工具（仅桌面测试）。
+ * K6.2.1 字节级复核工具（仅桌面测试）。
  *
- * 目的：把审计阶段**在仓库外**取得的脚本副本，按 `build/k6-2-audit/manifest.txt`
- * 逐个做 SHA256 核对与 [SourceStaticPolicy] 静态扫描，并写出可复核报告。
+ * 与 K6.2 版本的关键差别：**白名单不再来自脚本自身**。
  *
- * 为什么不把第三方脚本提交进仓库：
- * - 多数候选没有明确再分发许可，提交等于二次分发；
- * - 字节只用于本次审计，报告记录 SHA/大小/规则命中即可追溯。
+ * K6.2 写的是 `allowedHosts = SourceStaticPolicy.extractHosts(text)`，
+ * 等于让被审查对象自己开清白证明，`undeclared-host` 永远不可能命中。
+ * 现在改成 [CommunityDomainAudit.whitelistFor]，并且断言它**为空** ——
+ * 本阶段没有任何候选完成独立人工审查，空集才是正确结果。
  *
- * 目录不存在时**跳过**（CI 不会带着这些字节），因此本测试不是安全门禁；
- * 真正的门禁是 [CommunityAuditCatalogTest] 对台账语义的断言。
- *
+ * 第三方字节仍只放在 `build/k6-2-audit/`（所有 build 目录已 gitignore），不入库。
  * manifest 每行：`candidateId|文件名|期望SHA256或NONE`
  */
 class K62StaticAuditHarness {
 
     private val auditDir: File = File("build/k6-2-audit")
-    private val reportFile: File = File("build/k6-2-static-report.txt")
+    private val reportFile: File = File("build/k6-2-1-static-report.txt")
 
     @Test
-    fun obtainedBytesAreHashedAndScanned() {
+    fun obtainedBytesAreReauditedWithIndependentWhitelist() {
         val manifest = File(auditDir, "manifest.txt")
         if (!manifest.isFile) {
-            println("K6.2: 未找到 ${manifest.path}，跳过字节级复核（本机未放置审计字节）")
+            println("K6.2.1: 未找到 ${manifest.path}，跳过字节级复核（本机未放置审计字节）")
             return
         }
 
@@ -55,11 +53,16 @@ class K62StaticAuditHarness {
                 )
             }
 
-            // 用脚本自身声明的域名作为白名单，让 BLOCK 只反映真正的规则命中；
-            // 这不是放宽策略——运行期白名单仍只能由人工审核后写进受控目录。
-            val hosts = SourceStaticPolicy.extractHosts(text)
-            val scan = SourceStaticPolicy.scan(text, allowedHosts = hosts)
-            val rules = scan.findings.joinToString(",") { it.ruleId }.ifBlank { "none" }
+            val review = K621StaticReviewer.review(id, text)
+
+            // 这条断言就是本阶段的核心修复：白名单必须来自独立审查目录，且现在为空。
+            assertTrue(
+                review.domain!!.whitelistUsed.isEmpty(),
+                "$id 的白名单不为空（${review.domain.whitelistUsed}）：脚本不得自授权域名",
+            )
+
+            val rules = review.policyRules.joinToString(",").ifBlank { "none" }
+            val auditRules = review.auditFindings.joinToString(",") { it.ruleId }.ifBlank { "none" }
 
             lines += listOf(
                 "id=$id",
@@ -67,8 +70,12 @@ class K62StaticAuditHarness {
                 "sha256=$actual",
                 "expected=${expected ?: "NONE"}",
                 "sha_match=${if (expected == null) "NO_BASELINE" else "true"}",
-                "static=${scan.verdict.name}",
+                "policy=${review.policyVerdict?.name ?: "NONE"}",
                 "rules=$rules",
+                "audit=$auditRules",
+                "domain=${review.domain!!.verdict.name}",
+                "whitelist=${review.domain!!.whitelistUsed.size}",
+                "outcome=${review.outcome.name}",
             ).joinToString(" ")
             checked++
         }
@@ -79,15 +86,15 @@ class K62StaticAuditHarness {
     }
 
     /**
-     * 台账里的 K6.2 记录必须与真实字节扫描报告逐项一致。
+     * 台账里的 K6.2.1 记录必须与真实字节的复核结果逐项一致。
      *
      * 这条断言防止「报告写一套、目录写另一套」：只要字节还在 build 目录里，
-     * 任何对 SHA/字节数/规则命中的手改都会在这里失败。
+     * 任何对 SHA / 规则命中 / 域名结论 / 最终 outcome 的手改都会在这里失败。
      */
     @Test
-    fun auditCatalogMatchesTheRealByteReport() {
+    fun reauditRecordsMatchTheRealByteReport() {
         if (!reportFile.isFile) {
-            println("K6.2: 未找到 ${reportFile.path}，跳过台账一致性复核")
+            println("K6.2.1: 未找到 ${reportFile.path}，跳过台账一致性复核")
             return
         }
         val parsed = reportFile.readLines()
@@ -100,27 +107,29 @@ class K62StaticAuditHarness {
                 fields.getValue("id") to fields
             }
 
-        val expectedIds = CommunityAuditCatalog.k62Records.values
-            .filter { it.obtainedBytes != null }
-            .map { it.candidateId }
-            .toSet()
-        assertEquals(expectedIds, parsed.keys, "报告覆盖的候选必须与台账中已取得的候选一致")
+        val expectedIds = CommunityStaticReaudit.records.keys
+        assertEquals(expectedIds, parsed.keys, "报告覆盖的候选必须与 K6.2.1 记录一致")
 
         parsed.forEach { (id, fields) ->
-            val record = CommunityAuditCatalog.k62Records.getValue(id)
+            val record = CommunityStaticReaudit.records.getValue(id)
             assertEquals(record.obtainedBytes.toString(), fields["bytes"], "$id 字节数不一致")
-            assertEquals(record.actualSha256, fields["sha256"], "$id SHA 不一致")
-
-            val expectedVerdict = when (record.outcome) {
-                K62Outcome.STATIC_BLOCKED -> "BLOCKED"
-                K62Outcome.STATIC_CLEAN_QUARANTINED,
-                K62Outcome.SOURCE_OBTAINED_UNVERIFIED -> "CLEAN"
-                else -> error("$id 的结论 ${record.outcome} 不应出现在已取得字节的报告里")
-            }
-            assertEquals(expectedVerdict, fields["static"], "$id 静态结论不一致")
+            assertEquals(record.sha256, fields["sha256"], "$id SHA 不一致")
+            assertEquals(record.policyVerdict?.name, fields["policy"], "$id 策略结论不一致")
+            assertEquals(record.outcome.name, fields["outcome"], "$id 最终结论不一致")
+            assertEquals(record.domainVerdict.name, fields["domain"], "$id 域名结论不一致")
 
             val reportRules = fields["rules"].orEmpty().split(',').filter { it.isNotBlank() && it != "none" }
-            assertEquals(record.staticFindings.toSet(), reportRules.toSet(), "$id 规则命中不一致")
+            assertEquals(record.policyRules.toSet(), reportRules.toSet(), "$id 策略规则命中不一致")
+
+            val reportAudit = fields["audit"].orEmpty().split(',').filter { it.isNotBlank() && it != "none" }
+            assertEquals(
+                record.auditFindings.map { it.ruleId },
+                reportAudit,
+                "$id 审计层追加规则不一致",
+            )
+
+            assertEquals("0", fields["whitelist"], "$id 的白名单必须为空（脚本不得自授权）")
+            assertTrue(record.whitelistUsed.isEmpty(), "$id 台账记录了非空白名单")
         }
     }
 }

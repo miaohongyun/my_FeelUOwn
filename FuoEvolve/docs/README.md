@@ -27,6 +27,7 @@
 | [k5-android-real-device-acceptance.zh-CN.md](k5-android-real-device-acceptance.zh-CN.md) | 阶段 K5-R1 最新代码基线构建与真机验收：远端 79df161 干净构建 Debug APK 产物核验、真机/网络/听音项 NOT_RUN（用户自测）、RELEASE_SIGNING=BLOCKED |
 | [k6-1-quarantine-probe.zh-CN.md](k6-1-quarantine-probe.zh-CN.md) | 阶段 K6.1 / K6.1.1 社区音源隔离兼容性探测器：MockEngine 零真实网络、13 候选逐项结论（12 个字节缺失且 `static=NOT_RUN`、玉宁熙 RUNTIME_COMPATIBLE）、K6.1.1 修复未扫描语义/异常脱敏/取消传播/模型移出生产源集、已知限制 |
 | [k6-2-candidate-audit.zh-CN.md](k6-2-candidate-audit.zh-CN.md) | 阶段 K6.2 候选目录对齐与来源取证：13 候选只读审计区与远端清单隔离、8 个真实字节与 6 项 SHA 复核、主来源 `shellsec/lx-music-source` 404、音乐下载器 V6 oversized 阻断、静态审查真实结论 |
+| [k6-2-1-static-reaudit.zh-CN.md](k6-2-1-static-reaudit.zh-CN.md) | 阶段 K6.2.1 静态审查纠偏：域名白名单自授权缺陷修复、K6.2 三个 CLEAN 结论全部推翻、结构化混淆与内嵌凭据检测、13 状态准入链、13 项默认启用资格、默认 Provider 架构检查与四个设置缺陷 |
 | [cast-dlna.zh-CN.md](cast-dlna.zh-CN.md) | 投屏模块的分层、SSDP/SOAP 链路、连播判定、代理流、手机静音、已知限制 |
 
 ## 我想改架构

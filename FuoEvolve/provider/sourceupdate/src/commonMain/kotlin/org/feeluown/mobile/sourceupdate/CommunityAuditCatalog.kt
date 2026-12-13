@@ -72,6 +72,14 @@ data class AuditCandidateEntry(
     val historicalVerification: String?,
     /** 本阶段结论。 */
     val k62: K62AuditRecord,
+    /**
+     * K6.2.1 复核结论。
+     *
+     * K6.2 的静态扫描用脚本自带的域名当白名单（`undeclared-host` 永远不命中），
+     * 所以 [k62] 里那三个 `STATIC_CLEAN_QUARANTINED` 是**错的**。
+     * 这里保留原结论用于对照，展示与判定一律以本字段为准。
+     */
+    val k621: K621AuditRecord,
 )
 
 object CommunityAuditCatalog {
@@ -286,6 +294,7 @@ object CommunityAuditCatalog {
             evidence = record.evidence,
             historicalVerification = historicalVerificationOf(record),
             k62 = k62,
+            k621 = CommunityStaticReaudit.recordOf(id),
         )
     }
 

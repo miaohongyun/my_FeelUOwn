@@ -242,7 +242,7 @@ private fun AuditCandidateRow(entry: AuditCandidateEntry, onClick: () -> Unit) {
             Column {
                 Text("ID ${entry.candidateId} · 版本 ${entry.versionLabel}")
                 Text(
-                    "K6.2：${CommunityDiscoveryPresentation.k62Label(entry.k62.outcome)}" +
+                    "K6.2.1：${CommunityDiscoveryPresentation.k621Label(entry.k621.outcome)}" +
                         " · SHA ${entry.shaLabel.take(12)}…",
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -295,6 +295,24 @@ private fun AuditCandidateDialog(entry: AuditCandidateEntry, onDismiss: () -> Un
                 k62.mirrorNote?.let { DetailLine("镜像说明", it) }
                 DetailLine("静态规则命中", k62.staticFindings.joinToString(", ").ifBlank { "无" })
                 DetailLine("K6.2 说明", k62.note)
+                Spacer(Modifier.height(8.dp))
+                Text("K6.2.1 复核结论：", style = MaterialTheme.typography.labelMedium)
+                DetailLine("结论", CommunityDiscoveryPresentation.k621Label(entry.k621.outcome))
+                DetailLine("K6.2 原结论（已作废）", entry.k621.supersededVerdict ?: "—")
+                DetailLine("风险类别", CommunityDiscoveryPresentation.k621RiskLabel(entry.k621.riskKinds))
+                DetailLine("域名结论", entry.k621.domainVerdict.name)
+                DetailLine(
+                    "未审查域名",
+                    entry.k621.unreviewedHosts.joinToString(", ").ifBlank { "无（清单为空或不可枚举）" },
+                )
+                DetailLine(
+                    "本次使用白名单",
+                    entry.k621.whitelistUsed.joinToString(", ").ifBlank { "空（未自授权）" },
+                )
+                entry.k621.auditFindings.forEach { finding ->
+                    DetailLine("追加检测", "${finding.ruleId}：${finding.evidence}")
+                }
+                DetailLine("K6.2.1 说明", entry.k621.note)
                 Spacer(Modifier.height(8.dp))
                 Text("台账证据：", style = MaterialTheme.typography.labelMedium)
                 Text(entry.evidence, style = MaterialTheme.typography.bodySmall)

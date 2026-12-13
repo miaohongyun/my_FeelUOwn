@@ -16,9 +16,11 @@ import org.feeluown.mobile.sourceupdate.CommunityQualityScorer
 import org.feeluown.mobile.sourceupdate.CommunityRealVerificationLedger
 import org.feeluown.mobile.sourceupdate.CommunityScriptDownloadOutcome
 import org.feeluown.mobile.sourceupdate.DiscoveredCandidate
+import org.feeluown.mobile.sourceupdate.K621Outcome
 import org.feeluown.mobile.sourceupdate.K62Outcome
 import org.feeluown.mobile.sourceupdate.QualityGrade
 import org.feeluown.mobile.sourceupdate.QualityScore
+import org.feeluown.mobile.sourceupdate.RiskKind
 import org.feeluown.mobile.sourceupdate.StageSummary
 import org.feeluown.mobile.sourceupdate.VerificationLevel
 import org.feeluown.mobile.sourceupdate.VerificationOutcome
@@ -167,6 +169,43 @@ object CommunityDiscoveryPresentation {
     const val AUDIT_SECTION_NOTE =
         "以下 13 条来自人工审查台账，只读、不随远端清单刷新变化；" +
             "不提供安装/启用/批准入口，历史 LX 模拟加载通过不等于真实播放通过。"
+
+    /**
+     * K6.2.1 复核结论的展示文案。
+     *
+     * 与 [k62Label] 并列存在：K6.2 用脚本自带域名当白名单，结论不可信，
+     * 页面必须显示复核后的结论，不能继续显示那个错误的「静态无命中」。
+     */
+    fun k621Label(outcome: K621Outcome): String = when (outcome) {
+        K621Outcome.SOURCE_NOT_FOUND -> "未取得来源"
+        K621Outcome.SOURCE_UNVERIFIED -> "已取得，来源未核验"
+        K621Outcome.LICENSE_UNVERIFIED -> "授权未确认"
+        K621Outcome.STATIC_BLOCKED -> "复核后静态阻断"
+        K621Outcome.STATIC_NEEDS_REVIEW -> "复核后需人工审查"
+        K621Outcome.STATIC_CLEAN_QUARANTINED -> "复核后无命中（仍在隔离区）"
+        K621Outcome.NOT_RUN -> "未复核"
+    }
+
+    /**
+     * 风险类别文案。
+     *
+     * 刻意把「未审查域名」「超限未审计」和真正的恶意行为分开写：
+     * 前者是流程缺口，后者是实质风险，混在一起会让人误判。
+     */
+    fun k621RiskLabel(kinds: Set<RiskKind>): String {
+        if (kinds.isEmpty()) return "无"
+        return kinds.joinToString("、") { kind ->
+            when (kind) {
+                RiskKind.ACCESS_CONTROL_BYPASS -> "会员/付费绕过"
+                RiskKind.CARD_KEY -> "卡密"
+                RiskKind.OBFUSCATION -> "混淆不可审计"
+                RiskKind.HARDCODED_CREDENTIAL -> "内嵌凭据"
+                RiskKind.UNREVIEWED_DOMAIN -> "域名未独立审查"
+                RiskKind.OVERSIZED_UNAUDITED -> "超限未逐行审计"
+                RiskKind.SOURCE_MISSING -> "无来源"
+            }
+        }
+    }
 
     /** E5 顶部统计：候选总数/已发现/已下载/静态通过/BLOCK/隔离/LX验证/真实验证。 */
     data class CandidateStats(

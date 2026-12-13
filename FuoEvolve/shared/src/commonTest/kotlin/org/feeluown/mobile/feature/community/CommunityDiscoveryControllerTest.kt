@@ -283,4 +283,58 @@ class CommunityDiscoveryControllerTest {
         assertTrue(historical.contains("非真实播放"), "不得读成真实播放")
         assertTrue(CommunityDiscoveryPresentation.AUDIT_SECTION_NOTE.contains("13 条"))
     }
+
+    @Test
+    fun k621PresentationNeverClaimsApprovalOrUsability() {
+        org.feeluown.mobile.sourceupdate.K621Outcome.entries.forEach { outcome ->
+            val label = CommunityDiscoveryPresentation.k621Label(outcome)
+            assertTrue(!label.contains("已批准"), "复核结论不得暗示批准：$label")
+            assertTrue(!label.contains("可安装"), "复核结论不得暗示安装：$label")
+            assertTrue(!label.contains("可启用"), "复核结论不得暗示启用：$label")
+        }
+        org.feeluown.mobile.sourceupdate.RiskKind.entries.forEach { kind ->
+            val label = CommunityDiscoveryPresentation.k621RiskLabel(setOf(kind))
+            assertTrue(label.isNotBlank())
+            assertTrue(!label.contains("已批准"))
+        }
+        assertEquals("无", CommunityDiscoveryPresentation.k621RiskLabel(emptySet()))
+    }
+
+    @Test
+    fun k62CleanVerdictIsNoLongerShownAsClean() {
+        // K6.2 把玉宁熙判成「静态无命中（仍在隔离区）」，这是自授权白名单的产物。
+        // 页面上必须显示复核后的阻断结论，K6.2 原结论只能作为对照出现。
+        val yuningxi = org.feeluown.mobile.sourceupdate.CommunityAuditCatalog.focusEntries()
+            .first { it.candidateId == "yuningxi" }
+        assertEquals(
+            org.feeluown.mobile.sourceupdate.K62Outcome.STATIC_CLEAN_QUARANTINED,
+            yuningxi.k62.outcome,
+            "K6.2 原结论保留作对照",
+        )
+        assertEquals(
+            org.feeluown.mobile.sourceupdate.K621Outcome.STATIC_BLOCKED,
+            yuningxi.k621.outcome,
+            "复核后必须显示阻断",
+        )
+        val shown = CommunityDiscoveryPresentation.k621Label(yuningxi.k621.outcome)
+        assertTrue(shown.contains("阻断"), "页面文案必须写阻断：$shown")
+        assertTrue(
+            org.feeluown.mobile.sourceupdate.RiskKind.OBFUSCATION in yuningxi.k621.riskKinds,
+            "混淆必须作为风险类别列出",
+        )
+    }
+
+    @Test
+    fun auditEntriesCarryAnIndependentDomainVerdict() {
+        // 每条审计记录都必须能回答「域名查过没有」，且本阶段答案全是「没查」。
+        org.feeluown.mobile.sourceupdate.CommunityAuditCatalog.focusEntries().forEach { entry ->
+            assertTrue(entry.k621.whitelistUsed.isEmpty(), "${entry.candidateId} 出现了自授权白名单")
+            assertTrue(
+                entry.k621.domainVerdict == org.feeluown.mobile.sourceupdate.DomainGateVerdict.NOT_RUN ||
+                    entry.k621.domainVerdict == org.feeluown.mobile.sourceupdate.DomainGateVerdict.NO_INDEPENDENT_REVIEW ||
+                    entry.k621.domainVerdict == org.feeluown.mobile.sourceupdate.DomainGateVerdict.DYNAMIC_HOST_UNRESOLVED,
+                "${entry.candidateId} 的域名结论 ${entry.k621.domainVerdict} 不应在未审查阶段出现",
+            )
+        }
+    }
 }
