@@ -7,9 +7,6 @@ import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.runBlocking
 import org.feeluown.mobile.sourceupdate.CommunityAuditStatus
 import org.feeluown.mobile.sourceupdate.CommunitySourceRegistry
-import org.feeluown.mobile.sourceupdate.ProbeLoadStatus
-import org.feeluown.mobile.sourceupdate.ProbeRuntimeResult
-import org.feeluown.mobile.sourceupdate.ProbeVerdict
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -97,6 +94,15 @@ class QuarantineProbeCandidateReportTest {
             )
             assertEquals(ProbeVerdict.NOT_RUN, result.verdict, "${candidate.requestedName} 不得给出运行结论")
             assertEquals("", result.sourceIdentity.actualSha256, "${candidate.requestedName} 不得编造 SHA")
+            assertEquals(
+                ProbeStaticStatus.NOT_RUN,
+                result.staticStatus,
+                "${candidate.requestedName} 没有字节就没有扫描，不得标记 CLEAN",
+            )
+            assertFalse(
+                result.staticScanPerformed,
+                "${candidate.requestedName} 静态扫描未执行，staticScanPerformed 必须为 false",
+            )
         }
 
         // 2) 本地唯一有字节的候选：玉宁熙。SHA 必须与台账一致，且结论不能越过「运行时兼容」。
@@ -120,9 +126,24 @@ class QuarantineProbeCandidateReportTest {
             )
         }
 
-        // 4) 报告必须覆盖全部 13 项，一行一个候选。
+        // 4) 报告必须覆盖全部 13 项，一行一个候选；缺字节的行不得出现 static=CLEAN。
         val lines = reportFile.readLines().filter { it.startsWith("candidate=") }
         assertEquals(requested.size, lines.size, "报告应逐项覆盖 13 个候选")
+
+        val missingCount = results.count { !File(scriptDir, "${it.first.candidateId}.js").isFile }
+        val missingLines = lines.filter { it.contains("bytes=NOT_AVAILABLE") }
+        assertEquals(missingCount, missingLines.size, "字节缺失的候选数量必须与报告一致")
+        missingLines.forEach { line ->
+            assertTrue(line.contains("static=NOT_RUN"), "缺字节候选必须显示 static=NOT_RUN：$line")
+            assertFalse(line.contains("static=CLEAN"), "缺字节候选绝不能显示 static=CLEAN：$line")
+            assertTrue(line.contains("static_scan_performed=false"), "缺字节候选的扫描状态必须是未执行")
+        }
+
+        val scannedLines = lines.filter { it.contains("static_scan_performed=true") }
+        assertTrue(scannedLines.isNotEmpty(), "有字节的候选必须真的扫描过")
+        scannedLines.forEach { line ->
+            assertFalse(line.contains("static=NOT_RUN"), "扫过的候选不应显示 static=NOT_RUN：$line")
+        }
     }
 
     /** 写一行可复核结论。字段固定，便于 grep 与人工比对。 */
@@ -145,7 +166,8 @@ class QuarantineProbeCandidateReportTest {
             append(" init=").append(result.initializeStatus.name)
             append(" verdict=").append(result.verdict.name)
             append(" platforms=").append(result.declaredPlatforms.joinToString("/"))
-            append(" static=").append(result.staticVerdict.name)
+            append(" static=").append(result.staticStatus.name)
+            append(" static_scan_performed=").append(result.staticScanPerformed)
             append(" intrinsic_blocks=").append(result.intrinsicBlockReasons.size)
             append(" elapsed_ms=").append(result.elapsedMillis)
             result.runtimeError?.let { append(" error=").append(it.replace('\n', ' ')) }

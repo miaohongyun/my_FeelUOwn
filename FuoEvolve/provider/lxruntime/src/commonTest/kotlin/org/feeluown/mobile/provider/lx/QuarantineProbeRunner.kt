@@ -1,17 +1,40 @@
 package org.feeluown.mobile.provider.lx
 
 import io.ktor.client.HttpClient
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
-import org.feeluown.mobile.sourceupdate.ProbeInitializeStatus
-import org.feeluown.mobile.sourceupdate.ProbeLoadStatus
-import org.feeluown.mobile.sourceupdate.ProbeRuntimeResult
-import org.feeluown.mobile.sourceupdate.ProbeSourceIdentity
-import org.feeluown.mobile.sourceupdate.ProbeVerdict
 import org.feeluown.mobile.sourceupdate.SourceStaticPolicy
 import org.feeluown.mobile.sourceupdate.StaticScanReport
-import org.feeluown.mobile.sourceupdate.StaticVerdict
 import org.feeluown.mobile.sourceupdate.crypto.Sha256
+
+/**
+ * 探测器需要的最小运行时能力。
+ *
+ * 抽出这个窄接口**只为在测试里注入取消与失败**：没有它就无法证明「取消会向上传播」，
+ * 因为 [LxScriptRuntime] 是 final class 且行为由真实 QuickJS 决定。
+ * 生产运行时一行未改，接口也只存在于测试 source set。
+ */
+internal interface ProbeRuntime {
+    suspend fun load(name: String, source: String, allowedHosts: Set<String>)
+    suspend fun initialize(): LxScriptMeta
+    suspend fun hasRequestHandler(): Boolean
+    suspend fun close()
+}
+
+/** 把真实 [LxScriptRuntime] 适配成 [ProbeRuntime]。 */
+internal class LxProbeRuntime(private val runtime: LxScriptRuntime) : ProbeRuntime {
+    override suspend fun load(name: String, source: String, allowedHosts: Set<String>) =
+        runtime.load(name = name, source = source, allowedHosts = allowedHosts)
+
+    override suspend fun initialize(): LxScriptMeta = runtime.initialize()
+
+    override suspend fun hasRequestHandler(): Boolean = runtime.hasRequestHandler()
+
+    override suspend fun close() = runtime.close()
+}
 
 /**
  * 隔离音源兼容性探测器（仅测试代码）。
@@ -29,6 +52,7 @@ import org.feeluown.mobile.sourceupdate.crypto.Sha256
  */
 internal class QuarantineProbeRunner(
     private val httpClient: HttpClient,
+    private val runtimeFactory: (HttpClient) -> ProbeRuntime = { LxProbeRuntime(LxScriptRuntime(it)) },
 ) {
 
     suspend fun probe(
@@ -50,11 +74,14 @@ internal class QuarantineProbeRunner(
 
         // 空白名单是有意为之：探测阶段不承认任何域名，这样扫描报告会如实列出脚本想访问的主机。
         val scan = SourceStaticPolicy.scan(sourceText, allowedHosts = emptySet())
+        // 走到这里说明扫描**真的执行了**，才允许把结论映射成 CLEAN/NEEDS_REVIEW/BLOCKED。
+        val staticStatus = ProbeStaticStatus.of(scan.verdict)
 
         if (bytes.size > LxProtocol.MAX_SCRIPT_BYTES) {
             return blocked(
                 identity = identity,
                 scan = scan,
+                staticStatus = staticStatus,
                 status = ProbeLoadStatus.OVERSIZED,
                 verdict = ProbeVerdict.LOAD_FAILED,
                 reason = "脚本 ${bytes.size} 字节，超过 ${LxProtocol.MAX_SCRIPT_BYTES} 字节上限",
@@ -65,6 +92,7 @@ internal class QuarantineProbeRunner(
             return blocked(
                 identity = identity,
                 scan = scan,
+                staticStatus = staticStatus,
                 status = ProbeLoadStatus.SHA_MISMATCH,
                 verdict = ProbeVerdict.LOAD_FAILED,
                 reason = "实际 SHA ${identity.actualSha256} 与登记值 ${identity.expectedSha256} 不一致",
@@ -73,62 +101,68 @@ internal class QuarantineProbeRunner(
         }
 
         // 先看有没有「不能执行」的静态问题。未声明域名不算：探测阶段本来就还没有声明。
-        val intrinsicBlocks = ProbeRuntimeResult(
-            sourceIdentity = identity,
-            staticVerdict = scan.verdict,
-            staticFindings = scan.findings,
-            loadStatus = ProbeLoadStatus.STATIC_BLOCKED,
-            initializeStatus = ProbeInitializeStatus.NOT_RUN,
-        ).intrinsicBlockReasons
+        val intrinsicBlocks = intrinsicBlockReasonsOf(scan.findings)
         if (intrinsicBlocks.isNotEmpty()) {
             return blocked(
                 identity = identity,
                 scan = scan,
+                staticStatus = staticStatus,
                 status = ProbeLoadStatus.STATIC_BLOCKED,
                 verdict = ProbeVerdict.STATIC_BLOCKED,
-                reason = intrinsicBlocks.joinToString("; ").take(MAX_ERROR_LENGTH),
+                reason = intrinsicBlocks.joinToString("; "),
                 elapsed = startedAt,
             )
         }
 
-        val runtime = LxScriptRuntime(httpClient)
-        try {
-            runtime.load(
-                name = sourceName,
-                source = sourceText,
-                // deny-all：即便脚本绕过 MockEngine 走到宿主代理，也没有任何域名被放行。
-                allowedHosts = emptySet(),
-            )
-        } catch (error: Exception) {
-            return blocked(
-                identity = identity,
-                scan = scan,
-                status = ProbeLoadStatus.LOAD_FAILED,
-                verdict = ProbeVerdict.LOAD_FAILED,
-                reason = describe(error),
-                elapsed = startedAt,
-            )
-        }
-
-        // 从 initialize 起所有路径都必须关闭 runtime：成功读完成能力后关，异常返回前由 finally 关。
+        val runtime = runtimeFactory(httpClient)
+        // 从 runtime 建好那一刻起，所有路径都必须关闭它：load 失败、初始化失败、以及取消，
+        // 全部由下面这个 finally 兜住，不会留下没关的 QuickJS context。
         return try {
-            val meta = try {
-                runtime.initialize()
+            try {
+                runtime.load(sourceName, sourceText, emptySet())
+            } catch (cancelled: CancellationException) {
+                // 取消不是「加载失败」。原样重抛，否则用户取消会被记成 LOAD_FAILED。
+                throw cancelled
             } catch (error: Exception) {
                 return blocked(
                     identity = identity,
                     scan = scan,
+                    staticStatus = staticStatus,
+                    status = ProbeLoadStatus.LOAD_FAILED,
+                    verdict = ProbeVerdict.LOAD_FAILED,
+                    reason = ProbeErrorSummary.describe(error),
+                    elapsed = startedAt,
+                )
+            }
+
+            val meta = try {
+                runtime.initialize()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                return blocked(
+                    identity = identity,
+                    scan = scan,
+                    staticStatus = staticStatus,
                     status = ProbeLoadStatus.LOADED,
                     verdict = ProbeVerdict.INITIALIZE_FAILED,
-                    reason = describe(error),
+                    reason = ProbeErrorSummary.describe(error),
                     elapsed = startedAt,
                     initializeStatus = ProbeInitializeStatus.FAILED,
                 )
             }
-            val hasHandler = runCatching { runtime.hasRequestHandler() }.getOrDefault(false)
+            val hasHandler = try {
+                runtime.hasRequestHandler()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                // 只有这里可以把普通异常降级成 false：读不到处理器等同于「没声明」，
+                // 属于 PARTIAL 而不是失败。取消仍然在上面被重抛，不受此影响。
+                false
+            }
             ProbeRuntimeResult(
                 sourceIdentity = identity,
-                staticVerdict = scan.verdict,
+                staticStatus = staticStatus,
                 staticFindings = scan.findings,
                 loadStatus = ProbeLoadStatus.LOADED,
                 initializeStatus = ProbeInitializeStatus.INITIALIZED,
@@ -140,11 +174,28 @@ internal class QuarantineProbeRunner(
                 verdict = if (hasHandler) ProbeVerdict.RUNTIME_COMPATIBLE else ProbeVerdict.PARTIAL,
             )
         } finally {
-            runCatching { runtime.close() }
+            // 清理必须发生，即使当前协程已被取消：NonCancellable 保证 close 真的跑完，
+            // 而不是被取消检查直接打断、留下一个没关的 QuickJS context。
+            withContext(NonCancellable) {
+                try {
+                    runtime.close()
+                } catch (cancelled: CancellationException) {
+                    // 清理阶段自身抛取消仍然传播，不在这里吞掉。
+                    throw cancelled
+                } catch (closeError: Exception) {
+                    // 关闭失败不能覆盖探测结果——这是唯一一处有意吞掉普通异常，
+                    // 且只影响清理，不影响任何状态判定。
+                }
+            }
         }
     }
 
-    /** 候选脚本不在本地时的占位结果：如实标记，不编造字节。 */
+    /**
+     * 候选脚本不在本地时的占位结果：如实标记，不编造字节。
+     *
+     * 关键点：没有字节就**没有执行静态扫描**，所以静态状态必须是
+     * [ProbeStaticStatus.NOT_RUN]，不能是 `CLEAN`。「没查」不等于「查过没问题」。
+     */
     fun bytesNotAvailable(
         candidateId: String,
         sourceName: String,
@@ -158,7 +209,7 @@ internal class QuarantineProbeRunner(
             actualSha256 = "",
             fileSize = 0,
         ),
-        staticVerdict = StaticVerdict.CLEAN,
+        staticStatus = ProbeStaticStatus.NOT_RUN,
         staticFindings = emptyList(),
         loadStatus = ProbeLoadStatus.SOURCE_BYTES_NOT_AVAILABLE,
         initializeStatus = ProbeInitializeStatus.NOT_RUN,
@@ -168,6 +219,7 @@ internal class QuarantineProbeRunner(
     private fun blocked(
         identity: ProbeSourceIdentity,
         scan: StaticScanReport,
+        staticStatus: ProbeStaticStatus,
         status: ProbeLoadStatus,
         verdict: ProbeVerdict,
         reason: String,
@@ -175,7 +227,7 @@ internal class QuarantineProbeRunner(
         initializeStatus: ProbeInitializeStatus = ProbeInitializeStatus.NOT_RUN,
     ): ProbeRuntimeResult = ProbeRuntimeResult(
         sourceIdentity = identity,
-        staticVerdict = scan.verdict,
+        staticStatus = staticStatus,
         staticFindings = scan.findings,
         loadStatus = status,
         initializeStatus = initializeStatus,
@@ -184,22 +236,11 @@ internal class QuarantineProbeRunner(
         verdict = verdict,
     )
 
-    /**
-     * 错误描述截断后返回。
-     *
-     * 第三方脚本的异常信息里可能带 URL、token 或整段脚本内容，探测器不把它们原样抛给报告。
-     */
-    private fun describe(error: Exception): String {
-        val raw = error.message ?: error::class.simpleName ?: "unknown"
-        return raw.take(MAX_ERROR_LENGTH)
-    }
-
     /** 读取脚本头部的 `@version` 注解；没有就返回 null，不猜。 */
     private fun declaredVersion(sourceText: String): String? =
         VERSION_PATTERN.find(sourceText)?.groupValues?.getOrNull(1)?.trim()?.takeIf { it.isNotEmpty() }
 
     private companion object {
-        const val MAX_ERROR_LENGTH = 240
         val VERSION_PATTERN = Regex("""@version\s+([^\s*]+)""")
     }
 }

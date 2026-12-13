@@ -25,7 +25,7 @@
 | [k5-release-and-real-world-acceptance.zh-CN.md](k5-release-and-real-world-acceptance.zh-CN.md) | 阶段 K5 正式 Release 交付与真实验收：五类资源门禁现查全 BLOCKED、K5_RESOURCE_GATE=BLOCKED、九级验证全 NOT_RUN、K5_FINAL=BLOCKED、解除条件 |
 | [personal-download-license-audit.zh-CN.md](personal-download-license-audit.zh-CN.md) | 阶段 K5-D 个人下载许可审计：TrackLicense 逐曲决策模型、Feature+Repository 双层门禁、Android/Desktop 恢复许可重查、Jamendo 六种 CC 精确识别（下载保持 UNKNOWN）、UI 三态、PERSONAL_DOWNLOAD=PARTIAL |
 | [k5-android-real-device-acceptance.zh-CN.md](k5-android-real-device-acceptance.zh-CN.md) | 阶段 K5-R1 最新代码基线构建与真机验收：远端 79df161 干净构建 Debug APK 产物核验、真机/网络/听音项 NOT_RUN（用户自测）、RELEASE_SIGNING=BLOCKED |
-| [k6-1-quarantine-probe.zh-CN.md](k6-1-quarantine-probe.zh-CN.md) | 阶段 K6.1 社区音源隔离兼容性探测器：MockEngine 零真实网络、13 候选逐项结论（12 个字节缺失、玉宁熙 RUNTIME_COMPATIBLE）、五种 verdict 分档、已知限制 |
+| [k6-1-quarantine-probe.zh-CN.md](k6-1-quarantine-probe.zh-CN.md) | 阶段 K6.1 / K6.1.1 社区音源隔离兼容性探测器：MockEngine 零真实网络、13 候选逐项结论（12 个字节缺失且 `static=NOT_RUN`、玉宁熙 RUNTIME_COMPATIBLE）、K6.1.1 修复未扫描语义/异常脱敏/取消传播/模型移出生产源集、已知限制 |
 | [cast-dlna.zh-CN.md](cast-dlna.zh-CN.md) | 投屏模块的分层、SSDP/SOAP 链路、连播判定、代理流、手机静音、已知限制 |
 
 ## 我想改架构

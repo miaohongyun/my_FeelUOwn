@@ -4,6 +4,11 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpStatusCode
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
@@ -11,12 +16,9 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import org.feeluown.mobile.sourceupdate.ProbeLoadStatus
-import org.feeluown.mobile.sourceupdate.ProbeRuntimeResult
-import org.feeluown.mobile.sourceupdate.ProbeVerdict
-import org.feeluown.mobile.sourceupdate.StaticVerdict
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -93,6 +95,19 @@ class QuarantineProbeTest {
         })
     """.trimIndent()
 
+    /**
+     * 不含任何域名、不触发 BLOCK 规则的脚本：静态扫描会真的跑出 `CLEAN`。
+     *
+     * 用来区分「扫描通过」与「没扫描」——两者的区别正是 K6.1.1 修复项 A 的核心。
+     */
+    private val cleanScript = """
+        const { EVENT_NAMES, on, send } = globalThis.lx
+        on(EVENT_NAMES.request, function () { return Promise.resolve('') })
+        send(EVENT_NAMES.inited, {
+          sources: { tx: { name: 'QQ音乐', type: 'music', actions: ['musicUrl'], qualitys: ['320k'] } }
+        })
+    """.trimIndent()
+
     /** 记录请求的 MockEngine：既是隔离证明，也是"脚本想访问什么"的证据。 */
     private class RecordingClient(private val body: String = """{"songs":[{"id":"a1"}]}""") {
         val hosts = mutableListOf<String>()
@@ -110,6 +125,66 @@ class QuarantineProbeTest {
     private fun probeClient(): HttpClient = HttpClient(MockEngine { respond("{}", HttpStatusCode.OK) })
 
     private fun runner(): QuarantineProbeRunner = QuarantineProbeRunner(probeClient())
+
+    /**
+     * 可注入失败/取消的运行时替身。
+     *
+     * 只用于验证探测器的异常与取消处理：[LxScriptRuntime] 是 final class 且行为由真实 QuickJS
+     * 决定，没有这个替身就无法证明「取消会向上传播」。
+     */
+    private class FakeProbeRuntime(
+        private val loadError: Exception? = null,
+        private val initializeError: Exception? = null,
+    ) : ProbeRuntime {
+        var closed = false
+            private set
+
+        override suspend fun load(name: String, source: String, allowedHosts: Set<String>) {
+            loadError?.let { throw it }
+        }
+
+        override suspend fun initialize(): LxScriptMeta {
+            initializeError?.let { throw it }
+            return LxScriptMeta(
+                scriptName = "fake",
+                sources = mapOf(
+                    "tx" to LxSourceInfo(
+                        platform = "tx",
+                        name = "QQ音乐",
+                        actions = listOf("musicUrl"),
+                        qualitys = listOf("320k"),
+                    ),
+                ),
+            )
+        }
+
+        override suspend fun hasRequestHandler(): Boolean = true
+
+        override suspend fun close() {
+            closed = true
+        }
+    }
+
+    /** load 一直挂起直到被真正取消，用于验证「job 取消」而不是「抛了个取消异常」。 */
+    private class HangingProbeRuntime(
+        private val started: CompletableDeferred<Unit>,
+    ) : ProbeRuntime {
+        var closed = false
+            private set
+
+        override suspend fun load(name: String, source: String, allowedHosts: Set<String>) {
+            started.complete(Unit)
+            awaitCancellation()
+        }
+
+        override suspend fun initialize(): LxScriptMeta = error("取消场景不应走到 initialize")
+
+        override suspend fun hasRequestHandler(): Boolean = false
+
+        override suspend fun close() {
+            closed = true
+        }
+    }
 
     // ===== 兼容性探测 =====
 
@@ -206,7 +281,7 @@ class QuarantineProbeTest {
         // 这属于「需要登记」而不是「不能执行」，探测本身发不出真实请求。
         val result = runner().probe("host", "host.js", healthyScript, null)
 
-        assertEquals(StaticVerdict.BLOCKED, result.staticVerdict)
+        assertEquals(ProbeStaticStatus.BLOCKED, result.staticStatus)
         assertTrue(result.staticFindings.any { it.ruleId == ProbeRuntimeResult.UNDECLARED_HOST_RULE })
         assertTrue(result.intrinsicBlockReasons.isEmpty())
         assertEquals(ProbeVerdict.RUNTIME_COMPATIBLE, result.verdict)
@@ -407,5 +482,184 @@ class QuarantineProbeTest {
         assertEquals(ProbeVerdict.NOT_RUN, result.verdict)
         assertEquals(0, result.sourceIdentity.fileSize)
         assertEquals("", result.sourceIdentity.actualSha256)
+    }
+
+    // ===== K6.1.1 A：未执行静态扫描不得标成 CLEAN =====
+
+    @Test
+    fun `a candidate without bytes reports static scan as not run`() = runTest {
+        val result = runner().bytesNotAvailable("changqing", "changqing.js", null)
+
+        assertEquals(ProbeStaticStatus.NOT_RUN, result.staticStatus, "没扫描就不能声称扫描通过")
+        assertFalse(result.staticScanPerformed, "staticScanPerformed 必须为 false")
+        assertEquals(ProbeLoadStatus.SOURCE_BYTES_NOT_AVAILABLE, result.loadStatus)
+        assertEquals(ProbeInitializeStatus.NOT_RUN, result.initializeStatus)
+        assertEquals(ProbeVerdict.NOT_RUN, result.verdict)
+        assertTrue(result.staticFindings.isEmpty(), "没有字节就没有扫描发现")
+    }
+
+    @Test
+    fun `a candidate with bytes reports static scan as performed`() = runTest {
+        val result = runner().probe("scanned", "scanned.js", cleanScript, null)
+
+        assertTrue(result.staticScanPerformed, "有字节并真的扫描过，才允许标记为已执行")
+        assertEquals(ProbeStaticStatus.CLEAN, result.staticStatus, "干净脚本应真的扫出 CLEAN")
+        assertEquals(ProbeVerdict.RUNTIME_COMPATIBLE, result.verdict)
+    }
+
+    @Test
+    fun `not run and clean are never conflated`() = runTest {
+        val notScanned = runner().bytesNotAvailable("absent", "absent.js", null)
+        val scanned = runner().probe("scanned", "scanned.js", cleanScript, null)
+
+        assertEquals(ProbeStaticStatus.NOT_RUN, notScanned.staticStatus)
+        assertEquals(ProbeStaticStatus.CLEAN, scanned.staticStatus)
+        assertFalse(notScanned.staticScanPerformed)
+        assertTrue(scanned.staticScanPerformed)
+        assertFalse(
+            notScanned.staticStatus == scanned.staticStatus,
+            "「没查」和「查过没问题」必须是两个不同的值",
+        )
+    }
+
+    // ===== K6.1.1 B：异常摘要必须脱敏 =====
+
+    @Test
+    fun `a cookie header in the error message is redacted`() {
+        val summary = ProbeErrorSummary.describe(Exception("Cookie: MUSIC_U=SECRET_COOKIE_123"))
+
+        assertFalse(summary.contains("SECRET_COOKIE_123"), "Cookie 值不得外泄")
+        assertTrue(summary.contains("Cookie=[REDACTED]"), "应替换成占位符，而不是整条丢弃")
+        assertTrue(summary.startsWith("Exception:"), "异常类型必须保留")
+    }
+
+    @Test
+    fun `an authorization header in the error message is redacted`() {
+        val summary = ProbeErrorSummary.describe(Exception("Authorization: Bearer SECRET_TOKEN_123"))
+
+        assertFalse(summary.contains("SECRET_TOKEN_123"))
+        assertTrue(summary.contains("Authorization=[REDACTED]"))
+    }
+
+    @Test
+    fun `a card key in the error message is redacted`() {
+        val summary = ProbeErrorSummary.describe(Exception("cardKey=SECRET_CARD_123"))
+
+        assertFalse(summary.contains("SECRET_CARD_123"))
+        assertTrue(summary.contains("cardKey=[REDACTED]"))
+    }
+
+    @Test
+    fun `a token query parameter in the error message is redacted`() {
+        val summary = ProbeErrorSummary.describe(
+            Exception("GET https://api.example.com/search?token=SECRET_URL_TOKEN_123&keyword=test failed"),
+        )
+
+        assertFalse(summary.contains("SECRET_URL_TOKEN_123"))
+        assertTrue(summary.contains("token=[REDACTED]"), "查询参数里的 token 必须抹掉")
+        assertTrue(summary.contains("keyword=test"), "非敏感参数应保留，脱敏不能把整条消息吃掉")
+    }
+
+    @Test
+    fun `url userinfo is redacted`() {
+        val summary = ProbeErrorSummary.describe(Exception("https://user:SECRET_PASS_123@api.example.com/x"))
+
+        assertFalse(summary.contains("SECRET_PASS_123"))
+        assertFalse(summary.contains("user:"), "用户名也不原样输出")
+        assertTrue(summary.contains("https://[REDACTED]@api.example.com/x"))
+    }
+
+    @Test
+    fun `a long script fragment is truncated instead of echoed`() {
+        val filler = "x".repeat(800)
+        val summary = ProbeErrorSummary.describe(Exception("evaluate failed: var a = '$filler'"))
+
+        assertTrue(summary.length <= ProbeErrorSummary.MAX_LENGTH, "摘要必须限长")
+        assertFalse(summary.contains("x".repeat(300)), "不得带出整段脚本")
+    }
+
+    @Test
+    fun `the summary keeps the error category distinguishable`() {
+        val network = ProbeErrorSummary.describe(IllegalStateException("connection refused"))
+        val protocol = ProbeErrorSummary.describe(IllegalArgumentException("inited missing"))
+
+        assertTrue(network.startsWith("IllegalStateException"))
+        assertTrue(protocol.startsWith("IllegalArgumentException"))
+        assertFalse(network == protocol, "不同错误不能伪装成同一个")
+    }
+
+    @Test
+    fun `a script that throws a cookie never leaks it into the probe result`() = runTest {
+        // 秘密写在脚本里并**真的被抛出来**，走完整的 load → 异常 → describe → runtimeError 路径。
+        val leaky = "throw new Error('Cookie: MUSIC_U=SECRET_COOKIE_E2E_123');"
+        val result = runner().probe("leaky", "leaky.js", leaky, null)
+
+        assertEquals(ProbeVerdict.LOAD_FAILED, result.verdict)
+        val error = result.runtimeError.orEmpty()
+        assertTrue(error.contains("[REDACTED]"), "脱敏必须真的在异常路径上生效，而不是秘密根本没进来")
+        assertFalse(error.contains("SECRET_COOKIE_E2E_123"), "凭据不得进入 runtimeError")
+    }
+
+    // ===== K6.1.1 C：协程取消必须向上传播 =====
+
+    @Test
+    fun `cancellation during load propagates and still closes the runtime`() = runTest {
+        val fake = FakeProbeRuntime(loadError = CancellationException("cancelled at load"))
+        val probe = QuarantineProbeRunner(probeClient()) { fake }
+
+        assertFailsWith<CancellationException> {
+            probe.probe("cancel-load", "cancel.js", cleanScript, null)
+        }
+        assertTrue(fake.closed, "取消后 runtime 仍必须关闭")
+    }
+
+    @Test
+    fun `cancellation during initialize propagates and still closes the runtime`() = runTest {
+        val fake = FakeProbeRuntime(initializeError = CancellationException("cancelled at initialize"))
+        val probe = QuarantineProbeRunner(probeClient()) { fake }
+
+        assertFailsWith<CancellationException> {
+            probe.probe("cancel-init", "cancel.js", cleanScript, null)
+        }
+        assertTrue(fake.closed, "取消后 runtime 仍必须关闭")
+    }
+
+    @Test
+    fun `a real job cancellation still closes the runtime`() = runTest {
+        val started = CompletableDeferred<Unit>()
+        val fake = HangingProbeRuntime(started)
+        val probe = QuarantineProbeRunner(probeClient()) { fake }
+
+        val job = launch { probe.probe("cancel-job", "cancel.js", cleanScript, null) }
+        started.await()
+        job.cancelAndJoin()
+
+        assertTrue(job.isCancelled, "job 应处于已取消状态")
+        assertTrue(fake.closed, "真实取消后 runtime 必须已关闭")
+    }
+
+    @Test
+    fun `a plain load failure is still reported as a load failure`() = runTest {
+        val fake = FakeProbeRuntime(loadError = IllegalStateException("boom"))
+        val probe = QuarantineProbeRunner(probeClient()) { fake }
+
+        val result = probe.probe("plain", "plain.js", cleanScript, null)
+
+        assertEquals(ProbeVerdict.LOAD_FAILED, result.verdict)
+        assertEquals(ProbeLoadStatus.LOAD_FAILED, result.loadStatus)
+        assertTrue(result.runtimeError.orEmpty().startsWith("IllegalStateException"))
+        assertTrue(fake.closed, "普通失败同样要关闭 runtime")
+    }
+
+    @Test
+    fun `a plain initialize failure is still reported as an initialize failure`() = runTest {
+        val fake = FakeProbeRuntime(initializeError = IllegalArgumentException("inited missing"))
+        val probe = QuarantineProbeRunner(probeClient()) { fake }
+
+        val result = probe.probe("plain-init", "plain.js", cleanScript, null)
+
+        assertEquals(ProbeVerdict.INITIALIZE_FAILED, result.verdict)
+        assertEquals(ProbeInitializeStatus.FAILED, result.initializeStatus)
+        assertTrue(fake.closed, "普通失败同样要关闭 runtime")
     }
 }
