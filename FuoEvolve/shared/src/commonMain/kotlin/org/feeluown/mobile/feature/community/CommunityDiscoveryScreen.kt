@@ -19,6 +19,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
@@ -35,8 +36,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import org.feeluown.mobile.sourceupdate.AuditCandidateEntry
 import org.feeluown.mobile.sourceupdate.CandidateReviewState
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.style.TextOverflow
@@ -59,6 +63,8 @@ fun CommunityDiscoveryScreen(
     val state by controller.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    // 重点审计候选的详情弹窗是纯只读展示，用页面内状态即可，不进入业务 Controller。
+    var selectedAudit by remember { mutableStateOf<AuditCandidateEntry?>(null) }
 
     LaunchedEffect(state.feedback) {
         state.feedback?.let { snackbar.showSnackbar(it); controller.clearFeedback() }
@@ -122,11 +128,12 @@ fun CommunityDiscoveryScreen(
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
             )
-            // E5 筛选：关键词 + 状态（点同一状态取消筛选）。
+            // E5 筛选：关键词 + 状态（点同一状态取消筛选）。只作用于远端清单候选，
+            // 下方重点审计区是固定 13 条，不受筛选影响。
             OutlinedTextField(
                 value = state.filterText,
                 onValueChange = { controller.setFilterText(it) },
-                label = { Text("按名称/域名筛选") },
+                label = { Text("按名称/域名筛选（仅远端清单）") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
             )
@@ -138,18 +145,56 @@ fun CommunityDiscoveryScreen(
                     ) { Text(CommunityDiscoveryPresentation.statusShortLabel(st)) }
                 }
             }
-            if (state.candidates.isEmpty() && !state.isRefreshing) {
-                Text(
-                    "暂无候选。点击右上角刷新以读取社区清单。",
-                    modifier = Modifier.padding(16.dp),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            } else if (state.visibleCandidates.isEmpty()) {
-                Text("没有符合筛选条件的候选。", modifier = Modifier.padding(16.dp),
-                    style = MaterialTheme.typography.bodyMedium)
-            }
             LazyColumn(modifier = Modifier.fillMaxSize()) {
-                items(state.visibleCandidates, key = { it.id }) { candidate ->
+                // ===== K6.2 重点审计候选：只读台账，固定 13 条 =====
+                item(key = "audit-header") {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+                        Text(
+                            "重点审计候选（${state.auditEntries.size}）",
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        Text(
+                            CommunityDiscoveryPresentation.AUDIT_SECTION_NOTE,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+                items(state.auditEntries, key = { "audit-${it.candidateId}" }) { entry ->
+                    AuditCandidateRow(entry, onClick = { selectedAudit = entry })
+                }
+                item(key = "remote-header") {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+                        HorizontalDivider()
+                        Text(
+                            "远端社区清单候选（${state.candidates.size}）",
+                            style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier.padding(top = 8.dp),
+                        )
+                        Text(
+                            "由 sources.json 动态发现；刷新失败时保留本地候选，不影响上方审计区。",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
+                if (state.candidates.isEmpty() && !state.isRefreshing) {
+                    item(key = "remote-empty") {
+                        Text(
+                            "远端清单暂无候选。点击右上角刷新以读取社区清单。",
+                            modifier = Modifier.padding(16.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                } else if (state.visibleCandidates.isEmpty()) {
+                    item(key = "remote-filtered-empty") {
+                        Text(
+                            "没有符合筛选条件的远端候选。",
+                            modifier = Modifier.padding(16.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                }
+                items(state.visibleCandidates, key = { "remote-${it.id}" }) { candidate ->
                     CandidateRow(candidate, onClick = { controller.select(candidate.id) })
                 }
             }
@@ -176,6 +221,93 @@ fun CommunityDiscoveryScreen(
             )
         }
     }
+    // K6.2 审计详情：纯只读，没有任何安装/启用/批准按钮。
+    selectedAudit?.let { entry ->
+        AuditCandidateDialog(entry = entry, onDismiss = { selectedAudit = null })
+    }
+}
+
+/** 重点审计候选行：历史台账状态 + 本阶段结论 + 历史验证提示，全部只读。 */
+@Composable
+private fun AuditCandidateRow(entry: AuditCandidateEntry, onClick: () -> Unit) {
+    ListItem(
+        headlineContent = {
+            Text(
+                "${entry.name}  ·  ${CommunityDiscoveryPresentation.auditStatusLabel(entry.status)}",
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        supportingContent = {
+            Column {
+                Text("ID ${entry.candidateId} · 版本 ${entry.versionLabel}")
+                Text(
+                    "K6.2：${CommunityDiscoveryPresentation.k62Label(entry.k62.outcome)}" +
+                        " · SHA ${entry.shaLabel.take(12)}…",
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                entry.historicalVerification?.let {
+                    Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        },
+        modifier = Modifier.clickable(onClick = onClick).fillMaxWidth(),
+    )
+}
+
+/**
+ * 审计详情弹窗：只展示证据，不提供任何改变状态的动作。
+ *
+ * 这里刻意不放「下载」「安装」「启用」「批准」按钮——审计区是证据视图，不是操作台。
+ */
+@Composable
+private fun AuditCandidateDialog(entry: AuditCandidateEntry, onDismiss: () -> Unit) {
+    val scroll = rememberScrollState()
+    val k62 = entry.k62
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("重点审计候选：${entry.name}") },
+        text = {
+            Column(Modifier.fillMaxWidth().verticalScroll(scroll)) {
+                DetailLine("稳定 ID", entry.candidateId)
+                DetailLine("历史台账状态", CommunityDiscoveryPresentation.auditStatusLabel(entry.status))
+                DetailLine("来源", entry.sourceLabel)
+                DetailLine("版本", entry.versionLabel)
+                DetailLine("台账 SHA256", entry.shaLabel)
+                DetailLine("许可证", entry.licenseLabel)
+                entry.historicalVerification?.let { DetailLine("历史验证", it) }
+                Spacer(Modifier.height(8.dp))
+                Text("K6.2 本阶段结论：", style = MaterialTheme.typography.labelMedium)
+                DetailLine("结论", CommunityDiscoveryPresentation.k62Label(k62.outcome))
+                DetailLine("取得字节", k62.obtainedBytes?.let { "$it 字节" } ?: "未取得")
+                DetailLine("实际 SHA256", k62.actualSha256 ?: "未计算")
+                DetailLine(
+                    "与台账一致",
+                    when (k62.shaMatchesLedger) {
+                        true -> "一致"
+                        false -> "不一致（已停止，不覆盖旧版本）"
+                        null -> "无台账基准，无法核对"
+                    },
+                )
+                DetailLine("本次来源地址", k62.sourceUrlUsed ?: "无")
+                DetailLine("来源仓库", k62.sourceRepo ?: "无")
+                k62.mirrorNote?.let { DetailLine("镜像说明", it) }
+                DetailLine("静态规则命中", k62.staticFindings.joinToString(", ").ifBlank { "无" })
+                DetailLine("K6.2 说明", k62.note)
+                Spacer(Modifier.height(8.dp))
+                Text("台账证据：", style = MaterialTheme.typography.labelMedium)
+                Text(entry.evidence, style = MaterialTheme.typography.bodySmall)
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    CommunityDiscoveryPresentation.AUDIT_SECTION_NOTE,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("关闭") } },
+    )
 }
 
 @Composable

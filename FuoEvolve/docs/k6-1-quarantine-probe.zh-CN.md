@@ -157,7 +157,7 @@ K6.1 初版用宽泛的 `catch (Exception)` 处理 load / initialize，`Cancella
 | 墨澜音乐源 | `molan` | BLOCKED | 无 | `NOT_RUN` | `SOURCE_BYTES_NOT_AVAILABLE` |
 | 星海音乐源 | `xinghai` | BLOCKED | 无 | `NOT_RUN` | `SOURCE_BYTES_NOT_AVAILABLE` |
 | 溯音 | `suyin` | LX_RUNTIME_LOAD_PASSED | 无 | `NOT_RUN` | `SOURCE_BYTES_NOT_AVAILABLE` |
-| 音乐下载器 V6 | 未登记 | — | 无 | `NOT_RUN` | `SOURCE_BYTES_NOT_AVAILABLE` |
+| 音乐下载器 V6 | `music-downloader-v6`（K6.2 补登记） | BLOCKED | 无 | `NOT_RUN` | `SOURCE_BYTES_NOT_AVAILABLE` |
 | 忆音 | `yiyin` | UNVERIFIABLE | 无 | `NOT_RUN` | `SOURCE_BYTES_NOT_AVAILABLE` |
 | 统一音乐源 | `tongyi` | UNVERIFIABLE | 无 | `NOT_RUN` | `SOURCE_BYTES_NOT_AVAILABLE` |
 | Fish-Music | `fish-music` | OBFUSCATED | 无 | `NOT_RUN` | `SOURCE_BYTES_NOT_AVAILABLE` |
@@ -194,6 +194,10 @@ candidate=yuningxi requested=LX-玉宁熙 registry=lx-玉宁熙-Pro audit=QUARAN
 本地 `src/androidHostTest/resources/third-party/` 里只有 15 个脚本，与用户点名的 13 个交集只有 `yuningxi.js`。
 其余 12 个**从未下载到本地**。探测器对这种情况的处理是 `bytesNotAvailable()`（`:199-217`），
 显式返回 `fileSize = 0`、`actualSha256 = ""`、`staticStatus = NOT_RUN`、`verdict = NOT_RUN`——不下载、不占位、不编造。
+
+> 后续：K6.2 已补登记 `music-downloader-v6`，并从可验证合集仓库取得字节（1,822,744B）。
+> 该文件超过 `SourceStaticPolicy` 默认 1MB 上限，静态判 `oversized` BLOCKED；详见
+> [k6-2-candidate-audit.zh-CN.md](k6-2-candidate-audit.zh-CN.md)。
 
 ## 4. K6.1.1 修复记录（修复前后对照）
 

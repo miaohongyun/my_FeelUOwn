@@ -203,4 +203,84 @@ class CommunityDiscoveryControllerTest {
         assertTrue(note.contains("签名"), "安装必须明确走受控目录签名发布")
         assertTrue(!note.contains("自动安装"), "不得暗示自动安装")
     }
+
+    // ---- K6.2 重点审计候选区 ----
+
+    @Test
+    fun auditEntriesAreVisibleEvenWhenRemoteRefreshFails() = runTest {
+        // 网络全失败：远端候选为空，但 13 条重点审计记录必须照常可见。
+        val failing = object : CatalogFetcher {
+            override suspend fun fetch(url: String, etag: String?, maxBytes: Int?): CatalogFetchResult =
+                CatalogFetchResult(url = url, error = CatalogFetchError.TIMEOUT, detail = "测试注入")
+        }
+        val store = InMemorySourceFileStore()
+        val discovery = CommunityCatalogDiscovery(failing, store, clock = { 1_000L })
+        val repo = CommunityDiscoveryRepository(discovery, store, listOf(listUrl))
+        val controller = RealCommunityDiscoveryController(repo, this)
+
+        controller.refresh()
+        runCurrent()
+
+        val state = controller.uiState.value
+        assertTrue(state.candidates.isEmpty(), "网络失败时远端候选应为空")
+        assertEquals(13, state.auditEntries.size, "重点审计区不得依赖远端清单")
+        assertEquals(
+            org.feeluown.mobile.sourceupdate.CommunityAuditCatalog.FOCUS_CANDIDATE_IDS,
+            state.auditEntries.map { it.candidateId },
+        )
+    }
+
+    @Test
+    fun auditEntriesSurviveSuccessfulRemoteRefreshWithOverlappingIds() = runTest {
+        // 远端清单里出现与审计区相同的 id（yuningxi），两边必须各自独立、互不覆盖。
+        val body = """{"sources":[{"id":"yuningxi","name":"远端玉宁熙","url":"$base/y/x.js"}]}"""
+        val store = InMemorySourceFileStore()
+        val discovery = CommunityCatalogDiscovery(TestFetcher(body), store, clock = { 1_000L })
+        val repo = CommunityDiscoveryRepository(discovery, store, listOf(listUrl))
+        val controller = RealCommunityDiscoveryController(repo, this)
+
+        controller.refresh()
+        runCurrent()
+
+        val state = controller.uiState.value
+        assertEquals(1, state.candidates.size, "远端候选正常写入")
+        assertEquals(13, state.auditEntries.size, "审计区仍是 13 条")
+        val audit = state.auditEntries.first { it.candidateId == "yuningxi" }
+        assertEquals("lx-玉宁熙-Pro", audit.name, "审计区名称来自台账，不被远端清单覆盖")
+        assertEquals(
+            org.feeluown.mobile.sourceupdate.CommunityAuditStatus.QUARANTINED,
+            audit.status,
+            "审计区状态来自台账，不被远端发现流程改写",
+        )
+    }
+
+    @Test
+    fun auditPresentationNeverUsesApprovalOrInstallWording() {
+        org.feeluown.mobile.sourceupdate.CommunityAuditStatus.entries.forEach { status ->
+            val label = CommunityDiscoveryPresentation.auditStatusLabel(status)
+            assertTrue(!label.contains("已批准"), "台账状态不得显示为已批准：$label")
+            assertTrue(!label.contains("可安装"), "台账状态不得显示为可安装：$label")
+            assertTrue(!label.contains("启用"), "台账状态不得暗示启用：$label")
+        }
+        org.feeluown.mobile.sourceupdate.K62Outcome.entries.forEach { outcome ->
+            val label = CommunityDiscoveryPresentation.k62Label(outcome)
+            assertTrue(!label.contains("已批准") && !label.contains("可安装"), "K6.2 结论不得暗示批准：$label")
+        }
+        assertTrue(CommunityDiscoveryPresentation.AUDIT_SECTION_NOTE.contains("不提供安装"))
+        assertTrue(CommunityDiscoveryPresentation.AUDIT_SECTION_NOTE.contains("不等于真实播放"))
+    }
+
+    @Test
+    fun historicalLxStatusIsShownAsHistoricalNotPlayable() {
+        val suyin = org.feeluown.mobile.sourceupdate.CommunityAuditCatalog.focusEntries()
+            .first { it.candidateId == "suyin" }
+        assertEquals(
+            "LX 模拟加载通过（历史证据）",
+            CommunityDiscoveryPresentation.auditStatusLabel(suyin.status),
+        )
+        val historical = suyin.historicalVerification.orEmpty()
+        assertTrue(historical.contains("历史"), "必须标注历史证据")
+        assertTrue(historical.contains("非真实播放"), "不得读成真实播放")
+        assertTrue(CommunityDiscoveryPresentation.AUDIT_SECTION_NOTE.contains("13 条"))
+    }
 }

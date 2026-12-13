@@ -42,7 +42,7 @@ class QuarantineProbeCandidateReportTest {
         RequestedCandidate("墨澜音乐源", "molan"),
         RequestedCandidate("星海音乐源", "xinghai"),
         RequestedCandidate("溯音", "suyin"),
-        RequestedCandidate("音乐下载器 V6", null),
+        RequestedCandidate("音乐下载器 V6", "music-downloader-v6"),
         RequestedCandidate("忆音", "yiyin"),
         RequestedCandidate("统一音乐源", "tongyi"),
         RequestedCandidate("Fish-Music", "fish-music"),

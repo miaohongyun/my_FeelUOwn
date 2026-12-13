@@ -6,13 +6,17 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.feeluown.mobile.sourceupdate.AdmissionRecommendation
+import org.feeluown.mobile.sourceupdate.AuditCandidateEntry
 import org.feeluown.mobile.sourceupdate.CandidateAdmission
 import org.feeluown.mobile.sourceupdate.CandidateReviewState
+import org.feeluown.mobile.sourceupdate.CommunityAuditCatalog
+import org.feeluown.mobile.sourceupdate.CommunityAuditStatus
 import org.feeluown.mobile.sourceupdate.CommunityDiscoveryRepository
 import org.feeluown.mobile.sourceupdate.CommunityQualityScorer
 import org.feeluown.mobile.sourceupdate.CommunityRealVerificationLedger
 import org.feeluown.mobile.sourceupdate.CommunityScriptDownloadOutcome
 import org.feeluown.mobile.sourceupdate.DiscoveredCandidate
+import org.feeluown.mobile.sourceupdate.K62Outcome
 import org.feeluown.mobile.sourceupdate.QualityGrade
 import org.feeluown.mobile.sourceupdate.QualityScore
 import org.feeluown.mobile.sourceupdate.StageSummary
@@ -57,6 +61,13 @@ enum class CommunityOperationError {
 
 data class CommunityDiscoveryUiState(
     val candidates: List<DiscoveredCandidate> = emptyList(),
+    /**
+     * K6.2 重点审计候选（只读台账投影）。
+     *
+     * 与 [candidates] 完全独立：不来自远端清单，不参与发现/审核流转，
+     * 因此刷新失败、清单为空、条目被远端删除都不会影响这 13 条记录。
+     */
+    val auditEntries: List<AuditCandidateEntry> = CommunityAuditCatalog.focusEntries(),
     val isRefreshing: Boolean = false,
     val isDownloading: Boolean = false,
     val isBusy: Boolean = false, // 审核/删除/重新扫描期间防重复提交
@@ -119,6 +130,43 @@ object CommunityDiscoveryPresentation {
         runCatching { VerificationLevel.valueOf(candidate.verificationLevel) }
             .getOrDefault(VerificationLevel.STATIC_REVIEW)
             .let { if (it.isReal) it.name else "$it（非真实音频验证）" }
+
+    // ===== K6.2 重点审计候选：只读展示，不映射成发现/批准 =====
+
+    /**
+     * 历史台账状态的展示文案。
+     *
+     * 刻意**不出现**「已批准」「可安装」这类词：台账状态不是安装许可。
+     * `LX_RUNTIME_LOAD_PASSED` 明确标「模拟」，避免被读成真实播放通过。
+     */
+    fun auditStatusLabel(status: CommunityAuditStatus): String = when (status) {
+        CommunityAuditStatus.UNVERIFIABLE -> "未核验（无可靠来源）"
+        CommunityAuditStatus.DISCOVERED -> "仅登记来源（未取证）"
+        CommunityAuditStatus.FETCHED -> "已取得文件（未静态审查）"
+        CommunityAuditStatus.STATIC_REVIEW_PASSED -> "静态审查通过（历史，非运行验证）"
+        CommunityAuditStatus.BLOCKED -> "已阻断（BLOCK）"
+        CommunityAuditStatus.QUARANTINED -> "已隔离（QUARANTINE）"
+        CommunityAuditStatus.OBFUSCATED -> "严重混淆（不可审计）"
+        CommunityAuditStatus.LX_RUNTIME_LOAD_PASSED -> "LX 模拟加载通过（历史证据）"
+        CommunityAuditStatus.REAL_SEARCH_PASSED -> "真实搜索通过（历史记录）"
+        CommunityAuditStatus.ELIGIBLE_FOR_CONTROLLED_TEST -> "历史标记可进入受控测试"
+    }
+
+    /** K6.2 本阶段结论的展示文案。 */
+    fun k62Label(outcome: K62Outcome): String = when (outcome) {
+        K62Outcome.SOURCE_NOT_FOUND -> "未取得来源"
+        K62Outcome.SOURCE_OBTAINED_UNVERIFIED -> "已取得，来源未核验"
+        K62Outcome.HASH_MISMATCH -> "SHA 与台账不一致"
+        K62Outcome.STATIC_BLOCKED -> "静态阻断"
+        K62Outcome.STATIC_NEEDS_REVIEW -> "静态需人工审查"
+        K62Outcome.STATIC_CLEAN_QUARANTINED -> "静态无命中（仍在隔离区）"
+        K62Outcome.NOT_RUN -> "未执行"
+    }
+
+    /** 审计区的固定说明，UI 与测试共用。 */
+    const val AUDIT_SECTION_NOTE =
+        "以下 13 条来自人工审查台账，只读、不随远端清单刷新变化；" +
+            "不提供安装/启用/批准入口，历史 LX 模拟加载通过不等于真实播放通过。"
 
     /** E5 顶部统计：候选总数/已发现/已下载/静态通过/BLOCK/隔离/LX验证/真实验证。 */
     data class CandidateStats(

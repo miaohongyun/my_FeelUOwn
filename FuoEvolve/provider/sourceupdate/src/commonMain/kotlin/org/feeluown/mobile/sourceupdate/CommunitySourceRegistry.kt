@@ -498,6 +498,23 @@ object CommunitySourceRegistry {
                 "及「填卡密解锁仅认证用户音源」），存在访问控制边界问题。" +
                 "「99.9%+ 成功率」无复核数据，仅为宣传。BLOCK 待逐后端拆解与卡密机制确认。",
         ))
+
+        // ===== F. K6.2 新增登记：此前未入台账、用户点名的候选 =====
+        add(CommunityCandidateRecord(
+            candidateId = "music-downloader-v6", name = "音乐下载器 V6", aliases = listOf("音乐下载器_v6"),
+            repositoryUrl = "https://github.com/guoyue2010/lxmusic-",
+            downloadUrl = "https://raw.githubusercontent.com/guoyue2010/lxmusic-/main/V260504/" +
+                "%E7%AC%AC%E4%B8%80%E6%89%B9%E6%AC%A1/%E9%9F%B3%E4%B9%90%E4%B8%8B%E8%BD%BD%E5%99%A8%20v6.js",
+            version = "v6", sha256 = "4c3db594211ec21b9f7acd226eeb295752e146f3527617c85448540072b46b05",
+            fileSize = 1822744, license = "Apache-2.0", sourceType = CommunitySourceType.STANDALONE,
+            status = CommunityAuditStatus.BLOCKED,
+            staticFindings = mapOf("oversized" to 1),
+            evidence = "K6.2 来源调查：原 shellsec 清单未收录；在可验证合集仓库 guoyue2010/lxmusic-（Apache-2.0）" +
+                "的 V260504/第一批次/ 找到同名文件（1,822,744B），V260620/V260714/V260716 推荐目录重复出现。" +
+                "上游**没有发布 SHA**，当前 sha256 是本仓实际下载计算值，只能算来源未核验。" +
+                "静态扫描因超过 SourceStaticPolicy 默认 1MB 上限直接判 oversized BLOCKED，未逐行审计。" +
+                "不执行、不安装、不接入。",
+        ))
     }
 
     /** 聚合/订阅集合拆解台账（E4 的详细展开留给后续阶段，此处先登记可核实的结构）。 */
