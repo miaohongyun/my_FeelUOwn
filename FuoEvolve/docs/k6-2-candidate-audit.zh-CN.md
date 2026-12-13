@@ -103,6 +103,31 @@
 | 墨澜 | v2.3.6 / 583,536B | guoyue2010 v2.3.4 / 130,161B | `SOURCE_NOT_FOUND`，备注版本不同 |
 | 星海 | 22,466B | pdone 3.2.23 / 25,535B；guoyue 19,814B | `SOURCE_NOT_FOUND`，备注版本不同 |
 
+### 3.4 取得字节的 8 个候选：完整取证记录
+
+获取时间均为 **2026-12-13 17:54–17:57 (UTC+8)**，同一批 curl 会话内完成；字节数由 `wc -c` 与
+`Sha256.hex` 双路径交叉核对。
+
+| 候选 | 原始来源 URL（实际使用） | 仓库 / 发布页 | 文件路径 | 版本 | 获取时间 | 字节 | 许可证证据 |
+|---|---|---|---|---|---|---|---|
+| 长青 | `raw.githubusercontent.com/wzh15802/lxmusic/main/长青SVIP音源(二改修复版) v1.2.0.js` | `github.com/wzh15802/lxmusic`（**镜像**） | 仓库根 | v1.2.0 | 17:57 | 44,876 | 无（仓库无 LICENSE） |
+| 星澜 | `raw.githubusercontent.com/pdone/lx-music-source/main/xinglan/latest.js` | `github.com/pdone/lx-music-source`（**镜像**） | `xinglan/` | 4.0.2 | 17:56 | 74,386 | 无（仓库未声明） |
+| 全豆要 | `raw.githubusercontent.com/pdone/lx-music-source/main/qdy/latest.js` | `github.com/pdone/lx-music-source`（**镜像**） | `qdy/` | 9.3 | 17:56 | 31,090 | 无（仓库未声明） |
+| 玉宁熙 | `raw.githubusercontent.com/pdone/lx-music-source/main/yuningxi/latest.js` | `github.com/pdone/lx-music-source`（**镜像**） | `yuningxi/` | 1.2.5 | 17:56 | 144,621 | 无（仓库未声明） |
+| 溯音 | `raw.githubusercontent.com/pdone/lx-music-source/main/suyin/latest.js` | `github.com/pdone/lx-music-source`（**镜像**） | `suyin/` | v1 | 17:55 | 17,656 | 无（仓库未声明） |
+| 音乐下载器 V6 | `raw.githubusercontent.com/guoyue2010/lxmusic-/main/V260504/第一批次/音乐下载器 v6.js` | `github.com/guoyue2010/lxmusic-`（**合集**） | `V260504/第一批次/` | v6 | 17:56 | 1,822,744 | Apache-2.0（仓库根 LICENSE） |
+| 忆音 | `raw.githubusercontent.com/guoyue2010/lxmusic-/main/V2603/一般-支持单平台FLAC或多平台320k/忆音音源 v1.js` | `github.com/guoyue2010/lxmusic-`（**合集**） | `V2603/一般-…/` | v1 | 17:57 | 1,498 | Apache-2.0（仓库根 LICENSE） |
+| Fish-Music | `raw.githubusercontent.com/pdone/lx-music-source/main/fish/latest.js` | `github.com/pdone/lx-music-source`（**镜像**） | `fish/` | 1.9.0 | 17:56 | 639,619 | 无（仓库未声明） |
+
+镜像对照说明：
+
+- 台账里 10 个候选的原始下载地址都在 `shellsec/lx-music-source`，该仓库**已整体 404**；
+- 上表 5 个 pdone 镜像的字节与台账 SHA **逐字一致**，可证明「与历史登记的是同一份字节」，
+  **不能**证明来源合法或已获授权；
+- `wzh15802` 的长青是「二改修复版」，SHA 与台账一致，说明台账登记的就是这份二改版；
+- `guoyue2010` 是 Apache-2.0 的**合集仓库**，不是原作者发布页；V6 与忆音在合集里没有上游 SHA。
+
+
 ## 4. 任务 C：静态审查
 
 统一用 `SourceStaticPolicy.scan(text, allowedHosts = extractHosts(text))`，**未改任何规则、未放宽阈值**。
@@ -198,6 +223,20 @@ iOS 只验证到 **klib 编译**；Windows 上没有 macOS 工具链，**未做 
 | `docs/k6-1-quarantine-probe.zh-CN.md` | 修正 V6「未登记」表述，指向本报告 |
 | `docs/README.md` | 文档索引 |
 
+### 7.1 提交与远端状态
+
+| 项 | 值 |
+|---|---|
+| 工作分支 | `work/android-community-discovery` |
+| 基线 | `3f4e83de1443804bfd4bda1fccd520c1c24025bf` |
+| 本阶段代码 + 报告提交 | `34ca7606adcca38495b478653de1e901f1b55c19` |
+| 改动规模 | 11 文件，+1118 / -15 |
+| master | `fc05530c09966dedacb413168a1dc6fda0d3afe1`，**未改动、未合并** |
+
+提交后若对本文档再做纯文字修订，只会产生 docs-only 提交，不影响上表的代码提交 SHA；
+远端分支 HEAD 以 `git ls-remote origin work/android-community-discovery` 为准。
+
+
 ## 8. 安全边界声明
 
 - **未执行任何第三方脚本**：只下载文本、计算 SHA、跑正则静态扫描。
@@ -218,3 +257,37 @@ iOS 只验证到 **klib 编译**；Windows 上没有 macOS 工具链，**未做 
 4. **忆音只是同名镜像**：没有原作者仓库与上游 SHA，`SOURCE_OBTAINED_UNVERIFIED` 不能升级。
 5. **下一阶段**：只建议对「SHA 与台账一致 + 静态 CLEAN + 仍在隔离区」的玉宁熙、溯音做隔离运行时复核，
    且仍需用户独立复核本报告后再决定；本阶段不启动真实搜索与播放。
+
+## 10. 最终判定：PARTIAL
+
+### 10.1 八项 PASS 条件逐条核对
+
+| # | 条件 | 结果 | 证据 |
+|---|---|---|---|
+| 1 | 13 项全部在 App 重点审计候选区可见 | 满足 | `CommunityAuditCatalogTest.thirteenFocusCandidatesArePresentAndUnique`；`missingFocusIds()` 为空 |
+| 2 | 音乐下载器 V6 有明确来源调查结论 | 满足 | §5：`guoyue2010/lxmusic-` 找到文件、上游无 SHA、oversized BLOCKED |
+| 3 | 已获取的脚本均完成 SHA 和静态审查 | 满足 | §3.4 全部 8 个都有 SHA256；§4 全部 8 个都有 `SourceStaticPolicy.scan` 结论 |
+| 4 | 未取得字节的候选明确标记，绝不伪造 | 满足 | 5 个 `SOURCE_NOT_FOUND`，`obtainedBytes`/`actualSha256` 均为 `null`，用例断言 |
+| 5 | BLOCKED 候选没有被放行 | 满足 | 重新取得字节的 4 个 BLOCKED 仍命中同一批规则；`blockedCandidatesAreNotUpgradedByReacquisition` |
+| 6 | 没有任何第三方脚本被执行或安装 | 满足 | 只做下载 / SHA / 正则扫描；未进 QuickJS、未进正式 Provider |
+| 7 | 原有安全策略未被放宽 | 满足 | `SourceStaticPolicy`、`CandidateNetworkPolicy`、`LxUrlSafety`、Gateway 零改动 |
+| 8 | 测试和编译全部达到要求 | 满足 | §6.2 四套件 824 用例 0 失败；§6.3 Android + iOS klib 编译通过 |
+
+### 10.2 为什么仍判 PARTIAL 而不是 PASS
+
+八项条件逐条满足，但**阶段实质目标「13 项全部完成取证」只做到 8/13**：
+
+- 主来源 `shellsec/lx-music-source` 整体 404，5 个候选（元力菌反编译版、念心、墨澜、星海、统一音乐源）
+  没有任何可核对的同版本字节；
+- 找到的同名文件版本/体积不同（念心 v1.0.0≠v1.0.2、墨澜 v2.3.4≠v2.3.6、星海 25,535B≠22,466B），
+  按规则不做 SHA 对照、不用新版本覆盖旧记录。
+
+按本阶段规则「如果来源无法取得，允许 PARTIAL，但必须明确列出原因，不得为了 PASS 编造证据」，
+判定 **PARTIAL**。这是**上游事实**，不是实现缺陷；补齐需要用户提供原始文件或可验证的作者发布页。
+
+### 10.3 仍然禁止的动作
+
+- 不得把本报告当作「候选可用」的依据：**没有任何候选被放行**；
+- 不得在本报告未经用户独立复核前启动真实搜索、URL 解析、音频请求或播放；
+- 不得为了凑 13/13 去下载百度网盘 / CSDN / 第三方下载站的来源不明脚本。
+
