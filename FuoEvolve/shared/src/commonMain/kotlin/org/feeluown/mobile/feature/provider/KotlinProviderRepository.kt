@@ -74,16 +74,24 @@ class KotlinProviderRepository :
     override suspend fun availableProviders(): List<ProviderInfo> =
         ProviderComposition.providerInfos(dynamicProviders)
 
+    /**
+     * 设置实际启用的音源集合。
+     *
+     * K6.2.2：**空集合就是空集合**，不再回退默认集。
+     * 以前传空集会悄悄变回 `DEFAULT_ENABLED_PROVIDER_IDS`，
+     * 用户关掉全部音源后重启又被打开，就是这个回退造成的。
+     */
     override suspend fun updateEnabledProviders(providerIds: Set<String>) {
-        val next = providerIds
-            .intersect(providerMap.keys)
-            .ifEmpty { DEFAULT_ENABLED_PROVIDER_IDS.intersect(providerMap.keys) }
+        val next = providerIds.intersect(providerMap.keys)
         stateMutex.withLock {
             enabledProviderIds = next
             initialized = false
         }
         initialize()
     }
+
+    /** 仅供测试断言「空集合确实是空」用，不参与任何业务判断。 */
+    internal fun enabledProviderIdsSnapshot(): Set<String> = enabledProviderIds
 
     override suspend fun providers(): List<ProviderInfo> {
         initialize()

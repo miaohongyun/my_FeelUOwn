@@ -119,6 +119,8 @@ private class ProviderCatalogPreferencesBinding(
             updatedPreferences = next
             current.copy(
                 enabledProviderIds = next.enabledProviderIds,
+                providerSelectionUserControlled = next.providerSelectionUserControlled,
+                userDisabledProviderIds = next.userDisabledProviderIds,
                 providerOrderIds = next.providerOrderIds,
                 searchProviderIds = next.searchProviderIds,
                 recommendProviderIds = next.recommendProviderIds,
@@ -166,6 +168,8 @@ private fun SettingsState.toProviderCatalogPreferencesState() = ProviderCatalogP
 
 private fun AppSettings.toProviderCatalogPreferences() = ProviderCatalogPreferences(
     enabledProviderIds = enabledProviderIds,
+    providerSelectionUserControlled = providerSelectionUserControlled,
+    userDisabledProviderIds = userDisabledProviderIds,
     providerOrderIds = providerOrderIds,
     searchProviderIds = searchProviderIds,
     recommendProviderIds = recommendProviderIds,
@@ -193,10 +197,12 @@ private fun CoreProviderCatalogDisplaySection.toApp(): ProviderDisplaySection = 
 internal fun normalizedEnabledProviderIds(
     configuredProviderIds: Set<String>,
     availableProviderIds: Collection<String>,
+    userControlled: Boolean = false,
 ): Set<String> = org.feeluown.mobile.feature.providercatalog.normalizedEnabledProviderIds(
     configuredProviderIds,
     availableProviderIds,
     DEFAULT_ENABLED_PROVIDER_IDS,
+    userControlled,
 )
 
 internal fun updatedEnabledProviderIds(
@@ -204,10 +210,12 @@ internal fun updatedEnabledProviderIds(
     providerId: String,
     enabled: Boolean,
     availableProviderIds: Collection<String>,
+    userControlled: Boolean = false,
 ): Set<String> = org.feeluown.mobile.feature.providercatalog.updatedEnabledProviderIds(
     current,
     providerId,
     enabled,
     availableProviderIds,
     DEFAULT_ENABLED_PROVIDER_IDS,
+    userControlled,
 )

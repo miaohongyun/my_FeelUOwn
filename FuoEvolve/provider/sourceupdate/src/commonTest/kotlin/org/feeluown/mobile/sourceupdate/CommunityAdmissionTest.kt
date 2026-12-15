@@ -182,6 +182,74 @@ class CommunityAdmissionTest {
     }
 
     @Test
+    fun needsReviewAndBlockedHaveDifferentTransitions() {
+        // K6.2.2：待审查可以继续往下走（补证据后重新审查），阻断不行。
+        assertEquals(
+            setOf(
+                AdmissionStatus.STATIC_BLOCKED,
+                AdmissionStatus.STATIC_CLEAN_QUARANTINED,
+                AdmissionStatus.REJECTED,
+            ),
+            AdmissionPolicy.allowedNext(AdmissionStatus.STATIC_NEEDS_REVIEW),
+            "待审查必须能走到「审查通过」或「审查不通过」，而不是只能拒绝",
+        )
+        assertTrue(
+            AdmissionPolicy.transitionAllowed(
+                AdmissionStatus.STATIC_NEEDS_REVIEW,
+                AdmissionStatus.STATIC_BLOCKED,
+            ),
+            "待审查发现实质问题后可以转为阻断",
+        )
+        assertFalse(
+            AdmissionPolicy.transitionAllowed(AdmissionStatus.STATIC_BLOCKED, AdmissionStatus.STATIC_CLEAN_QUARANTINED),
+            "阻断不能直接变成审查通过",
+        )
+        assertFalse(
+            AdmissionPolicy.transitionAllowed(AdmissionStatus.STATIC_NEEDS_REVIEW, AdmissionStatus.DEFAULT_ELIGIBLE),
+            "待审查也不能跳过运行时直接默认启用",
+        )
+    }
+
+    @Test
+    fun staticStageNeedsNoEvidenceButRuntimeDoes() {
+        val noEvidence = record(AdmissionStatus.STATIC_NEEDS_REVIEW, emptySet())
+        // 静态阶段内部流转（待审查 → 隔离区）不设证据门槛：那是重新审查的结果，不是升级。
+        val toQuarantine = AdmissionPolicy.transition(noEvidence, AdmissionStatus.STATIC_CLEAN_QUARANTINED)
+        assertTrue(toQuarantine is AdmissionTransition.Allowed, "静态阶段内部流转不设证据门槛：$toQuarantine")
+
+        // 但进入运行时必须带齐证据。
+        val toRuntime = AdmissionPolicy.transition(noEvidence, AdmissionStatus.RUNTIME_COMPATIBLE)
+        assertTrue(toRuntime is AdmissionTransition.Rejected, "缺证据不得进入运行时")
+    }
+
+    @Test
+    fun processGapCandidatesStayPendingNotBlocked() {
+        listOf("music-downloader-v6", "yiyin").forEach { id ->
+            assertEquals(
+                AdmissionStatus.STATIC_NEEDS_REVIEW,
+                CommunityAdmissionLedger.statusOf(id),
+                "$id 只是没审完，不是已发现风险",
+            )
+            assertFalse(CommunityAdmissionLedger.statusOf(id).isStaticBlock, "$id 不应被标成阻断")
+        }
+        assertTrue(
+            CommunityAdmissionLedger.defaultEligibleIds().isEmpty(),
+            "待审查同样不能默认启用",
+        )
+    }
+
+    @Test
+    fun blockedCandidatesRemainBlocked() {
+        listOf("changqing", "stellarwave", "qdy", "yuningxi", "suyin", "fish-music").forEach { id ->
+            assertEquals(
+                AdmissionStatus.STATIC_BLOCKED,
+                CommunityAdmissionLedger.statusOf(id),
+                "$id 的实质风险结论必须保留",
+            )
+        }
+    }
+
+    @Test
     fun requiredEvidenceGrowsAlongTheChain() {
         val chain = listOf(
             AdmissionStatus.RUNTIME_COMPATIBLE,

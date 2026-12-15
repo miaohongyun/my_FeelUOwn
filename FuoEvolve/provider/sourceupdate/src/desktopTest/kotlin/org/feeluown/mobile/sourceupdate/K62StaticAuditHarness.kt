@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * K6.2.1 字节级复核工具（仅桌面测试）。
+ * K6.2.2 字节级复核工具（仅桌面测试）。
  *
  * 与 K6.2 版本的关键差别：**白名单不再来自脚本自身**。
  *
@@ -22,15 +22,15 @@ import kotlin.test.assertTrue
 class K62StaticAuditHarness {
 
     private val auditDir: File = File("build/k6-2-audit")
-    private val reportFile: File = File("build/k6-2-1-static-report.txt")
+    private val reportFile: File = File("build/k6-2-2-static-report.txt")
 
-    @Test
-    fun obtainedBytesAreReauditedWithIndependentWhitelist() {
+    /**
+     * 对 manifest 里的每个文件做 SHA 核对 + 独立白名单扫描，返回报告行。
+     * manifest 不存在时返回 null（CI 不携带第三方字节）。
+     */
+    private fun runAudit(): List<String>? {
         val manifest = File(auditDir, "manifest.txt")
-        if (!manifest.isFile) {
-            println("K6.2.1: 未找到 ${manifest.path}，跳过字节级复核（本机未放置审计字节）")
-            return
-        }
+        if (!manifest.isFile) return null
 
         val lines = mutableListOf<String>()
         var checked = 0
@@ -55,7 +55,7 @@ class K62StaticAuditHarness {
 
             val review = K621StaticReviewer.review(id, text)
 
-            // 这条断言就是本阶段的核心修复：白名单必须来自独立审查目录，且现在为空。
+            // 这条断言就是核心修复：白名单必须来自独立审查目录，且现在为空。
             assertTrue(
                 review.domain!!.whitelistUsed.isEmpty(),
                 "$id 的白名单不为空（${review.domain.whitelistUsed}）：脚本不得自授权域名",
@@ -79,36 +79,45 @@ class K62StaticAuditHarness {
             ).joinToString(" ")
             checked++
         }
+        assertTrue(checked > 0, "manifest 非空时必须至少复核一项")
+        return lines
+    }
 
+    private fun parseReport(lines: List<String>): Map<String, Map<String, String>> =
+        lines.filter { it.isNotBlank() }.associate { line ->
+            val fields = line.split(' ').mapNotNull { part ->
+                val idx = part.indexOf('=')
+                if (idx <= 0) null else part.substring(0, idx) to part.substring(idx + 1)
+            }.toMap()
+            fields.getValue("id") to fields
+        }
+
+    @Test
+    fun obtainedBytesAreReauditedWithIndependentWhitelist() {
+        val lines = runAudit() ?: run {
+            println("K6.2.2: 未找到 ${auditDir.path}/manifest.txt，跳过字节级复核（本机未放置审计字节）")
+            return
+        }
         reportFile.parentFile?.mkdirs()
         reportFile.writeText(lines.joinToString(System.lineSeparator()) + System.lineSeparator())
-        assertTrue(checked > 0, "manifest 非空时必须至少复核一项")
     }
 
     /**
-     * 台账里的 K6.2.1 记录必须与真实字节的复核结果逐项一致。
+     * 台账里的 K6.2.2 记录必须与真实字节的复核结果逐项一致。
      *
-     * 这条断言防止「报告写一套、目录写另一套」：只要字节还在 build 目录里，
-     * 任何对 SHA / 规则命中 / 域名结论 / 最终 outcome 的手改都会在这里失败。
+     * 刻意**重新跑一遍审计**而不是读报告文件：否则两个用例的执行顺序会决定结果，
+     * 上一轮遗留的报告会让断言误判通过或误判失败。
      */
     @Test
     fun reauditRecordsMatchTheRealByteReport() {
-        if (!reportFile.isFile) {
-            println("K6.2.1: 未找到 ${reportFile.path}，跳过台账一致性复核")
+        val lines = runAudit() ?: run {
+            println("K6.2.2: 未找到 ${auditDir.path}/manifest.txt，跳过台账一致性复核")
             return
         }
-        val parsed = reportFile.readLines()
-            .filter { it.isNotBlank() }
-            .associate { line ->
-                val fields = line.split(' ').mapNotNull { part ->
-                    val idx = part.indexOf('=')
-                    if (idx <= 0) null else part.substring(0, idx) to part.substring(idx + 1)
-                }.toMap()
-                fields.getValue("id") to fields
-            }
+        val parsed = parseReport(lines)
 
         val expectedIds = CommunityStaticReaudit.records.keys
-        assertEquals(expectedIds, parsed.keys, "报告覆盖的候选必须与 K6.2.1 记录一致")
+        assertEquals(expectedIds, parsed.keys, "报告覆盖的候选必须与 K6.2.2 记录一致")
 
         parsed.forEach { (id, fields) ->
             val record = CommunityStaticReaudit.records.getValue(id)

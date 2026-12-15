@@ -95,15 +95,17 @@ class ProviderCatalogFeatureTest {
     }
 
     @Test
-    fun disablingFinalAvailableProviderIsRejected() {
+    fun disablingFinalAvailableProviderIsAllowed() {
+        // K6.2.2：用户显式关闭最后一个音源必须生效，结果是空集（不再静默拒绝）。
         assertEquals(
-            setOf("netease"),
+            emptySet<String>(),
             updatedEnabledProviderIds(
                 current = setOf("netease"),
                 providerId = "netease",
                 enabled = false,
                 availableProviderIds = listOf("netease", "qqmusic"),
                 defaultEnabledProviderIds = setOf("netease"),
+                userControlled = true,
             ),
         )
     }

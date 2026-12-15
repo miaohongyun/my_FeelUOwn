@@ -17,6 +17,10 @@ enum class ProviderCatalogDisplaySection {
 
 data class ProviderCatalogPreferences(
     val enabledProviderIds: Set<String> = emptySet(),
+    /** 用户是否显式控制过启用集合（K6.2.2）：空集合也是合法状态。 */
+    val providerSelectionUserControlled: Boolean = false,
+    /** 用户显式关闭过的音源 id（阻止自动化路径重新打开）。 */
+    val userDisabledProviderIds: Set<String> = emptySet(),
     val providerOrderIds: List<String> = emptyList(),
     val searchProviderIds: Set<String> = emptySet(),
     val recommendProviderIds: Set<String> = emptySet(),
@@ -148,6 +152,7 @@ private class DefaultProviderCatalogFeatureOwner<Provider, Feature, Capability, 
                     configuredProviderIds = settings.enabledProviderIds,
                     availableProviderIds = availableIds,
                     defaultEnabledProviderIds = defaultEnabledProviderIds,
+                    userControlled = settings.providerSelectionUserControlled,
                 )
                 if (settings.enabledProviderIds != enabled) {
                     preferences.update { current -> current.copy(enabledProviderIds = enabled) }
@@ -171,14 +176,13 @@ private class DefaultProviderCatalogFeatureOwner<Provider, Feature, Capability, 
         scope.launch {
             val updatedPreferences = preferences.update { settings ->
                 val availableIds = catalogAvailable.map(repository::providerId)
-                val next = updatedEnabledProviderIds(
-                    current = settings.enabledProviderIds,
+                applyProviderToggle(
+                    settings = settings,
                     providerId = providerId,
                     enabled = enabled,
                     availableProviderIds = availableIds,
                     defaultEnabledProviderIds = defaultEnabledProviderIds,
                 )
-                if (next == settings.enabledProviderIds) settings else settings.copy(enabledProviderIds = next)
             }
             publish(updatedPreferences)
             onConfigurationChanged(null)
@@ -241,6 +245,7 @@ private class DefaultProviderCatalogFeatureOwner<Provider, Feature, Capability, 
             configuredProviderIds = settings.enabledProviderIds,
             availableProviderIds = availableIds,
             defaultEnabledProviderIds = defaultEnabledProviderIds,
+            userControlled = settings.providerSelectionUserControlled,
         )
         mutableState.value = ProviderCatalogFeatureState(
             sessions = sessions.state.value,
@@ -268,19 +273,67 @@ private class DefaultProviderCatalogFeatureOwner<Provider, Feature, Capability, 
     }
 }
 
+/**
+ * 计算实际生效的启用集合。
+ *
+ * [userControlled] 为 true 时**原样尊重** [configuredProviderIds]（含空集）；
+ * 否则才在「配置为空」时回落到默认集 —— 只用于「用户从未设置过」的首次安装。
+ *
+ * K6.2.2 修复：以前只要配置为空就回退默认集，导致用户关掉全部音源后重启被重新打开。
+ */
 fun normalizedEnabledProviderIds(
     configuredProviderIds: Set<String>,
     availableProviderIds: Collection<String>,
     defaultEnabledProviderIds: Set<String> = emptySet(),
+    userControlled: Boolean = false,
 ): Set<String> {
     val available = availableProviderIds.distinct()
     if (available.isEmpty()) return emptySet()
     val availableSet = available.toSet()
     val configured = configuredProviderIds.filterTo(linkedSetOf(), availableSet::contains)
+    // 用户显式控制过：空集合也是合法结果，不得回退。
+    if (userControlled) return configured
     if (configured.isNotEmpty()) return configured
     val defaults = defaultEnabledProviderIds.filterTo(linkedSetOf(), availableSet::contains)
     return defaults.ifEmpty { linkedSetOf(available.first()) }
 }
+
+/**
+ * 应用一次用户开关。
+ *
+ * K6.2.2 起允许把最后一个音源也关掉（空集合是合法状态）：
+ * 以前 `size <= 1` 会静默拒绝，用户以为关了、实际没关，重启又"恢复"成默认集。
+ */
+/**
+ * 一次用户开关对偏好的**完整**影响（K6.2.2）。
+ *
+ * 三件事必须一起做，少一件就会出问题：
+ * 1. 改启用集合（允许变成空集）；
+ * 2. 打上「用户已显式控制」标记 —— 否则重启后空集合会被当成「没配置过」回退默认；
+ * 3. 关掉的写进「明确不要」名单 —— 否则装个脚本又会被自动打开。
+ */
+fun applyProviderToggle(
+    settings: ProviderCatalogPreferences,
+    providerId: String,
+    enabled: Boolean,
+    availableProviderIds: Collection<String>,
+    defaultEnabledProviderIds: Set<String> = emptySet(),
+): ProviderCatalogPreferences = settings.copy(
+    enabledProviderIds = updatedEnabledProviderIds(
+        current = settings.enabledProviderIds,
+        providerId = providerId,
+        enabled = enabled,
+        availableProviderIds = availableProviderIds,
+        defaultEnabledProviderIds = defaultEnabledProviderIds,
+        userControlled = true,
+    ),
+    providerSelectionUserControlled = true,
+    userDisabledProviderIds = if (enabled) {
+        settings.userDisabledProviderIds - providerId
+    } else {
+        settings.userDisabledProviderIds + providerId
+    },
+)
 
 fun updatedEnabledProviderIds(
     current: Set<String>,
@@ -288,15 +341,20 @@ fun updatedEnabledProviderIds(
     enabled: Boolean,
     availableProviderIds: Collection<String>,
     defaultEnabledProviderIds: Set<String> = emptySet(),
+    userControlled: Boolean = false,
 ): Set<String> {
     val available = availableProviderIds.distinct()
     if (available.isEmpty()) {
         if (enabled) return current + providerId
-        return if (providerId in current && current.size <= 1) current else current - providerId
+        return current - providerId
     }
-    val normalized = normalizedEnabledProviderIds(current, available, defaultEnabledProviderIds)
+    val normalized = normalizedEnabledProviderIds(
+        configuredProviderIds = current,
+        availableProviderIds = available,
+        defaultEnabledProviderIds = defaultEnabledProviderIds,
+        userControlled = userControlled,
+    )
     if (providerId !in available) return normalized
     if (enabled) return normalized + providerId
-    if (providerId !in normalized || normalized.size <= 1) return normalized
     return normalized - providerId
 }

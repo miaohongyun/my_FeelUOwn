@@ -11,6 +11,8 @@ internal class AndroidLegacySettingsLoader(context: Context) {
 
     suspend fun load(): AppSettings = withContext(Dispatchers.IO) {
         val rawHomeSection = preferences.getString(KEY_HOME_SECTION, null)
+        // 只读一次：键存在与否决定「用户有没有设置过」，不能用读取后的空集反推。
+        val legacySelection = legacyProviderSelectionFrom(readStringSetOrNull(KEY_ENABLED_PROVIDER_IDS))
         AppSettings(
             onboardingCompleted = preferences.getBoolean(KEY_ONBOARDING_COMPLETED, false),
             homeSection = homeSectionValue(rawHomeSection),
@@ -28,7 +30,11 @@ internal class AndroidLegacySettingsLoader(context: Context) {
             providerLoginMode = enumValue(KEY_PROVIDER_LOGIN_MODE, ProviderLoginMode.WebView),
             providerCookieInputs = readCookieInputs(),
             providerHeaderInputs = readHeaderInputs(),
-            enabledProviderIds = readStringSet(KEY_ENABLED_PROVIDER_IDS).ifEmpty { DEFAULT_ENABLED_PROVIDER_IDS },
+            // K6.2.2：不能再把「空集合」当成「没配置过」。
+            // 用 key 是否存在判断用户有没有显式设置过：键存在（哪怕是空集）就是用户的选择。
+            enabledProviderIds = legacySelection.enabledProviderIds,
+            providerSelectionUserControlled = legacySelection.userControlled,
+            userDisabledProviderIds = legacySelection.userDisabledProviderIds,
             providerOrderIds = readStringList(KEY_PROVIDER_ORDER_IDS).ifEmpty { DEFAULT_PROVIDER_ORDER_IDS },
             searchProviderIds = readStringSet(KEY_SEARCH_PROVIDER_IDS),
             recommendProviderIds = readStringSet(KEY_RECOMMEND_PROVIDER_IDS),
@@ -119,6 +125,17 @@ internal class AndroidLegacySettingsLoader(context: Context) {
 
     private fun readStringSet(key: String): Set<String> {
         return preferences.getStringSet(key, emptySet()).orEmpty().filter { it.isNotBlank() }.toSet()
+    }
+
+    /**
+     * 读取集合，但**区分「键不存在」与「键存在且为空」**。
+     *
+     * 返回 `null` 表示用户从未设置过（或键被系统清掉），调用方可以用默认集初始化；
+     * 返回空集表示用户显式关掉了全部项，调用方必须原样保留（K6.2.2）。
+     */
+    private fun readStringSetOrNull(key: String): Set<String>? {
+        val raw = preferences.getStringSet(key, null) ?: return null
+        return raw.filter { it.isNotBlank() }.toSet()
     }
 
     private fun readStringList(key: String): List<String> {

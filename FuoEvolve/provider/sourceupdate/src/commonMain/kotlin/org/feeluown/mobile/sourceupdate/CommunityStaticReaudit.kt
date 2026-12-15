@@ -116,6 +116,10 @@ data class K621AuditRecord(
     val whitelistUsed: List<String> = emptyList(),
     val riskKinds: Set<RiskKind> = emptySet(),
     val note: String,
+    /** 审查完成时间（状态变更必须可追溯）。 */
+    val reviewedAt: String = "2026-12-13",
+    /** 产生这个结论的审查版本（状态变更必须可追溯到规则版本）。 */
+    val reviewVersion: String = "K6.2.1",
 ) {
     /** 是否有实质风险（区别于「只是还没审完」）。 */
     val hasSubstantiveRisk: Boolean
@@ -146,6 +150,17 @@ object K621StaticReviewer {
 
     private val QUOTED_LITERAL = Regex("""['"]([^'"]+)['"]""")
 
+    /**
+     * 只说明「还没审完」的 BLOCK 规则（K6.2.2）。
+     *
+     * 命中它们不等于发现恶意行为：
+     * - `undeclared-host`：域名清单里没有这个域名，通常是因为**还没人审过**；
+     * - `oversized`：文件太大没逐行读，属于「没看过」。
+     *
+     * 这类命中必须落到 `STATIC_NEEDS_REVIEW`，不能和会员绕过、混淆、凭据混为一谈。
+     */
+    private val PROCESS_GAP_RULES = setOf("undeclared-host", "oversized")
+
     fun review(candidateId: String, scriptText: String?): K621Review {
         val domain = CommunityDomainGate.evaluate(candidateId, scriptText)
         if (scriptText == null) {
@@ -169,9 +184,17 @@ object K621StaticReviewer {
         }
 
         val risks = riskKinds(policyRules, auditFindings, domain, oversized)
+        val blockRules = scan.findings
+            .filter { it.severity == StaticSeverity.BLOCK }
+            .map { it.ruleId }
+        val substantiveAudit = auditFindings.any { it.severity == StaticSeverity.BLOCK }
+
+        // K6.2.2：只有「实质阻断规则」或「审计层实质发现」才判 STATIC_BLOCKED；
+        // 仅仅因为域名没审 / 文件没读完而命中的 BLOCK，判 STATIC_NEEDS_REVIEW。
         val outcome = when {
-            scan.verdict == StaticVerdict.BLOCKED -> K621Outcome.STATIC_BLOCKED
-            auditFindings.any { it.severity == StaticSeverity.BLOCK } -> K621Outcome.STATIC_BLOCKED
+            blockRules.any { it !in PROCESS_GAP_RULES } -> K621Outcome.STATIC_BLOCKED
+            substantiveAudit -> K621Outcome.STATIC_BLOCKED
+            blockRules.isNotEmpty() -> K621Outcome.STATIC_NEEDS_REVIEW
             scan.verdict == StaticVerdict.NEEDS_REVIEW -> K621Outcome.STATIC_NEEDS_REVIEW
             domain.verdict != DomainGateVerdict.REVIEWED_CLEAN -> K621Outcome.STATIC_NEEDS_REVIEW
             else -> K621Outcome.STATIC_CLEAN_QUARANTINED
@@ -275,9 +298,10 @@ object CommunityStaticReaudit {
         risks: Set<RiskKind>,
         note: String,
         policyVerdict: StaticVerdict = StaticVerdict.BLOCKED,
+        outcome: K621Outcome = K621Outcome.STATIC_BLOCKED,
     ) = K621AuditRecord(
         candidateId = candidateId,
-        outcome = K621Outcome.STATIC_BLOCKED,
+        outcome = outcome,
         obtainedBytes = bytes,
         sha256 = sha,
         supersededVerdict = superseded,
@@ -406,6 +430,7 @@ object CommunityStaticReaudit {
             unreviewedHosts = emptyList(),
             auditFindings = emptyList(),
             risks = setOf(RiskKind.OVERSIZED_UNAUDITED),
+            outcome = K621Outcome.STATIC_NEEDS_REVIEW,
             note = "体积 1,822,744B 超过 1MB 扫描上限，**未逐行审计**。" +
                 "这是「没看过」，不是「发现恶意行为」：本阶段既不能判它危险，也不能判它清白；" +
                 "未放宽体积限制来强行扫描。",
@@ -420,6 +445,7 @@ object CommunityStaticReaudit {
             unreviewedHosts = listOf("music.3e0.cn"),
             auditFindings = emptyList(),
             risks = setOf(RiskKind.UNREVIEWED_DOMAIN),
+            outcome = K621Outcome.STATIC_NEEDS_REVIEW,
             note = "全文 1,498B、无混淆、无凭据、无会员绕过，**唯一问题是域名" +
                 "music.3e0.cn 未经独立审查** —— 属流程缺口；且只实现 musicUrl、没有 search。",
         ),
@@ -468,8 +494,17 @@ object CommunityStaticReaudit {
     /** 有实质风险（会员绕过/卡密/混淆/内嵌凭据）的候选。 */
     fun substantiveRiskIds(): List<String> = records.values.filter { it.hasSubstantiveRisk }.map { it.candidateId }
 
-    /** 只有流程缺口（域名未独立审查 / 超限未逐行审计）、没有实质风险的候选。 */
+    /**
+     * 只有流程缺口（域名未独立审查 / 超限未逐行审计）、没有实质风险的候选。
+     *
+     * K6.2.2 起这些候选的结论是 `STATIC_NEEDS_REVIEW`，不再是 `STATIC_BLOCKED`。
+     */
     fun processGapOnlyIds(): List<String> = records.values
-        .filter { !it.hasSubstantiveRisk && it.outcome == K621Outcome.STATIC_BLOCKED }
+        .filter { !it.hasSubstantiveRisk && it.outcome == K621Outcome.STATIC_NEEDS_REVIEW }
+        .map { it.candidateId }
+
+    /** 有实质风险、维持 STATIC_BLOCKED 的候选。 */
+    fun blockedIds(): List<String> = records.values
+        .filter { it.outcome == K621Outcome.STATIC_BLOCKED }
         .map { it.candidateId }
 }

@@ -154,6 +154,24 @@ data class AppSettings(
      * 只补一次；之后用户可自由关闭。见 migrateProviderDefaults。
      */
     val providerDefaultsMigrationVersion: Int = 0,
+    /**
+     * 用户是否显式控制过音源启用集合（K6.2.2）。
+     *
+     * - `false`：从未显式设置过，首次安装允许用默认集初始化；
+     * - `true`：已显式设置，[enabledProviderIds] **完全以持久化值为准**，
+     *   包括**空集合**（用户关掉了全部音源）。
+     *
+     * 引入这个标记的原因：以前用「集合是否为空」判断用户有没有配置过，
+     * 导致「用户关掉全部音源」和「从未配置」在数据上无法区分，重启就把默认集塞回去。
+     */
+    val providerSelectionUserControlled: Boolean = false,
+    /**
+     * 用户**显式关闭**过的音源 id（K6.2.2）。
+     *
+     * 与 [enabledProviderIds] 的区别：那个是「当前启用什么」，这个是「用户明确说过不要什么」。
+     * 用于阻止脚本安装、目录刷新等自动化路径把用户关掉的音源重新打开。
+     */
+    val userDisabledProviderIds: Set<String> = emptySet(),
 )
 
 @Serializable
@@ -223,9 +241,15 @@ val PROVIDER_DEFAULTS_ADDED_IN_V1 = setOf("jamendo")
 fun migrateProviderDefaults(
     enabledProviderIds: Set<String>,
     fromVersion: Int,
+    userControlled: Boolean = false,
 ): MigratedProviderDefaults {
     if (fromVersion >= CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION) {
         return MigratedProviderDefaults(enabledProviderIds, fromVersion)
+    }
+    // 用户已经显式控制过启用集合：不擅自补入新默认源（K6.2.2）。
+    // 只推进版本号，避免每次启动重试。
+    if (userControlled) {
+        return MigratedProviderDefaults(enabledProviderIds, CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION)
     }
     return MigratedProviderDefaults(
         enabledProviderIds = enabledProviderIds + PROVIDER_DEFAULTS_ADDED_IN_V1,
@@ -237,6 +261,38 @@ data class MigratedProviderDefaults(
     val enabledProviderIds: Set<String>,
     val migrationVersion: Int,
 )
+
+/** 老版本存储（SharedPreferences 等）迁移出的一组启用意图。 */
+data class LegacyProviderSelection(
+    val enabledProviderIds: Set<String>,
+    val userControlled: Boolean,
+    val userDisabledProviderIds: Set<String>,
+)
+
+/**
+ * 把「老存储里读到的集合」翻译成启用意图（K6.2.2）。
+ *
+ * [saved] 为 `null` 表示**键根本不存在** —— 从未设置过，允许用默认集初始化；
+ * 非 null（包括空集）表示用户动过这个设置，必须原样尊重。
+ *
+ * 这就是「不能只看读取后的集合内容」的落点：空集与缺键在读取结果里长得一样，
+ * 只有底层 key 是否存在能区分。
+ */
+fun legacyProviderSelectionFrom(saved: Set<String>?): LegacyProviderSelection {
+    if (saved == null) {
+        return LegacyProviderSelection(
+            enabledProviderIds = DEFAULT_ENABLED_PROVIDER_IDS,
+            userControlled = false,
+            userDisabledProviderIds = emptySet(),
+        )
+    }
+    return LegacyProviderSelection(
+        enabledProviderIds = saved,
+        userControlled = true,
+        // 老存储没有「明确关闭」名单：只能从默认集里缺了谁来反推，且不推断默认集之外的音源。
+        userDisabledProviderIds = DEFAULT_ENABLED_PROVIDER_IDS.filterNot { it in saved }.toSet(),
+    )
+}
 
 data class SettingsState(
     val isLoaded: Boolean = false,

@@ -1,5 +1,6 @@
 package org.feeluown.mobile.source
 
+import org.feeluown.mobile.AppSettings
 import org.feeluown.mobile.AppSettingsRepository
 import org.feeluown.mobile.ProviderRegistryRepository
 import org.feeluown.mobile.provider.lx.LxScriptMusicProvider
@@ -67,12 +68,14 @@ class SourceUpdateHost(
      *
      * 默认启用集合里没有它（空目录时它只会让搜索多一个永远为空的来源），
      * 但"自动启用脚本"如果还要用户自己去音源列表点一下，就等于没实现。
+     *
+     * K6.2.2：用户显式关掉过 lxscript 时**不再自动打开** —— 装个脚本不能覆盖用户的选择。
      */
     private suspend fun enableLxProviderIfNeeded() {
         val registry = providerRegistry ?: return
-        val current = settings.awaitSettings().enabledProviderIds
-        if (LxScriptMusicProvider.ID in current) return
-        val next = current + LxScriptMusicProvider.ID
+        val current = settings.awaitSettings()
+        if (!shouldAutoEnableLxScript(current)) return
+        val next = current.enabledProviderIds + LxScriptMusicProvider.ID
         registry.updateEnabledProviders(next)
         settings.update { it.copy(enabledProviderIds = next) }
     }
@@ -130,3 +133,17 @@ class SourceUpdateHost(
         providerRegistry?.releaseDynamicScriptRuntime(scriptId)
     }
 }
+
+/**
+ * 装上已批准脚本后，是否应该自动启用 lxscript 音源（K6.2.2）。
+ *
+ * 抽成纯函数是为了可测：它只读设置，不碰 Provider、不发网络。
+ *
+ * 三条都不满足时才返回 true：
+ * 1. 已经启用了 —— 不用重复启用；
+ * 2. 用户在音源列表里显式关掉过 —— 装脚本不能覆盖用户的选择；
+ * 3. 其余情况（首次安装、用户没碰过这个开关）—— 允许自动打开。
+ */
+internal fun shouldAutoEnableLxScript(settings: AppSettings): Boolean =
+    LxScriptMusicProvider.ID !in settings.enabledProviderIds &&
+        LxScriptMusicProvider.ID !in settings.userDisabledProviderIds

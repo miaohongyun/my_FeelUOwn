@@ -21,14 +21,16 @@ class P2ParityPolicyTest {
     }
 
     @Test
-    fun finalProviderCannotBeDisabled() {
+    fun finalProviderCanBeDisabledByExplicitUserAction() {
+        // K6.2.2：空集合是合法状态。以前这里会静默拒绝，用户以为关了、重启又恢复默认集。
         assertEquals(
-            setOf("netease"),
+            emptySet<String>(),
             updatedEnabledProviderIds(
                 current = setOf("netease"),
                 providerId = "netease",
                 enabled = false,
                 availableProviderIds = listOf("netease", "qqmusic"),
+                userControlled = true,
             ),
         )
         assertEquals(

@@ -4,6 +4,11 @@
 > 分支：`work/android-community-discovery`
 > 性质：**静态审查纠偏 + 准入状态模型 + 默认启用资格模型**。
 > 本阶段**未执行任何第三方脚本**，未做真实搜索、URL 解析、音频请求或播放。
+>
+> ⚠️ **V6 与忆音的结论已在 K6.2.2 修正**：它们只是「未逐行审计」「域名未审查」，
+> 属流程缺口，状态由 `STATIC_BLOCKED` 改为 `STATIC_NEEDS_REVIEW`。
+> 其余 6 条实质风险结论不变。以
+> [k6-2-2-user-intent-and-admission.zh-CN.md](k6-2-2-user-intent-and-admission.zh-CN.md) 为准。
 
 ## 0. 结论先行
 

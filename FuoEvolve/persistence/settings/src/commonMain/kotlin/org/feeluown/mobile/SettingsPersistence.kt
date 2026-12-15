@@ -106,6 +106,15 @@ data class PersistedSettingsV1(
     val playlistPlaybackStats: Map<String, PersistedPlaylistPlaybackStat>? = null,
     /** 音源默认集一次性迁移版本；老快照为 null，按 0 处理。 */
     val providerDefaultsMigrationVersion: Int? = null,
+    /**
+     * 用户是否显式控制过音源启用集合。
+     *
+     * `null` = 老快照没有这个字段（需要推断）；`false` = 从未显式设置；
+     * `true` = 已显式设置，**空集合也是合法状态**，不得回退默认集。
+     */
+    val providerSelectionUserControlled: Boolean? = null,
+    /** 用户显式关闭过的音源 id（阻止脚本安装等自动重新启用）。 */
+    val userDisabledProviderIds: Set<String>? = null,
 )
 
 sealed interface SettingsSnapshotReadResult {

@@ -27,7 +27,9 @@ package org.feeluown.mobile.sourceupdate
  * 3. 加载成功 ≠ 搜索成功（[AdmissionEvidence.RUNTIME_LOAD_OK] ≠ [AdmissionEvidence.REAL_SEARCH_OK]）；
  * 4. 播放成功 ≠ 可以默认启用（还要 [AdmissionEvidence.KILL_SWITCH_READY] 与平台验证）。
  *
- * 本阶段没有任何候选越过 [AdmissionStatus.STATIC_BLOCKED]。
+ * 本阶段没有任何候选越过 [AdmissionStatus.STATIC_CLEAN_QUARANTINED]：
+ * 13 条停在 `STATIC_BLOCKED`（已发现实质风险）、`STATIC_NEEDS_REVIEW`（还没查完）
+ * 与 `SOURCE_NOT_FOUND`（没有来源）三种状态。
  */
 
 /** 统一准入状态（顺序即准入链顺序，`REJECTED` 为旁路终态）。 */
@@ -41,10 +43,15 @@ enum class AdmissionStatus {
     /** 来源可核对，但许可证或授权无法确认。 */
     LICENSE_UNVERIFIED,
 
-    /** 静态命中 BLOCK 规则。 */
+    /** 已发现明确的安全或访问控制阻断项（会员绕过/卡密/混淆/凭据）。 */
     STATIC_BLOCKED,
 
-    /** 静态只命中 WARN，需人工判断。 */
+    /**
+     * 审查尚未完成，或审查流程存在未解决缺口（域名未审、超限未逐行审计）。
+     *
+     * 与 [STATIC_BLOCKED] 的区别：这里**没有**发现恶意行为的证据，
+     * 只是「还没查完」。不得把待审查描述成已发现风险。
+     */
     STATIC_NEEDS_REVIEW,
 
     /** 静态无命中，但仍在隔离区。 */
@@ -369,18 +376,18 @@ object CommunityAdmissionLedger {
             "内嵌 API Key（值已脱敏），静态 BLOCK；无会员绕过；$REASON_DOMAIN（2 个）",
         ),
         record(
-            "music-downloader-v6", AdmissionStatus.STATIC_BLOCKED,
+            "music-downloader-v6", AdmissionStatus.STATIC_NEEDS_REVIEW,
             setOf(AdmissionEvidence.SOURCE_BYTES, AdmissionEvidence.STATIC_SCAN_RUN),
             "1.82MB 超过扫描上限，未逐行审计（不是恶意行为证据）；无上游 SHA；$REASON_DOMAIN",
         ),
         record(
-            "yiyin", AdmissionStatus.STATIC_BLOCKED,
+            "yiyin", AdmissionStatus.STATIC_NEEDS_REVIEW,
             setOf(
                 AdmissionEvidence.SOURCE_BYTES,
                 AdmissionEvidence.STATIC_SCAN_RUN,
                 AdmissionEvidence.NO_ACCESS_CONTROL_BYPASS,
             ),
-            "无混淆、无凭据、无会员绕过，唯一缺口是 $REASON_DOMAIN（music.3e0.cn）",
+            "无混淆、无凭据、无会员绕过，唯一缺口是 $REASON_DOMAIN（music.3e0.cn）；属待审查，不是已发现实质风险",
         ),
         record(
             "tongyi", AdmissionStatus.SOURCE_NOT_FOUND, emptySet(),

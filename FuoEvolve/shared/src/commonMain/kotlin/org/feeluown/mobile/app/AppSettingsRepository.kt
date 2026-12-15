@@ -133,6 +133,7 @@ class PersistentAppSettingsRepository(
         val migrated = migrateProviderDefaults(
             enabledProviderIds = settings.enabledProviderIds,
             fromVersion = settings.providerDefaultsMigrationVersion,
+            userControlled = settings.providerSelectionUserControlled,
         )
         if (migrated.enabledProviderIds == settings.enabledProviderIds &&
             migrated.migrationVersion == settings.providerDefaultsMigrationVersion
@@ -223,10 +224,14 @@ internal fun AppSettings.toPersistedSettings(): PersistedSettingsV1 = PersistedS
         PersistedPlaylistPlaybackStat(stat.playCount, stat.lastPlayedAtMillis)
     },
     providerDefaultsMigrationVersion = providerDefaultsMigrationVersion,
+    providerSelectionUserControlled = providerSelectionUserControlled,
+    userDisabledProviderIds = userDisabledProviderIds.takeIf { it.isNotEmpty() },
 )
 
 internal fun PersistedSettingsV1.toAppSettings(): AppSettings {
     val defaults = AppSettings()
+    // 取自另一模块的 val 属性不能智能转换，先落到局部变量。
+    val savedEnabled: Set<String>? = enabledProviderIds
     return AppSettings(
         onboardingCompleted = onboardingCompleted ?: defaults.onboardingCompleted,
         homeSection = homeSection.enumOr(defaults.homeSection),
@@ -299,6 +304,13 @@ internal fun PersistedSettingsV1.toAppSettings(): AppSettings {
             ?: defaults.playlistPlaybackStats,
         providerDefaultsMigrationVersion = providerDefaultsMigrationVersion
             ?: defaults.providerDefaultsMigrationVersion,
+        // 老快照没有这个字段：只有当持久化集合是**空集**时才能确定用户显式清空过
+        // （默认集永远非空），其余情况按「未知」处理，保留原有一次性迁移行为。
+        providerSelectionUserControlled = providerSelectionUserControlled
+            ?: (savedEnabled != null && savedEnabled.isEmpty()),
+        // 老快照没有关闭记录：只能从「默认集里缺了谁」反推，且不推断默认集之外的音源。
+        userDisabledProviderIds = userDisabledProviderIds
+            ?: DEFAULT_ENABLED_PROVIDER_IDS.filterNot { it in (savedEnabled ?: DEFAULT_ENABLED_PROVIDER_IDS) }.toSet(),
     )
 }
 

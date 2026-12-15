@@ -17,19 +17,56 @@ class CommunityStaticReauditTest {
 
     @Test
     fun k62CleanVerdictsAreAllSuperseded() {
-        // K6.2 判 CLEAN 的三个候选，全部在 K6.2.1 被推翻。
-        listOf("yuningxi", "suyin", "yiyin").forEach { id ->
+        // K6.2 判 CLEAN 的三个候选，全部在 K6.2.1 被推翻；
+        // K6.2.2 进一步区分：前两个有实质风险（阻断），忆音只是没审完（待审查）。
+        val expected = mapOf(
+            "yuningxi" to K621Outcome.STATIC_BLOCKED,
+            "suyin" to K621Outcome.STATIC_BLOCKED,
+            "yiyin" to K621Outcome.STATIC_NEEDS_REVIEW,
+        )
+        expected.forEach { (id, outcome) ->
             val record = CommunityStaticReaudit.recordOf(id)
-            assertEquals(
-                K621Outcome.STATIC_BLOCKED,
-                record.outcome,
-                "$id 的 K6.2 CLEAN 结论必须被推翻",
-            )
+            assertEquals(outcome, record.outcome, "$id 的 K6.2 CLEAN 结论必须被推翻")
             assertNotNull(record.supersededVerdict, "$id 必须保留 K6.2 原结论以便对照")
             assertTrue(
                 record.supersededVerdict!!.contains("CLEAN") || record.supersededVerdict == "SOURCE_OBTAINED_UNVERIFIED",
                 "$id 的原结论应记为 CLEAN 系：${record.supersededVerdict}",
             )
+        }
+    }
+
+    @Test
+    fun processGapCandidatesAreNotLabelledAsBlocked() {
+        // K6.2.2：仅仅因为「域名没审」「文件没读完」而命中的 BLOCK，不能写成已发现风险。
+        listOf("music-downloader-v6", "yiyin").forEach { id ->
+            val record = CommunityStaticReaudit.recordOf(id)
+            assertEquals(
+                K621Outcome.STATIC_NEEDS_REVIEW,
+                record.outcome,
+                "$id 属于流程缺口，应判待审查而不是阻断",
+            )
+            assertFalse(record.hasSubstantiveRisk, "$id 没有实质风险命中")
+            assertFalse(id in CommunityStaticReaudit.blockedIds(), "$id 不应出现在阻断名单")
+        }
+    }
+
+    @Test
+    fun substantiveRiskCandidatesStayBlocked() {
+        assertEquals(
+            listOf("changqing", "stellarwave", "qdy", "yuningxi", "suyin", "fish-music"),
+            CommunityStaticReaudit.blockedIds(),
+            "有实质风险的候选必须维持 STATIC_BLOCKED",
+        )
+    }
+
+    @Test
+    fun everyRecordCarriesReviewVersionAndTimestamp() {
+        // 状态变更必须能追溯到「哪一版规则、什么时候」。
+        (CommunityStaticReaudit.records.values + CommunityStaticReaudit.missingRecords.values).forEach { record ->
+            assertTrue(record.reviewVersion.isNotBlank(), "${record.candidateId} 缺少审查版本")
+            assertTrue(record.reviewVersion.startsWith("K6.2"), "审查版本格式不对：${record.reviewVersion}")
+            assertTrue(record.reviewedAt.isNotBlank(), "${record.candidateId} 缺少审查时间")
+            assertTrue(record.note.isNotBlank(), "${record.candidateId} 缺少审查原因")
         }
     }
 
