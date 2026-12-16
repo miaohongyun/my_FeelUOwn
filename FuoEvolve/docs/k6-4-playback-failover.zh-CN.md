@@ -214,3 +214,8 @@ if (tryFailoverAfterEngineError(failedTrack)) return
 2. 健康状态目前是进程内模型，尚未持久化；
 3. attempt 链尚未直接暴露给 UI，仅通过诊断接口可取；
 4. 跨来源切换后的版权 / 许可提示仍依赖各 Provider 的 Track 标签准确性。
+
+## 11. 提交记录
+
+- 代码与主体文档提交：`c5e06b0190b5d39e6d8c6c1159661fa58ab08de6`
+- SHA 回填提交：本提交（推送后远端 `work/android-community-discovery` HEAD 与本提交一致）

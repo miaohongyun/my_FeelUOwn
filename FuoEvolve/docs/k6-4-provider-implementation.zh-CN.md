@@ -187,3 +187,8 @@ inputs.files(providerKotlinSources.files)
 4. 墨澜字节存在静态实质阻断，且真实请求域名不可枚举；
 5. 其余 10 项仍缺原作者发布链、SHA、脚本级许可或可独立实现的合法接口；
 6. 健康状态尚未持久化，attempt 链尚未直接暴露给 UI。
+
+## 9. 提交记录
+
+- 代码与主体文档提交：`c5e06b0190b5d39e6d8c6c1159661fa58ab08de6`
+- SHA 回填提交：本提交（推送后远端 `work/android-community-discovery` HEAD 与本提交一致）

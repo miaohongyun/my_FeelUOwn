@@ -186,3 +186,8 @@ assertFalse(providerId in DEFAULT_PROVIDER_ORDER_IDS)
 - 未放宽安装策略、Gateway、SSRF 或域名白名单；
 - 未把长青 JS 的 `STATIC_BLOCKED` 状态改成可用；
 - 未默认启用 `changqing-independent`。
+
+## 10. 提交记录
+
+- 代码与主体文档提交：`c5e06b0190b5d39e6d8c6c1159661fa58ab08de6`
+- SHA 回填提交：本提交（推送后远端 `work/android-community-discovery` HEAD 与本提交一致）

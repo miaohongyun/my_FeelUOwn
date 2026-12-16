@@ -214,3 +214,8 @@ defaultExecutableIds =
 - 没有放宽安装策略、Gateway、SSRF 或域名白名单；
 - 没有修改或合并 `master`；
 - 13 项候选仍不可默认启用。
+
+## 10. 提交记录
+
+- 代码与主体文档提交：`c5e06b0190b5d39e6d8c6c1159661fa58ab08de6`
+- SHA 回填提交：本提交（推送后远端 `work/android-community-discovery` HEAD 与本提交一致）
