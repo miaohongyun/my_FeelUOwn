@@ -327,7 +327,8 @@ internal fun PersistedSettingsV1.toAppSettings(): AppSettings {
         savedEnabled == null -> false
         normalizedSaved.isNullOrEmpty() -> true
         matchesHistoricalDefault -> false
-        else -> false
+        // K6.2.3.1：非空且不等于历史默认集的集合，只能来自用户自定义。
+        else -> true
     }
     val inferredDisabled: Set<String> = when {
         savedEnabled == null -> emptySet()

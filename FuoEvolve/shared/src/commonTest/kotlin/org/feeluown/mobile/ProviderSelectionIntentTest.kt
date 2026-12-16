@@ -348,14 +348,18 @@ class ProviderSelectionIntentTest {
     }
 
     @Test
-    fun oldSnapshotInferenceNeverMarksJamendoDisabled() {
-        // 老快照：v0，enabled 不含 jamendo，也没有新字段。
+    fun oldSnapshotCustomSetIsControlledAndNeverMarksJamendoDisabled() {
+        // 老快照：v0，enabled 是自定义集合，也没有新字段。
         val legacy = PersistedSettingsV1(
             enabledProviderIds = setOf("netease", "qqmusic"),
             providerDefaultsMigrationVersion = 0,
         )
         val settings = legacy.toAppSettings()
         assertEquals(setOf("netease", "qqmusic"), settings.enabledProviderIds)
+        assertTrue(
+            settings.providerSelectionUserControlled,
+            "K6.2.3.1：非空且不等于历史默认集的集合必须判定为用户自定义",
+        )
         assertFalse("jamendo" in settings.userDisabledProviderIds, "jamendo 不得被推断为用户禁用")
         assertEquals(
             LEGACY_DEFAULT_ENABLED_PROVIDER_IDS - setOf("netease", "qqmusic"),
@@ -373,7 +377,11 @@ class ProviderSelectionIntentTest {
             userControlled = settings.providerSelectionUserControlled,
             userDisabledProviderIds = settings.userDisabledProviderIds,
         )
-        assertEquals(setOf("netease", "qqmusic", "jamendo"), migrated.enabledProviderIds)
+        assertEquals(
+            setOf("netease", "qqmusic"),
+            migrated.enabledProviderIds,
+            "K6.2.3.1：自定义集合不得因升级自动增加 jamendo",
+        )
         assertTrue(
             migrated.enabledProviderIds.intersect(migrated.userDisabledProviderIds).isEmpty(),
             "迁移后仍不得冲突",
@@ -547,5 +555,110 @@ class ProviderSelectionIntentTest {
             userControlled = false,
         )
         assertEquals(setOf("netease"), fresh, "首次初始化只认默认集，不认远端新增 id")
+    }
+
+    /**
+     * K6.2.3.1 迁移矩阵：直接走真实 PersistedSettingsV1.toAppSettings() 与 migrateProviderDefaults()。
+     *
+     * 这里刻意不复用被测代码以外的推断逻辑，避免「测试自己说自己对」。
+     */
+    @Test
+    fun persistedSnapshotMigrationMatrixMatchesK6231() {
+        val cases = listOf<Triple<Set<String>?, Boolean, String>>(
+            Triple(null, false, "缺键"),
+            Triple(emptySet<String>(), true, "空集合"),
+            Triple(setOf("netease"), false, "最早历史默认集"),
+            Triple(setOf("netease", "qqmusic", "bilibili"), false, "第一阶段历史默认集"),
+            Triple(LEGACY_DEFAULT_ENABLED_PROVIDER_IDS, false, "v1 前历史默认集"),
+            Triple(setOf("netease", "qqmusic"), true, "自定义集合 A"),
+            Triple(setOf("netease", "bilibili"), true, "自定义集合 B"),
+        )
+
+        cases.forEach { (saved, expectControlled, label) ->
+            val settings = PersistedSettingsV1(
+                enabledProviderIds = saved,
+                providerDefaultsMigrationVersion = 0,
+            ).toAppSettings()
+
+            assertEquals(expectControlled, settings.providerSelectionUserControlled, "$label 的 userControlled 判定错误")
+            assertEquals(saved ?: DEFAULT_ENABLED_PROVIDER_IDS, settings.enabledProviderIds, "$label 的启用集合被改写")
+            assertFalse("jamendo" in settings.userDisabledProviderIds, "$label 不得把 jamendo 推断为禁用")
+            assertTrue(
+                settings.enabledProviderIds.intersect(settings.userDisabledProviderIds).isEmpty(),
+                "$label 读回后 enabled/userDisabled 冲突",
+            )
+
+            val migrated = migrateProviderDefaults(
+                enabledProviderIds = settings.enabledProviderIds,
+                fromVersion = settings.providerDefaultsMigrationVersion,
+                userControlled = settings.providerSelectionUserControlled,
+                userDisabledProviderIds = settings.userDisabledProviderIds,
+            )
+            if (expectControlled || saved?.isEmpty() == true) {
+                assertEquals(settings.enabledProviderIds, migrated.enabledProviderIds, "$label 的启用集合不得被迁移改写")
+            } else {
+                assertTrue("jamendo" in migrated.enabledProviderIds, "$label 属于未显式控制，应补入 jamendo")
+            }
+            assertFalse("jamendo" in migrated.userDisabledProviderIds, "$label 迁移后不得推断 jamendo 禁用")
+            assertTrue(
+                migrated.enabledProviderIds.intersect(migrated.userDisabledProviderIds).isEmpty(),
+                "$label 迁移后 enabled/userDisabled 冲突",
+            )
+        }
+    }
+
+    @Test
+    fun explicitNewFieldsOverrideLegacyInference() {
+        // 新旧字段同时存在：新字段是权威，旧 enabled 集合不得再被重新推断覆盖。
+        val settings = PersistedSettingsV1(
+            enabledProviderIds = setOf("netease", "qqmusic"),
+            providerSelectionUserControlled = false,
+            userDisabledProviderIds = setOf("modeb"),
+            providerDefaultsMigrationVersion = 0,
+        ).toAppSettings()
+
+        assertFalse(settings.providerSelectionUserControlled, "新字段 false 不得被旧集合推断覆盖")
+        assertEquals(setOf("modeb"), settings.userDisabledProviderIds, "新字段禁用名单不得被旧集合推断覆盖")
+        assertEquals(setOf("netease", "qqmusic"), settings.enabledProviderIds)
+
+        val migrated = migrateProviderDefaults(
+            enabledProviderIds = settings.enabledProviderIds,
+            fromVersion = settings.providerDefaultsMigrationVersion,
+            userControlled = settings.providerSelectionUserControlled,
+            userDisabledProviderIds = settings.userDisabledProviderIds,
+        )
+        assertTrue("jamendo" in migrated.enabledProviderIds, "新字段明确未受控时按默认迁移策略")
+        assertEquals(setOf("modeb"), migrated.userDisabledProviderIds)
+    }
+
+    @Test
+    fun customSetSurvivesWriteReloadAndMigrationUnchanged() {
+        val loaded = PersistedSettingsV1(
+            enabledProviderIds = setOf("netease", "bilibili"),
+            providerDefaultsMigrationVersion = 0,
+        ).toAppSettings()
+
+        val reloaded = loaded.toPersistedSettings().toAppSettings()
+        assertTrue(reloaded.providerSelectionUserControlled)
+        assertEquals(loaded.enabledProviderIds, reloaded.enabledProviderIds, "写盘读回不得改变自定义集合")
+        assertEquals(loaded.userDisabledProviderIds, reloaded.userDisabledProviderIds, "写盘读回不得改变禁用名单")
+
+        val migrated = migrateProviderDefaults(
+            enabledProviderIds = reloaded.enabledProviderIds,
+            fromVersion = reloaded.providerDefaultsMigrationVersion,
+            userControlled = reloaded.providerSelectionUserControlled,
+            userDisabledProviderIds = reloaded.userDisabledProviderIds,
+        )
+        assertEquals(reloaded.enabledProviderIds, migrated.enabledProviderIds, "再次迁移不得改变自定义集合")
+        assertFalse("jamendo" in migrated.enabledProviderIds)
+        assertFalse("jamendo" in migrated.userDisabledProviderIds)
+
+        val afterThirdRestart = reloaded.copy(
+            enabledProviderIds = migrated.enabledProviderIds,
+            providerDefaultsMigrationVersion = migrated.migrationVersion,
+            userDisabledProviderIds = migrated.userDisabledProviderIds,
+        ).toPersistedSettings().toAppSettings()
+        assertEquals(migrated.enabledProviderIds, afterThirdRestart.enabledProviderIds)
+        assertEquals(migrated.userDisabledProviderIds, afterThirdRestart.userDisabledProviderIds)
     }
 }

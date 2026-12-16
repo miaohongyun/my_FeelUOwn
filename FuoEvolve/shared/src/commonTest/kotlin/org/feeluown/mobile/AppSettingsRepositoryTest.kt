@@ -162,6 +162,35 @@ class AppSettingsRepositoryTest {
     }
 
     @Test
+    fun corruptedBackupFallsBackToLegacySettings() = runTest {
+        // 主快照和备份都损坏时，仍应尝试旧设置，而不是直接保守重置或写默认集。
+        val store = FakeSettingsSnapshotStore(
+            initial = SettingsSnapshotReadResult.Corrupted,
+            initialBackup = SettingsSnapshotReadResult.Corrupted,
+        )
+        val legacy = AppSettings(
+            enabledProviderIds = setOf("netease", "bilibili"),
+            providerSelectionUserControlled = true,
+            userDisabledProviderIds = setOf("qqmusic"),
+            providerDefaultsMigrationVersion = CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION,
+        )
+        val repository = PersistentAppSettingsRepository(
+            store = store,
+            legacyLoader = LegacyAppSettingsLoader { legacy },
+            scope = backgroundScope,
+        )
+
+        val recovered = repository.awaitSettings()
+
+        assertEquals(setOf("netease", "bilibili"), recovered.enabledProviderIds)
+        assertEquals(setOf("qqmusic"), recovered.userDisabledProviderIds)
+        assertEquals(SettingsRecoveryOutcome.RESTORED_FROM_LEGACY, recovered.settingsRecoveryOutcome)
+        assertEquals(SETTINGS_RECOVERY_NOTICE_LEGACY, repository.state.value.recoveryNotice)
+        assertTrue(store.corruptedPreserved, "损坏原文必须先另存")
+        assertTrue(store.writeCount >= 1, "成功恢复后应写回可恢复快照")
+    }
+
+    @Test
     fun corruptedPayloadIgnoresLegacyLoaderWithoutLegacyData() = runTest {
         val store = FakeSettingsSnapshotStore(SettingsSnapshotReadResult.Corrupted)
         val repository = PersistentAppSettingsRepository(
@@ -204,16 +233,20 @@ class AppSettingsRepositoryTest {
 
     @Test
     fun upgradingUserGetsJamendoEnabledAutomaticallyOnce() = runTest {
-        // 老用户持久快照：v0（字段缺失）、enabledProviderIds 不含 jamendo。
+        // 历史默认集快照：v0（字段缺失），无法证明用户改过，按默认策略补入 jamendo。
         val store = FakeSettingsSnapshotStore(
             SettingsSnapshotReadResult.Loaded(
-                PersistedSettingsV1(enabledProviderIds = setOf("netease", "qqmusic")),
+                PersistedSettingsV1(
+                    enabledProviderIds = LEGACY_DEFAULT_ENABLED_PROVIDER_IDS,
+                    providerDefaultsMigrationVersion = 0,
+                ),
             ),
         )
         val repo = PersistentAppSettingsRepository(store, legacyLoader = null, scope = backgroundScope)
         val settings = repo.awaitSettings()
         assertTrue("jamendo" in settings.enabledProviderIds,
-            "升级后应自动补入 jamendo，家人无需进设置页")
+            "历史默认集升级后应自动补入 jamendo")
+        assertFalse(settings.providerSelectionUserControlled, "历史默认集不得推断为用户显式控制")
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, settings.providerDefaultsMigrationVersion)
 
         // 迁移结果已回写；用户随后主动关闭 jamendo，重启后不应再被补回。
@@ -221,6 +254,30 @@ class AppSettingsRepositoryTest {
         val reopened = PersistentAppSettingsRepository(store, legacyLoader = null, scope = backgroundScope)
         assertTrue("jamendo" !in reopened.awaitSettings().enabledProviderIds,
             "用户主动关闭后不得再被迁移补回")
+    }
+
+    @Test
+    fun customSnapshotNeverGetsJamendoAutomatically() = runTest {
+        // K6.2.3.1：非空且不等于历史默认集的旧快照是用户自定义，升级不得塞入 jamendo。
+        val store = FakeSettingsSnapshotStore(
+            SettingsSnapshotReadResult.Loaded(
+                PersistedSettingsV1(
+                    enabledProviderIds = setOf("netease", "qqmusic"),
+                    providerDefaultsMigrationVersion = 0,
+                ),
+            ),
+        )
+        val settings = PersistentAppSettingsRepository(
+            store,
+            legacyLoader = null,
+            scope = backgroundScope,
+        ).awaitSettings()
+
+        assertEquals(setOf("netease", "qqmusic"), settings.enabledProviderIds)
+        assertTrue(settings.providerSelectionUserControlled)
+        assertFalse("jamendo" in settings.enabledProviderIds)
+        assertFalse("jamendo" in settings.userDisabledProviderIds)
+        assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, settings.providerDefaultsMigrationVersion)
     }
 
     @Test

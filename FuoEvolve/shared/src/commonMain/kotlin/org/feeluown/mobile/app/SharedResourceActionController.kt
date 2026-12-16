@@ -79,10 +79,18 @@ internal class ShareProviderConsentGate(
 
     fun confirmTemporaryUse() {
         val resource = pending ?: return
+        // 先消费 pending，避免重复点击/重复确认造成二次打开。
         pending = null
         mutablePrompt.value = null
-        onTemporaryOpen(resource)
-        onFeedback("已临时打开「${resource.providerName}」，未更改音源设置")
+        val result = runCatching { onTemporaryOpen(resource) }
+        result
+            .onSuccess { onFeedback("已临时打开「${resource.providerName}」，未更改音源设置") }
+            .onFailure { throwable ->
+                val message = throwable.providerFailureOrNull(resource.providerId)?.userMessage
+                    ?: throwable.message
+                    ?: "资源打开失败"
+                onFeedback(message)
+            }
     }
 
     fun decline() {
