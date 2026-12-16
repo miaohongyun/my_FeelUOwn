@@ -224,6 +224,20 @@ internal fun AppNavHost(
                                     onStartYtmusicOAuth = platform.onStartYtmusicOAuth,
                                     desktopVideoSettingsAvailable = platform.desktopVideoSettingsAvailable,
                                 )
+                                AppRoute.ProviderSettings -> SettingsFeatureScreen(
+                                    settingsController = uiGraph.settings,
+                                    providerCatalog = uiGraph.providerCatalog,
+                                    providerAuth = uiGraph.providerAuth,
+                                    appVersionInfo = platform.appVersionInfo,
+                                    onOpenProviderWebLogin = platform.onOpenProviderWebLogin,
+                                    onLogoutProvider = platform.onLogoutProvider,
+                                    onImportYtmusicHeaderFile = platform.onImportYtmusicHeaderFile,
+                                    onImportYtmusicOAuthFile = platform.onImportYtmusicOAuthFile,
+                                    onStartYtmusicOAuth = platform.onStartYtmusicOAuth,
+                                    desktopVideoSettingsAvailable = platform.desktopVideoSettingsAvailable,
+                                    openSourcesOnStart = true,
+                                    onClose = appViewModel::onBack,
+                                )
                                 AppRoute.DebugLogs -> DebugLogFeatureScreen(
                                     uiGraph.debugLogs,
                                     onBack = { appViewModel.onBack() },

@@ -147,13 +147,25 @@ fun SettingsFeatureScreen(
     onImportYtmusicOAuthFile: (() -> Unit)? = null,
     onStartYtmusicOAuth: (() -> Unit)? = null,
     desktopVideoSettingsAvailable: Boolean = false,
+    /** 直接打开「音源与账号」分类（K6.2.3：全部音源关闭空状态的恢复入口）。 */
+    openSourcesOnStart: Boolean = false,
+    /** 关闭设置页（默认弹回 AppRoute.Settings；从其他路由进入时可覆盖）。 */
+    onClose: () -> Unit = { settingsController.close() },
 ) {
     val settingsState by settingsController.uiState.collectAsStateWithLifecycle()
     val catalogState by providerCatalog.uiState.collectAsStateWithLifecycle()
     val authState by providerAuth.uiState.collectAsStateWithLifecycle()
     val credentialBackupActions = LocalProviderCredentialBackupActions.current
     val layoutInfo = LocalAppLayoutInfo.current
-    var backStack by remember { mutableStateOf<List<FeatureSettingsRoute>>(listOf(FeatureSettingsRoute.Main)) }
+    var backStack by remember(openSourcesOnStart) {
+        mutableStateOf<List<FeatureSettingsRoute>>(
+            if (openSourcesOnStart && !layoutInfo.useWideLayout) {
+                listOf(FeatureSettingsRoute.Category(FeatureSettingsCategory.Sources))
+            } else {
+                listOf(FeatureSettingsRoute.Main)
+            },
+        )
+    }
     var wideSelection by remember { mutableStateOf(FeatureSettingsCategory.Sources) }
 
     fun push(route: FeatureSettingsRoute) {
@@ -161,7 +173,7 @@ fun SettingsFeatureScreen(
     }
 
     fun pop() {
-        if (backStack.size > 1) backStack = backStack.dropLast(1) else settingsController.close()
+        if (backStack.size > 1) backStack = backStack.dropLast(1) else onClose()
     }
 
     fun openCategory(category: FeatureSettingsCategory) {
@@ -194,7 +206,7 @@ fun SettingsFeatureScreen(
                         onOpenTheme = { push(FeatureSettingsRoute.Theme) },
                         onOpenProvider = { push(FeatureSettingsRoute.Provider(it.providerId)) },
                         onOpenCredentialBackup = { push(FeatureSettingsRoute.CredentialBackup) },
-                        onBack = settingsController::close,
+                        onBack = onClose,
                         settingsController = settingsController,
                         providerCatalog = providerCatalog,
                         desktopVideoSettingsAvailable = desktopVideoSettingsAvailable,
@@ -216,6 +228,7 @@ fun SettingsFeatureScreen(
                         title = "主题设置",
                         onBack = ::pop,
                         isLoading = settingsState.isBusy || catalogState.isLoading,
+                        notice = settingsState.recoveryNotice,
                     ) { bodyModifier ->
                         SettingsDetailColumn(modifier = bodyModifier) {
                             ThemeSettingsContent(
@@ -228,6 +241,7 @@ fun SettingsFeatureScreen(
                         title = "登录凭证",
                         onBack = ::pop,
                         isLoading = catalogState.isLoading,
+                        notice = settingsState.recoveryNotice,
                     ) { bodyModifier ->
                         SettingsDetailColumn(modifier = bodyModifier) {
                             ProviderCredentialBackupSettings(
@@ -243,6 +257,7 @@ fun SettingsFeatureScreen(
                             title = provider?.providerName ?: "音源账号",
                             onBack = ::pop,
                             isLoading = settingsState.isBusy || catalogState.isLoading,
+                            notice = settingsState.recoveryNotice,
                         ) { bodyModifier ->
                             if (provider == null) {
                                 Box(bodyModifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -315,6 +330,7 @@ private fun SettingsMainPage(
     ) { paddingValues ->
         Column(Modifier.fillMaxSize().padding(paddingValues)) {
             LoadingIndicator(settings.isBusy || catalog.isLoading)
+            settings.recoveryNotice?.let { SettingsRecoveryNoticeBanner(it) }
             if (useWideLayout) {
                 Row(
                     modifier = Modifier.fillMaxSize().padding(horizontal = FuoSpacing.lg, vertical = FuoSpacing.md),
@@ -380,6 +396,7 @@ private fun SettingsCategoryPage(
         title = category.title,
         onBack = onBack,
         isLoading = settings.isBusy || catalog.isLoading,
+        notice = settings.recoveryNotice,
     ) { bodyModifier ->
         SettingsCategoryDetail(
             category = category,
@@ -404,6 +421,7 @@ private fun SettingsScaffold(
     title: String,
     onBack: () -> Unit,
     isLoading: Boolean,
+    notice: String? = null,
     content: @Composable (Modifier) -> Unit,
 ) {
     Scaffold(
@@ -418,8 +436,32 @@ private fun SettingsScaffold(
     ) { paddingValues ->
         Column(Modifier.fillMaxSize().padding(paddingValues)) {
             LoadingIndicator(isLoading)
+            notice?.let { SettingsRecoveryNoticeBanner(it) }
             content(Modifier.weight(1f).fillMaxWidth())
         }
+    }
+}
+
+/**
+ * 设置恢复提示条（K6.2.3）。
+ *
+ * 快照损坏并完成恢复（或保守重置）后明确告知用户，避免「设置无故变了」的困惑。
+ */
+@Composable
+private fun SettingsRecoveryNoticeBanner(notice: String) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = FuoSpacing.lg, vertical = FuoSpacing.xs),
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        shape = MaterialTheme.shapes.medium,
+    ) {
+        Text(
+            text = notice,
+            modifier = Modifier.padding(horizontal = FuoSpacing.md, vertical = FuoSpacing.sm),
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }
 

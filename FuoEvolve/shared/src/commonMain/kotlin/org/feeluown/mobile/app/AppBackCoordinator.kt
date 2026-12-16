@@ -110,6 +110,7 @@ fun createAppBackCoordinator(
                     settingsFeatureController.close()
                     true
                 }
+                AppRoute.ProviderSettings -> navigator.pop(AppRoute.ProviderSettings)
                 AppRoute.DebugLogs -> navigator.pop(AppRoute.DebugLogs)
                 AppRoute.DownloadManager -> navigator.pop(AppRoute.DownloadManager)
                 AppRoute.CommunitySources -> navigator.pop(AppRoute.CommunitySources)

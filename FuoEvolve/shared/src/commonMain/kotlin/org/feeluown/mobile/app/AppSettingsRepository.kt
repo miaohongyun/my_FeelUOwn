@@ -11,7 +11,23 @@ import kotlinx.coroutines.sync.withLock
 
 fun interface LegacyAppSettingsLoader {
     suspend fun load(): AppSettings
+
+    /**
+     * 旧版本存储里是否真的有设置数据（K6.2.3）。
+     *
+     * 损坏恢复时只有返回 `true` 才会把旧存储当作恢复来源：
+     * 不能把「旧存储为空 → loader 返回默认 AppSettings」误当成「恢复成功」。
+     * 默认 `true` 是为了兼容只关心 load 的调用方与测试替身；
+     * 真实平台实现（Android / iOS）会按底层 key 是否存在覆盖它。
+     */
+    suspend fun hasLegacySettings(): Boolean = true
 }
+
+/** 启动加载结果：设置本体 + 本次是否需要向用户提示恢复状态。 */
+private data class LoadedSettings(
+    val settings: AppSettings,
+    val recoveryNotice: String? = null,
+)
 
 class PersistentAppSettingsRepository(
     private val store: SettingsSnapshotStore,
@@ -64,50 +80,57 @@ class PersistentAppSettingsRepository(
                 transformed
             }.withoutProviderCredentials()
             store.write(updated.toPersistedSettings())
-            mutableState.value = SettingsState(isLoaded = true, settings = updated)
+            // 恢复提示保留到本次进程结束，避免用户还没看到就被一次普通更新抹掉。
+            mutableState.value = SettingsState(
+                isLoaded = true,
+                settings = updated,
+                recoveryNotice = mutableState.value.recoveryNotice,
+            )
         }
     }
 
     private fun CoroutineScope.launchSettingsInitialization() = launch {
         runCatching { loadOrMigrate() }
-            .onSuccess { settings ->
+            .onSuccess { loaded ->
                 AppLogger.i(
                     "AppSettings",
                     "Settings initialization completed: " +
-                        "onboardingCompleted=${settings.onboardingCompleted}",
+                        "onboardingCompleted=${loaded.settings.onboardingCompleted}",
                 )
-                mutableState.value = SettingsState(isLoaded = true, settings = settings)
-                ready.complete(settings)
+                mutableState.value = SettingsState(
+                    isLoaded = true,
+                    settings = loaded.settings,
+                    recoveryNotice = loaded.recoveryNotice,
+                )
+                ready.complete(loaded.settings)
             }
             .onFailure { throwable ->
                 AppLogger.e(
                     "AppSettings",
-                    "Settings initialization failed; falling back to default settings",
+                    "Settings initialization failed; falling back to conservative settings",
                     throwable,
                 )
-                val fallback = AppSettings()
+                // K6.2.3：加载/恢复失败时不能用「默认集全开」兜底 ——
+                // 那等于在未知状态下擅自启用音源。统一走保守设置并提示用户。
+                val fallback = conservativeRecoverySettings()
                 mutableState.value = SettingsState(
                     isLoaded = true,
                     settings = fallback,
                     errorMessage = throwable.message ?: throwable::class.simpleName,
+                    recoveryNotice = SETTINGS_RECOVERY_NOTICE_CONSERVATIVE,
                 )
                 ready.complete(fallback)
             }
     }
 
-    private suspend fun loadOrMigrate(): AppSettings {
+    private suspend fun loadOrMigrate(): LoadedSettings {
         AppLogger.d("AppSettings", "Reading persisted settings snapshot")
         val loaded = when (val result = store.read()) {
             is SettingsSnapshotReadResult.Loaded -> {
                 AppLogger.i("AppSettings", "Persisted settings snapshot loaded")
-                result.snapshot.toAppSettings().withoutProviderCredentials()
+                LoadedSettings(result.snapshot.toAppSettings().withoutProviderCredentials())
             }
-            SettingsSnapshotReadResult.Corrupted -> AppSettings()
-                .copy(providerDefaultsMigrationVersion = CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION)
-                .also { fallback ->
-                    AppLogger.w("AppSettings", "Persisted settings snapshot is corrupted; writing defaults")
-                    store.write(fallback.toPersistedSettings())
-                }
+            SettingsSnapshotReadResult.Corrupted -> recoverCorruptedSettings()
             SettingsSnapshotReadResult.Missing -> {
                 AppLogger.i("AppSettings", "Persisted settings snapshot is missing; writing defaults")
                 val legacy = legacyLoader?.load()?.withoutProviderCredentials()
@@ -117,10 +140,60 @@ class PersistentAppSettingsRepository(
                     providerDefaultsMigrationVersion = CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION,
                 )
                 store.write(migrated.toPersistedSettings())
-                migrated
+                LoadedSettings(migrated)
             }
         }
-        return applyProviderDefaultsMigration(loaded)
+        return loaded.copy(settings = applyProviderDefaultsMigration(loaded.settings))
+    }
+
+    /**
+     * 主快照损坏时的恢复流程（K6.2.3）。
+     *
+     * 顺序固定：先另存损坏原文 → 备份快照 → 旧版本存储 → 保守重置。
+     * 只有前两步算恢复成功；无备份且无旧设置时**不会把默认集写回主快照**，
+     * 而是返回保守设置（不启用任何音源）并提示用户。
+     */
+    private suspend fun recoverCorruptedSettings(): LoadedSettings {
+        val preserved = runCatching { store.preserveCorrupted() }.getOrDefault(false)
+        AppLogger.w("AppSettings", "Persisted settings snapshot is corrupted; preserved=$preserved")
+
+        // 1) 备份快照优先：它是最接近最近一次正常使用的状态。
+        val backup = runCatching { store.readBackup() }.getOrNull()
+        if (backup is SettingsSnapshotReadResult.Loaded) {
+            val recovered = backup.snapshot.toAppSettings()
+                .withoutProviderCredentials()
+                .copy(
+                    settingsRecoveryOutcome = SettingsRecoveryOutcome.RESTORED_FROM_BACKUP,
+                    settingsRecoveryVersion = CURRENT_SETTINGS_RECOVERY_VERSION,
+                )
+            AppLogger.i("AppSettings", "Recovered settings snapshot from backup")
+            runCatching { store.write(recovered.toPersistedSettings()) }
+            return LoadedSettings(recovered, SETTINGS_RECOVERY_NOTICE_BACKUP)
+        }
+
+        // 2) 旧版本存储：只有确实存在旧数据时才用，不能把「旧存储为空」当恢复成功。
+        val legacy = legacyLoader?.let { loader ->
+            runCatching {
+                if (loader.hasLegacySettings()) loader.load().withoutProviderCredentials() else null
+            }.getOrNull()
+        }
+        if (legacy != null) {
+            val recovered = legacy.copy(
+                settingsRecoveryOutcome = SettingsRecoveryOutcome.RESTORED_FROM_LEGACY,
+                settingsRecoveryVersion = CURRENT_SETTINGS_RECOVERY_VERSION,
+            )
+            AppLogger.i("AppSettings", "Recovered settings snapshot from legacy storage")
+            runCatching { store.write(recovered.toPersistedSettings()) }
+            return LoadedSettings(recovered, SETTINGS_RECOVERY_NOTICE_LEGACY)
+        }
+
+        // 3) 无备份也无旧设置：保守重置。不写回主快照（损坏原文已另存），
+        //    等用户显式修改设置时再随新快照落盘恢复结果。
+        AppLogger.w("AppSettings", "No backup or legacy settings available; using conservative recovery")
+        return LoadedSettings(
+            settings = conservativeRecoverySettings(),
+            recoveryNotice = SETTINGS_RECOVERY_NOTICE_CONSERVATIVE,
+        )
     }
 
     /**
@@ -128,15 +201,19 @@ class PersistentAppSettingsRepository(
      *
      * 只补一次并回写版本号，因此升级后开箱即用、而用户之后仍可自由关闭该音源。
      * 新装用户的快照版本已是最新，这里是无操作。
+     *
+     * K6.2.3：迁移同时维护「用户明确禁用名单」——不补入已禁用来源，并清理与启用集合的冲突。
      */
     private suspend fun applyProviderDefaultsMigration(settings: AppSettings): AppSettings {
         val migrated = migrateProviderDefaults(
             enabledProviderIds = settings.enabledProviderIds,
             fromVersion = settings.providerDefaultsMigrationVersion,
             userControlled = settings.providerSelectionUserControlled,
+            userDisabledProviderIds = settings.userDisabledProviderIds,
         )
         if (migrated.enabledProviderIds == settings.enabledProviderIds &&
-            migrated.migrationVersion == settings.providerDefaultsMigrationVersion
+            migrated.migrationVersion == settings.providerDefaultsMigrationVersion &&
+            migrated.userDisabledProviderIds == settings.userDisabledProviderIds
         ) {
             return settings
         }
@@ -148,6 +225,7 @@ class PersistentAppSettingsRepository(
         val updated = settings.copy(
             enabledProviderIds = migrated.enabledProviderIds,
             providerDefaultsMigrationVersion = migrated.migrationVersion,
+            userDisabledProviderIds = migrated.userDisabledProviderIds,
         ).withoutProviderCredentials()
         store.write(updated.toPersistedSettings())
         return updated
@@ -225,13 +303,40 @@ internal fun AppSettings.toPersistedSettings(): PersistedSettingsV1 = PersistedS
     },
     providerDefaultsMigrationVersion = providerDefaultsMigrationVersion,
     providerSelectionUserControlled = providerSelectionUserControlled,
-    userDisabledProviderIds = userDisabledProviderIds.takeIf { it.isNotEmpty() },
+    // K6.2.3：始终写入（含空集）。空集表示「用户没有明确关闭任何来源」，
+    // 与老快照的 null（没有这个信息、需要推断）区分开，避免每次启动重新推断。
+    userDisabledProviderIds = userDisabledProviderIds,
+    settingsRecoveryOutcome = settingsRecoveryOutcome?.name,
+    settingsRecoveryVersion = settingsRecoveryVersion.takeIf { it > 0 },
 )
 
 internal fun PersistedSettingsV1.toAppSettings(): AppSettings {
     val defaults = AppSettings()
     // 取自另一模块的 val 属性不能智能转换，先落到局部变量。
     val savedEnabled: Set<String>? = enabledProviderIds
+    val normalizedSaved: Set<String>? = savedEnabled?.filter { it.isNotBlank() }?.toSet()
+    // 老快照没有意图字段时按历史默认集基线保守推断（K6.2.3）：
+    // - 缺键：未设置，走默认集；
+    // - 空集：按显式关光处理，禁用名单只记历史默认源（不含 v1 才加入的 jamendo）；
+    // - 恰好等于某个历史默认集：按未显式控制处理，允许一次性迁移补 jamendo，不推断禁用；
+    // - 其它非空：保留选择，只把历史默认集里缺的记为明确关闭，不把 jamendo 推断成禁用。
+    val matchesHistoricalDefault = normalizedSaved != null &&
+        normalizedSaved.isNotEmpty() &&
+        normalizedSaved in LEGACY_DEFAULT_ENABLED_PROVIDER_SETS
+    val inferredControlled: Boolean = when {
+        savedEnabled == null -> false
+        normalizedSaved.isNullOrEmpty() -> true
+        matchesHistoricalDefault -> false
+        else -> false
+    }
+    val inferredDisabled: Set<String> = when {
+        savedEnabled == null -> emptySet()
+        normalizedSaved.isNullOrEmpty() -> LEGACY_DEFAULT_ENABLED_PROVIDER_IDS
+        matchesHistoricalDefault -> emptySet()
+        else -> LEGACY_DEFAULT_ENABLED_PROVIDER_IDS - normalizedSaved
+    }
+    val resolvedEnabled = enabledProviderIds ?: defaults.enabledProviderIds
+    val resolvedDisabled = userDisabledProviderIds ?: inferredDisabled
     return AppSettings(
         onboardingCompleted = onboardingCompleted ?: defaults.onboardingCompleted,
         homeSection = homeSection.enumOr(defaults.homeSection),
@@ -247,7 +352,7 @@ internal fun PersistedSettingsV1.toAppSettings(): AppSettings {
         providerLoginMode = providerLoginMode.enumOr(defaults.providerLoginMode),
         providerCookieInputs = emptyMap(),
         providerHeaderInputs = emptyMap(),
-        enabledProviderIds = enabledProviderIds ?: defaults.enabledProviderIds,
+        enabledProviderIds = resolvedEnabled,
         providerOrderIds = providerOrderIds ?: defaults.providerOrderIds,
         searchProviderIds = searchProviderIds ?: defaults.searchProviderIds,
         recommendProviderIds = recommendProviderIds ?: defaults.recommendProviderIds,
@@ -304,14 +409,12 @@ internal fun PersistedSettingsV1.toAppSettings(): AppSettings {
             ?: defaults.playlistPlaybackStats,
         providerDefaultsMigrationVersion = providerDefaultsMigrationVersion
             ?: defaults.providerDefaultsMigrationVersion,
-        // 老快照没有这个字段：只有当持久化集合是**空集**时才能确定用户显式清空过
-        // （默认集永远非空），其余情况按「未知」处理，保留原有一次性迁移行为。
-        providerSelectionUserControlled = providerSelectionUserControlled
-            ?: (savedEnabled != null && savedEnabled.isEmpty()),
-        // 老快照没有关闭记录：只能从「默认集里缺了谁」反推，且不推断默认集之外的音源。
-        userDisabledProviderIds = userDisabledProviderIds
-            ?: DEFAULT_ENABLED_PROVIDER_IDS.filterNot { it in (savedEnabled ?: DEFAULT_ENABLED_PROVIDER_IDS) }.toSet(),
-    )
+        providerSelectionUserControlled = providerSelectionUserControlled ?: inferredControlled,
+        userDisabledProviderIds = resolvedDisabled,
+        settingsRecoveryOutcome = settingsRecoveryOutcome
+            ?.let { name -> SettingsRecoveryOutcome.entries.firstOrNull { it.name == name } },
+        settingsRecoveryVersion = settingsRecoveryVersion ?: 0,
+    ).let(::sanitizeProviderSelection)
 }
 
 private fun SmartReplacementSelection.toPersisted() = PersistedSmartReplacementSelection(

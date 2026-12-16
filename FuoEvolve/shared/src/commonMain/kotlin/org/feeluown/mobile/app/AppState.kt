@@ -40,6 +40,8 @@ sealed interface AppRoute : NavKey {
     @Serializable data object MediaItem : AppRoute
     @Serializable data class MediaItemDetail(val item: NavigationMediaItem) : AppRoute
     @Serializable data object Settings : AppRoute
+    /** 直达「音源与账号」分类的设置页（全部音源关闭空状态的恢复入口，K6.2.3）。 */
+    @Serializable data object ProviderSettings : AppRoute
     @Serializable data object DebugLogs : AppRoute
     @Serializable data object DownloadManager : AppRoute
     @Serializable data object CommunitySources : AppRoute

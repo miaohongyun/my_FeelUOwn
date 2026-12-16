@@ -453,6 +453,7 @@ private class DesktopAppContainer(
                 PlatformCoverImageCache.clearAsync()
                 scope.launch { providerGraph.clearMemoryCache() }
             },
+            settingsState = { settingsRepository.state.value },
         )
     }
 

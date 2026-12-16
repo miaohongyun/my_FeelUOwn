@@ -44,7 +44,10 @@ internal fun SearchRoute(
             onOpenMediaItem = appPort::openMediaItem,
             onOpenPlaylist = appPort::openPlaylist,
             onOpenVideo = appPort::openVideo,
+            onOpenProviderSettings = appPort::openProviderSettings,
         ),
         onOpenRecognition = onOpenRecognition,
+        allProvidersDisabled = appPort.allProvidersDisabled,
+        recoveryNotice = appPort.recoveryNotice,
     )
 }

@@ -33,7 +33,7 @@ fun createIosAppSettingsRepository(scope: CoroutineScope): AppSettingsRepository
     )
     return PersistentAppSettingsRepository(
         store = store,
-        legacyLoader = LegacyAppSettingsLoader { IosLegacySettingsLoader().load() },
+        legacyLoader = IosLegacySettingsLoader(),
         scope = scope,
     )
 }

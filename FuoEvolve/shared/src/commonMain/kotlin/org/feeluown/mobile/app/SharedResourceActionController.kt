@@ -6,16 +6,93 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+/** 分享链接需要用户确认的临时使用提示（K6.2.3）。 */
+data class SharedResourceProviderPrompt(
+    val providerId: String,
+    val providerName: String,
+    val message: String,
+)
+
 interface SharedResourceActionPort {
     val feedback: StateFlow<String?>
+    /** 分享链接指向用户已关闭音源时的确认提示；无待确认时为 null（K6.2.3）。 */
+    val providerPrompt: StateFlow<SharedResourceProviderPrompt?>
     fun open(text: String)
     fun dismissFeedback(feedback: String)
+    /** 用户同意临时打开一次：不修改永久启用偏好（K6.2.3）。 */
+    fun confirmTemporaryUse() = Unit
+    /** 用户拒绝/取消：不做任何修改（K6.2.3）。 */
+    fun declineProviderPrompt() = Unit
 }
 
 object NoOpSharedResourceActionPort : SharedResourceActionPort {
     override val feedback: StateFlow<String?> = MutableStateFlow(null)
+    override val providerPrompt: StateFlow<SharedResourceProviderPrompt?> = MutableStateFlow(null)
     override fun open(text: String) = Unit
     override fun dismissFeedback(feedback: String) = Unit
+}
+
+/** 分享链接访问某个音源时的判定（K6.2.3）。 */
+enum class ShareProviderAccess {
+    /** 已经启用：直接打开。 */
+    ALREADY_ENABLED,
+    /** 用户从未关闭过该来源：沿用原有自动启用行为。 */
+    AUTO_ENABLE_ALLOWED,
+    /** 用户明确关闭过：不得静默永久启用，需用户确认后临时打开一次。 */
+    TEMPORARY_USE_REQUIRES_CONSENT,
+}
+
+/**
+ * 判定分享链接能否直接打开/自动启用目标音源（K6.2.3）。
+ *
+ * 用户明确关闭过的来源（含「显式关闭全部音源」）一律走临时使用确认，
+ * 不允许被分享链接静默永久加入 `enabledProviderIds`。
+ */
+fun decideShareProviderAccess(settings: AppSettings, providerId: String): ShareProviderAccess = when {
+    providerId in settings.enabledProviderIds -> ShareProviderAccess.ALREADY_ENABLED
+    settings.isProviderDisabledByUser(providerId) -> ShareProviderAccess.TEMPORARY_USE_REQUIRES_CONSENT
+    else -> ShareProviderAccess.AUTO_ENABLE_ALLOWED
+}
+
+/**
+ * 分享链接的「临时使用」确认状态机（K6.2.3）。
+ *
+ * 只负责提示与一次性打开回调，**不接触任何持久化设置**：
+ * 用户同意临时使用时不会写入 `enabledProviderIds`，用户拒绝时更不会。
+ */
+internal class ShareProviderConsentGate(
+    private val onTemporaryOpen: (ShareResourceRef) -> Unit,
+    private val onFeedback: (String) -> Unit,
+) {
+    private val mutablePrompt = MutableStateFlow<SharedResourceProviderPrompt?>(null)
+    val prompt: StateFlow<SharedResourceProviderPrompt?> = mutablePrompt.asStateFlow()
+    private var pending: ShareResourceRef? = null
+
+    fun request(resource: ShareResourceRef) {
+        pending = resource
+        mutablePrompt.value = SharedResourceProviderPrompt(
+            providerId = resource.providerId,
+            providerName = resource.providerName,
+            message = "「${resource.providerName}」已被你关闭。是否仅本次临时打开？不会更改你的音源设置。",
+        )
+    }
+
+    fun confirmTemporaryUse() {
+        val resource = pending ?: return
+        pending = null
+        mutablePrompt.value = null
+        onTemporaryOpen(resource)
+        onFeedback("已临时打开「${resource.providerName}」，未更改音源设置")
+    }
+
+    fun decline() {
+        val resource = pending
+        pending = null
+        mutablePrompt.value = null
+        if (resource != null) {
+            onFeedback("已取消打开「${resource.providerName}」，音源保持关闭")
+        }
+    }
 }
 
 fun createSharedResourceActionPort(
@@ -47,6 +124,15 @@ private class DefaultSharedResourceActionController(
 ) : SharedResourceActionPort {
     private val mutableFeedback = MutableStateFlow<String?>(null)
     override val feedback: StateFlow<String?> = mutableFeedback.asStateFlow()
+    private val consentGate = ShareProviderConsentGate(
+        onTemporaryOpen = ::openResource,
+        onFeedback = { message -> mutableFeedback.value = message },
+    )
+    override val providerPrompt: StateFlow<SharedResourceProviderPrompt?> = consentGate.prompt
+
+    override fun confirmTemporaryUse() = consentGate.confirmTemporaryUse()
+
+    override fun declineProviderPrompt() = consentGate.decline()
 
     override fun open(text: String) {
         if (openPlaylistMigrationNotificationLink(text)) return
@@ -63,8 +149,15 @@ private class DefaultSharedResourceActionController(
         }
         scope.launch {
             runCatching {
-                ensureProviderReady(resource.providerId)
-                openResource(resource)
+                when (resolveAccess(resource.providerId)) {
+                    ShareProviderAccess.ALREADY_ENABLED -> openResource(resource)
+                    ShareProviderAccess.AUTO_ENABLE_ALLOWED -> {
+                        enableProviderPermanently(resource.providerId)
+                        openResource(resource)
+                    }
+                    // 用户明确关闭过：不写设置，先请求确认；确认后只临时打开一次（K6.2.3）。
+                    ShareProviderAccess.TEMPORARY_USE_REQUIRES_CONSENT -> consentGate.request(resource)
+                }
             }.onFailure { throwable ->
                 mutableFeedback.value = throwable.providerFailureOrNull(resource.providerId)?.userMessage
                     ?: throwable.message
@@ -77,20 +170,28 @@ private class DefaultSharedResourceActionController(
         if (mutableFeedback.value == feedback) mutableFeedback.value = null
     }
 
-    private suspend fun ensureProviderReady(providerId: String) {
+    private suspend fun resolveAccess(providerId: String): ShareProviderAccess {
         val catalogState = providerCatalog.uiState.value
         val available = catalogState.availableProviders.ifEmpty {
             providerRegistry.initialize()
             providerRegistry.availableProviders()
         }
         if (available.none { it.providerId == providerId }) error("未找到 provider：$providerId")
+        return decideShareProviderAccess(settingsRepository.awaitSettings(), providerId)
+    }
 
+    /** 仅在用户从未关闭过该来源时使用：沿用原有自动启用并持久化行为。 */
+    private suspend fun enableProviderPermanently(providerId: String) {
         val settings = settingsRepository.awaitSettings()
-        if (providerId in settings.enabledProviderIds) return
-
         val enabled = settings.enabledProviderIds + providerId
         providerRegistry.updateEnabledProviders(enabled)
-        settingsRepository.update { current -> current.copy(enabledProviderIds = enabled) }
+        settingsRepository.update { current ->
+            current.copy(
+                enabledProviderIds = enabled,
+                // 保持 enabled 与 userDisabled 互斥（K6.2.3）。
+                userDisabledProviderIds = current.userDisabledProviderIds - providerId,
+            )
+        }
         onProviderConfigurationChanged()
         providerCatalog.refresh()
     }

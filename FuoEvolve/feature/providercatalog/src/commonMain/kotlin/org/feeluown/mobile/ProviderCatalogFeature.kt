@@ -318,22 +318,29 @@ fun applyProviderToggle(
     enabled: Boolean,
     availableProviderIds: Collection<String>,
     defaultEnabledProviderIds: Set<String> = emptySet(),
-): ProviderCatalogPreferences = settings.copy(
-    enabledProviderIds = updatedEnabledProviderIds(
+): ProviderCatalogPreferences {
+    val nextEnabled = updatedEnabledProviderIds(
         current = settings.enabledProviderIds,
         providerId = providerId,
         enabled = enabled,
         availableProviderIds = availableProviderIds,
         defaultEnabledProviderIds = defaultEnabledProviderIds,
         userControlled = true,
-    ),
-    providerSelectionUserControlled = true,
-    userDisabledProviderIds = if (enabled) {
-        settings.userDisabledProviderIds - providerId
-    } else {
-        settings.userDisabledProviderIds + providerId
-    },
-)
+    )
+    val nextDisabled = (
+        if (enabled) {
+            settings.userDisabledProviderIds - providerId
+        } else {
+            settings.userDisabledProviderIds + providerId
+        }
+        // 不变量（K6.2.3）：同一来源不能既启用又在禁用名单里。
+        ) - nextEnabled
+    return settings.copy(
+        enabledProviderIds = nextEnabled,
+        providerSelectionUserControlled = true,
+        userDisabledProviderIds = nextDisabled,
+    )
+}
 
 fun updatedEnabledProviderIds(
     current: Set<String>,

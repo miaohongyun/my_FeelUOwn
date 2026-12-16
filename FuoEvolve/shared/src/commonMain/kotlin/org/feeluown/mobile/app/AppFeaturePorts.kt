@@ -12,6 +12,19 @@ interface SearchAppPort {
     val providers: List<ProviderInfo>
     val downloadStates: Map<String, DownloadState>
 
+    /**
+     * 用户是否明确关闭了全部音源（K6.2.3）。
+     *
+     * 只来自设置里的启用集合，与网络错误、搜索无结果、Provider 故障无关。
+     */
+    val allProvidersDisabled: Boolean
+
+    /** 设置损坏恢复提示（K6.2.3）；无提示时为 null。 */
+    val recoveryNotice: String?
+
+    /** 打开音源管理设置（全部音源关闭空状态的恢复入口，K6.2.3）。 */
+    fun openProviderSettings()
+
     fun closeSearch()
 
     fun playResult(index: Int)

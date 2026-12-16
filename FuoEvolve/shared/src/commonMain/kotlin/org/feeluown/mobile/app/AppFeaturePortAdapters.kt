@@ -20,12 +20,23 @@ class DefaultSearchAppPort(
     private val providerTrackActions: ProviderTrackActionPort,
     private val navigator: AppNavigator,
     private val onSearchClosed: () -> Unit = {},
+    private val settingsState: () -> SettingsState = { SettingsState() },
 ) : SearchAppPort {
     override val providers: List<ProviderInfo>
         get() = providerSessions().providers
 
     override val downloadStates: Map<String, DownloadState>
         get() = downloads.downloadStates
+
+    override val allProvidersDisabled: Boolean
+        get() = settingsState().settings.isAllProvidersDisabled()
+
+    override val recoveryNotice: String?
+        get() = settingsState().recoveryNotice
+
+    override fun openProviderSettings() {
+        navigator.navigate(AppRoute.ProviderSettings)
+    }
 
     override fun closeSearch() {
         searchController.clearResults()

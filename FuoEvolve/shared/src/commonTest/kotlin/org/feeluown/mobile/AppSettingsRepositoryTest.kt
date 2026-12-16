@@ -70,21 +70,136 @@ class AppSettingsRepositoryTest {
     }
 
     @Test
-    fun corruptedPayloadRecoversAndAcceptsFutureUpdates() = runTest {
+    fun corruptedPayloadWithoutBackupUsesConservativeRecoveryAndDoesNotOverwrite() = runTest {
+        val store = FakeSettingsSnapshotStore(SettingsSnapshotReadResult.Corrupted)
         val repository = PersistentAppSettingsRepository(
-            store = FakeSettingsSnapshotStore(SettingsSnapshotReadResult.Corrupted),
+            store = store,
             legacyLoader = null,
             scope = backgroundScope,
         )
 
-        // 损坏恢复写入最新默认：版本已是当前值，无需再迁移。
-        assertEquals(
-            AppSettings().copy(providerDefaultsMigrationVersion = CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION),
-            repository.awaitSettings(),
-        )
-        repository.update { it.copy(themeMode = ThemeMode.Dark) }
+        val recovered = repository.awaitSettings()
 
+        // 保守恢复：不启用任何音源、关闭脚本自动更新、标记用户控制。
+        assertTrue(recovered.enabledProviderIds.isEmpty(), "无备份时不得自动启用任何音源")
+        assertTrue(recovered.providerSelectionUserControlled)
+        assertEquals(DEFAULT_ENABLED_PROVIDER_IDS, recovered.userDisabledProviderIds)
+        assertFalse(recovered.sourceAutoUpdateEnabled, "恢复失败时不得自动执行社区脚本更新")
+        assertEquals(SettingsRecoveryOutcome.RESET_CONSERVATIVE, recovered.settingsRecoveryOutcome)
+        assertEquals(CURRENT_SETTINGS_RECOVERY_VERSION, recovered.settingsRecoveryVersion)
+        assertEquals(
+            CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION,
+            recovered.providerDefaultsMigrationVersion,
+        )
+
+        // 不覆盖唯一损坏快照，但原文必须已另存。
+        assertTrue(store.corruptedPreserved, "损坏原文必须先另存")
+        assertEquals(0, store.writeCount, "无备份时不得用默认值覆盖损坏快照")
+        assertTrue(store.read() is SettingsSnapshotReadResult.Corrupted)
+        assertTrue(repository.state.value.recoveryNotice?.contains("设置文件已损坏") == true)
+        assertFalse("lxscript" in recovered.enabledProviderIds)
+
+        // 用户显式修改后仍可正常落盘（此时损坏原文已在隔离键里）。
+        repository.update { it.copy(themeMode = ThemeMode.Dark) }
         assertEquals(ThemeMode.Dark, repository.state.value.settings.themeMode)
+        assertEquals(1, store.writeCount)
+        assertTrue(repository.state.value.recoveryNotice != null, "恢复提示不应被普通更新抹掉")
+    }
+
+    @Test
+    fun corruptedPayloadRecoversFromValidBackupAndKeepsEmptySelection() = runTest {
+        val backupSettings = AppSettings(
+            enabledProviderIds = emptySet(),
+            providerSelectionUserControlled = true,
+            userDisabledProviderIds = DEFAULT_ENABLED_PROVIDER_IDS,
+            providerDefaultsMigrationVersion = CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION,
+            themeMode = ThemeMode.Dark,
+        )
+        val store = FakeSettingsSnapshotStore(
+            initial = SettingsSnapshotReadResult.Corrupted,
+            initialBackup = SettingsSnapshotReadResult.Loaded(backupSettings.toPersistedSettings()),
+        )
+        val repository = PersistentAppSettingsRepository(store, legacyLoader = null, scope = backgroundScope)
+
+        val recovered = repository.awaitSettings()
+
+        assertEquals(ThemeMode.Dark, recovered.themeMode, "应恢复备份里的设置")
+        assertTrue(recovered.enabledProviderIds.isEmpty(), "恢复后用户空集合仍然保持为空")
+        assertTrue(recovered.providerSelectionUserControlled)
+        assertEquals(DEFAULT_ENABLED_PROVIDER_IDS, recovered.userDisabledProviderIds, "禁用名单不得被清空")
+        assertEquals(SettingsRecoveryOutcome.RESTORED_FROM_BACKUP, recovered.settingsRecoveryOutcome)
+        assertEquals(CURRENT_SETTINGS_RECOVERY_VERSION, recovered.settingsRecoveryVersion)
+        assertTrue(store.corruptedPreserved)
+        assertEquals(1, store.writeCount, "恢复成功应写回带恢复记录的快照")
+        assertEquals(SETTINGS_RECOVERY_NOTICE_BACKUP, repository.state.value.recoveryNotice)
+    }
+
+    @Test
+    fun corruptedPayloadRecoversFromLegacySettingsWhenBackupMissing() = runTest {
+        val store = FakeSettingsSnapshotStore(SettingsSnapshotReadResult.Corrupted)
+        val legacy = AppSettings(
+            enabledProviderIds = setOf("netease"),
+            providerSelectionUserControlled = true,
+            userDisabledProviderIds = setOf("qqmusic"),
+        )
+        val repository = PersistentAppSettingsRepository(
+            store = store,
+            legacyLoader = LegacyAppSettingsLoader { legacy },
+            scope = backgroundScope,
+        )
+
+        val recovered = repository.awaitSettings()
+
+        assertEquals(setOf("netease"), recovered.enabledProviderIds)
+        assertEquals(setOf("qqmusic"), recovered.userDisabledProviderIds)
+        assertEquals(SettingsRecoveryOutcome.RESTORED_FROM_LEGACY, recovered.settingsRecoveryOutcome)
+        assertEquals(SETTINGS_RECOVERY_NOTICE_LEGACY, repository.state.value.recoveryNotice)
+        // 恢复写回一次；旧设置迁移版本为 0 时还会补一次迁移写回（两者都记录恢复结果）。
+        assertTrue(store.writeCount >= 1)
+        val written = store.read() as SettingsSnapshotReadResult.Loaded
+        assertEquals("RESTORED_FROM_LEGACY", written.snapshot.settingsRecoveryOutcome)
+        assertEquals(CURRENT_SETTINGS_RECOVERY_VERSION, written.snapshot.settingsRecoveryVersion)
+    }
+
+    @Test
+    fun corruptedPayloadIgnoresLegacyLoaderWithoutLegacyData() = runTest {
+        val store = FakeSettingsSnapshotStore(SettingsSnapshotReadResult.Corrupted)
+        val repository = PersistentAppSettingsRepository(
+            store = store,
+            legacyLoader = object : LegacyAppSettingsLoader {
+                override suspend fun load(): AppSettings = AppSettings()
+                override suspend fun hasLegacySettings(): Boolean = false
+            },
+            scope = backgroundScope,
+        )
+
+        val recovered = repository.awaitSettings()
+
+        assertEquals(
+            SettingsRecoveryOutcome.RESET_CONSERVATIVE,
+            recovered.settingsRecoveryOutcome,
+            "旧存储为空不能当作恢复成功",
+        )
+        assertTrue(recovered.enabledProviderIds.isEmpty())
+        assertEquals(0, store.writeCount)
+    }
+
+    @Test
+    fun recoveryFailureFallsBackToConservativeSettings() = runTest {
+        val store = FakeSettingsSnapshotStore(
+            initial = SettingsSnapshotReadResult.Corrupted,
+            failRead = true,
+        )
+        val repository = PersistentAppSettingsRepository(store, legacyLoader = null, scope = backgroundScope)
+
+        val fallback = repository.awaitSettings()
+
+        assertTrue(fallback.enabledProviderIds.isEmpty(), "恢复失败不得擅自启用音源")
+        assertTrue(fallback.providerSelectionUserControlled)
+        assertFalse(fallback.sourceAutoUpdateEnabled)
+        assertEquals(SettingsRecoveryOutcome.RESET_CONSERVATIVE, fallback.settingsRecoveryOutcome)
+        assertTrue(repository.state.value.recoveryNotice != null, "恢复失败必须提示用户")
+        assertTrue(repository.state.value.errorMessage != null)
     }
 
     @Test
@@ -303,13 +418,32 @@ class AppSettingsRepositoryTest {
 
     private class FakeSettingsSnapshotStore(
         initial: SettingsSnapshotReadResult = SettingsSnapshotReadResult.Missing,
+        private val initialBackup: SettingsSnapshotReadResult = SettingsSnapshotReadResult.Missing,
+        private val failRead: Boolean = false,
     ) : SettingsSnapshotStore {
         private var result: SettingsSnapshotReadResult = initial
+        private var backup: SettingsSnapshotReadResult = initialBackup
+        var corruptedPreserved: Boolean = false
+            private set
+        var writeCount: Int = 0
+            private set
 
-        override suspend fun read(): SettingsSnapshotReadResult = result
+        override suspend fun read(): SettingsSnapshotReadResult {
+            if (failRead) error("simulated read failure")
+            return result
+        }
+
+        override suspend fun readBackup(): SettingsSnapshotReadResult = backup
+
+        override suspend fun preserveCorrupted(): Boolean {
+            corruptedPreserved = true
+            return true
+        }
 
         override suspend fun write(snapshot: PersistedSettingsV1) {
+            writeCount += 1
             result = SettingsSnapshotReadResult.Loaded(snapshot)
+            backup = SettingsSnapshotReadResult.Loaded(snapshot)
         }
     }
 }

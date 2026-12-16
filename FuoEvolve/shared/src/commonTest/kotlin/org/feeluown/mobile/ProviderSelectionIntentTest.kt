@@ -273,19 +273,257 @@ class ProviderSelectionIntentTest {
         assertTrue(explicitEmpty.enabledProviderIds.isEmpty(), "空集必须原样保留")
         assertTrue(explicitEmpty.userControlled, "键存在且为空 = 用户显式关光")
         assertEquals(
-            DEFAULT_ENABLED_PROVIDER_IDS,
+            LEGACY_DEFAULT_ENABLED_PROVIDER_IDS,
             explicitEmpty.userDisabledProviderIds,
-            "默认集里的音源都应记为「用户明确不要」",
+            "只把历史默认集记为「用户明确不要」，不把 v1 才加入默认的 jamendo 算进去",
+        )
+        assertFalse(
+            "jamendo" in explicitEmpty.userDisabledProviderIds,
+            "K6.2.3：不能把尚未成为旧默认源的 jamendo 推断为用户主动禁用",
         )
 
-        val partial = legacyProviderSelectionFrom(setOf("netease"))
-        assertEquals(setOf("netease"), partial.enabledProviderIds, "用户选择不能丢")
-        assertTrue(partial.userControlled)
+        val partial = legacyProviderSelectionFrom(setOf("netease", "qqmusic"))
+        assertEquals(setOf("netease", "qqmusic"), partial.enabledProviderIds, "用户选择不能丢")
+        assertTrue(partial.userControlled, "非历史默认的非空集合视为用户自定义")
         assertEquals(
-            DEFAULT_ENABLED_PROVIDER_IDS - "netease",
+            LEGACY_DEFAULT_ENABLED_PROVIDER_IDS - setOf("netease", "qqmusic"),
             partial.userDisabledProviderIds,
-            "只把默认集里缺的记为明确关闭，不推断默认集之外的音源",
+            "只把历史默认集里缺的记为明确关闭，不推断 jamendo 等后来加入的来源",
         )
+    }
+
+    @Test
+    fun legacyDefaultSetIsNotTreatedAsExplicitUserControl() {
+        // K6.2.3：键存在且恰好等于任一历史默认集 —— 无法证明用户手动改过（旧版本可能顺手写默认集）。
+        LEGACY_DEFAULT_ENABLED_PROVIDER_SETS.forEach { historicalDefault ->
+            val legacyDefault = legacyProviderSelectionFrom(historicalDefault)
+            assertEquals(historicalDefault, legacyDefault.enabledProviderIds)
+            assertFalse(
+                legacyDefault.userControlled,
+                "与历史默认集相同不认定为用户显式操作：$historicalDefault",
+            )
+            assertTrue(legacyDefault.userDisabledProviderIds.isEmpty(), "不得凭空推断用户禁用")
+
+            // 走一次性迁移：补入 jamendo，且禁用名单保持为空（不产生 enabled/disabled 冲突）。
+            val migrated = migrateProviderDefaults(
+                enabledProviderIds = legacyDefault.enabledProviderIds,
+                fromVersion = 0,
+                userControlled = legacyDefault.userControlled,
+                userDisabledProviderIds = legacyDefault.userDisabledProviderIds,
+            )
+            assertTrue("jamendo" in migrated.enabledProviderIds, "历史默认集用户应获得 jamendo")
+            assertTrue(migrated.userDisabledProviderIds.isEmpty(), "迁移不得把 jamendo 推断成禁用")
+            assertTrue(
+                migrated.enabledProviderIds.intersect(migrated.userDisabledProviderIds).isEmpty(),
+                "enabled 与 userDisabled 必须互斥",
+            )
+        }
+    }
+
+    @Test
+    fun legacyHistoricalDefaultSnapshotsDoNotInferDisabledProviders() {
+        // 老快照（DataStore 路径）与 Android 旧存储必须用同一套历史默认基线。
+        LEGACY_DEFAULT_ENABLED_PROVIDER_SETS.forEach { historicalDefault ->
+            val settings = PersistedSettingsV1(
+                enabledProviderIds = historicalDefault,
+                providerDefaultsMigrationVersion = 0,
+            ).toAppSettings()
+            assertFalse(settings.providerSelectionUserControlled, "历史默认集不推断为用户显式控制")
+            assertTrue(
+                settings.userDisabledProviderIds.isEmpty(),
+                "历史默认集不得被推断出禁用项：$historicalDefault -> ${settings.userDisabledProviderIds}",
+            )
+        }
+    }
+
+    @Test
+    fun legacyCurrentDefaultWithJamendoIsPreserved() {
+        val saved = DEFAULT_ENABLED_PROVIDER_IDS
+        val selection = legacyProviderSelectionFrom(saved)
+        assertEquals(saved, selection.enabledProviderIds)
+        assertTrue(selection.userDisabledProviderIds.isEmpty(), "当前默认集不应推断出任何禁用项")
+        assertTrue(
+            selection.enabledProviderIds.intersect(selection.userDisabledProviderIds).isEmpty(),
+        )
+    }
+
+    @Test
+    fun oldSnapshotInferenceNeverMarksJamendoDisabled() {
+        // 老快照：v0，enabled 不含 jamendo，也没有新字段。
+        val legacy = PersistedSettingsV1(
+            enabledProviderIds = setOf("netease", "qqmusic"),
+            providerDefaultsMigrationVersion = 0,
+        )
+        val settings = legacy.toAppSettings()
+        assertEquals(setOf("netease", "qqmusic"), settings.enabledProviderIds)
+        assertFalse("jamendo" in settings.userDisabledProviderIds, "jamendo 不得被推断为用户禁用")
+        assertEquals(
+            LEGACY_DEFAULT_ENABLED_PROVIDER_IDS - setOf("netease", "qqmusic"),
+            settings.userDisabledProviderIds,
+            "只推断历史默认集里缺失的来源",
+        )
+        assertTrue(
+            settings.enabledProviderIds.intersect(settings.userDisabledProviderIds).isEmpty(),
+            "enabled 与 userDisabled 不得冲突",
+        )
+
+        val migrated = migrateProviderDefaults(
+            enabledProviderIds = settings.enabledProviderIds,
+            fromVersion = settings.providerDefaultsMigrationVersion,
+            userControlled = settings.providerSelectionUserControlled,
+            userDisabledProviderIds = settings.userDisabledProviderIds,
+        )
+        assertEquals(setOf("netease", "qqmusic", "jamendo"), migrated.enabledProviderIds)
+        assertTrue(
+            migrated.enabledProviderIds.intersect(migrated.userDisabledProviderIds).isEmpty(),
+            "迁移后仍不得冲突",
+        )
+    }
+
+    @Test
+    fun oldSnapshotEmptySetKeepsDisabledBaselineWithoutJamendo() {
+        val legacy = PersistedSettingsV1(
+            enabledProviderIds = emptySet(),
+            providerDefaultsMigrationVersion = 0,
+        )
+        val settings = legacy.toAppSettings()
+        assertTrue(settings.providerSelectionUserControlled)
+        assertTrue(settings.enabledProviderIds.isEmpty())
+        assertEquals(LEGACY_DEFAULT_ENABLED_PROVIDER_IDS, settings.userDisabledProviderIds)
+        assertFalse("jamendo" in settings.userDisabledProviderIds)
+    }
+
+    @Test
+    fun persistedConflictBetweenEnabledAndDisabledIsSanitizedOnLoad() {
+        // 模拟 K6.2.2 可能写出的冲突快照：jamendo 既启用又在禁用名单里。
+        val legacy = PersistedSettingsV1(
+            enabledProviderIds = setOf("netease", "jamendo"),
+            providerSelectionUserControlled = false,
+            userDisabledProviderIds = setOf("bilibili", "jamendo"),
+            providerDefaultsMigrationVersion = 1,
+        )
+        val settings = legacy.toAppSettings()
+        assertEquals(setOf("netease", "jamendo"), settings.enabledProviderIds)
+        assertEquals(setOf("bilibili"), settings.userDisabledProviderIds, "冲突项以启用为准，移出禁用名单")
+        assertTrue(settings.enabledProviderIds.intersect(settings.userDisabledProviderIds).isEmpty())
+    }
+
+    @Test
+    fun migrationNeverAddsUserDisabledProvider() {
+        val migrated = migrateProviderDefaults(
+            enabledProviderIds = setOf("netease", "qqmusic"),
+            fromVersion = 0,
+            userControlled = false,
+            userDisabledProviderIds = setOf("jamendo"),
+        )
+        assertFalse("jamendo" in migrated.enabledProviderIds, "已明确禁用的来源不能被迁移重新启用")
+        assertEquals(setOf("jamendo"), migrated.userDisabledProviderIds)
+        assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, migrated.migrationVersion)
+    }
+
+    @Test
+    fun migrationCleansConflictingDisabledEntry() {
+        val migrated = migrateProviderDefaults(
+            enabledProviderIds = setOf("netease", "jamendo"),
+            fromVersion = 1,
+            userControlled = true,
+            userDisabledProviderIds = setOf("jamendo", "bilibili"),
+        )
+        assertEquals(setOf("netease", "jamendo"), migrated.enabledProviderIds)
+        assertEquals(setOf("bilibili"), migrated.userDisabledProviderIds)
+    }
+
+    @Test
+    fun autoEnableLxScriptRespectsExplicitAllDisabled() {
+        // 用户显式关光全部音源：装脚本不能把 lxscript 偷偷打开。
+        assertFalse(
+            shouldAutoEnableLxScript(
+                AppSettings(
+                    enabledProviderIds = emptySet(),
+                    providerSelectionUserControlled = true,
+                    userDisabledProviderIds = LEGACY_DEFAULT_ENABLED_PROVIDER_IDS,
+                ),
+            ),
+            "显式关闭全部音源后，脚本安装不得自动启用 lxscript",
+        )
+    }
+
+    @Test
+    fun androidLegacyMatrixSurvivesPersistReloadAndMigrationWithoutConflicts() {
+        // 组合测试：Android 旧存储读取 → AppSettings → 写盘 → 重启读回 → 一次性迁移。
+        val cases: List<Pair<Set<String>?, Boolean>> = listOf(
+            null to false, // 缺键：走默认集，允许迁移
+            emptySet<String>() to true, // 显式空集：保持为空
+            setOf("netease") to false, // 历史默认（最早）
+            setOf("netease", "qqmusic", "bilibili") to false, // 历史默认（第一阶段）
+            LEGACY_DEFAULT_ENABLED_PROVIDER_IDS to false, // 历史默认（v1 前）
+            setOf("netease", "qqmusic") to true, // 用户自定义
+        )
+        cases.forEach { (saved, expectControlled) ->
+            val selection = legacyProviderSelectionFrom(saved)
+            assertEquals(expectControlled, selection.userControlled, "userControlled 判定错误：$saved")
+
+            val initial = AppSettings(
+                enabledProviderIds = selection.enabledProviderIds,
+                providerSelectionUserControlled = selection.userControlled,
+                userDisabledProviderIds = selection.userDisabledProviderIds,
+            )
+            // 写盘再读回（模拟重启）
+            val reloaded = initial.toPersistedSettings().toAppSettings()
+            assertEquals(initial.enabledProviderIds, reloaded.enabledProviderIds, "重启后启用集合不得变化：$saved")
+            assertEquals(
+                initial.userDisabledProviderIds,
+                reloaded.userDisabledProviderIds,
+                "重启后禁用名单不得变化：$saved",
+            )
+            // 迁移
+            val migrated = migrateProviderDefaults(
+                enabledProviderIds = reloaded.enabledProviderIds,
+                fromVersion = 0,
+                userControlled = reloaded.providerSelectionUserControlled,
+                userDisabledProviderIds = reloaded.userDisabledProviderIds,
+            )
+            assertTrue(
+                migrated.enabledProviderIds.intersect(migrated.userDisabledProviderIds).isEmpty(),
+                "迁移后 enabled 与 userDisabled 冲突：$saved",
+            )
+            if (saved != null && saved.isEmpty()) {
+                assertTrue(migrated.enabledProviderIds.isEmpty(), "显式空集迁移后仍为空：$saved")
+                assertFalse("jamendo" in migrated.userDisabledProviderIds, "空集也不得把 jamendo 推断成禁用")
+            } else if (expectControlled) {
+                // 用户自定义集合：迁移不得擅自加入新默认源，也不得把 jamendo 推断成禁用。
+                assertEquals(initial.enabledProviderIds, migrated.enabledProviderIds, "用户自定义集合不得被迁移改写：$saved")
+                assertFalse("jamendo" in migrated.userDisabledProviderIds, "jamendo 不得出现在禁用名单：$saved")
+            } else {
+                assertTrue("jamendo" in migrated.enabledProviderIds, "未显式控制的用户应获得 jamendo：$saved")
+                assertFalse("jamendo" in migrated.userDisabledProviderIds, "jamendo 不得出现在禁用名单：$saved")
+            }
+        }
+    }
+
+    @Test
+    fun reEnablingProviderClearsItsDisabledRecord() {
+        val disabled = AppSettings(
+            enabledProviderIds = setOf("netease"),
+            providerSelectionUserControlled = true,
+            userDisabledProviderIds = setOf("qqmusic", "jamendo"),
+        )
+        val preferences = ProviderCatalogPreferences(
+            enabledProviderIds = disabled.enabledProviderIds,
+            providerSelectionUserControlled = disabled.providerSelectionUserControlled,
+            userDisabledProviderIds = disabled.userDisabledProviderIds,
+        )
+        val reEnabled = applyProviderToggle(
+            settings = preferences,
+            providerId = "qqmusic",
+            enabled = true,
+            availableProviderIds = available,
+            defaultEnabledProviderIds = DEFAULT_ENABLED_PROVIDER_IDS,
+        )
+        assertTrue("qqmusic" in reEnabled.enabledProviderIds)
+        assertFalse("qqmusic" in reEnabled.userDisabledProviderIds, "重新启用后必须清除禁用记录")
+        assertTrue("jamendo" in reEnabled.userDisabledProviderIds, "其它禁用记录不受影响")
+        assertTrue(reEnabled.enabledProviderIds.intersect(reEnabled.userDisabledProviderIds).isEmpty())
     }
 
     @Test

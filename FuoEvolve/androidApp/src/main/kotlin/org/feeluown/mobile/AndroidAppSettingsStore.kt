@@ -6,10 +6,20 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
-internal class AndroidLegacySettingsLoader(context: Context) {
+internal class AndroidLegacySettingsLoader(context: Context) : LegacyAppSettingsLoader {
     private val preferences = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    suspend fun load(): AppSettings = withContext(Dispatchers.IO) {
+    /**
+     * 旧版 SharedPreferences 里是否真的存在设置数据（K6.2.3）。
+     *
+     * 设置快照损坏时，只有旧存储确实有数据才把它当恢复来源；
+     * 不能把「旧存储为空 → load() 返回默认 AppSettings」误判成恢复成功。
+     */
+    override suspend fun hasLegacySettings(): Boolean = withContext(Dispatchers.IO) {
+        preferences.all.keys.any { it in LEGACY_SETTING_KEYS }
+    }
+
+    override suspend fun load(): AppSettings = withContext(Dispatchers.IO) {
         val rawHomeSection = preferences.getString(KEY_HOME_SECTION, null)
         // 只读一次：键存在与否决定「用户有没有设置过」，不能用读取后的空集反推。
         val legacySelection = legacyProviderSelectionFrom(readStringSetOrNull(KEY_ENABLED_PROVIDER_IDS))
@@ -150,6 +160,39 @@ internal class AndroidLegacySettingsLoader(context: Context) {
     }
 
     private companion object {
+        /** 旧版本可能写入过的设置键：任一存在即认为旧设置可用。 */
+        val LEGACY_SETTING_KEYS = setOf(
+            KEY_ONBOARDING_COMPLETED,
+            KEY_HOME_SECTION,
+            KEY_MINE_SECTION,
+            KEY_PLAYLIST_FILTER,
+            KEY_LOCAL_MUSIC_VIEW_MODE,
+            KEY_SEARCH_SCOPE,
+            KEY_SELECTED_SEARCH_PROVIDER_ID,
+            KEY_SELECTED_SETTINGS_PROVIDER_ID,
+            KEY_PROVIDER_LOGIN_MODE,
+            KEY_PROVIDER_COOKIE_INPUTS,
+            KEY_PROVIDER_HEADER_INPUTS,
+            KEY_ENABLED_PROVIDER_IDS,
+            KEY_PROVIDER_ORDER_IDS,
+            KEY_SEARCH_PROVIDER_IDS,
+            KEY_RECOMMEND_PROVIDER_IDS,
+            KEY_EXPLORE_PROVIDER_IDS,
+            KEY_MINE_PROVIDER_IDS,
+            KEY_AUDIO_CACHE_LIMIT_MB,
+            KEY_IMAGE_CACHE_LIMIT_MB,
+            KEY_DOWNLOAD_PARALLELISM,
+            KEY_WIFI_AUDIO_QUALITY_POLICY,
+            KEY_CELLULAR_AUDIO_QUALITY_POLICY,
+            KEY_UNAVAILABLE_PLAYBACK_POLICY,
+            KEY_SMART_REPLACEMENT_PROVIDER_IDS,
+            KEY_SMART_REPLACEMENT_MIN_SCORE,
+            KEY_PAUSE_ON_OTHER_APP_PLAYBACK,
+            KEY_LYRIC_FONT_SIZE,
+            KEY_THEME_MODE,
+            KEY_THEME_COLOR_SCHEME,
+        )
+
         private const val PREFS_NAME = "fuo_settings"
         private const val KEY_ONBOARDING_COMPLETED = "onboarding_completed"
         private const val KEY_HOME_SECTION = "home_section"

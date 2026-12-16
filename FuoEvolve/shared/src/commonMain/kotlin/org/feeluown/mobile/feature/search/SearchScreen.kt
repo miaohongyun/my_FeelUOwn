@@ -70,6 +70,8 @@ internal data class SearchFeatureActions(
     val onOpenMediaItem: (ProviderMediaItem) -> Unit,
     val onOpenPlaylist: (ProviderPlaylist) -> Unit,
     val onOpenVideo: (ProviderVideo) -> Unit,
+    /** 全部音源关闭空状态里的「去开启音源」入口（K6.2.3）。 */
+    val onOpenProviderSettings: () -> Unit,
 )
 
 @Composable
@@ -79,7 +81,12 @@ internal fun SearchFeatureScreen(
     downloadStates: Map<String, DownloadState>,
     actions: SearchFeatureActions,
     onOpenRecognition: () -> Unit,
+    /** 用户是否明确关闭了全部音源（K6.2.3）；只来自设置，不来自搜索错误/空结果。 */
+    allProvidersDisabled: Boolean = false,
+    /** 设置损坏恢复提示（K6.2.3）；无提示时为 null。 */
+    recoveryNotice: String? = null,
 ) {
+    val showAllProvidersDisabled = allProvidersDisabled && uiState.searchScope != SearchScope.Local
     val searchHistoryStore = rememberSearchHistoryStore()
     var searchHistory by remember(searchHistoryStore) {
         mutableStateOf(searchHistoryStore.load().take(MAX_SEARCH_HISTORY_ITEMS))
@@ -192,15 +199,25 @@ internal fun SearchFeatureScreen(
                     verticalArrangement = Arrangement.spacedBy(FuoSpacing.md),
                 ) {
                     LoadingIndicator(uiState.isLoading)
-                    ProviderSearchTabs(actions, uiState)
-                    SearchResultList(
-                        actions = actions,
-                        downloadStates = downloadStates,
-                        uiState = uiState,
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth(),
-                    )
+                    if (showAllProvidersDisabled) {
+                        AllProvidersDisabledState(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth(),
+                            recoveryNotice = recoveryNotice,
+                            onOpenProviderSettings = actions.onOpenProviderSettings,
+                        )
+                    } else {
+                        ProviderSearchTabs(actions, uiState)
+                        SearchResultList(
+                            actions = actions,
+                            downloadStates = downloadStates,
+                            uiState = uiState,
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth(),
+                        )
+                    }
                 }
             }
         }
@@ -277,19 +294,29 @@ internal fun SearchFeatureScreen(
                 verticalArrangement = Arrangement.spacedBy(FuoSpacing.md),
             ) {
                 LoadingIndicator(uiState.isLoading)
-                ProviderSearchTabs(actions, uiState)
-                SearchHistoryStrip(
-                    history = searchHistory,
-                    onSearch = { performSearch(it) },
-                    onLongPress = { pendingHistoryDeletion = it },
-                )
-                LazyColumn(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(FuoSpacing.xs),
-                ) {
-                    searchResultItems(actions, downloadStates, uiState)
+                if (showAllProvidersDisabled) {
+                    AllProvidersDisabledState(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                        recoveryNotice = recoveryNotice,
+                        onOpenProviderSettings = actions.onOpenProviderSettings,
+                    )
+                } else {
+                    ProviderSearchTabs(actions, uiState)
+                    SearchHistoryStrip(
+                        history = searchHistory,
+                        onSearch = { performSearch(it) },
+                        onLongPress = { pendingHistoryDeletion = it },
+                    )
+                    LazyColumn(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(FuoSpacing.xs),
+                    ) {
+                        searchResultItems(actions, downloadStates, uiState)
+                    }
                 }
             }
         }
@@ -725,6 +752,22 @@ private fun ProviderSearchTab.label(uiState: SearchUiState): String = when (this
     ProviderSearchTab.Albums -> "专辑 ${uiState.providerSearchResults.albums.size}"
     ProviderSearchTab.Playlists -> "歌单 ${uiState.providerSearchResults.playlists.size}"
     ProviderSearchTab.Videos -> "视频 ${uiState.providerSearchResults.videos.size}"
+}
+
+@Composable
+private fun AllProvidersDisabledState(
+    modifier: Modifier,
+    recoveryNotice: String?,
+    onOpenProviderSettings: () -> Unit,
+) {
+    FuoEmptyState(
+        modifier = modifier.padding(top = 24.dp),
+        title = ALL_PROVIDERS_DISABLED_TITLE,
+        supportingText = recoveryNotice?.let { "$it\n$ALL_PROVIDERS_DISABLED_MESSAGE" }
+            ?: ALL_PROVIDERS_DISABLED_MESSAGE,
+        actionLabel = ALL_PROVIDERS_DISABLED_ACTION,
+        onAction = onOpenProviderSettings,
+    )
 }
 
 @Composable

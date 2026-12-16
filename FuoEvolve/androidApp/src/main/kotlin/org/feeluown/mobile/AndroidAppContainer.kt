@@ -448,6 +448,7 @@ internal class AndroidAppContainer(
             playlists = playlistActionPort,
             providerTrackActions = providerTrackActionPort,
             navigator = navigator,
+            settingsState = { settingsRepository.state.value },
         )
     }
 

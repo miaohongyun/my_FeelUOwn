@@ -4,10 +4,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import platform.Foundation.NSUserDefaults
 
-internal class IosLegacySettingsLoader {
+internal class IosLegacySettingsLoader : LegacyAppSettingsLoader {
     private val defaults = NSUserDefaults.standardUserDefaults
 
-    suspend fun load(): AppSettings = withContext(Dispatchers.Default) {
+    /** 旧版本 NSUserDefaults 里是否真的存在设置数据（K6.2.3）；系统键不计入。 */
+    override suspend fun hasLegacySettings(): Boolean = withContext(Dispatchers.Default) {
+        LEGACY_SETTING_KEYS.any { key -> defaults.objectForKey(key) != null }
+    }
+
+    override suspend fun load(): AppSettings = withContext(Dispatchers.Default) {
         AppSettings(
             onboardingCompleted = boolValue(KEY_ONBOARDING_COMPLETED, false),
             homeSection = enumValue(KEY_HOME_SECTION, HomeSection.Recommend),
@@ -110,6 +115,20 @@ internal class IosLegacySettingsLoader {
     }
 
     private companion object {
+        /** 旧版本可能写入过的设置键：任一存在即认为旧设置可用。 */
+        val LEGACY_SETTING_KEYS = listOf(
+            KEY_ONBOARDING_COMPLETED,
+            KEY_HOME_SECTION,
+            KEY_MINE_SECTION,
+            KEY_LOCAL_MUSIC_VIEW_MODE,
+            KEY_SEARCH_SCOPE,
+            KEY_PROVIDER_LOGIN_MODE,
+            KEY_ENABLED_PROVIDER_IDS,
+            KEY_PROVIDER_ORDER_IDS,
+            KEY_THEME_MODE,
+            KEY_THEME_COLOR_SCHEME,
+        )
+
         private const val LIST_SEPARATOR = "\u001f"
         private const val MAP_SEPARATOR = "\u001e"
         private const val HEADER_SEPARATOR = "\u001d"

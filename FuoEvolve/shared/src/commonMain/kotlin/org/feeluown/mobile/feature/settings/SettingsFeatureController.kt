@@ -38,6 +38,8 @@ data class SettingsFeatureUiState(
     val debugLogViewerAvailable: Boolean = false,
     val isBusy: Boolean = false,
     val feedback: String? = null,
+    /** 设置损坏恢复提示（K6.2.3）；仅本次启动发生过恢复时非空。 */
+    val recoveryNotice: String? = null,
 )
 
 interface SettingsFeatureController {
@@ -154,7 +156,14 @@ private class BoundSettingsFeatureController(
         bluetoothLyricsAvailable,
         sourceUpdateState,
     ) { state, settingsState, appUpdateState, bluetoothAvailable, sourceUpdate ->
-        toUiState(state, settingsState.settings, appUpdateState, bluetoothAvailable, sourceUpdate)
+        toUiState(
+            state,
+            settingsState.settings,
+            appUpdateState,
+            bluetoothAvailable,
+            sourceUpdate,
+            recoveryNotice = settingsState.recoveryNotice,
+        )
     }.stateIn(
         scope,
         SharingStarted.Eagerly,
@@ -164,6 +173,7 @@ private class BoundSettingsFeatureController(
             appUpdateController.uiState.value,
             bluetoothLyricsAvailable.value,
             sourceUpdateState.value,
+            recoveryNotice = settingsRepository.state.value.recoveryNotice,
         ),
     )
 
@@ -345,6 +355,7 @@ private class BoundSettingsFeatureController(
         appUpdateState: AppUpdateUiState,
         bluetoothAvailable: Boolean,
         sourceUpdate: SourceUpdateUiState,
+        recoveryNotice: String? = null,
     ) = SettingsFeatureUiState(
         settings = appSettings,
         cacheUsage = state.cacheUsage,
@@ -361,6 +372,7 @@ private class BoundSettingsFeatureController(
         debugLogViewerAvailable = state.debugLogViewerAvailable,
         isBusy = state.isBusy,
         feedback = state.feedback,
+        recoveryNotice = recoveryNotice,
     )
 }
 

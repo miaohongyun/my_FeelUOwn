@@ -172,7 +172,47 @@ data class AppSettings(
      * 用于阻止脚本安装、目录刷新等自动化路径把用户关掉的音源重新打开。
      */
     val userDisabledProviderIds: Set<String> = emptySet(),
+    /**
+     * 最近一次设置快照损坏后的恢复结果（K6.2.3）；`null` 表示没有发生过恢复。
+     *
+     * 持久化是为了让恢复过程可追溯：恢复成功后写回「迁移版本 + 恢复结果」，
+     * 而不是静默用默认值覆盖掉用户的选择。
+     */
+    val settingsRecoveryOutcome: SettingsRecoveryOutcome? = null,
+    /** 最近一次设置恢复使用的恢复版本（K6.2.3）；`0` 表示没有恢复记录。 */
+    val settingsRecoveryVersion: Int = 0,
 )
+
+/**
+ * 设置快照损坏后的恢复结果（K6.2.3）。
+ *
+ * 优先级：备份快照 > 旧版本存储 > 保守重置。
+ * 只有前两者算「恢复成功」；[RESET_CONSERVATIVE] 表示无法恢复用户意图，
+ * 此时不启用任何音源，并在界面上明确提示用户。
+ */
+enum class SettingsRecoveryOutcome {
+    /** 从最近一次成功写入的备份快照恢复。 */
+    RESTORED_FROM_BACKUP,
+    /** 从旧版本存储（Android SharedPreferences / iOS NSUserDefaults）恢复。 */
+    RESTORED_FROM_LEGACY,
+    /** 无备份也无旧设置：按保守策略重置，未启用任何音源。 */
+    RESET_CONSERVATIVE,
+}
+
+/** 设置恢复逻辑的版本号（K6.2.3 引入）。 */
+const val CURRENT_SETTINGS_RECOVERY_VERSION = 1
+
+/** 设置损坏且无法恢复用户启用意图时的提示文案（面向普通用户，不含内部术语）。 */
+const val SETTINGS_RECOVERY_NOTICE_CONSERVATIVE =
+    "设置文件已损坏，且没有可用的备份。为避免误用，所有音源已暂时关闭；请到设置中重新选择要使用的音源。"
+
+/** 从备份恢复后的提示文案。 */
+const val SETTINGS_RECOVERY_NOTICE_BACKUP =
+    "设置文件已损坏，已从最近的备份恢复。请检查音源与播放设置是否符合预期。"
+
+/** 从旧版本设置恢复后的提示文案。 */
+const val SETTINGS_RECOVERY_NOTICE_LEGACY =
+    "设置文件已损坏，已从旧版本设置恢复。请检查音源与播放设置是否符合预期。"
 
 @Serializable
 data class PlaylistPlaybackStat(
@@ -237,29 +277,74 @@ val DEFAULT_PROVIDER_ORDER_IDS = listOf("netease", "qqmusic", "bilibili", "lxscr
 const val CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION = 1
 val PROVIDER_DEFAULTS_ADDED_IN_V1 = setOf("jamendo")
 
-/** Adds newly-defaulted providers to an existing set, exactly once (idempotent). */
+/**
+ * v1 迁移之前的历史默认启用集合（K6.2.3）。
+ *
+ * `jamendo` 是通过 [PROVIDER_DEFAULTS_ADDED_IN_V1] 一次性迁移加入默认集的，
+ * 因此 v1 之前的默认集就是 `DEFAULT - ADDED_IN_V1 = {netease, qqmusic, bilibili, modeb}`。
+ *
+ * 老数据推断「用户明确关闭了什么」**只能以这个基线为准**：
+ * 尚未成为旧默认源的 `jamendo` 绝不能被推断成用户主动禁用。
+ */
+val LEGACY_DEFAULT_ENABLED_PROVIDER_IDS: Set<String> =
+    DEFAULT_ENABLED_PROVIDER_IDS - PROVIDER_DEFAULTS_ADDED_IN_V1
+
+/**
+ * 历史版本出现过的默认启用集合（K6.2.3）。
+ *
+ * 依据仓库文档与常量：
+ * - `{netease}`：私人改造第一阶段之前；
+ * - `{netease, qqmusic, bilibili}`：第一阶段（FUOEVOLVE_PRIVATE_MUSIC_FIRST_PATCH.md）；
+ * - `{netease, qqmusic, bilibili, modeb}`：v1 迁移之前（[LEGACY_DEFAULT_ENABLED_PROVIDER_IDS]）。
+ *
+ * 保存值恰好等于其中任一集合时，无法证明是用户手动选择还是旧代码写入的默认值，
+ * 按「未显式控制」处理：允许一次性迁移补入新默认源，且不推断任何禁用项。
+ */
+val LEGACY_DEFAULT_ENABLED_PROVIDER_SETS: List<Set<String>> = listOf(
+    setOf("netease"),
+    setOf("netease", "qqmusic", "bilibili"),
+    LEGACY_DEFAULT_ENABLED_PROVIDER_IDS,
+)
+
+/**
+ * Adds newly-defaulted providers to an existing set, exactly once (idempotent).
+ *
+ * K6.2.3：
+ * - [userDisabledProviderIds] 参与计算：用户明确禁用的来源不会被迁移重新启用；
+ * - 结果里 `enabled` 与 `userDisabled` 必须互斥，冲突时以 `enabled` 为准（移出禁用名单）。
+ */
 fun migrateProviderDefaults(
     enabledProviderIds: Set<String>,
     fromVersion: Int,
     userControlled: Boolean = false,
+    userDisabledProviderIds: Set<String> = emptySet(),
 ): MigratedProviderDefaults {
+    val cleanDisabled = userDisabledProviderIds - enabledProviderIds
     if (fromVersion >= CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION) {
-        return MigratedProviderDefaults(enabledProviderIds, fromVersion)
+        return MigratedProviderDefaults(enabledProviderIds, fromVersion, cleanDisabled)
     }
     // 用户已经显式控制过启用集合：不擅自补入新默认源（K6.2.2）。
     // 只推进版本号，避免每次启动重试。
     if (userControlled) {
-        return MigratedProviderDefaults(enabledProviderIds, CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION)
+        return MigratedProviderDefaults(
+            enabledProviderIds = enabledProviderIds,
+            migrationVersion = CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION,
+            userDisabledProviderIds = cleanDisabled,
+        )
     }
+    // 只补「新增默认源里用户没有明确禁用过」的那些（K6.2.3）。
+    val additions = PROVIDER_DEFAULTS_ADDED_IN_V1 - cleanDisabled
     return MigratedProviderDefaults(
-        enabledProviderIds = enabledProviderIds + PROVIDER_DEFAULTS_ADDED_IN_V1,
+        enabledProviderIds = enabledProviderIds + additions,
         migrationVersion = CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION,
+        userDisabledProviderIds = cleanDisabled,
     )
 }
 
 data class MigratedProviderDefaults(
     val enabledProviderIds: Set<String>,
     val migrationVersion: Int,
+    val userDisabledProviderIds: Set<String> = emptySet(),
 )
 
 /** 老版本存储（SharedPreferences 等）迁移出的一组启用意图。 */
@@ -270,13 +355,23 @@ data class LegacyProviderSelection(
 )
 
 /**
- * 把「老存储里读到的集合」翻译成启用意图（K6.2.2）。
+ * 把「老存储里读到的集合」翻译成启用意图（K6.2.2 / K6.2.3）。
  *
- * [saved] 为 `null` 表示**键根本不存在** —— 从未设置过，允许用默认集初始化；
- * 非 null（包括空集）表示用户动过这个设置，必须原样尊重。
+ * [saved] 为 `null` 表示**键根本不存在** —— 从未设置过，允许用默认集初始化。
  *
- * 这就是「不能只看读取后的集合内容」的落点：空集与缺键在读取结果里长得一样，
- * 只有底层 key 是否存在能区分。
+ * K6.2.3 修正：**键存在不等于用户主动调整过**。当前仓库历史里查不到旧版本 Android
+ * 的写入代码，无法证明「每次保存任意设置是否会顺手写入默认集合」「首次启动是否会写默认集」，
+ * 因此按保存内容做保守区分：
+ *
+ * | 老存储内容 | 推断 | 理由 |
+ * |---|---|---|
+ * | 缺键 | 未设置，走默认集 | 没有任何用户意图可保留 |
+ * | 恰好等于某个历史默认集 | 未显式控制，允许迁移补新默认源 | 无法证明是用户手动选择还是旧代码写入的默认值 |
+ * | 空集 | 显式控制，保持为空 | 无法区分「用户关光」与「旧代码异常写入空集」，保守不擅自重新启用 |
+ * | 其它非空值 | 显式控制，保留选择 | 与历史默认不同，只可能是用户自定义 |
+ *
+ * 历史默认集见 [LEGACY_DEFAULT_ENABLED_PROVIDER_SETS]；
+ * 推断禁用名单只使用 [LEGACY_DEFAULT_ENABLED_PROVIDER_IDS]，**不会把 jamendo 推断成用户禁用**。
  */
 fun legacyProviderSelectionFrom(saved: Set<String>?): LegacyProviderSelection {
     if (saved == null) {
@@ -286,18 +381,88 @@ fun legacyProviderSelectionFrom(saved: Set<String>?): LegacyProviderSelection {
             userDisabledProviderIds = emptySet(),
         )
     }
+    val normalized = saved.filter { it.isNotBlank() }.toSet()
+    if (normalized in LEGACY_DEFAULT_ENABLED_PROVIDER_SETS) {
+        // 与某个历史默认集完全一致：不认定用户显式操作过，也不推断任何禁用项。
+        return LegacyProviderSelection(
+            enabledProviderIds = normalized,
+            userControlled = false,
+            userDisabledProviderIds = emptySet(),
+        )
+    }
+    if (normalized.isEmpty()) {
+        // 保守：保持为空，并把历史默认源记为「用户明确不要」，阻止自动启用路径重新打开。
+        return LegacyProviderSelection(
+            enabledProviderIds = emptySet(),
+            userControlled = true,
+            userDisabledProviderIds = LEGACY_DEFAULT_ENABLED_PROVIDER_IDS,
+        )
+    }
     return LegacyProviderSelection(
-        enabledProviderIds = saved,
+        enabledProviderIds = normalized,
         userControlled = true,
-        // 老存储没有「明确关闭」名单：只能从默认集里缺了谁来反推，且不推断默认集之外的音源。
-        userDisabledProviderIds = DEFAULT_ENABLED_PROVIDER_IDS.filterNot { it in saved }.toSet(),
+        // 只把历史默认集里缺失的记为明确关闭；不推断 jamendo（v1 才加入默认）。
+        userDisabledProviderIds = LEGACY_DEFAULT_ENABLED_PROVIDER_IDS - normalized,
     )
 }
+
+/**
+ * 同一音源不能既「当前启用」又「用户明确禁止自动启用」（K6.2.3）。
+ *
+ * 冲突时以 [AppSettings.enabledProviderIds] 为准，把冲突项从禁用名单移除。
+ * 这样从旧版本迁移、恢复备份、或手工编辑过的快照都不会留下自相矛盾的状态。
+ */
+fun sanitizeProviderSelection(settings: AppSettings): AppSettings {
+    val conflicting = settings.enabledProviderIds.intersect(settings.userDisabledProviderIds)
+    if (conflicting.isEmpty()) return settings
+    return settings.copy(userDisabledProviderIds = settings.userDisabledProviderIds - conflicting)
+}
+
+/**
+ * 某个音源是否被用户明确关闭（K6.2.3）。
+ *
+ * 两种等价情况：
+ * 1. 它在「明确不要」名单里；
+ * 2. 用户显式关闭了全部音源（`userControlled && enabled 为空`）——此时任何未启用的音源都算被关闭。
+ *
+ * 自动化路径（分享链接、脚本安装）必须尊重这个判定，不能静默永久启用。
+ */
+fun AppSettings.isProviderDisabledByUser(providerId: String): Boolean =
+    providerId !in enabledProviderIds && (
+        providerId in userDisabledProviderIds ||
+            (providerSelectionUserControlled && enabledProviderIds.isEmpty())
+        )
+
+/**
+ * 快照损坏且无备份、无旧设置可恢复时的保守设置（K6.2.3）。
+ *
+ * 不猜测用户意图：
+ * - 不启用任何音源（`enabled` 为空且标记为用户控制，避免归一化回退默认集）；
+ * - 所有默认音源记入「用户明确关闭」名单，阻止自动化路径重新打开；
+ * - 关闭音源目录自动更新，恢复失败时不自动执行社区脚本；
+ * - 记录恢复结果与版本，供界面提示与审计。
+ */
+fun conservativeRecoverySettings(): AppSettings = AppSettings().copy(
+    enabledProviderIds = emptySet(),
+    providerSelectionUserControlled = true,
+    userDisabledProviderIds = DEFAULT_ENABLED_PROVIDER_IDS,
+    providerDefaultsMigrationVersion = CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION,
+    sourceAutoUpdateEnabled = false,
+    settingsRecoveryOutcome = SettingsRecoveryOutcome.RESET_CONSERVATIVE,
+    settingsRecoveryVersion = CURRENT_SETTINGS_RECOVERY_VERSION,
+)
 
 data class SettingsState(
     val isLoaded: Boolean = false,
     val settings: AppSettings = AppSettings(),
     val errorMessage: String? = null,
+    /**
+     * 设置恢复提示（K6.2.3）。
+     *
+     * 仅在本次启动发生过损坏恢复时非空：用于明确告知用户设置恢复状态，
+     * 避免「损坏后静默重置」让用户以为自己的音源开关无故变化。
+     */
+    val recoveryNotice: String? = null,
 )
 
 interface AppSettingsRepository {

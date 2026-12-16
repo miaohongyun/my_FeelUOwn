@@ -88,6 +88,7 @@ internal fun AppRoute.showsMiniPlayer(
     AppRoute.Search,
     AppRoute.AudioRecognition,
     AppRoute.Settings,
+    AppRoute.ProviderSettings,
     AppRoute.DebugLogs,
     AppRoute.DownloadManager,
     AppRoute.CommunitySources,

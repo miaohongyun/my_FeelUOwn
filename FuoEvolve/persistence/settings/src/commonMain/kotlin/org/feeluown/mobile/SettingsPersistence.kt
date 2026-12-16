@@ -115,6 +115,10 @@ data class PersistedSettingsV1(
     val providerSelectionUserControlled: Boolean? = null,
     /** 用户显式关闭过的音源 id（阻止脚本安装等自动重新启用）。 */
     val userDisabledProviderIds: Set<String>? = null,
+    /** 最近一次设置快照损坏后的恢复结果（K6.2.3）；null 表示没有恢复记录。 */
+    val settingsRecoveryOutcome: String? = null,
+    /** 最近一次设置恢复使用的恢复版本（K6.2.3）；null 表示没有恢复记录。 */
+    val settingsRecoveryVersion: Int? = null,
 )
 
 sealed interface SettingsSnapshotReadResult {
@@ -126,6 +130,22 @@ sealed interface SettingsSnapshotReadResult {
 interface SettingsSnapshotStore {
     suspend fun read(): SettingsSnapshotReadResult
     suspend fun write(snapshot: PersistedSettingsV1)
+
+    /**
+     * 读取最近一次成功写入的备份快照（K6.2.3）。
+     *
+     * 不支持备份的实现返回 [SettingsSnapshotReadResult.Missing]；
+     * 损坏恢复会先尝试它，再尝试旧版本存储。
+     */
+    suspend fun readBackup(): SettingsSnapshotReadResult = SettingsSnapshotReadResult.Missing
+
+    /**
+     * 把当前损坏的主快照原文另存到隔离位置（K6.2.3）。
+     *
+     * 目的：在没有备份的情况下也不丢失唯一的损坏快照，便于事后排查。
+     * 返回 `true` 表示已保存（或本来就有）；不支持的实现返回 `false`。
+     */
+    suspend fun preserveCorrupted(): Boolean = false
 }
 
 fun createSettingsDataStore(storage: Storage<Preferences>): DataStore<Preferences> =
@@ -139,8 +159,14 @@ class DataStoreSettingsSnapshotStore(
         ignoreUnknownKeys = true
     }
 
-    override suspend fun read(): SettingsSnapshotReadResult {
-        val raw = dataStore.data.first()[SETTINGS_JSON_KEY]
+    override suspend fun read(): SettingsSnapshotReadResult =
+        readKey(SETTINGS_JSON_KEY)
+
+    override suspend fun readBackup(): SettingsSnapshotReadResult =
+        readKey(SETTINGS_BACKUP_JSON_KEY)
+
+    private suspend fun readKey(key: Preferences.Key<String>): SettingsSnapshotReadResult {
+        val raw = dataStore.data.first()[key]
         if (raw.isNullOrBlank()) return SettingsSnapshotReadResult.Missing
         return runCatching { json.decodeFromString<PersistedSettingsV1>(raw) }
             .fold(
@@ -151,11 +177,27 @@ class DataStoreSettingsSnapshotStore(
 
     override suspend fun write(snapshot: PersistedSettingsV1) {
         val raw = json.encodeToString(snapshot)
-        dataStore.edit { preferences -> preferences[SETTINGS_JSON_KEY] = raw }
+        // 主快照与备份同写：备份始终等于最近一次成功写入的合法快照，
+        // 主键一旦损坏/丢失可用它恢复（K6.2.3）。
+        dataStore.edit { preferences ->
+            preferences[SETTINGS_JSON_KEY] = raw
+            preferences[SETTINGS_BACKUP_JSON_KEY] = raw
+        }
+    }
+
+    override suspend fun preserveCorrupted(): Boolean {
+        val raw = dataStore.data.first()[SETTINGS_JSON_KEY]
+        if (raw.isNullOrBlank()) return false
+        dataStore.edit { preferences -> preferences[SETTINGS_CORRUPTED_JSON_KEY] = raw }
+        return true
     }
 
     companion object {
         const val SETTINGS_JSON_KEY_NAME = "app_settings_json_v1"
+        const val SETTINGS_BACKUP_JSON_KEY_NAME = "app_settings_json_v1_backup"
+        const val SETTINGS_CORRUPTED_JSON_KEY_NAME = "app_settings_json_v1_corrupted"
         val SETTINGS_JSON_KEY = stringPreferencesKey(SETTINGS_JSON_KEY_NAME)
+        val SETTINGS_BACKUP_JSON_KEY = stringPreferencesKey(SETTINGS_BACKUP_JSON_KEY_NAME)
+        val SETTINGS_CORRUPTED_JSON_KEY = stringPreferencesKey(SETTINGS_CORRUPTED_JSON_KEY_NAME)
     }
 }

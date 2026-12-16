@@ -3,6 +3,7 @@ package org.feeluown.mobile.source
 import org.feeluown.mobile.AppSettings
 import org.feeluown.mobile.AppSettingsRepository
 import org.feeluown.mobile.ProviderRegistryRepository
+import org.feeluown.mobile.isProviderDisabledByUser
 import org.feeluown.mobile.provider.lx.LxScriptMusicProvider
 import org.feeluown.mobile.MAX_SOURCE_UPDATE_INTERVAL_HOURS
 import org.feeluown.mobile.MIN_SOURCE_UPDATE_INTERVAL_HOURS
@@ -146,4 +147,4 @@ class SourceUpdateHost(
  */
 internal fun shouldAutoEnableLxScript(settings: AppSettings): Boolean =
     LxScriptMusicProvider.ID !in settings.enabledProviderIds &&
-        LxScriptMusicProvider.ID !in settings.userDisabledProviderIds
+        !settings.isProviderDisabledByUser(LxScriptMusicProvider.ID)

@@ -26,7 +26,7 @@ fun createAndroidAppSettingsRepository(
     )
     return PersistentAppSettingsRepository(
         store = store,
-        legacyLoader = LegacyAppSettingsLoader { AndroidLegacySettingsLoader(applicationContext).load() },
+        legacyLoader = AndroidLegacySettingsLoader(applicationContext),
         scope = scope,
     )
 }

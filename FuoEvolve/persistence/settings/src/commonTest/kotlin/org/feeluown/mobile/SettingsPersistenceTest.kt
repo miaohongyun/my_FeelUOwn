@@ -6,12 +6,14 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
 
 class SettingsPersistenceTest {
     @Test
@@ -81,6 +83,65 @@ class SettingsPersistenceTest {
 
         val restored = assertIs<SettingsSnapshotReadResult.Loaded>(store.read()).snapshot
         assertEquals(expected, restored)
+    }
+
+    @Test
+    fun writeMirrorsBackupSnapshotForRecovery() = runTest {
+        val store = DataStoreSettingsSnapshotStore(FakePreferencesDataStore())
+        val snapshot = PersistedSettingsV1(
+            enabledProviderIds = emptySet(),
+            providerSelectionUserControlled = true,
+            userDisabledProviderIds = setOf("netease"),
+        )
+
+        store.write(snapshot)
+
+        val backup = assertIs<SettingsSnapshotReadResult.Loaded>(store.readBackup())
+        assertEquals(snapshot, backup.snapshot, "每次写入都应同步最近一次合法快照作为备份")
+    }
+
+    @Test
+    fun corruptedMainSnapshotStillHasValidBackup() = runTest {
+        val dataStore = FakePreferencesDataStore()
+        val store = DataStoreSettingsSnapshotStore(dataStore)
+        val snapshot = PersistedSettingsV1(
+            enabledProviderIds = emptySet(),
+            providerSelectionUserControlled = true,
+            providerDefaultsMigrationVersion = 1,
+        )
+        store.write(snapshot)
+        // 模拟主键内容损坏，备份键保持原样。
+        dataStore.updateData { preferences ->
+            preferences.toMutablePreferences().apply {
+                this[DataStoreSettingsSnapshotStore.SETTINGS_JSON_KEY] = "not-json"
+            }
+        }
+
+        assertIs<SettingsSnapshotReadResult.Corrupted>(store.read())
+        val backup = assertIs<SettingsSnapshotReadResult.Loaded>(store.readBackup())
+        assertEquals(snapshot, backup.snapshot, "主快照损坏时备份必须仍可读")
+    }
+
+    @Test
+    fun preserveCorruptedCopiesRawWithoutOverwritingMain() = runTest {
+        val dataStore = FakePreferencesDataStore(
+            mutablePreferencesOf(DataStoreSettingsSnapshotStore.SETTINGS_JSON_KEY to "broken-json"),
+        )
+        val store = DataStoreSettingsSnapshotStore(dataStore)
+
+        assertTrue(store.preserveCorrupted())
+
+        val preferences = dataStore.data.first()
+        assertEquals(
+            "broken-json",
+            preferences[DataStoreSettingsSnapshotStore.SETTINGS_JSON_KEY],
+            "保留原文不得改动主快照",
+        )
+        assertEquals(
+            "broken-json",
+            preferences[DataStoreSettingsSnapshotStore.SETTINGS_CORRUPTED_JSON_KEY],
+            "损坏原文必须另存到隔离键",
+        )
     }
 
     private class FakePreferencesDataStore(
