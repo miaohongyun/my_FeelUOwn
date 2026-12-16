@@ -300,8 +300,8 @@ iOS 仅 klib 编译，**未做 framework link**，不能写成完整 iOS 构建�
 ## 8. 提交与远端
 
 - 基线：`8e6e4bc5c8dcd43c10cfeb81dfd261af58817719`
-- 本阶段提交 SHA：**`<待提交后回填>`**
-- 远端 `work/android-community-discovery` HEAD：`<待推送后回填>`
+- 代码与报告提交：`ac3e7eb3bbad146484983c1cd3bec4f1e2f7a927`
+- 文档 SHA 回填提交紧随其后；远端 `work/android-community-discovery` HEAD 以该回填提交为准
 - `master`：`fc05530c09966dedacb413168a1dc6fda0d3afe1`（未改动、未合并）
 
 ## 9. 仍未解决
