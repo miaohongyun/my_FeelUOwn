@@ -246,11 +246,11 @@ result
 
 ## 8. 提交与远端状态
 
-- 代码/文档提交：`待回填`
-- 本地 HEAD：`待回填`
-- 远端 `work/android-community-discovery` HEAD：`待回填`
-- 远端 `master` HEAD：`待回填`
-- 工作区：提交后校验
+- 代码/主体文档提交：`367d3730f02b8a7217089b1bbf6d87b5e8bc622d`
+- 本地 HEAD：`367d3730f02b8a7217089b1bbf6d87b5e8bc622d`（SHA 回填提交前）
+- 远端 `work/android-community-discovery` HEAD：`367d3730f02b8a7217089b1bbf6d87b5e8bc622d`（SHA 回填提交前）
+- 远端 `master` HEAD：`fc05530c09966dedacb413168a1dc6fda0d3afe1`
+- 工作区：干净；未修改、未推送 `master`
 
 ## 9. 边界声明
 
