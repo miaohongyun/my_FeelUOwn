@@ -224,7 +224,8 @@ class CommunityAdmissionTest {
 
     @Test
     fun processGapCandidatesStayPendingNotBlocked() {
-        listOf("music-downloader-v6", "yiyin").forEach { id ->
+        // K6.3：V6 已完成全量扫描并发现实质风险，不再属于纯流程缺口；忆音仍是域名未审。
+        listOf("yiyin").forEach { id ->
             assertEquals(
                 AdmissionStatus.STATIC_NEEDS_REVIEW,
                 CommunityAdmissionLedger.statusOf(id),
@@ -240,13 +241,27 @@ class CommunityAdmissionTest {
 
     @Test
     fun blockedCandidatesRemainBlocked() {
-        listOf("changqing", "stellarwave", "qdy", "yuningxi", "suyin", "fish-music").forEach { id ->
+        listOf(
+            "changqing", "stellarwave", "qdy", "yuningxi", "suyin", "fish-music",
+            "music-downloader-v6",
+        ).forEach { id ->
             assertEquals(
                 AdmissionStatus.STATIC_BLOCKED,
                 CommunityAdmissionLedger.statusOf(id),
                 "$id 的实质风险结论必须保留",
             )
         }
+    }
+
+    @Test
+    fun v6CompleteScanUpgradesEvidenceNotDefaultEligibility() {
+        val record = CommunityAdmissionLedger.recordOf("music-downloader-v6")!!
+        assertEquals(AdmissionStatus.STATIC_BLOCKED, record.status)
+        assertTrue(record.reason.contains("完整扫描覆盖 100%"), "状态变更必须写明新证据：${record.reason}")
+        assertTrue(record.reason.contains("59,199"))
+        assertTrue(record.reason.contains("会员绕过"))
+        assertTrue(AdmissionEvidence.LEDGER_SHA_MATCH in record.evidence)
+        assertTrue(CommunityAdmissionLedger.defaultEligibleIds().isEmpty())
     }
 
     @Test

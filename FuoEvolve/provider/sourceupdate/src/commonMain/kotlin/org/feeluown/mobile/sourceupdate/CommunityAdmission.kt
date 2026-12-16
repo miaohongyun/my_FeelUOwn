@@ -376,9 +376,15 @@ object CommunityAdmissionLedger {
             "内嵌 API Key（值已脱敏），静态 BLOCK；无会员绕过；$REASON_DOMAIN（2 个）",
         ),
         record(
-            "music-downloader-v6", AdmissionStatus.STATIC_NEEDS_REVIEW,
-            setOf(AdmissionEvidence.SOURCE_BYTES, AdmissionEvidence.STATIC_SCAN_RUN),
-            "1.82MB 超过扫描上限，未逐行审计（不是恶意行为证据）；无上游 SHA；$REASON_DOMAIN",
+            "music-downloader-v6", AdmissionStatus.STATIC_BLOCKED,
+            setOf(
+                AdmissionEvidence.SOURCE_BYTES, AdmissionEvidence.LEDGER_SHA_MATCH,
+                AdmissionEvidence.STATIC_SCAN_RUN,
+            ),
+            // K6.3：完整分块扫描覆盖 100%，原「超限未审计」流程缺口已被证据替换。
+            // 新证据是实质风险：59,199 处 _0x 混淆 + 2 处会员绕过 + 8 个未审查域名。
+            "K6.3 完整扫描覆盖 100%：59,199 处 _0x 混淆、2 处会员绕过、8 个未审查域名；" +
+                "静态 BLOCK，不再以超限作为结论；无上游来源与 LICENSE",
         ),
         record(
             "yiyin", AdmissionStatus.STATIC_NEEDS_REVIEW,
