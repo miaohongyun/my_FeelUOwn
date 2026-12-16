@@ -242,7 +242,7 @@ class CommunityAdmissionTest {
     @Test
     fun blockedCandidatesRemainBlocked() {
         listOf(
-            "changqing", "stellarwave", "qdy", "yuningxi", "suyin", "fish-music",
+            "changqing", "stellarwave", "molan", "qdy", "yuningxi", "suyin", "fish-music",
             "music-downloader-v6",
         ).forEach { id ->
             assertEquals(
@@ -261,6 +261,25 @@ class CommunityAdmissionTest {
         assertTrue(record.reason.contains("59,199"))
         assertTrue(record.reason.contains("会员绕过"))
         assertTrue(AdmissionEvidence.LEDGER_SHA_MATCH in record.evidence)
+        assertTrue(CommunityAdmissionLedger.defaultEligibleIds().isEmpty())
+    }
+
+    @Test
+    fun k64MolanBytesUpgradeEvidenceNotEligibility() {
+        val record = CommunityAdmissionLedger.recordOf("molan")!!
+        assertEquals(AdmissionStatus.STATIC_BLOCKED, record.status)
+        assertTrue(record.reason.contains("39,490"), "状态变更必须写明 K6.4 全量扫描证据：${record.reason}")
+        assertTrue(AdmissionEvidence.LEDGER_SHA_MATCH in record.evidence)
+        assertFalse(AdmissionEvidence.LICENSE_EVIDENCE in record.evidence)
+        assertTrue(CommunityAdmissionLedger.defaultEligibleIds().isEmpty())
+    }
+
+    @Test
+    fun k64StellarwaveLicenseConflictDoesNotBecomeApproval() {
+        val record = CommunityAdmissionLedger.recordOf("stellarwave")!!
+        assertEquals(AdmissionStatus.STATIC_BLOCKED, record.status)
+        assertTrue(record.reason.contains("GPL v3") && record.reason.contains("MIT"), "许可证冲突必须入账")
+        assertFalse(AdmissionEvidence.LICENSE_EVIDENCE in record.evidence)
         assertTrue(CommunityAdmissionLedger.defaultEligibleIds().isEmpty())
     }
 

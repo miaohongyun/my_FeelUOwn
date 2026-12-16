@@ -332,7 +332,10 @@ object CommunityAdmissionLedger {
                 AdmissionEvidence.SOURCE_BYTES, AdmissionEvidence.LEDGER_SHA_MATCH,
                 AdmissionEvidence.STATIC_SCAN_RUN,
             ),
-            "卡密 + 3 处内嵌凭据，静态 BLOCK；$REASON_DOMAIN（14 个，含 2 个裸 IP）",
+            // K6.4：v4.0.1 release asset 完整审计同样发现实质阻断项，但字节与本地 v4.0.2 不同，
+            // 不能把 release SHA 写成台账候选的 SHA；仓库 GPL v3 与脚本头 MIT 也相互冲突。
+            "卡密 + 3 处内嵌凭据，静态 BLOCK；K6.4 v4.0.1 完整审计 11 处卡密、3 处凭据、" +
+                "13 个未审域名，仓库 LICENSE=GPL v3 与脚本头 MIT 冲突；$REASON_DOMAIN",
         ),
         record(
             "yuanli-decompiled", AdmissionStatus.SOURCE_NOT_FOUND, emptySet(),
@@ -359,8 +362,15 @@ object CommunityAdmissionLedger {
             "字符串表 + 控制流扁平化混淆，静态 BLOCK；域名静态不可枚举（$REASON_DOMAIN）",
         ),
         record(
-            "molan", AdmissionStatus.SOURCE_NOT_FOUND, emptySet(),
-            "原地址 404，同名镜像版本不同，不做 SHA 对照",
+            "molan", AdmissionStatus.STATIC_BLOCKED,
+            setOf(
+                AdmissionEvidence.SOURCE_BYTES, AdmissionEvidence.LEDGER_SHA_MATCH,
+                AdmissionEvidence.STATIC_SCAN_RUN,
+            ),
+            // K6.4：取得上游 baiji6/molanyinyueyuan v2.3.6 raw 字节并核对 SHA；
+            // 代理下载只证明取证成功，不能写成中国大陆直连成功。仓库 MIT 不等于脚本级授权。
+            "K6.4 上游 v2.3.6 完整审计 100%：39,490 处 _0x 混淆、控制流扁平化、疑似截断；" +
+                "仓库 MIT 不等于脚本级授权；$REASON_DOMAIN（静态仅见 github.com 注释，真实请求不可枚举）",
         ),
         record(
             "xinghai", AdmissionStatus.SOURCE_NOT_FOUND, emptySet(),

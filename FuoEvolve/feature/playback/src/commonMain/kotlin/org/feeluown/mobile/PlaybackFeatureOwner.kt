@@ -11,6 +11,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 
 private const val PLAYBACK_OWNER_DYNAMIC_QUEUE_PREFETCH_REMAINING = 2
+private const val MAX_PROVIDER_FAILOVER_RETRIES = 1
 
 private data class PlaybackOwnerPendingManualReplacement(
     val requestSerial: Long,
@@ -70,6 +71,7 @@ private class DefaultPlaybackFeatureOwner(
 ) : PlaybackFeatureOwner {
     private val queueState = PlaybackQueueController()
     private val playbackRepository: ProviderPlaybackRepository = providerRepository
+    private val providerHealth = (providerRepository as? PlaybackProviderHealthPort)?.providerHealth
     private val mutablePlaybackState = MutableStateFlow(PlaybackState())
     private val playbackFeedback = MutableStateFlow<String?>(null)
     override val playbackState: StateFlow<PlaybackState> = mutablePlaybackState.asStateFlow()
@@ -78,6 +80,7 @@ private class DefaultPlaybackFeatureOwner(
     private var currentPartIndex = -1
     private var playRequestSerial = 0L
     private var lastRecoveredPlaybackErrorKey: String? = null
+    private val providerFailoverRetries = LinkedHashMap<String, Int>()
     private var smartReplacementSelections: Map<String, SmartReplacementSelection> = emptyMap()
     private var lyricsAssociations: Map<String, String> = emptyMap()
     private var lyricsAlignmentOffsetsMs: Map<String, Long> = emptyMap()
@@ -328,6 +331,7 @@ private class DefaultPlaybackFeatureOwner(
         rollbackTrack: MusicTrack? = null,
         suppressPlaybackRecovery: Boolean = false,
     ) {
+        if (!suppressPlaybackRecovery) providerFailoverRetries.remove(track.id)
         startOwner.start(
             track = track,
             skippedUnavailableCount = skippedUnavailableCount,
@@ -551,10 +555,12 @@ private class DefaultPlaybackFeatureOwner(
         val failedTrack = engineState.currentTrack?.logicalPlaybackTrack() ?: queueState.currentTrack() ?: return
         val activeTrackId = queueState.currentTrack()?.id ?: playbackState.value.currentTrack?.id
         if (activeTrackId != null && activeTrackId != failedTrack.id) return
+        recordEnginePlaybackFailure(failedTrack)
         val errorMessage = engineState.errorMessage.orEmpty()
         val recoveryKey = "$playRequestSerial:${failedTrack.id}:$errorMessage"
         if (lastRecoveredPlaybackErrorKey == recoveryKey) return
         lastRecoveredPlaybackErrorKey = recoveryKey
+        if (tryFailoverAfterEngineError(failedTrack)) return
         if (!shouldRecoverPlaybackEngineError(failedTrack, errorMessage)) return
         val playableCount = queueState.upNextQueue.size + queueState.mainQueue.size
         if (playableCount <= 1 || queueState.repeatMode == RepeatMode.SINGLE) return
@@ -576,6 +582,29 @@ private class DefaultPlaybackFeatureOwner(
         } else if (queueState.repeatMode == RepeatMode.QUEUE) {
             queueOwner.playMainIndex(0)
         }
+    }
+
+    /**
+     * 引擎层播放失败后，对同一逻辑曲目做一次跨 Provider 重试。
+     *
+     * 失败来源已进入冷却，重启时会由故障切换调度跳过；重试次数封顶，且 suppressRecovery
+     * 会让第二次失败直接反馈错误，避免坏源之间无限来回切换。
+     */
+    private fun tryFailoverAfterEngineError(track: MusicTrack): Boolean {
+        if (providerHealth == null) return false
+        if (currentSettings().unavailablePlaybackPolicy != UnavailablePlaybackPolicy.SmartReplace) return false
+        if (track.sourceType != TrackSourceType.Provider || track.localUri != null) return false
+        val alreadyTried = providerFailoverRetries[track.id] ?: 0
+        if (alreadyTried >= MAX_PROVIDER_FAILOVER_RETRIES) return false
+        providerFailoverRetries[track.id] = alreadyTried + 1
+        startPlayback(track.logicalPlaybackTrack(), suppressPlaybackRecovery = true)
+        return true
+    }
+
+    /** 引擎层播放失败也计入 K6.4 健康状态，下一轮调度会避开处于冷却的来源。 */
+    private fun recordEnginePlaybackFailure(track: MusicTrack) {
+        val providerId = track.replacementSource?.takeIf { track.isSmartReplacement } ?: track.source
+        if (providerId.isNotBlank()) providerHealth?.recordPlaybackFailure(providerId)
     }
 
     private fun shouldRecoverPlaybackEngineError(track: MusicTrack, errorMessage: String): Boolean {

@@ -12,12 +12,14 @@ fun createPlaybackProviderPort(
     catalog: ProviderCatalogRepository,
     source: PlaybackProviderSourcePort,
     failureMessage: (Throwable, String, String?) -> String,
+    health: ProviderHealthTracker = ProviderHealthTracker(),
 ): PlaybackProviderPort = DefaultPlaybackProviderPort(
     registry = registry,
     search = search,
     catalog = catalog,
     source = source,
     failureMessage = failureMessage,
+    providerHealth = health,
 )
 
 private class DefaultPlaybackProviderPort(
@@ -26,10 +28,19 @@ private class DefaultPlaybackProviderPort(
     private val catalog: ProviderCatalogRepository,
     private val source: PlaybackProviderSourcePort,
     private val failureMessage: (Throwable, String, String?) -> String,
+    override val providerHealth: ProviderHealthTracker,
 ) : PlaybackProviderPort,
+    PlaybackProviderHealthPort,
     ProviderRegistryRepository by registry,
     ProviderSearchRepository by search,
     ProviderCatalogRepository by catalog {
+
+    private val failover = CrossProviderPlaybackFailover(
+        health = providerHealth,
+        resolve = { track -> source.resolveTrack(track) },
+        search = { keyword, providerId -> search.search(keyword, providerId) },
+    )
+
 
     override suspend fun replacementCandidates(
         track: MusicTrack,
@@ -67,47 +78,49 @@ private class DefaultPlaybackProviderPort(
         smartReplacementUseOriginalMetadata: Boolean,
         smartReplacementUseOriginalLyrics: Boolean,
     ): PlaybackPayload {
-        var failedKnownReplacementId: String? = null
-        if (track.isSmartReplacement) {
-            val replacementTrack = track.asReplacementMediaTrack()
-            if (replacementTrack != null) {
-                source.resolveTrack(replacementTrack)?.let { payload ->
-                    return annotateSmartReplacement(
-                        payload = payload,
-                        original = track.asOriginalMediaTrack(),
-                        candidate = replacementTrack,
-                        score = track.replacementScore ?: 1.0,
-                        useOriginalMetadata = smartReplacementUseOriginalMetadata,
-                        useOriginalLyrics = smartReplacementUseOriginalLyrics,
-                    ).copy(replacementStrategy = track.replacementStrategy ?: "title_artist_duration")
-                }
-                failedKnownReplacementId = replacementTrack.id
-            }
-        }
-
         val original = track.asOriginalMediaTrack()
-        source.resolveTrack(original)?.let { return it }
-        if (unavailablePolicy == UnavailablePlaybackPolicy.Skip) {
-            error("media not found: ${original.id}")
+        val replacementTrack = track.asReplacementMediaTrack()
+        val providerIds = if (smartReplacementProviderIds.isEmpty()) {
+            registry.providers().mapTo(linkedSetOf()) { it.providerId }
+        } else {
+            smartReplacementProviderIds
         }
-
-        val candidates = replacementCandidates(
-            track = original,
-            smartReplacementProviderIds = smartReplacementProviderIds,
-            smartReplacementMinScore = smartReplacementMinScore,
-        ).filterNot { it.track.id == failedKnownReplacementId }
-        val selected = selectRankedReplacementCandidate(
-            candidates = candidates,
-            resolve = source::resolveTrack,
-        ) ?: error("media not found after smart replacement: ${original.id}")
-        val (candidate, score, payload) = selected
+        val result = try {
+            failover.resolveWithCandidates(
+                original = original,
+                preferredTracks = listOfNotNull(replacementTrack),
+                providerIds = providerIds,
+                minScore = smartReplacementMinScore,
+                allowProviderSearch = unavailablePolicy == UnavailablePlaybackPolicy.SmartReplace,
+                preferPreferredTracks = replacementTrack != null,
+            )
+        } catch (failure: CrossProviderPlaybackFailure) {
+            // 用户选择“跳过”时保持原有错误文案，让上层继续走跳过队列逻辑，不伪造替换结果。
+            if (unavailablePolicy == UnavailablePlaybackPolicy.Skip) {
+                error("media not found: ${original.id}")
+            }
+            throw failure
+        }
+        val candidate = result.candidate
+        if (candidate.origin == PlaybackCandidateOrigin.ORIGINAL) return result.payload
+        val score = when {
+            candidate.origin == PlaybackCandidateOrigin.USER_SELECTED_REPLACEMENT ->
+                track.replacementScore ?: 1.0
+            else -> candidate.score
+        }
         return annotateSmartReplacement(
-            payload = payload,
+            payload = result.payload,
             original = original,
-            candidate = candidate,
+            candidate = candidate.track,
             score = score,
             useOriginalMetadata = smartReplacementUseOriginalMetadata,
             useOriginalLyrics = smartReplacementUseOriginalLyrics,
+        ).copy(
+            replacementStrategy = if (candidate.origin == PlaybackCandidateOrigin.USER_SELECTED_REPLACEMENT) {
+                track.replacementStrategy ?: "user_selected"
+            } else {
+                candidate.origin.strategyLabel
+            },
         )
     }
 
@@ -128,8 +141,18 @@ private class DefaultPlaybackProviderPort(
         if (replacementTrack.source !in allowedProviderIds) {
             error("selected replacement source is disabled: ${replacementTrack.source}")
         }
-        val payload = source.resolveTrack(replacementTrack)
-            ?: error("selected replacement is unavailable: ${replacementTrack.id}")
+        val payload = try {
+            source.resolveTrack(replacementTrack)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            providerHealth.recordFailure(replacementTrack.playbackProviderId())
+            throw error
+        } ?: run {
+            providerHealth.recordFailure(replacementTrack.playbackProviderId())
+            error("selected replacement is unavailable: ${replacementTrack.id}")
+        }
+        providerHealth.recordSuccess(replacementTrack.playbackProviderId())
         return annotateSmartReplacement(
             payload = payload,
             original = track.asOriginalMediaTrack(),
@@ -264,7 +287,7 @@ private fun MusicTrack.providerSourceId(): String =
 private fun providerIdFromResource(value: String): String? =
     value.substringBefore(':').takeIf { it.isNotBlank() && it != value }
 
-private fun replacementScore(origin: MusicTrack, candidate: MusicTrack): Double {
+internal fun replacementScore(origin: MusicTrack, candidate: MusicTrack): Double {
     if (candidate.source == BILIBILI_PROVIDER_ID) return bilibiliReplacementScore(origin, candidate)
     val titleScore = replacementTitleScore(origin, candidate)
     val artistScore = replacementArtistScore(origin, candidate)

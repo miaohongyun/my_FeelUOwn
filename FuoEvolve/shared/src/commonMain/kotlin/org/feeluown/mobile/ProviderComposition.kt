@@ -1,6 +1,7 @@
 package org.feeluown.mobile
 
 import org.feeluown.mobile.provider.bilibili.BilibiliProviderFactory
+import org.feeluown.mobile.provider.changqing.ChangqingIndependentProviderFactory
 import org.feeluown.mobile.provider.core.KotlinMusicProvider
 import org.feeluown.mobile.provider.core.KotlinProviderFactory
 import org.feeluown.mobile.provider.core.ProviderCredentialStore
@@ -73,5 +74,8 @@ internal object ProviderComposition {
     private fun factories(dynamic: DynamicProviderDependencies): List<KotlinProviderFactory> =
         staticFactories +
             LxScriptProviderFactory(dynamic.scriptSource) +
-            JamendoProviderFactory(dynamic.jamendoClientId)
+            JamendoProviderFactory(dynamic.jamendoClientId) +
+            // K6.4 P0：长青独立替代实现。使用开放曲库合法接口，不执行长青历史脚本；
+            // 是否默认启用仍由 DefaultEligibility / 用户意图决定，此处只完成生产注册。
+            ChangqingIndependentProviderFactory(dynamic.jamendoClientId)
 }

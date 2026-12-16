@@ -78,7 +78,8 @@ val checkPlaybackFeatureBoundaries = tasks.register("checkPlaybackFeatureBoundar
     inputs.files(retiredSharedPlaybackBusinessFiles)
     inputs.dir(rootProject.file("shared/src/commonMain/kotlin"))
     inputs.dir(rootProject.file("shared/src/iosMain/kotlin"))
-    inputs.files(providerKotlinSources)
+    // 声明为具体文件集合，避免把整个 provider 目录当输入而与 compile 任务产生隐式依赖。
+    inputs.files(providerKotlinSources.files)
     inputs.dir(rootProject.file("androidApp/src/main/kotlin"))
 
     doLast {

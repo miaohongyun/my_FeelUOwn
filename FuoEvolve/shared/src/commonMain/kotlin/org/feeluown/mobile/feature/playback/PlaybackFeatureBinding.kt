@@ -16,12 +16,14 @@ fun createAppPlaybackProviderPort(
     providerSearch: ProviderSearchRepository,
     providerCatalog: ProviderCatalogRepository,
     providerPlaybackSource: PlaybackProviderSourcePort,
+    providerHealth: ProviderHealthTracker = ProviderHealthTracker(),
 ): PlaybackProviderPort {
     val delegate = createPlaybackProviderPort(
         registry = providerRegistry,
         search = providerSearch,
         catalog = providerCatalog,
         source = providerPlaybackSource,
+        health = providerHealth,
         failureMessage = { throwable, fallback, providerId ->
             throwable.providerFailureOrNull(providerId)?.userMessage
                 ?: throwable.message
@@ -29,7 +31,11 @@ fun createAppPlaybackProviderPort(
         },
     )
     val reporting = providerRegistry as? ProviderPlaybackReportingRepository
-    return object : PlaybackProviderPort by delegate, ProviderPlaybackReportingRepository {
+    return object : PlaybackProviderPort by delegate,
+        ProviderPlaybackReportingRepository,
+        PlaybackProviderHealthPort {
+        override val providerHealth: ProviderHealthTracker = providerHealth
+
         override suspend fun reportPlayback(providerId: String, report: ProviderPlaybackReport) {
             reporting?.reportPlayback(providerId, report)
         }

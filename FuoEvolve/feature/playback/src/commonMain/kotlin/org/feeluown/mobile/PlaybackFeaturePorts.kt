@@ -64,6 +64,11 @@ interface PlaybackProviderPort :
     fun failureMessage(throwable: Throwable, fallback: String, providerId: String? = null): String
 }
 
+/** Optional diagnostic surface for K6.4 cross-provider health; not required by playback consumers. */
+interface PlaybackProviderHealthPort {
+    val providerHealth: ProviderHealthTracker
+}
+
 /** Internal owner/controller dependency name while those collaborators are progressively renamed. */
 internal typealias ProviderPlaybackRepository = PlaybackPolicyPort
 

@@ -135,6 +135,8 @@ object CommunityDomainAudit {
                 "103.79.184.97" to "裸 IP 接口",
                 "106.55.0.102" to "裸 IP 接口",
             ),
+            dynamicHostNote = "K6.4 v4.0.1 完整审计发现 URL 运行时拼接与字符串构造；" +
+                "上述字面量清单不构成完整网络边界，仍为未审查",
         ),
         pending("yuanli-decompiled", emptyList(), dynamicHostNote = "反编译版本，无原始脚本字节，域名清单无法建立"),
         pending("nianxin", emptyList(), dynamicHostNote = "原地址 404，未取得字节，域名清单无法建立"),
@@ -161,7 +163,12 @@ object CommunityDomainAudit {
             dynamicHostNote = "脚本用控制流扁平化 + 字符串表混淆（1,757 个 '0x…' 常量），" +
                 "请求域名与调用在运行时才还原，静态无法枚举 —— 这是「取不到」，不是「没有问题」",
         ),
-        pending("molan", emptyList(), dynamicHostNote = "原地址 404，未取得字节，域名清单无法建立"),
+        pending(
+            "molan",
+            emptyList(),
+            dynamicHostNote = "K6.4 已取得上游 v2.3.6 字节，但 39,490 处 _0x 混淆 + 控制流扁平化；" +
+                "静态仅见 github.com 注释，真实请求域名不可枚举，仍为未审查",
+        ),
         pending("xinghai", emptyList(), dynamicHostNote = "原地址 404，未取得字节，域名清单无法建立"),
         pending(
             "suyin",

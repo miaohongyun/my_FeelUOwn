@@ -4,6 +4,8 @@
 > 基线提交：`45691bee2eab38e01ce138683229cdf5be67b20f`  
 > 工作分支：`work/android-community-discovery`  
 > 说明：本矩阵是 K6.3 的准入建议与路线图，**不是批准记录**。
+>
+> K6.4 回填：跨 Provider 播放失败自动切换与 Provider 健康状态已在 K6.4 实现，详见 `docs/k6-4-playback-failover.zh-CN.md`；本文第 5、7 节对应表述保留为 K6.3 历史结论。
 
 ## 1. 准入总览
 
@@ -83,8 +85,8 @@ defaultExecutableIds =
 | 搜索超时与取消 | `withTimeout`、`TimeoutCancellationException`、`CancellationException` 分别处理 | 已具备 |
 | 失败来源自动跳过 | 单源失败生成空结果并继续合并其他源 | 已具备 |
 | 统一播放地址解析 | `ResolvedPlaybackSource` / `ResolvedPlaybackSourceAwareEngine` 存在 | 部分具备 |
-| 播放失败自动切换候选来源 | 未发现跨 Provider 自动 failover 链路 | **缺口** |
-| 音源健康状态与故障隔离 | 未发现持续健康评分 / 熔断 / 冷却窗口模型 | **缺口** |
+| 播放失败自动切换候选来源 | K6.3 未发现；K6.4 已实现 `CrossProviderPlaybackFailover` | K6.3 缺口，K6.4 补齐 |
+| 音源健康状态与故障隔离 | K6.3 未发现；K6.4 已实现 `ProviderHealthTracker` 与冷却窗口 | K6.3 缺口，K6.4 补齐 |
 | 新来源安全更新 | SourceUpdate 有签名、SHA、域名审计、静态策略；社区源仍隔离 | 已具备基础，社区源不可用 |
 | 普通用户无需导入脚本 | Jamendo 等默认 Provider 已存在；社区脚本仍需审计且不默认安装 | 部分具备 |
 | 合格来源默认启用 | `DefaultEligibilityEvaluator` 与策略已实现，但合格集合为空 | 框架具备，暂无候选 |
@@ -128,7 +130,7 @@ defaultExecutableIds =
 2. 墨澜、星澜只有疑似上游，版本与本地台账不一致。
 3. 忆音域名控制者与服务端重定向未确认。
 4. V6 完整扫描发现实质风险，且无上游可整改。
-5. 跨 Provider 播放失败自动切换、健康评分与冷却窗口尚未实现。
+5. 跨 Provider 播放失败自动切换、健康评分与冷却窗口在 K6.3 尚未实现；K6.4 已补齐，见专项报告。
 6. 所有 13 项均未完成真实搜索、解析、音频响应与播放验证。
 
 ## 8. 测试与编译结果
