@@ -164,8 +164,8 @@ defaultExecutableIds =
 ## 9. 提交记录
 
 - 代码提交：`97ddbf17192773aa70fed392f5981a2c68b42a83`
-- 文档提交：待回填
-- SHA 回填提交：待回填
+- 文档提交：`605109da9d1adb007cb5348654f0dacb2784823a`
+- SHA 回填提交：本提交（推送后远端 `work/android-community-discovery` HEAD 与本提交一致）
 
 ## 10. 安全结论
 
