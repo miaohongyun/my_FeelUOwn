@@ -12,6 +12,7 @@ class SearchProviderSelectionTest {
             listOf(
                 "netease", "qqmusic", "bilibili", "modeb", "jamendo",
                 "changqing-independent", "stellarwave-independent", "yuanli-independent",
+                "changqing-fma", "nianxin-scottbuckley", "qdy-opengameart",
             ),
             AppSettings().searchProviderIdsForFeature(),
         )

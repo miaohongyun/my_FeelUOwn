@@ -2,7 +2,10 @@ package org.feeluown.mobile
 
 import org.feeluown.mobile.provider.bilibili.BilibiliProviderFactory
 import org.feeluown.mobile.provider.changqing.ChangqingIndependentProviderFactory
+import org.feeluown.mobile.provider.community.ChangqingFmaProviderFactory
+import org.feeluown.mobile.provider.community.NianxinFullProviderFactory
 import org.feeluown.mobile.provider.community.NianxinPreviewProviderFactory
+import org.feeluown.mobile.provider.community.QdyOpenGameArtProviderFactory
 import org.feeluown.mobile.provider.community.StellarwaveIndependentProviderFactory
 import org.feeluown.mobile.provider.community.YuanliIndependentProviderFactory
 import org.feeluown.mobile.provider.core.KotlinMusicProvider
@@ -85,5 +88,10 @@ internal object ProviderComposition {
             // 注册但不默认启用，避免把 30 秒片段当作完整曲目交付。
             StellarwaveIndependentProviderFactory() +
             YuanliIndependentProviderFactory() +
-            NianxinPreviewProviderFactory()
+            NianxinPreviewProviderFactory() +
+            // K6.6：长青第二独立来源（FMA）、念心完整曲目替代（Scott Buckley）、
+            // 全豆要独立替代（OpenGameArt）；三者来源互不相同，均已通过真实搜索/解析/音频响应验证。
+            ChangqingFmaProviderFactory() +
+            NianxinFullProviderFactory() +
+            QdyOpenGameArtProviderFactory()
 }

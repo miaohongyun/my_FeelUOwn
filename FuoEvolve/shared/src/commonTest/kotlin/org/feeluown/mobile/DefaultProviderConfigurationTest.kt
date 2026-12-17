@@ -11,6 +11,8 @@ class DefaultProviderConfigurationTest {
             setOf(
                 "netease", "qqmusic", "bilibili", "modeb", "jamendo",
                 "changqing-independent", "stellarwave-independent", "yuanli-independent",
+                // K6.6：长青第二来源、念心完整曲目、全豆要独立替代。
+                "changqing-fma", "nianxin-scottbuckley", "qdy-opengameart",
             ),
             DEFAULT_ENABLED_PROVIDER_IDS,
         )
@@ -36,6 +38,29 @@ class DefaultProviderConfigurationTest {
         val orderIndex = DEFAULT_PROVIDER_ORDER_IDS.withIndex().associate { it.value to it.index }
         val expected = listOf("changqing-independent", "stellarwave-independent", "yuanli-independent")
         assertEquals(expected, expected.sortedBy { orderIndex[it] ?: Int.MAX_VALUE }, "默认搜索顺序必须稳定")
+    }
+
+    @Test
+    fun k66VerifiedIndependentProvidersAreEnabledByDefault() {
+        assertTrue(
+            DEFAULT_ENABLED_PROVIDER_IDS.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V3),
+            "K6.6 通过真实搜索 / URL 重取 / 音频响应验收的独立替代 Provider 必须开箱即用",
+        )
+        assertEquals(
+            setOf("changqing-fma", "nianxin-scottbuckley", "qdy-opengameart"),
+            PROVIDER_DEFAULTS_ADDED_IN_V3,
+        )
+        val orderIndex = DEFAULT_PROVIDER_ORDER_IDS.withIndex().associate { it.value to it.index }
+        val expected = listOf(
+            "changqing-independent", "stellarwave-independent", "yuanli-independent",
+            "changqing-fma", "nianxin-scottbuckley", "qdy-opengameart",
+        )
+        assertEquals(
+            expected,
+            expected.sortedBy { orderIndex[it] ?: Int.MAX_VALUE },
+            "K6.6 新增默认源必须排在既有默认源之后，保持默认搜索顺序稳定",
+        )
+        assertTrue("nianxin-preview" !in DEFAULT_PROVIDER_ORDER_IDS, "试听源不得占用默认搜索顺序")
     }
 
     @Test

@@ -120,11 +120,11 @@ class StellarwaveIndependentProvider(
                 if (licenseUrl.isNotBlank()) add("license-url:$licenseUrl")
             },
             license = TrackLicense(
-                licenseType = license?.let { "CC ${it.code}" }
+                licenseType = license?.let { ccLicenseDisplayName(it.code) }
                     ?: licenseName.ifBlank { "UNKNOWN" },
                 licenseUrl = license?.url ?: licenseUrl.takeIf { it.isNotBlank() },
                 attribution = "ccMixter：$artist - $name" +
-                    (license?.let { "，遵循 CC ${it.code}" } ?: ""),
+                    (license?.let { "，遵循 ${ccLicenseDisplayName(it.code)}" } ?: ""),
                 playLicense = license != null || licenseUrl.isNotBlank(),
                 downloadLicense = false,
                 commercialUseAllowed = license != null && "NC" !in license.code,

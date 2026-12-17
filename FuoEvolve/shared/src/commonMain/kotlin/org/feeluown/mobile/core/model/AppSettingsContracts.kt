@@ -270,10 +270,13 @@ val DEFAULT_ENABLED_PROVIDER_IDS = setOf(
     // 它们使用彼此不同且可解释的公开接口（Audius / ccMixter / open.audio），
     // 不是把 Jamendo 复制成多个来源。试听片段 Provider 不在此列。
     "changqing-independent", "stellarwave-independent", "yuanli-independent",
+    // K6.6：长青第二来源 FMA、念心完整曲目替代 Scott Buckley、全豆要替代 OpenGameArt。
+    "changqing-fma", "nianxin-scottbuckley", "qdy-opengameart",
 )
 val DEFAULT_PROVIDER_ORDER_IDS = listOf(
     "netease", "qqmusic", "bilibili", "lxscript", "ytmusic", "modeb", "jamendo",
     "changqing-independent", "stellarwave-independent", "yuanli-independent",
+    "changqing-fma", "nianxin-scottbuckley", "qdy-opengameart",
 )
 
 /**
@@ -283,7 +286,7 @@ val DEFAULT_PROVIDER_ORDER_IDS = listOf(
  * then the version is bumped and written back. New installs already get the full default set,
  * so they skip this. The user remains free to disable any provider afterwards.
  */
-const val CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION = 2
+const val CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION = 3
 val PROVIDER_DEFAULTS_ADDED_IN_V1 = setOf("jamendo")
 
 /**
@@ -294,6 +297,19 @@ val PROVIDER_DEFAULTS_ADDED_IN_V1 = setOf("jamendo")
  */
 val PROVIDER_DEFAULTS_ADDED_IN_V2 = setOf(
     "changqing-independent", "stellarwave-independent", "yuanli-independent",
+)
+
+/**
+ * K6.6 v3 一次性迁移新增的默认音源。
+ *
+ * - `changqing-fma`：长青目标第二独立来源（Free Music Archive）；
+ * - `nianxin-scottbuckley`：念心目标完整曲目替代（Scott Buckley，CC BY 4.0）；
+ * - `qdy-opengameart`：全豆要目标独立替代（OpenGameArt，逐作品 CC 许可）。
+ *
+ * 30 秒试听 `nianxin-preview` 仍不在此列。
+ */
+val PROVIDER_DEFAULTS_ADDED_IN_V3 = setOf(
+    "changqing-fma", "nianxin-scottbuckley", "qdy-opengameart",
 )
 
 /**
@@ -323,6 +339,8 @@ val LEGACY_DEFAULT_ENABLED_PROVIDER_SETS: List<Set<String>> = listOf(
     LEGACY_DEFAULT_ENABLED_PROVIDER_IDS,
     // K6.5：v1 时代默认集（v0 + jamendo），老用户升级到 v2 时允许补入 v2 新增默认源。
     LEGACY_DEFAULT_ENABLED_PROVIDER_IDS + PROVIDER_DEFAULTS_ADDED_IN_V1,
+    // K6.6：v2 时代默认集（v0 + v1 + v2），老用户升级到 v3 时允许补入 v3 新增默认源。
+    LEGACY_DEFAULT_ENABLED_PROVIDER_IDS + PROVIDER_DEFAULTS_ADDED_IN_V1 + PROVIDER_DEFAULTS_ADDED_IN_V2,
 )
 
 /**
@@ -351,14 +369,17 @@ fun migrateProviderDefaults(
             userDisabledProviderIds = cleanDisabled,
         )
     }
-    // 只补「对应版本新增默认源里用户没有明确禁用过」的那些（K6.2.3 / K6.5）。
-    // 分段迁移：v0 用户补 v1+v2，v1 用户只补 v2，v2 用户不再补。
+    // 只补「对应版本新增默认源里用户没有明确禁用过」的那些（K6.2.3 / K6.5 / K6.6）。
+    // 分段迁移：v0 补 v1+v2+v3，v1 补 v2+v3，v2 补 v3，v3 不再补。
     var migratedEnabled = enabledProviderIds
     if (fromVersion < 1) {
         migratedEnabled = migratedEnabled + (PROVIDER_DEFAULTS_ADDED_IN_V1 - cleanDisabled)
     }
     if (fromVersion < 2) {
         migratedEnabled = migratedEnabled + (PROVIDER_DEFAULTS_ADDED_IN_V2 - cleanDisabled)
+    }
+    if (fromVersion < 3) {
+        migratedEnabled = migratedEnabled + (PROVIDER_DEFAULTS_ADDED_IN_V3 - cleanDisabled)
     }
     return MigratedProviderDefaults(
         enabledProviderIds = migratedEnabled,

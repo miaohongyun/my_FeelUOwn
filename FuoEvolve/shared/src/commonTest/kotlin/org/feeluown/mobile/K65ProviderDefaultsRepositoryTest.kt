@@ -27,6 +27,7 @@ class K65ProviderDefaultsRepositoryTest {
 
         assertEquals(DEFAULT_ENABLED_PROVIDER_IDS, settings.enabledProviderIds)
         assertTrue(settings.enabledProviderIds.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V2))
+        assertTrue(settings.enabledProviderIds.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V3))
         assertTrue("nianxin-preview" !in settings.enabledProviderIds, "试听源不随首次安装默认启用")
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, settings.providerDefaultsMigrationVersion)
         assertFalse(settings.providerSelectionUserControlled, "首次安装尚未由用户显式控制")
@@ -47,7 +48,10 @@ class K65ProviderDefaultsRepositoryTest {
         val repository = PersistentAppSettingsRepository(store, legacyLoader = null, scope = backgroundScope)
         val upgraded = repository.awaitSettings()
 
-        assertEquals(v0Defaults + PROVIDER_DEFAULTS_ADDED_IN_V1 + PROVIDER_DEFAULTS_ADDED_IN_V2, upgraded.enabledProviderIds)
+        assertEquals(
+            v0Defaults + PROVIDER_DEFAULTS_ADDED_IN_V1 + PROVIDER_DEFAULTS_ADDED_IN_V2 + PROVIDER_DEFAULTS_ADDED_IN_V3,
+            upgraded.enabledProviderIds,
+        )
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, upgraded.providerDefaultsMigrationVersion)
         assertFalse(upgraded.providerSelectionUserControlled)
 
@@ -79,7 +83,7 @@ class K65ProviderDefaultsRepositoryTest {
         val settings = PersistentAppSettingsRepository(store, legacyLoader = null, scope = backgroundScope)
             .awaitSettings()
 
-        assertEquals(v1Defaults + PROVIDER_DEFAULTS_ADDED_IN_V2, settings.enabledProviderIds)
+        assertEquals(v1Defaults + PROVIDER_DEFAULTS_ADDED_IN_V2 + PROVIDER_DEFAULTS_ADDED_IN_V3, settings.enabledProviderIds)
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, settings.providerDefaultsMigrationVersion)
     }
 
@@ -141,6 +145,7 @@ class K65ProviderDefaultsRepositoryTest {
         assertEquals(setOf("netease", "qqmusic"), settings.enabledProviderIds)
         assertTrue(settings.providerSelectionUserControlled)
         assertFalse(settings.enabledProviderIds.any { it in PROVIDER_DEFAULTS_ADDED_IN_V2 })
+        assertFalse(settings.enabledProviderIds.any { it in PROVIDER_DEFAULTS_ADDED_IN_V3 })
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, settings.providerDefaultsMigrationVersion)
     }
 
@@ -158,7 +163,7 @@ class K65ProviderDefaultsRepositoryTest {
             scope = backgroundScope,
         ).awaitSettings()
 
-        assertEquals(v1Defaults + PROVIDER_DEFAULTS_ADDED_IN_V2, settings.enabledProviderIds)
+        assertEquals(v1Defaults + PROVIDER_DEFAULTS_ADDED_IN_V2 + PROVIDER_DEFAULTS_ADDED_IN_V3, settings.enabledProviderIds)
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, settings.providerDefaultsMigrationVersion)
     }
 

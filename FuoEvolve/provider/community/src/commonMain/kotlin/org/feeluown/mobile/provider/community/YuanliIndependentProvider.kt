@@ -119,11 +119,11 @@ class YuanliIndependentProvider(
                 cc?.url?.let { add("license-url:$it") }
             },
             license = TrackLicense(
-                licenseType = cc?.let { "CC ${it.code}" }
+                licenseType = cc?.let { ccLicenseDisplayName(it.code) }
                     ?: license.takeIf { it.isNotBlank() }?.uppercase()
                     ?: "UNKNOWN",
                 licenseUrl = cc?.url,
-                attribution = cc?.let { "open.audio：$artist - $name，遵循 CC ${it.code}" }
+                attribution = cc?.let { "open.audio：$artist - $name，遵循 ${ccLicenseDisplayName(it.code)}" }
                     ?: "open.audio 社区曲目：$artist - $name",
                 playLicense = isPlayable,
                 downloadLicense = false,

@@ -3,6 +3,7 @@ package org.feeluown.mobile.provider.community
 import io.ktor.client.HttpClient
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.intOrNull
@@ -140,8 +141,12 @@ class OpenAudioCatalogApi(
         )
     }
 
-    private fun JsonObject.text(key: String): String =
-        runCatching { this[key]?.jsonPrimitive?.content.orEmpty() }.getOrDefault("")
+    private fun JsonObject.text(key: String): String {
+        val element = this[key] ?: return ""
+        // JSON null 必须按缺失处理，不能把 "null" 当成许可代码或标题。
+        if (element is JsonNull) return ""
+        return runCatching { element.jsonPrimitive.content }.getOrDefault("")
+    }
 
     private fun JsonObject.boolean(key: String, default: Boolean): Boolean =
         runCatching { this[key]?.jsonPrimitive?.booleanOrNull }.getOrNull() ?: default

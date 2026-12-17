@@ -124,6 +124,9 @@ internal fun parseStandardCcLicense(url: String?, codeHint: String? = null): Sta
     return StandardCcLicense(code = code, url = licenseUrl)
 }
 
+/** 把标准 CC 代码转成展示名：CC0 保持 `CC0`，其它为 `CC BY` 形式，避免出现 `CC CC0`。 */
+internal fun ccLicenseDisplayName(code: String): String = if (code == "CC0") "CC0" else "CC $code"
+
 /** 把 `3:01` / `1:02:03` 形式的时长解析为秒。 */
 internal fun parseClockDuration(raw: String): Int? {
     val parts = raw.trim().split(':').mapNotNull { it.toIntOrNull() }
@@ -133,3 +136,37 @@ internal fun parseClockDuration(raw: String): Int? {
         else -> null
     }
 }
+
+/**
+ * 解码 HTML 实体（K6.6：FMA / Scott Buckley / OpenGameArt 的页面内嵌 JSON 与标题都需要）。
+ *
+ * 只处理常见命名实体和十进制数字实体，未知实体原样保留，避免误伤正文。
+ */
+internal fun decodeHtmlEntities(raw: String): String {
+    var text = raw
+        .replace("&amp;", "&")
+        .replace("&#038;", "&")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&#039;", "'")
+        .replace("&#39;", "'")
+        .replace("&#8217;", "’")
+        .replace("&#8216;", "‘")
+        .replace("&#8220;", "“")
+        .replace("&#8221;", "”")
+        .replace("&#8211;", "–")
+        .replace("&#8212;", "—")
+        .replace("&nbsp;", " ")
+    text = Regex("""&#(\d+);""").replace(text) { match ->
+        val code = match.groupValues[1].toIntOrNull()
+        if (code != null && code in 32..0x10FFFF) code.toChar().toString() else match.value
+    }
+    return text
+}
+
+/** 去掉 HTML 标签并压缩空白，用于把搜索结果描述转成纯文本。 */
+internal fun stripHtmlTags(raw: String): String =
+    decodeHtmlEntities(raw.replace(Regex("""<[^>]+>"""), " "))
+        .replace(Regex("""\s+"""), " ")
+        .trim()
