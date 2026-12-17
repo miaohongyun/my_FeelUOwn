@@ -17,20 +17,25 @@ import org.feeluown.mobile.provider.core.KotlinMusicProvider
 import org.feeluown.mobile.provider.core.KotlinProviderFactory
 import org.feeluown.mobile.provider.core.ProviderCredentialStore
 import org.feeluown.mobile.provider.core.ProviderRuntimeDependencies
+import org.feeluown.mobile.provider.core.network.ProviderHttpClient
 
 /**
- * 长青独立 Provider（P0 替代实现）。
+ * 长青独立替代 Provider（K6.5 整改后使用 Audius 公开 API）。
  *
  * 这不是长青历史 JS 的 Kotlin 移植，也不读取其混淆逻辑、会员绕过逻辑或硬编码凭据。
+ * K6.5 修正了 K6.4 的曲库重复问题：不再调用 Jamendo（与既有 `jamendo` Provider 重复），
+ * 改用独立的 Audius 公开曲库接口。
+ *
  * 产品能力限定为：在合法公开曲库里搜索、取详情、重取播放地址并映射统一模型。
- * 它无法重建长青历史商业曲库；UI/报告必须把结果标成“开放曲库替代”，不得冒充同曲库。
+ * 它无法重建长青历史商业曲库；UI/报告必须把结果标成“长青替代 · 开放曲库”，不得冒充同曲库。
  */
 class ChangqingIndependentProvider(
     providerCredentials: ProviderCredentialStore,
-    clientIdProvider: suspend () -> String?,
     httpClient: HttpClient,
+    appName: String = ChangqingOpenCatalogApi.DEFAULT_APP_NAME,
+    baseUrl: String = ChangqingOpenCatalogApi.DEFAULT_BASE_URL,
 ) : BaseKotlinProvider(
-    http = org.feeluown.mobile.provider.core.network.ProviderHttpClient(httpClient),
+    http = ProviderHttpClient(httpClient),
     credentials = providerCredentials,
     id = ID,
     name = NAME,
@@ -39,10 +44,14 @@ class ChangqingIndependentProvider(
     features = emptyList(),
 ) {
 
-    private val api = ChangqingOpenCatalogApi(httpClient, clientIdProvider)
+    private val api = ChangqingOpenCatalogApi(
+        client = httpClient,
+        baseUrl = baseUrl,
+        appName = appName,
+    )
 
     /**
-     * 搜索开放曲库并把失败分类映射到通用 ProviderFailure。
+     * 搜索 Audius 开放曲库并把失败分类映射到通用 ProviderFailure。
      *
      * 正常无匹配仍返回空列表且不携带 failure，避免把“没搜到”误报成网络错误。
      */
@@ -67,10 +76,10 @@ class ChangqingIndependentProvider(
     }
 
     /**
-     * 重取播放地址。
+     * 重取曲目详情并生成新的流地址。
      *
-     * 搜索结果里的 audio 链接带时效，播放前必须重新调用详情接口；有限重试只解决公开 API
-     * 偶发空结果，不在失败时伪造链接、也不复用历史脚本凭据。
+     * Audius 的流地址会跳转到带时效签名的 CDN，搜索结果里的地址不能作为长期地址复用；
+     * 有限重试只解决公开 API 偶发失败，不在失败时伪造链接，也不复用历史脚本凭据。
      */
     override suspend fun resolve(track: MusicTrack, qualityPolicy: String): PlaybackPayload? {
         val identifier = (track.providerId ?: track.id).removePrefix("$ID:")
@@ -84,16 +93,16 @@ class ChangqingIndependentProvider(
             } catch (e: Exception) {
                 fresh = null
             }
-            if (!fresh?.audioUrl.isNullOrBlank()) break
+            if (fresh?.streamUrl?.isNotBlank() == true && fresh.isStreamable) break
             if (attempt < TRACK_BY_ID_MAX_ATTEMPTS) delay(TRACK_BY_ID_RETRY_DELAY_MS)
         }
-        val resolved = fresh?.takeIf { it.audioUrl.isNotBlank() } ?: return null
+        val resolved = fresh?.takeIf { it.isStreamable && it.streamUrl.isNotBlank() } ?: return null
         return PlaybackPayload(
-            url = resolved.audioUrl,
+            url = resolved.streamUrl,
             title = resolved.name.ifBlank { track.title },
             artists = resolved.artist.ifBlank { track.artists },
-            album = resolved.album.ifBlank { track.album },
-            coverUrl = resolved.imageUrl.takeIf { it.isNotBlank() } ?: track.coverUrl,
+            album = track.album,
+            coverUrl = resolved.artworkUrl.takeIf { it.isNotBlank() } ?: track.coverUrl,
             durationMs = resolved.durationSeconds?.times(1000L) ?: track.durationMs,
             source = ID,
             audioQuality = QUALITY_LABEL,
@@ -104,11 +113,6 @@ class ChangqingIndependentProvider(
     /** 把开放曲库失败原因转为通用失败，供统一搜索/播放错误提示使用。 */
     private fun ChangqingCatalogFailure.toProviderFailure(): ProviderFailure? = when (this) {
         ChangqingCatalogFailure.None -> null
-        ChangqingCatalogFailure.MissingClientId -> ProviderFailure(
-            kind = ProviderFailureKind.ContentUnavailable,
-            providerId = ID,
-            technicalMessage = "长青替代 Provider 缺少开放曲库 client_id",
-        )
         ChangqingCatalogFailure.Network -> ProviderFailure(
             kind = ProviderFailureKind.Network,
             providerId = ID,
@@ -119,49 +123,51 @@ class ChangqingIndependentProvider(
         )
     }
 
-    /** 把开放曲库曲目映射为统一 Track，并保留 CC 许可与替代来源标签。 */
+    /** 把 Audius 曲目映射为统一 Track，并保留来源标签与保守许可。 */
     private fun ChangqingCatalogTrack.toMusicTrack(): MusicTrack = track(
         identifier = id,
         title = name.ifBlank { "Untitled" },
-        artists = artist,
-        album = album,
-        coverUrl = imageUrl.takeIf { it.isNotBlank() },
+        artists = artist.ifBlank { "Unknown Artist" },
+        album = "",
+        coverUrl = artworkUrl.takeIf { it.isNotBlank() },
         durationMs = durationSeconds?.times(1000L),
         providerUrl = shareUrl.takeIf { it.isNotBlank() },
     ).copy(
         providerTags = buildList {
             add(TAG)
+            add(SOURCE_TAG)
             add(OPEN_CATALOG_TAG)
-            standardLicense?.let { add("cc:$it") }
-            if (licenseCcUrl.isNotBlank()) add("license-url:$licenseCcUrl")
             add("coverage:open-catalog-alternative")
+            add("rights:unknown-platform")
         },
+        // Audius 曲目由平台用户上传，接口不提供逐曲授权文件；可播放来自 is_streamable，
+        // 但下载与再分发权限未核实，必须保持保守。
         license = TrackLicense(
-            licenseType = standardLicense?.let { "CC $it" } ?: "UNKNOWN",
-            licenseUrl = licenseCcUrl.takeIf { it.isNotBlank() },
-            attribution = "长青替代实现使用开放曲库曲目，须遵守原始 CC 许可",
-            playLicense = standardLicense != null,
-            // 与 Jamendo 既有口径一致：作品许可不等于当前下载方式的平台授权。
+            licenseType = "UNKNOWN",
+            licenseUrl = null,
+            attribution = "长青替代实现使用 Audius 公开曲库曲目，版权与许可以平台曲目页为准",
+            playLicense = isStreamable,
             downloadLicense = false,
-            commercialUseAllowed = standardLicense != null && "NC" !in standardLicense.orEmpty(),
-            derivativesAllowed = standardLicense != null && "ND" !in standardLicense.orEmpty(),
-            redistributionAllowed = standardLicense != null,
+            commercialUseAllowed = false,
+            derivativesAllowed = false,
+            redistributionAllowed = false,
             licenseVerifiedAt = null,
-            licenseSource = "changqing-independent:license_ccurl",
+            licenseSource = "audius-api:is_streamable",
             personalCopyAllowed = false,
             platformDownloadAllowed = false,
             downloadPermissionStatus = DownloadPermissionStatus.UNKNOWN,
-            downloadPermissionEvidence = licenseCcUrl.takeIf { it.isNotBlank() },
-            downloadPermissionReason = "开放曲库 CC 许可未覆盖本项目当前下载方式的平台授权",
+            downloadPermissionEvidence = shareUrl.takeIf { it.isNotBlank() },
+            downloadPermissionReason = "Audius 曲目许可未逐曲声明，下载权限未核实",
         ),
     )
 
     companion object {
         const val ID = "changqing-independent"
-        const val NAME = "长青替代 · 开放曲库"
+        const val NAME = "长青替代 · Audius 开放曲库"
         const val TAG = "changqing-independent"
+        const val SOURCE_TAG = "audius"
         const val OPEN_CATALOG_TAG = "open-catalog"
-        const val QUALITY_LABEL = "open-catalog-mp3"
+        const val QUALITY_LABEL = "audius-stream"
 
         const val TRACK_BY_ID_MAX_ATTEMPTS = 3
         const val TRACK_BY_ID_RETRY_DELAY_MS = 300L
@@ -171,9 +177,9 @@ class ChangqingIndependentProvider(
     }
 }
 
-/** 由应用组合注入开放曲库 client_id 与共享 HTTP 客户端，生产与测试走同一条链路。 */
+/** 由应用组合注入 Audius 公开 app_name 与共享 HTTP 客户端，生产与测试走同一条链路。 */
 class ChangqingIndependentProviderFactory(
-    private val clientIdProvider: suspend () -> String?,
+    private val appName: String = ChangqingOpenCatalogApi.DEFAULT_APP_NAME,
 ) : KotlinProviderFactory {
 
     override val providerId: String = ChangqingIndependentProvider.ID
@@ -182,7 +188,7 @@ class ChangqingIndependentProviderFactory(
     override fun create(dependencies: ProviderRuntimeDependencies): KotlinMusicProvider =
         ChangqingIndependentProvider(
             providerCredentials = dependencies.credentials,
-            clientIdProvider = clientIdProvider,
             httpClient = dependencies.http.client,
+            appName = appName,
         )
 }

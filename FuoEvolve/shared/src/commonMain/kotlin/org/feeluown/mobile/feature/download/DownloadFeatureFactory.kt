@@ -163,7 +163,8 @@ class BoundDownloadActionPort(
     override fun dismissQueueFeedback(feedback: String) = owner.dismissQueueFeedback(feedback)
 }
 
-private fun AppSettings.effectiveReplacementProviderIds(): Set<String> {
-    val enabled = enabledProviderIds.ifEmpty { DEFAULT_ENABLED_PROVIDER_IDS }
+internal fun AppSettings.effectiveReplacementProviderIds(): Set<String> {
+    // K6.5：用户显式关闭全部来源时，下载替换路径也不得回退默认集。
+    val enabled = effectiveEnabledProviderIds()
     return smartReplacementProviderIds.intersect(enabled).ifEmpty { enabled }
 }

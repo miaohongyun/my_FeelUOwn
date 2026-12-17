@@ -220,8 +220,9 @@ private class AppPlaybackSettingsPort(
     }
 }
 
-private fun AppSettings.toPlaybackFeatureSettings(): PlaybackFeatureSettings = PlaybackFeatureSettings(
-    enabledProviderIds = enabledProviderIds.ifEmpty { DEFAULT_ENABLED_PROVIDER_IDS },
+internal fun AppSettings.toPlaybackFeatureSettings(): PlaybackFeatureSettings = PlaybackFeatureSettings(
+    // K6.5：用户显式关闭全部来源时必须保持空集，不得在这里回退默认集。
+    enabledProviderIds = effectiveEnabledProviderIds(),
     unavailablePlaybackPolicy = unavailablePlaybackPolicy,
     smartReplacementProviderIds = smartReplacementProviderIds,
     smartReplacementMinScore = smartReplacementMinScore,

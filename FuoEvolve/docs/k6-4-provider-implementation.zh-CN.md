@@ -188,7 +188,16 @@ inputs.files(providerKotlinSources.files)
 5. 其余 10 项仍缺原作者发布链、SHA、脚本级许可或可独立实现的合法接口；
 6. 健康状态尚未持久化，attempt 链尚未直接暴露给 UI。
 
-## 9. 提交记录
+## 9. K6.5 纠正说明
+
+- 第 1 节表中“F 默认启用策略：保持关闭，13 候选与 changqing-independent 均不默认启用”已被 K6.5 推翻：
+  - 13 项历史候选仍未准入、`defaultExecutableIds()` 仍为空；
+  - `changqing-independent` 已从 Jamendo 整改为 Audius，并进入 `DEFAULT_ENABLED_PROVIDER_IDS`、`DEFAULT_PROVIDER_ORDER_IDS`、`PROVIDER_DEFAULTS_ADDED_IN_V2`；
+  - 新增 `stellarwave-independent`、`yuanli-independent` 默认启用，`nianxin-preview` 注册但不默认启用；
+- 第 4 节 `ChangqingOpenCatalogApi（Jamendo API v3.0）` 与 `ChangqingIndependentProviderFactory(dynamic.jamendoClientId)` 的注册描述已过时，现为 Audius API v1 且不接收 Jamendo 凭据；
+- 详见 `docs/k6-5-target-integration-matrix.zh-CN.md`、`docs/k6-5-changqing-remediation.zh-CN.md`、`docs/k6-5-default-enable-migration.zh-CN.md`。
+
+## 10. 提交记录
 
 - 代码与主体文档提交：`c5e06b0190b5d39e6d8c6c1159661fa58ab08de6`
 - SHA 回填提交：本提交（推送后远端 `work/android-community-discovery` HEAD 与本提交一致）

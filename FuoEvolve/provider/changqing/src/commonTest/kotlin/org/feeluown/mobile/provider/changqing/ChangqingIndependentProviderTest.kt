@@ -14,30 +14,33 @@ import org.feeluown.mobile.provider.core.ProviderRuntimeDependencies
 import org.feeluown.mobile.provider.core.network.ProviderHttpClient
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 private const val SEARCH_FIXTURE = """
 {
-  "headers": { "status": "success", "results_count": 2 },
-  "results": [
+  "data": [
     {
-      "id": "2268631",
-      "name": "Open Road",
-      "artist_name": "The Phillip Traum Group",
-      "album_name": "Road Songs",
-      "duration": 214,
-      "audio": "https://prod-1.storage.jamendo.com/?trackid=2268631&format=mp32",
-      "image": "https://usercontent.jamendo.com/?type=album&id=1&width=400",
-      "shareurl": "https://www.jamendo.com/track/2268631",
-      "license_ccurl": "http://creativecommons.org/licenses/by-nc-nd/3.0/"
+      "id": "937qObw",
+      "title": "Open Wide",
+      "duration": 166,
+      "is_streamable": true,
+      "is_available": true,
+      "permalink": "/iLLPeTiLL/open-wide",
+      "license": null,
+      "user": { "name": "@iLLPeTiLL", "handle": "iLLPeTiLL" },
+      "artwork": {
+        "480x480": "https://v.monophonic.digital/content/cover/480x480.jpg",
+        "150x150": "https://v.monophonic.digital/content/cover/150x150.jpg"
+      }
     },
     {
-      "id": 42,
-      "name": "Broken Entry",
-      "audio": ""
+      "id": "not-streamable",
+      "title": "Broken Entry",
+      "duration": 10,
+      "is_streamable": false,
+      "is_available": true
     }
   ]
 }
@@ -45,23 +48,24 @@ private const val SEARCH_FIXTURE = """
 
 private const val DETAIL_FIXTURE = """
 {
-  "headers": { "results_count": 1 },
-  "results": [
-    {
-      "id": "2268631",
-      "name": "Open Road (refreshed)",
-      "artist_name": "The Phillip Traum Group",
-      "album_name": "Road Songs",
-      "duration": 214,
-      "audio": "https://prod-1.storage.jamendo.com/?trackid=2268631&format=mp32&fresh=1",
-      "license_ccurl": "http://creativecommons.org/licenses/by-nc-nd/3.0/"
+  "data": {
+    "id": "937qObw",
+    "title": "Open Wide (refreshed)",
+    "duration": 166,
+    "is_streamable": true,
+    "is_available": true,
+    "permalink": "/iLLPeTiLL/open-wide",
+    "license": null,
+    "user": { "name": "@iLLPeTiLL", "handle": "iLLPeTiLL" },
+    "artwork": {
+      "480x480": "https://v.monophonic.digital/content/cover/480x480.jpg"
     }
-  ]
+  }
 }
 """
 
 /**
- * 长青独立 Provider 的本地单元测试。
+ * 长青独立 Provider 的本地单元测试（K6.5，Audius 公开 API）。
  *
  * 只用 MockEngine，不访问真实网络，也不读取长青历史脚本。
  */
@@ -75,47 +79,45 @@ class ChangqingIndependentProviderTest {
             },
         )
 
-    private fun provider(client: HttpClient, clientId: String? = "test-client") =
+    private fun provider(client: HttpClient) =
         ChangqingIndependentProvider(
             providerCredentials = InMemoryProviderCredentialStore(),
-            clientIdProvider = { clientId },
             httpClient = client,
         )
 
     @Test
-    fun searchMapsRealOpenCatalogFieldsAndKeepsLicenseEvidence() = runTest {
+    fun searchMapsAudiusFieldsAndKeepsConservativeLicense() = runTest {
         var requested = ""
-        val result = provider(mockClient(SEARCH_FIXTURE) { requested = it }).search("open road")
+        val result = provider(mockClient(SEARCH_FIXTURE) { requested = it }).search("open wide")
 
-        assertEquals(1, result.tracks.size)
+        assertEquals(1, result.tracks.size, "不可播放的曲目必须被过滤")
         assertNull(result.failure)
         val track = result.tracks.single()
-        assertEquals("changqing-independent:2268631", track.id)
-        assertEquals("Open Road", track.title)
-        assertEquals("The Phillip Traum Group", track.artists)
-        assertEquals(214_000L, track.durationMs)
+        assertEquals("changqing-independent:937qObw", track.id)
+        assertEquals("Open Wide", track.title)
+        assertEquals("@iLLPeTiLL", track.artists)
+        assertEquals(166_000L, track.durationMs)
+        assertEquals("https://v.monophonic.digital/content/cover/480x480.jpg", track.coverUrl)
         assertTrue(track.providerTags.contains("changqing-independent"))
+        assertTrue(track.providerTags.contains("audius"))
         assertTrue(track.providerTags.contains("open-catalog"))
-        assertTrue(track.providerTags.contains("cc:BY-NC-ND"))
-        assertTrue(track.providerTags.any { it.startsWith("license-url:http://creativecommons.org/") })
         assertTrue(track.providerTags.contains("coverage:open-catalog-alternative"))
         assertNotNull(track.license)
-        assertEquals("CC BY-NC-ND", track.license?.licenseType)
-        assertEquals(false, track.license?.commercialUseAllowed)
-        assertEquals(false, track.license?.derivativesAllowed)
+        assertEquals("UNKNOWN", track.license?.licenseType)
+        assertTrue(track.license?.playLicense == true, "is_streamable=true 只代表可播放")
         assertEquals(DownloadPermissionStatus.UNKNOWN, track.license?.downloadPermissionStatus)
-        assertTrue(requested.contains("client_id=test-client"))
-        assertTrue(requested.contains("search=open%20road"))
+        assertEquals(false, track.license?.downloadLicense)
+        assertTrue(requested.contains("/tracks/search"))
+        assertTrue(requested.contains("query=open%20wide"))
+        assertTrue(requested.contains("app_name=feeluown"))
     }
 
     @Test
-    fun missingClientIdReportsFailureAndNeverCallsNetwork() = runTest {
-        val client = HttpClient(MockEngine { error("没有 client_id 时不得发请求") })
-        val result = provider(client, clientId = null).search("anything")
-
+    fun emptyKeywordNeverCallsNetwork() = runTest {
+        val client = HttpClient(MockEngine { error("空关键词不得发请求") })
+        val result = provider(client).search("   ")
         assertTrue(result.tracks.isEmpty())
-        assertEquals(ProviderFailureKind.ContentUnavailable, result.failure?.kind)
-        assertEquals(ChangqingIndependentProvider.ID, result.failure?.providerId)
+        assertNull(result.failure)
     }
 
     @Test
@@ -131,16 +133,17 @@ class ChangqingIndependentProviderTest {
         val networkError = HttpClient(MockEngine { throw RuntimeException("network down") })
         assertEquals(ProviderFailureKind.Network, provider(networkError).search("x").failure?.kind)
 
-        val empty = provider(mockClient("""{"headers":{"results_count":0},"results":[]}"""))
+        val empty = provider(mockClient("""{"data":[]}"""))
         assertNull(empty.search("nomatch").failure)
     }
 
     @Test
-    fun resolveRefreshesPlaybackUrlInsteadOfReusingSearchLink() = runTest {
+    fun resolveRefreshesStreamUrlInsteadOfReusingSearchLink() = runTest {
         var detailRequested = false
         val client = HttpClient(
             MockEngine { request ->
-                if (request.url.toString().contains("id=2268631")) {
+                val url = request.url.toString()
+                if (url.contains("/tracks/937qObw?")) {
                     detailRequested = true
                     respond(
                         DETAIL_FIXTURE,
@@ -157,16 +160,46 @@ class ChangqingIndependentProviderTest {
             },
         )
         val p = provider(client)
-        val track = p.search("open road").tracks.single()
+        val track = p.search("open wide").tracks.single()
         val payload = p.resolve(track, qualityPolicy = "any")
 
         assertNotNull(payload)
-        assertTrue(detailRequested)
-        assertTrue(payload.url.contains("fresh=1"), "播放前必须重新取地址")
+        assertTrue(detailRequested, "播放前必须重新调用详情接口")
+        assertEquals(
+            "https://api.audius.co/v1/tracks/937qObw/stream?app_name=feeluown",
+            payload.url,
+        )
+        assertEquals("Open Wide (refreshed)", payload.title)
         assertEquals(ChangqingIndependentProvider.ID, payload.source)
         assertEquals(ChangqingIndependentProvider.QUALITY_LABEL, payload.audioQuality)
         assertEquals(ChangqingIndependentProvider.NAME, payload.providerName)
-        assertFalse(payload.url.contains("trackid=2268631&format=mp32&from=") && !payload.url.contains("fresh"))
+    }
+
+    @Test
+    fun nonStreamableDetailReturnsNullInsteadOfFakeUrl() = runTest {
+        val client = HttpClient(
+            MockEngine {
+                respond(
+                    """{"data":{"id":"x1","title":"No Stream","is_streamable":false}}""",
+                    HttpStatusCode.OK,
+                    headersOf(HttpHeaders.ContentType, "application/json"),
+                )
+            },
+        )
+        val p = provider(client)
+        val track = p.search("x").tracks.firstOrNull() ?: run {
+            // 搜索夹具里没有 x1，直接构造统一 Track 验证 resolve 门禁。
+            org.feeluown.mobile.MusicTrack(
+                id = "changqing-independent:x1",
+                title = "No Stream",
+                artists = "",
+                album = "",
+                source = ChangqingIndependentProvider.ID,
+                sourceType = org.feeluown.mobile.TrackSourceType.Provider,
+                providerId = "changqing-independent:x1",
+            )
+        }
+        assertNull(p.resolve(track, "any"))
     }
 
     @Test
@@ -176,10 +209,11 @@ class ChangqingIndependentProviderTest {
             http = http,
             credentials = InMemoryProviderCredentialStore(),
         )
-        val created = ChangqingIndependentProviderFactory { "test-client" }.create(dependencies)
+        val created = ChangqingIndependentProviderFactory().create(dependencies)
 
         assertEquals(ChangqingIndependentProvider.ID, created.id)
         assertEquals("长青替代", created.name.substringBefore(" · "))
+        assertTrue(created.name.contains("Audius"), "必须明示实际来源是 Audius 开放曲库")
         assertTrue(created.features.isEmpty(), "不暴露未实现的登录/下载等能力")
     }
 }

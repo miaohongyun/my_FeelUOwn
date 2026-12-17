@@ -264,8 +264,17 @@ const val MAX_SOURCE_UPDATE_INTERVAL_HOURS = 168
  *
  * "ytmusic" stays opt-in because availability and network reachability vary by region.
  */
-val DEFAULT_ENABLED_PROVIDER_IDS = setOf("netease", "qqmusic", "bilibili", "modeb", "jamendo")
-val DEFAULT_PROVIDER_ORDER_IDS = listOf("netease", "qqmusic", "bilibili", "lxscript", "ytmusic", "modeb", "jamendo")
+val DEFAULT_ENABLED_PROVIDER_IDS = setOf(
+    "netease", "qqmusic", "bilibili", "modeb", "jamendo",
+    // K6.5：已通过真实搜索 / URL 重取 / 音频响应验证的独立替代 Provider。
+    // 它们使用彼此不同且可解释的公开接口（Audius / ccMixter / open.audio），
+    // 不是把 Jamendo 复制成多个来源。试听片段 Provider 不在此列。
+    "changqing-independent", "stellarwave-independent", "yuanli-independent",
+)
+val DEFAULT_PROVIDER_ORDER_IDS = listOf(
+    "netease", "qqmusic", "bilibili", "lxscript", "ytmusic", "modeb", "jamendo",
+    "changqing-independent", "stellarwave-independent", "yuanli-independent",
+)
 
 /**
  * One-time provider-defaults migration. When an upgrading user's persisted
@@ -274,20 +283,28 @@ val DEFAULT_PROVIDER_ORDER_IDS = listOf("netease", "qqmusic", "bilibili", "lxscr
  * then the version is bumped and written back. New installs already get the full default set,
  * so they skip this. The user remains free to disable any provider afterwards.
  */
-const val CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION = 1
+const val CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION = 2
 val PROVIDER_DEFAULTS_ADDED_IN_V1 = setOf("jamendo")
 
 /**
- * v1 迁移之前的历史默认启用集合（K6.2.3）。
+ * K6.5 v2 一次性迁移新增的默认音源。
  *
- * `jamendo` 是通过 [PROVIDER_DEFAULTS_ADDED_IN_V1] 一次性迁移加入默认集的，
- * 因此 v1 之前的默认集就是 `DEFAULT - ADDED_IN_V1 = {netease, qqmusic, bilibili, modeb}`。
+ * 只包含已完成真实搜索、URL 重取与音频响应验证的独立替代 Provider；
+ * 试听片段 / 未完成目标不在此列，避免把未验收能力默认塞给老用户。
+ */
+val PROVIDER_DEFAULTS_ADDED_IN_V2 = setOf(
+    "changqing-independent", "stellarwave-independent", "yuanli-independent",
+)
+
+/**
+ * v1 迁移之前的历史默认启用集合（K6.2.3 / K6.5）。
  *
- * 老数据推断「用户明确关闭了什么」**只能以这个基线为准**：
- * 尚未成为旧默认源的 `jamendo` 绝不能被推断成用户主动禁用。
+ * K6.5 后 `DEFAULT_ENABLED_PROVIDER_IDS` 已包含 v1/v2 新增源，不能再写成
+ * `DEFAULT - ADDED_IN_V1`（那样会把 v2 新增源也算进历史基线）。
+ * 这里固定为 v0 历史默认集，仅用于老数据推断「用户明确关闭了什么」。
  */
 val LEGACY_DEFAULT_ENABLED_PROVIDER_IDS: Set<String> =
-    DEFAULT_ENABLED_PROVIDER_IDS - PROVIDER_DEFAULTS_ADDED_IN_V1
+    setOf("netease", "qqmusic", "bilibili", "modeb")
 
 /**
  * 历史版本出现过的默认启用集合（K6.2.3）。
@@ -304,6 +321,8 @@ val LEGACY_DEFAULT_ENABLED_PROVIDER_SETS: List<Set<String>> = listOf(
     setOf("netease"),
     setOf("netease", "qqmusic", "bilibili"),
     LEGACY_DEFAULT_ENABLED_PROVIDER_IDS,
+    // K6.5：v1 时代默认集（v0 + jamendo），老用户升级到 v2 时允许补入 v2 新增默认源。
+    LEGACY_DEFAULT_ENABLED_PROVIDER_IDS + PROVIDER_DEFAULTS_ADDED_IN_V1,
 )
 
 /**
@@ -332,10 +351,17 @@ fun migrateProviderDefaults(
             userDisabledProviderIds = cleanDisabled,
         )
     }
-    // 只补「新增默认源里用户没有明确禁用过」的那些（K6.2.3）。
-    val additions = PROVIDER_DEFAULTS_ADDED_IN_V1 - cleanDisabled
+    // 只补「对应版本新增默认源里用户没有明确禁用过」的那些（K6.2.3 / K6.5）。
+    // 分段迁移：v0 用户补 v1+v2，v1 用户只补 v2，v2 用户不再补。
+    var migratedEnabled = enabledProviderIds
+    if (fromVersion < 1) {
+        migratedEnabled = migratedEnabled + (PROVIDER_DEFAULTS_ADDED_IN_V1 - cleanDisabled)
+    }
+    if (fromVersion < 2) {
+        migratedEnabled = migratedEnabled + (PROVIDER_DEFAULTS_ADDED_IN_V2 - cleanDisabled)
+    }
     return MigratedProviderDefaults(
-        enabledProviderIds = enabledProviderIds + additions,
+        enabledProviderIds = migratedEnabled,
         migrationVersion = CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION,
         userDisabledProviderIds = cleanDisabled,
     )

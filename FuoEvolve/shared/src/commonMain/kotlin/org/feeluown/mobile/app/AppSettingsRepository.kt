@@ -220,7 +220,7 @@ class PersistentAppSettingsRepository(
         AppLogger.i(
             "AppSettings",
             "Migrating provider defaults to v${migrated.migrationVersion}: " +
-                "added=${PROVIDER_DEFAULTS_ADDED_IN_V1 - settings.enabledProviderIds}",
+                "added=${migrated.enabledProviderIds - settings.enabledProviderIds}",
         )
         val updated = settings.copy(
             enabledProviderIds = migrated.enabledProviderIds,

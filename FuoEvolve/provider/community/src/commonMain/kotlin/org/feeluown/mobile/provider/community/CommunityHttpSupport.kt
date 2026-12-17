@@ -1,0 +1,135 @@
+package org.feeluown.mobile.provider.community
+
+import io.ktor.client.HttpClient
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import org.feeluown.mobile.provider.core.network.BoundedBodyRead
+import org.feeluown.mobile.provider.core.network.readProviderBodyBounded
+
+/**
+ * K6.5 社区目标独立替代 Provider 的共享网络与许可解析工具。
+ *
+ * 这里只复用 HTTP 有界读取、参数编码与 CC 许可识别，不共享任何曲库或接口：
+ * ccMixter、open.audio、Apple 试听各自拥有独立端点、独立解析器与独立验证证据。
+ */
+
+/** 社区来源请求结果分类：公开给 Provider 模型，便于调用方区分网络与上游失败。 */
+enum class CommunityFailure {
+    None,
+    Network,
+    Upstream,
+}
+
+internal sealed interface CommunityFetchResult {
+    data class Success(val body: String) : CommunityFetchResult
+    data class Failure(val kind: CommunityFailure) : CommunityFetchResult
+}
+
+/** 有界读取 JSON 文本；取消原样上抛，网络与上游错误分开分类。 */
+internal suspend fun fetchCommunityText(
+    client: HttpClient,
+    url: String,
+    timeoutMillis: Long = 8_000L,
+    headers: Map<String, String> = emptyMap(),
+): CommunityFetchResult = withContext(Dispatchers.Default) {
+    val result = withTimeoutOrNull(timeoutMillis) {
+        try {
+            val response = client.get(url) {
+                headers.forEach { (name, value) -> header(name, value) }
+            }
+            if (response.status.value !in 200..299) {
+                CommunityFetchResult.Failure(CommunityFailure.Upstream)
+            } else {
+                when (val bounded = readProviderBodyBounded(response)) {
+                    is BoundedBodyRead.Ok -> CommunityFetchResult.Success(bounded.text)
+                    is BoundedBodyRead.TooLarge ->
+                        CommunityFetchResult.Failure(CommunityFailure.Upstream)
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            CommunityFetchResult.Failure(CommunityFailure.Network)
+        }
+    }
+    result ?: CommunityFetchResult.Failure(CommunityFailure.Network)
+}
+
+/** 只编码查询参数值；不允许调用方注入额外查询参数。 */
+internal fun percentEncode(value: String): String = buildString {
+    for (byte in value.encodeToByteArray()) {
+        val code = byte.toInt() and 0xff
+        if (code in 0x30..0x39 || code in 0x41..0x5a || code in 0x61..0x7a ||
+            code == 0x2d || code == 0x2e || code == 0x5f || code == 0x7e
+        ) {
+            append(code.toChar())
+        } else {
+            append('%')
+            append("0123456789ABCDEF"[code ushr 4])
+            append("0123456789ABCDEF"[code and 15])
+        }
+    }
+}
+
+/** 解析后的标准 CC 许可代码与条款链接。 */
+data class StandardCcLicense(
+    val code: String,
+    val url: String?,
+)
+
+/**
+ * 从 CC 条款 URL 或许可代码解析标准 CC 组合。
+ *
+ * 只识别明确的标准组合（BY / BY-SA / BY-NC / BY-NC-SA / BY-ND / BY-NC-ND / CC0），
+ * 其它自定义许可（如 Sampling+）返回 null，由调用方保留原始许可文本并保守处理。
+ */
+internal fun parseStandardCcLicense(url: String?, codeHint: String? = null): StandardCcLicense? {
+    val rawUrl = url?.trim().orEmpty()
+    val hint = codeHint?.trim()?.lowercase().orEmpty()
+
+    val urlToken = Regex("""creativecommons\.org/licenses/([a-z-]+)""", RegexOption.IGNORE_CASE)
+        .find(rawUrl)?.groupValues?.get(1)?.lowercase()
+    val zeroFromUrl = rawUrl.contains("creativecommons.org/publicdomain/zero", ignoreCase = true)
+    val zeroFromHint = hint.startsWith("cc0") || hint.contains("cc-zero") || hint.contains("zero")
+    val hintToken = hint.removePrefix("cc-")
+        .removePrefix("cc0-")
+        .replace(Regex("""-\d+(\.\d+)?$"""), "")
+        .replace('_', '-')
+        .trim('-')
+    val token = when {
+        zeroFromUrl || zeroFromHint -> "zero"
+        !urlToken.isNullOrBlank() -> urlToken
+        hintToken.isNotBlank() -> hintToken
+        else -> return null
+    }
+    val code = when (token) {
+        "by" -> "BY"
+        "by-sa" -> "BY-SA"
+        "by-nc" -> "BY-NC"
+        "by-nc-sa" -> "BY-NC-SA"
+        "by-nd" -> "BY-ND"
+        "by-nc-nd" -> "BY-NC-ND"
+        "zero", "cc0" -> "CC0"
+        else -> return null
+    }
+    val licenseUrl = when {
+        rawUrl.startsWith("http://") || rawUrl.startsWith("https://") -> rawUrl
+        code == "CC0" -> "https://creativecommons.org/publicdomain/zero/1.0/"
+        else -> "https://creativecommons.org/licenses/${code.lowercase()}/4.0/"
+    }
+    return StandardCcLicense(code = code, url = licenseUrl)
+}
+
+/** 把 `3:01` / `1:02:03` 形式的时长解析为秒。 */
+internal fun parseClockDuration(raw: String): Int? {
+    val parts = raw.trim().split(':').mapNotNull { it.toIntOrNull() }
+    return when (parts.size) {
+        2 -> parts[0] * 60 + parts[1]
+        3 -> parts[0] * 3600 + parts[1] * 60 + parts[2]
+        else -> null
+    }
+}

@@ -29,6 +29,20 @@ fun AppSettings.hasSearchProvider(providerId: String): Boolean =
     providerId in enabledProviderIds
 
 /**
+ * K6.5：供播放 / 下载 / 智能替换等非搜索路径使用的启用音源集合。
+ *
+ * - 未显式控制的空集合（异常或旧快照）按默认集归一化；
+ * - 用户显式关闭全部来源（`providerSelectionUserControlled && enabledProviderIds.isEmpty()`）
+ *   必须保持空集，不得在任何自动路径回退默认集。
+ */
+fun AppSettings.effectiveEnabledProviderIds(): Set<String> =
+    if (enabledProviderIds.isEmpty() && !providerSelectionUserControlled) {
+        DEFAULT_ENABLED_PROVIDER_IDS
+    } else {
+        enabledProviderIds
+    }
+
+/**
  * 用户是否明确关闭了全部音源（K6.2.3）。
  *
  * 只看设置里的启用集合，不看搜索结果、网络错误或 Provider 故障：

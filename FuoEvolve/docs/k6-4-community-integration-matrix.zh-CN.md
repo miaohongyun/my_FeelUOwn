@@ -215,7 +215,14 @@ defaultExecutableIds =
 - 没有修改或合并 `master`；
 - 13 项候选仍不可默认启用。
 
-## 10. 提交记录
+## 11. K6.5 纠正说明
+
+- 13 项历史候选的准入状态与 `defaultExecutableIds()` 为空保持不变；
+- 但 K6.4 所述“`changqing-independent` 不在 `DEFAULT_ENABLED_PROVIDER_IDS` / `DEFAULT_PROVIDER_ORDER_IDS`”已被 K6.5 推翻：`changqing-independent` 已改为 Audius 来源并默认启用；
+- K6.5 另新增 `stellarwave-independent`（ccMixter）、`yuanli-independent`（open.audio）两个独立替代 Provider 并默认启用，`nianxin-preview`（Apple 30 秒试听）注册但不默认启用；
+- 其余 9 个目标在 K6.5 仍未实现，原因见 `docs/k6-5-target-integration-matrix.zh-CN.md`。
+
+## 12. 提交记录
 
 - 代码与主体文档提交：`c5e06b0190b5d39e6d8c6c1159661fa58ab08de6`
 - SHA 回填提交：本提交（推送后远端 `work/android-community-discovery` HEAD 与本提交一致）

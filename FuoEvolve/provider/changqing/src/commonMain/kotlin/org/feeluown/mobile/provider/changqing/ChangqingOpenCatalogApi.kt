@@ -8,50 +8,45 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.feeluown.mobile.provider.core.network.BoundedBodyRead
 import org.feeluown.mobile.provider.core.network.readProviderBodyBounded
 
 /**
- * 长青替代 Provider 的开放曲库 API 客户端。
+ * 长青替代 Provider 的 Audius 公开 API 客户端（K6.5）。
  *
- * 接口来源：Jamendo API v3.0 `/tracks/`，公开文档与 CC 授权元数据见
- * https://developer.jamendo.com/v3.0/tracks 。本客户端独立实现解析与错误分类，
+ * 接口来源：Audius 公开 API v1（`https://api.audius.co/v1`），只需公开的 `app_name`
+ * 标识，不涉及任何账号、会员、付费或第三方脚本内嵌凭据。本客户端独立实现解析与错误分类，
  * 不读取、不执行、不复制长青历史 JS 脚本中的任何接口或混淆字符串。
  *
- * 请求必须带调用方提供的 client_id；没有凭据时不发请求，也不返回假数据。
+ * 流地址说明：`/tracks/{id}/stream` 会经 302/307 跳转到带时效签名的 CDN 地址；
+ * 播放前必须重新调用详情接口并重新生成流地址，不能复用搜索结果里的旧签名。
  */
 class ChangqingOpenCatalogApi(
     private val client: HttpClient,
-    private val clientIdProvider: suspend () -> String?,
     private val baseUrl: String = DEFAULT_BASE_URL,
+    private val appName: String = DEFAULT_APP_NAME,
     private val timeoutMillis: Long = 8_000L,
     private val json: Json = Json { ignoreUnknownKeys = true; isLenient = true },
 ) {
 
     /**
-     * 按关键词搜索开放曲库。
+     * 按关键词搜索 Audius 曲库。
      *
-     * 只返回携带有效 `audio` 的曲目；无匹配是正常空结果，网络/HTTP 失败单独分类。
+     * 只返回可播放且可用的曲目；无匹配是正常空结果，网络/HTTP 失败单独分类。
      */
     suspend fun search(keyword: String, limit: Int = 20): ChangqingCatalogSearchResult {
         val query = keyword.trim()
-        val clientId = clientIdProvider()?.trim()
         if (query.isEmpty()) return ChangqingCatalogSearchResult(emptyList())
-        if (clientId.isNullOrEmpty()) {
-            return ChangqingCatalogSearchResult(
-                emptyList(), failure = ChangqingCatalogFailure.MissingClientId,
-            )
-        }
-
         val url = buildString {
-            append(baseUrl).append("/tracks/")
-            append("?client_id=").append(encode(clientId))
-            append("&format=json&limit=").append(limit.coerceIn(1, 50))
-            append("&search=").append(encode(query))
-            append("&audioformat=mp32&include=musicinfo&imagesize=400")
+            append(baseUrl).append("/tracks/search")
+            append("?query=").append(encode(query))
+            append("&app_name=").append(encode(appName))
+            append("&limit=").append(limit.coerceIn(1, 50))
         }
         return when (val response = fetch(url)) {
             is FetchResult.Success -> parseSearch(response.body)
@@ -66,54 +61,78 @@ class ChangqingOpenCatalogApi(
     }
 
     /**
-     * 重新取一次播放地址。
+     * 重新取一次曲目详情并生成新的流地址。
      *
-     * 开放曲库的 `audio` 带时效，搜索结果不能直接作为长期播放地址使用。
+     * 返回 null 表示曲目不存在、不可播放或请求失败，调用方不得伪造地址。
      */
     suspend fun trackById(trackId: String): ChangqingCatalogTrack? {
-        val clientId = clientIdProvider()?.trim()
-        if (trackId.isBlank() || clientId.isNullOrEmpty()) return null
+        if (trackId.isBlank()) return null
         val url = buildString {
-            append(baseUrl).append("/tracks/")
-            append("?client_id=").append(encode(clientId))
-            append("&format=json&id=").append(encode(trackId))
-            append("&audioformat=mp32")
+            append(baseUrl).append("/tracks/").append(encode(trackId))
+            append("?app_name=").append(encode(appName))
         }
         return when (val response = fetch(url)) {
-            is FetchResult.Success -> parseTracks(response.body).firstOrNull { it.id == trackId }
+            is FetchResult.Success -> parseTrack(response.body)?.takeIf { it.id == trackId }
             is FetchResult.Failure -> null
         }
     }
 
-    /** 仅供测试与审计使用：解析原始 JSON，不接触网络。 */
+    /** 仅供测试与审计使用：解析搜索原始 JSON，不接触网络。 */
     fun parseSearch(rawText: String): ChangqingCatalogSearchResult {
         val root = runCatching { json.parseToJsonElement(rawText).jsonObject }.getOrNull()
-            ?: return ChangqingCatalogSearchResult(emptyList())
-        val total = runCatching {
-            (root["headers"] as? JsonObject)?.get("results_count")?.jsonPrimitive?.content?.toIntOrNull()
-        }.getOrNull() ?: 0
-        return ChangqingCatalogSearchResult(parseTracks(rawText), total)
+            ?: return ChangqingCatalogSearchResult(emptyList(), failure = ChangqingCatalogFailure.Upstream)
+        val data = root["data"] ?: return ChangqingCatalogSearchResult(emptyList())
+        val items = when (data) {
+            is JsonArray -> data.mapNotNull { it as? JsonObject }
+            is JsonObject -> listOf(data)
+            else -> emptyList()
+        }
+        val tracks = items.mapNotNull { parseTrackObject(it) }
+        return ChangqingCatalogSearchResult(tracks = tracks, totalCount = tracks.size)
     }
 
-    private fun parseTracks(rawText: String): List<ChangqingCatalogTrack> {
-        val root = runCatching { json.parseToJsonElement(rawText).jsonObject }.getOrNull() ?: return emptyList()
-        val results = root["results"] as? JsonArray ?: return emptyList()
-        return results.mapNotNull { element ->
-            val item = element as? JsonObject ?: return@mapNotNull null
-            val id = item.text("id").takeIf { it.isNotBlank() } ?: return@mapNotNull null
-            val audio = item.text("audio").takeIf { it.startsWith("http") } ?: return@mapNotNull null
-            ChangqingCatalogTrack(
-                id = id,
-                name = item.text("name"),
-                artist = item.text("artist_name"),
-                album = item.text("album_name"),
-                durationSeconds = item.text("duration").toIntOrNull(),
-                audioUrl = audio,
-                imageUrl = item.text("image"),
-                shareUrl = item.text("shareurl"),
-                licenseCcUrl = item.text("license_ccurl"),
-            )
+    /** 仅供测试与审计使用：解析单曲详情原始 JSON，不接触网络。 */
+    fun parseTrack(rawText: String): ChangqingCatalogTrack? {
+        val root = runCatching { json.parseToJsonElement(rawText).jsonObject }.getOrNull() ?: return null
+        val data = root["data"] ?: return null
+        val item = when (data) {
+            is JsonObject -> data
+            is JsonArray -> data.firstOrNull() as? JsonObject
+            else -> null
+        } ?: return null
+        return parseTrackObject(item)
+    }
+
+    private fun parseTrackObject(item: JsonObject): ChangqingCatalogTrack? {
+        val id = item.text("id").takeIf { it.isNotBlank() } ?: return null
+        val title = item.text("title").takeIf { it.isNotBlank() } ?: return null
+        val streamable = item.boolean("is_streamable", default = true)
+        val available = item.boolean("is_available", default = true)
+        if (!streamable || !available) return null
+        val artwork = item["artwork"] as? JsonObject
+        val artworkUrl = artwork?.text("480x480")?.takeIf { it.isNotBlank() }
+            ?: artwork?.text("150x150").orEmpty()
+        val permalink = item.text("permalink")
+        val shareUrl = when {
+            permalink.startsWith("http") -> permalink
+            permalink.startsWith("/") -> "https://audius.co$permalink"
+            else -> ""
         }
+        val streamUrl = buildString {
+            append(baseUrl).append("/tracks/").append(encode(id))
+            append("/stream?app_name=").append(encode(appName))
+        }
+        return ChangqingCatalogTrack(
+            id = id,
+            name = title,
+            artist = item.objectOrNull("user")?.text("name")?.takeIf { it.isNotBlank() }.orEmpty(),
+            durationSeconds = item.text("duration").toIntOrNull(),
+            artworkUrl = artworkUrl,
+            shareUrl = shareUrl,
+            isStreamable = streamable,
+            streamUrl = streamUrl,
+            license = item.text("license"),
+        )
     }
 
     private sealed interface FetchResult {
@@ -148,6 +167,11 @@ class ChangqingOpenCatalogApi(
     private fun JsonObject.text(key: String): String =
         runCatching { this[key]?.jsonPrimitive?.content.orEmpty() }.getOrDefault("")
 
+    private fun JsonObject.boolean(key: String, default: Boolean): Boolean =
+        runCatching { this[key]?.jsonPrimitive?.booleanOrNull }.getOrNull() ?: default
+
+    private fun JsonObject.objectOrNull(key: String): JsonObject? = this[key] as? JsonObject
+
     /** 只编码参数值；不允许调用方注入额外查询参数。 */
     private fun encode(value: String): String = buildString {
         for (byte in value.encodeToByteArray()) {
@@ -165,6 +189,7 @@ class ChangqingOpenCatalogApi(
     }
 
     companion object {
-        const val DEFAULT_BASE_URL = "https://api.jamendo.com/v3.0"
+        const val DEFAULT_BASE_URL = "https://api.audius.co/v1"
+        const val DEFAULT_APP_NAME = "feeluown"
     }
 }

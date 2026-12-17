@@ -2,6 +2,9 @@ package org.feeluown.mobile
 
 import org.feeluown.mobile.provider.bilibili.BilibiliProviderFactory
 import org.feeluown.mobile.provider.changqing.ChangqingIndependentProviderFactory
+import org.feeluown.mobile.provider.community.NianxinPreviewProviderFactory
+import org.feeluown.mobile.provider.community.StellarwaveIndependentProviderFactory
+import org.feeluown.mobile.provider.community.YuanliIndependentProviderFactory
 import org.feeluown.mobile.provider.core.KotlinMusicProvider
 import org.feeluown.mobile.provider.core.KotlinProviderFactory
 import org.feeluown.mobile.provider.core.ProviderCredentialStore
@@ -75,7 +78,12 @@ internal object ProviderComposition {
         staticFactories +
             LxScriptProviderFactory(dynamic.scriptSource) +
             JamendoProviderFactory(dynamic.jamendoClientId) +
-            // K6.4 P0：长青独立替代实现。使用开放曲库合法接口，不执行长青历史脚本；
-            // 是否默认启用仍由 DefaultEligibility / 用户意图决定，此处只完成生产注册。
-            ChangqingIndependentProviderFactory(dynamic.jamendoClientId)
+            // K6.5：长青替代改用 Audius 公开 API，不再复用 Jamendo client_id / 曲库。
+            ChangqingIndependentProviderFactory() +
+            // K6.5：三个彼此独立的公开来源（ccMixter / open.audio / Apple 30 秒试听）。
+            // 前两个已通过真实搜索/解析/音频响应验证并进入默认启用集；试听 Provider 仅部分能力，
+            // 注册但不默认启用，避免把 30 秒片段当作完整曲目交付。
+            StellarwaveIndependentProviderFactory() +
+            YuanliIndependentProviderFactory() +
+            NianxinPreviewProviderFactory()
 }

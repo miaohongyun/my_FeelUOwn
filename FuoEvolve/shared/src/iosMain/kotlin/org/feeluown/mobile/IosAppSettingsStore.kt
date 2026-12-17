@@ -13,6 +13,9 @@ internal class IosLegacySettingsLoader : LegacyAppSettingsLoader {
     }
 
     override suspend fun load(): AppSettings = withContext(Dispatchers.Default) {
+        // K6.5：与 Android 旧存储保持一致，区分「键不存在」与「键存在但为空集」，
+        // 并把历史默认集 / 空集 / 自定义集合的意图推断统一交给 legacyProviderSelectionFrom。
+        val legacySelection = legacyProviderSelectionFrom(readStringSetOrNull(KEY_ENABLED_PROVIDER_IDS))
         AppSettings(
             onboardingCompleted = boolValue(KEY_ONBOARDING_COMPLETED, false),
             homeSection = enumValue(KEY_HOME_SECTION, HomeSection.Recommend),
@@ -29,7 +32,9 @@ internal class IosLegacySettingsLoader : LegacyAppSettingsLoader {
             providerLoginMode = enumValue(KEY_PROVIDER_LOGIN_MODE, ProviderLoginMode.WebView),
             providerCookieInputs = readStringMap(KEY_PROVIDER_COOKIE_INPUTS),
             providerHeaderInputs = readHeaderInputs(),
-            enabledProviderIds = readStringSet(KEY_ENABLED_PROVIDER_IDS).ifEmpty { DEFAULT_ENABLED_PROVIDER_IDS },
+            enabledProviderIds = legacySelection.enabledProviderIds,
+            providerSelectionUserControlled = legacySelection.userControlled,
+            userDisabledProviderIds = legacySelection.userDisabledProviderIds,
             providerOrderIds = readStringList(KEY_PROVIDER_ORDER_IDS).ifEmpty { DEFAULT_PROVIDER_ORDER_IDS },
             searchProviderIds = readStringSet(KEY_SEARCH_PROVIDER_IDS),
             recommendProviderIds = readStringSet(KEY_RECOMMEND_PROVIDER_IDS),
@@ -78,6 +83,16 @@ internal class IosLegacySettingsLoader : LegacyAppSettingsLoader {
     }
 
     private fun readStringSet(key: String): Set<String> = readStringList(key).toSet()
+
+    /**
+     * 读取旧存储的启用集合，并区分「键不存在」与「键存在但为空」。
+     *
+     * 返回 `null` 表示从未设置过（可初始化默认集）；返回空集表示用户显式关掉了全部来源。
+     */
+    private fun readStringSetOrNull(key: String): Set<String>? {
+        if (defaults.objectForKey(key) == null) return null
+        return readStringSet(key)
+    }
 
 
     private fun readStringList(key: String): List<String> {

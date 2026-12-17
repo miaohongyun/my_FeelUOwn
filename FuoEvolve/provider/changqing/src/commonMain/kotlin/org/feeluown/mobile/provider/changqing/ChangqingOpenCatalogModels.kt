@@ -1,63 +1,37 @@
 package org.feeluown.mobile.provider.changqing
 
 /**
- * 长青替代 Provider 使用的最小开放曲库模型。
+ * 长青替代 Provider 使用的 Audius 开放曲库模型（K6.5）。
  *
- * 这里的曲目不是长青历史聚合源的“同曲库等价物”，而是有明确 CC 授权元数据的独立曲目。
- * 宁可暴露覆盖差距，也不把开放曲库结果伪装成商业平台的原曲。
+ * K6.5 纠正了 K6.4 的重复曲库问题：K6.4 的 `changqing-independent` 实际调用 Jamendo，
+ * 与既有 `jamendo` Provider 曲库重复，不能算作长青独立来源。这里改用 Audius 公开 API，
+ * 曲库、接口与曲目 ID 都与 Jamendo 完全独立。
+ *
+ * 仍需明确：Audius 是平台用户上传的开放曲库，不能覆盖长青历史商业曲库；
+ * 曲目许可通常未逐曲声明，因此许可状态必须保守标记为 UNKNOWN，不得冒充已授权原曲库。
  */
 data class ChangqingCatalogTrack(
     val id: String,
     val name: String,
     val artist: String,
-    val album: String,
     val durationSeconds: Int?,
-    val audioUrl: String,
-    val imageUrl: String,
+    val artworkUrl: String,
     val shareUrl: String,
-    val licenseCcUrl: String,
-) {
-    /** 从 CC 许可 URL 提取标准化许可代码，如 `BY-NC-ND`。 */
-    val licenseCode: String
-        get() = Regex("""/licenses/([^/]+)/""", RegexOption.IGNORE_CASE)
-            .find(licenseCcUrl)?.groupValues?.get(1)?.uppercase().orEmpty()
-
-    /** 从 CC 许可 URL 提取版本，如 `3.0`。 */
-    val licenseVersion: String?
-        get() = Regex("""/licenses/[^/]+/([^/]+)""", RegexOption.IGNORE_CASE)
-            .find(licenseCcUrl)?.groupValues?.get(1)?.takeIf { it.isNotBlank() }
-
-    /** 仅接受 creativecommons.org 的标准许可；未知组合保持 null，由上层标记 UNKNOWN。 */
-    val standardLicense: String?
-        get() {
-            if (!Regex("""^https?://creativecommons\.org/licenses/""", RegexOption.IGNORE_CASE)
-                    .containsMatchIn(licenseCcUrl)
-            ) return null
-            return when (licenseCode.replace("-", "")) {
-                "BY" -> "BY"
-                "BYSA" -> "BY-SA"
-                "BYNC" -> "BY-NC"
-                "BYNCSA" -> "BY-NC-SA"
-                "BYND" -> "BY-ND"
-                "BYNCND" -> "BY-NC-ND"
-                "CC0", "ZERO" -> "CC0"
-                "PD" -> "PD"
-                else -> null
-            }
-        }
-}
+    val isStreamable: Boolean,
+    val streamUrl: String,
+    val license: String = "",
+)
 
 /** 搜索结果状态：空结果和真实失败必须分开。 */
 data class ChangqingCatalogSearchResult(
     val tracks: List<ChangqingCatalogTrack>,
-    val totalCount: Int = 0,
+    val totalCount: Int = tracks.size,
     val failure: ChangqingCatalogFailure = ChangqingCatalogFailure.None,
 )
 
 /** 开放曲库请求失败原因，由 Provider 映射到通用 [org.feeluown.mobile.ProviderFailure]。 */
 enum class ChangqingCatalogFailure {
     None,
-    MissingClientId,
     Network,
     Upstream,
 }

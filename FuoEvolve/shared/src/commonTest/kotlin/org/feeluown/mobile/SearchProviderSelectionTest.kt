@@ -9,7 +9,10 @@ class SearchProviderSelectionTest {
     @Test
     fun freshInstallSearchesAllEnabledChineseDiscoverySources() {
         assertEquals(
-            listOf("netease", "qqmusic", "bilibili", "modeb", "jamendo"),
+            listOf(
+                "netease", "qqmusic", "bilibili", "modeb", "jamendo",
+                "changqing-independent", "stellarwave-independent", "yuanli-independent",
+            ),
             AppSettings().searchProviderIdsForFeature(),
         )
     }

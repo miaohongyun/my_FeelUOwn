@@ -185,9 +185,22 @@ assertFalse(providerId in DEFAULT_PROVIDER_ORDER_IDS)
 - 未硬编码 client_id；
 - 未放宽安装策略、Gateway、SSRF 或域名白名单；
 - 未把长青 JS 的 `STATIC_BLOCKED` 状态改成可用；
-- 未默认启用 `changqing-independent`。
+- 未默认启用 `changqing-independent`（**已被 K6.5 推翻，见下方纠正说明**）。
 
-## 10. 提交记录
+## 11. K6.5 纠正说明
+
+本节记录 K6.4 之后被 K6.5 推翻的结论，避免旧文档口径与当前代码冲突：
+
+| K6.4 表述 | K6.5 现状 |
+|---|---|
+| 使用 Jamendo API v3.0 | 已整改为 Audius 公开 API v1，不再调用 Jamendo，与既有 `jamendo` Provider 曲库不再重复 |
+| `ChangqingIndependentProviderFactory(dynamic.jamendoClientId)` | 不再接收 `jamendoClientId`，只接收可选 `appName` |
+| `changqing-independent` 不在 `DEFAULT_ENABLED_PROVIDER_IDS` / `DEFAULT_PROVIDER_ORDER_IDS` | 已进入两者，并进入 `PROVIDER_DEFAULTS_ADDED_IN_V2`，老用户经 v2 一次性迁移补入 |
+| 未取得默认启用资格 | 已完成真实搜索 / URL 重取 / Range 音频响应 / 本机 ffmpeg 解码验证，按 K6.5 规则默认启用；设备侧仍未验收 |
+
+详见 `docs/k6-5-changqing-remediation.zh-CN.md` 与 `docs/k6-5-default-enable-migration.zh-CN.md`。
+
+## 12. 提交记录
 
 - 代码与主体文档提交：`c5e06b0190b5d39e6d8c6c1159661fa58ab08de6`
 - SHA 回填提交：本提交（推送后远端 `work/android-community-discovery` HEAD 与本提交一致）

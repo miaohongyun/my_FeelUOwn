@@ -57,8 +57,10 @@ kotlin {
             api(project(":provider:lxruntime"))
             api(project(":provider:sourceupdate"))
             implementation(project(":provider:jamendo"))
-            // K6.4 P0：长青独立替代 Provider。只接开放曲库合法接口，默认不启用。
+            // K6.4/K6.5：长青独立替代 Provider（K6.5 起改用 Audius 公开 API，不再与 Jamendo 重复）。
             implementation(project(":provider:changqing"))
+            // K6.5：星澜（ccMixter）/ 元力菌（open.audio）/ 念心（Apple 30 秒试听）独立替代 Provider。
+            implementation(project(":provider:community"))
             // 阶段 J2：Audiomack 社区来源（单一试点）。默认不启用，需在设置中显式开启。
             implementation(project(":provider:musicfree"))
             api(project(":persistence:settings"))
