@@ -146,3 +146,8 @@ EXIT=0
 - 自动化测试（Mock）已验证：默认配置、v2 迁移、用户关闭意图、搜索到解析的生产仓库链路、单源失败隔离、跨源回退与健康状态；
 - 自动化测试不能替代真机播放、解码器兼容、后台保活、网络切换与真实大陆网络验收；
 - 两类证据必须分开记录，见 `docs/k6-5-real-network-report.zh-CN.md` 与 `docs/k6-5-default-enable-migration.zh-CN.md`。
+
+## 7. 提交记录
+
+- 代码与主体文档提交：`294835b08f022d1c1ca4dea66238c55f77456a42`
+- SHA 回填提交：本提交（推送后远端 `work/android-community-discovery` HEAD 与本提交一致）

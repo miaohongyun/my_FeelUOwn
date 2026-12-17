@@ -191,3 +191,8 @@ fun AppSettings.effectiveEnabledProviderIds(): Set<String> =
 - 未在真实 Android 设备上验证升级安装（旧版本 APK → 新版本 APK）的端到端迁移，仅有仓库级与纯函数级测试；
 - iOS 侧仅完成 `compileKotlinIosArm64` / `compileKotlinIosSimulatorArm64` 与测试源码编译，未做 framework link 与真机运行；
 - 未执行真实设备上的“全部关闭后重启应用”人工验收，已列入 `docs/k6-5-device-acceptance-prep.zh-CN.md` 清单。
+
+## 9. 提交记录
+
+- 代码与主体文档提交：`294835b08f022d1c1ca4dea66238c55f77456a42`
+- SHA 回填提交：本提交（推送后远端 `work/android-community-discovery` HEAD 与本提交一致）

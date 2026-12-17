@@ -211,3 +211,8 @@
 - `:shared:compileKotlinIosArm64`、`:shared:compileKotlinIosSimulatorArm64` 通过（klib 编译，未做 framework link）；
 - `:shared:compileTestKotlinIosArm64`、`:shared:compileTestKotlinIosSimulatorArm64` 通过；
 - 说明：`provider:changqing:desktopTest` 中的 1 个真实 API 用例与 `provider:community:desktopTest` 中的 3 个真实 API 用例在未设置 `FUOE_REAL_VERIFY=1` 时只打印 SKIP 后返回，计入通过；真实网络证据来自单独 opt-in 运行，见 `docs/k6-5-real-network-report.zh-CN.md`。
+
+## 12. 提交记录
+
+- 代码与主体文档提交：`294835b08f022d1c1ca4dea66238c55f77456a42`
+- SHA 回填提交：本提交（推送后远端 `work/android-community-discovery` HEAD 与本提交一致）

@@ -184,3 +184,8 @@ audius track id=937qObw
 - 未把 Jamendo 曲库复制成长青曲库；
 - 未放宽安装策略、Gateway、SSRF 或域名白名单；
 - 未伪造搜索结果、播放地址、许可或验证结论。
+
+## 6. 提交记录
+
+- 代码与主体文档提交：`294835b08f022d1c1ca4dea66238c55f77456a42`
+- SHA 回填提交：本提交（推送后远端 `work/android-community-discovery` HEAD 与本提交一致）

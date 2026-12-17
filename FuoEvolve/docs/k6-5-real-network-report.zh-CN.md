@@ -198,3 +198,8 @@ K6.5 探测阶段（本机环境）结果如下，均未实现为 Provider：
 6. 不能证明念心替代能播放完整曲目：只有 30 秒试听。
 
 设备验收准备见 `docs/k6-5-device-acceptance-prep.zh-CN.md`。
+
+## 9. 提交记录
+
+- 代码与主体文档提交：`294835b08f022d1c1ca4dea66238c55f77456a42`
+- SHA 回填提交：本提交（推送后远端 `work/android-community-discovery` HEAD 与本提交一致）
