@@ -75,8 +75,8 @@ opt-in 真实网络用例在未设置 `FUOE_REAL_VERIFY=1` 时按既有约定提
 
 ## 6. 提交信息（提交后回填）
 
-- 代码/测试/脚本/文档提交：`<待回填>`
-- SHA 回填提交：`<待回填>`
-- 远端工作分支 HEAD：`<待回填>`
-- master 对照 SHA：`<待回填>`
-- 工作区状态：`<待回填>`
+- 代码/测试/脚本/文档提交：`6743900a5de329490e396341b7ab11d6b15c06ba`
+- SHA 回填提交：本文件所在的回填提交（Hash 见分支 HEAD）
+- 远端工作分支 HEAD：以推送后 `ls-remote origin refs/heads/work/android-community-discovery` 为准（SHA 回填提交）
+- master 对照 SHA：`fc05530c09966dedacb413168a1dc6fda0d3afe1`（未改动）
+- 工作区状态：提交前仅含 K6.6 代码/测试/脚本/文档改动；提交后干净（构建产物在 `build/`，未入库）
