@@ -15,6 +15,7 @@ class SearchProviderSelectionTest {
                 "changqing-fma", "nianxin-scottbuckley", "qdy-opengameart",
                 "changqing-internetarchive", "tongyi-wikimedia",
                 "yuningxi-incompetech", "fish-music-openmusicarchive",
+                "yiyin-chinesepop", "xinghai-historical",
             ),
             AppSettings().searchProviderIdsForFeature(),
         )

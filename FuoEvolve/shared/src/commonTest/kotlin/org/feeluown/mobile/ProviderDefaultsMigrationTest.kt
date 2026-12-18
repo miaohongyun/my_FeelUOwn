@@ -26,7 +26,8 @@ class ProviderDefaultsMigrationTest {
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, migrated.migrationVersion)
         assertEquals(
             old + PROVIDER_DEFAULTS_ADDED_IN_V1 + PROVIDER_DEFAULTS_ADDED_IN_V2 +
-                PROVIDER_DEFAULTS_ADDED_IN_V3 + PROVIDER_DEFAULTS_ADDED_IN_V4,
+                PROVIDER_DEFAULTS_ADDED_IN_V3 + PROVIDER_DEFAULTS_ADDED_IN_V4 +
+                PROVIDER_DEFAULTS_ADDED_IN_V5,
             migrated.enabledProviderIds,
         )
     }
@@ -39,7 +40,7 @@ class ProviderDefaultsMigrationTest {
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, migrated.migrationVersion)
         assertEquals(
             v1Set + PROVIDER_DEFAULTS_ADDED_IN_V2 + PROVIDER_DEFAULTS_ADDED_IN_V3 +
-                PROVIDER_DEFAULTS_ADDED_IN_V4,
+                PROVIDER_DEFAULTS_ADDED_IN_V4 + PROVIDER_DEFAULTS_ADDED_IN_V5,
             migrated.enabledProviderIds,
         )
     }
@@ -52,7 +53,8 @@ class ProviderDefaultsMigrationTest {
         val migrated = migrateProviderDefaults(v2Set, fromVersion = 2)
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, migrated.migrationVersion)
         assertEquals(
-            v2Set + PROVIDER_DEFAULTS_ADDED_IN_V3 + PROVIDER_DEFAULTS_ADDED_IN_V4,
+            v2Set + PROVIDER_DEFAULTS_ADDED_IN_V3 + PROVIDER_DEFAULTS_ADDED_IN_V4 +
+                PROVIDER_DEFAULTS_ADDED_IN_V5,
             migrated.enabledProviderIds,
         )
     }
@@ -63,7 +65,7 @@ class ProviderDefaultsMigrationTest {
             PROVIDER_DEFAULTS_ADDED_IN_V2 + PROVIDER_DEFAULTS_ADDED_IN_V3
         val migrated = migrateProviderDefaults(v3Set, fromVersion = 3)
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, migrated.migrationVersion)
-        assertEquals(v3Set + PROVIDER_DEFAULTS_ADDED_IN_V4, migrated.enabledProviderIds)
+        assertEquals(v3Set + PROVIDER_DEFAULTS_ADDED_IN_V4 + PROVIDER_DEFAULTS_ADDED_IN_V5, migrated.enabledProviderIds)
     }
 
     @Test
@@ -163,5 +165,33 @@ class ProviderDefaultsMigrationTest {
         val fresh = DEFAULT_ENABLED_PROVIDER_IDS
         val result = migrateProviderDefaults(fresh, fromVersion = CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION)
         assertEquals(fresh, result.enabledProviderIds)
+    }
+
+    @Test
+    fun v4UserOnlyGetsV5Defaults() {
+        // K6.8：v4 用户升级到 v5 只补入中文流行与 78rpm 历史录音两个新默认源。
+        val v4Set = setOf("netease", "qqmusic", "bilibili", "modeb", "jamendo") +
+            PROVIDER_DEFAULTS_ADDED_IN_V2 + PROVIDER_DEFAULTS_ADDED_IN_V3 + PROVIDER_DEFAULTS_ADDED_IN_V4
+        val migrated = migrateProviderDefaults(v4Set, fromVersion = 4)
+        assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, migrated.migrationVersion)
+        assertEquals(v4Set + PROVIDER_DEFAULTS_ADDED_IN_V5, migrated.enabledProviderIds)
+        assertEquals(setOf("yiyin-chinesepop", "xinghai-historical"), PROVIDER_DEFAULTS_ADDED_IN_V5)
+    }
+
+    @Test
+    fun userDisabledV5SourceIsNeverReAddedByMigration() {
+        // 用户在 v4 明确关闭的源，v5 迁移不得重新启用。
+        val disabled = setOf("yiyin-chinesepop")
+        val v4Set = setOf("netease", "qqmusic", "bilibili", "modeb", "jamendo") +
+            PROVIDER_DEFAULTS_ADDED_IN_V2 + PROVIDER_DEFAULTS_ADDED_IN_V3 + PROVIDER_DEFAULTS_ADDED_IN_V4
+        val migrated = migrateProviderDefaults(
+            enabledProviderIds = v4Set,
+            fromVersion = 4,
+            userControlled = false,
+            userDisabledProviderIds = disabled,
+        )
+        assertFalse("yiyin-chinesepop" in migrated.enabledProviderIds, "用户关闭的 v5 源不得被补回")
+        assertTrue("xinghai-historical" in migrated.enabledProviderIds, "其它 v5 源仍应补入")
+        assertEquals(disabled, migrated.userDisabledProviderIds)
     }
 }

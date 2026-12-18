@@ -17,6 +17,8 @@ class DefaultProviderConfigurationTest {
                 // 玉宁熙替代 Incompetech、Fish-Music 替代 Open Music Archive。
                 "changqing-internetarchive", "tongyi-wikimedia",
                 "yuningxi-incompetech", "fish-music-openmusicarchive",
+                // K6.8：忆音替代（中文流行）、星海替代（78rpm 中文历史录音）。
+                "yiyin-chinesepop", "xinghai-historical",
             ),
             DEFAULT_ENABLED_PROVIDER_IDS,
         )
@@ -81,7 +83,7 @@ class DefaultProviderConfigurationTest {
             ),
             PROVIDER_DEFAULTS_ADDED_IN_V4,
         )
-        assertEquals(4, CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION)
+        assertEquals(5, CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION)
         val orderIndex = DEFAULT_PROVIDER_ORDER_IDS.withIndex().associate { it.value to it.index }
         val expected = listOf(
             "changqing-independent", "stellarwave-independent", "yuanli-independent",
@@ -101,6 +103,21 @@ class DefaultProviderConfigurationTest {
             assertTrue(id !in PROVIDER_DEFAULTS_ADDED_IN_V4, "$id 不得进入 v4 迁移新增集合")
         }
         assertTrue("nianxin-preview" !in DEFAULT_PROVIDER_ORDER_IDS, "试听源不得占用默认搜索顺序")
+    }
+
+    @Test
+    fun k68VerifiedChineseProvidersAreEnabledByDefault() {
+        assertEquals(
+            setOf("yiyin-chinesepop", "xinghai-historical"),
+            PROVIDER_DEFAULTS_ADDED_IN_V5,
+        )
+        assertTrue(
+            DEFAULT_ENABLED_PROVIDER_IDS.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V5),
+            "K6.8 完成桌面真实搜索 / 重取 / 解码验收的中文来源必须开箱即用",
+        )
+        val orderIndex = DEFAULT_PROVIDER_ORDER_IDS.withIndex().associate { it.value to it.index }
+        val expected = listOf("yiyin-chinesepop", "xinghai-historical")
+        assertEquals(expected, expected.sortedBy { orderIndex[it] ?: Int.MAX_VALUE })
     }
 
     @Test

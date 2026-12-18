@@ -28,6 +28,20 @@ object ChineseQuerySupport {
         "笛子" to listOf("笛子", "dizi", "bamboo flute"),
         "中国" to listOf("中国", "中國", "China", "Chinese"),
         "中國" to listOf("中國", "中国", "China", "Chinese"),
+        // K6.8：中文流行检索常用的歌手艺名与繁简别名。扩展词只用于查询上游，
+        // 返回结果的标题、艺人、来源和许可仍保留上游原始值，不把别名当作版权或身份事实。
+        "王菲" to listOf("王菲", "王菲", "Faye Wong"),
+        "faye wong" to listOf("Faye Wong", "王菲"),
+        "彭羚" to listOf("彭羚", "Cass Phang"),
+        "cass phang" to listOf("Cass Phang", "彭羚"),
+        "张学友" to listOf("张学友", "張學友", "Jacky Cheung"),
+        "張學友" to listOf("張學友", "张学友", "Jacky Cheung"),
+        "余忠平" to listOf("余忠平", "Yu Zhongping"),
+        "粤语" to listOf("粤语", "粵語", "Cantonese", "Cantopop"),
+        "粵語" to listOf("粵語", "粤语", "Cantonese", "Cantopop"),
+        "国语" to listOf("国语", "國語", "Mandarin", "Mandopop"),
+        "國語" to listOf("國語", "国语", "Mandarin", "Mandopop"),
+        "流行" to listOf("流行", "Pop", "Mandopop", "Cantopop"),
     )
 
     /**
