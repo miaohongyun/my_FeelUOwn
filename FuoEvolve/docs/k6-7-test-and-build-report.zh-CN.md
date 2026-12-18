@@ -121,3 +121,4 @@ JAVA_HOME="D:/Soft/Java/jdk-17.0.5" FUOE_REAL_VERIFY=1 \
 - iOS 4 个 klib 目标编译通过；
 - 真实网络 opt-in 5 项通过；验收脚本 direct 4/7、proxy 9/10 与 8/10；
 - 设备侧播放、模拟器、真机、大陆网络仍明确未验收，留待 13 目标全部完成后的最终验收专项。
+- 代码/测试/脚本/文档提交 SHA 与分支、master 对照、工作区状态见 `docs/k6-7-commit-status.zh-CN.md`。
