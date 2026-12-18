@@ -13,6 +13,10 @@ class DefaultProviderConfigurationTest {
                 "changqing-independent", "stellarwave-independent", "yuanli-independent",
                 // K6.6：长青第二来源、念心完整曲目、全豆要独立替代。
                 "changqing-fma", "nianxin-scottbuckley", "qdy-opengameart",
+                // K6.7：长青中文增强 Internet Archive、统一音乐源替代 Wikimedia Commons、
+                // 玉宁熙替代 Incompetech、Fish-Music 替代 Open Music Archive。
+                "changqing-internetarchive", "tongyi-wikimedia",
+                "yuningxi-incompetech", "fish-music-openmusicarchive",
             ),
             DEFAULT_ENABLED_PROVIDER_IDS,
         )
@@ -20,6 +24,7 @@ class DefaultProviderConfigurationTest {
         assertTrue("ytmusic" in DEFAULT_PROVIDER_ORDER_IDS)
         assertTrue("ytmusic" !in DEFAULT_ENABLED_PROVIDER_IDS)
         assertTrue("nianxin-preview" !in DEFAULT_ENABLED_PROVIDER_IDS, "30 秒试听不是完整曲目，不默认启用")
+        assertTrue("fish-music-openverse" !in DEFAULT_ENABLED_PROVIDER_IDS, "匿名检索空结果/429 限流的来源不默认启用")
     }
 
     @Test
@@ -60,6 +65,41 @@ class DefaultProviderConfigurationTest {
             expected.sortedBy { orderIndex[it] ?: Int.MAX_VALUE },
             "K6.6 新增默认源必须排在既有默认源之后，保持默认搜索顺序稳定",
         )
+        assertTrue("nianxin-preview" !in DEFAULT_PROVIDER_ORDER_IDS, "试听源不得占用默认搜索顺序")
+    }
+
+    @Test
+    fun k67VerifiedProvidersAreEnabledByDefault() {
+        assertTrue(
+            DEFAULT_ENABLED_PROVIDER_IDS.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V4),
+            "K6.7 完成桌面真实搜索 / 重取 / 音频响应 / 解码验收的 Provider 必须开箱即用",
+        )
+        assertEquals(
+            setOf(
+                "changqing-internetarchive", "tongyi-wikimedia",
+                "yuningxi-incompetech", "fish-music-openmusicarchive",
+            ),
+            PROVIDER_DEFAULTS_ADDED_IN_V4,
+        )
+        assertEquals(4, CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION)
+        val orderIndex = DEFAULT_PROVIDER_ORDER_IDS.withIndex().associate { it.value to it.index }
+        val expected = listOf(
+            "changqing-independent", "stellarwave-independent", "yuanli-independent",
+            "changqing-fma", "nianxin-scottbuckley", "qdy-opengameart",
+            "changqing-internetarchive", "tongyi-wikimedia",
+            "yuningxi-incompetech", "fish-music-openmusicarchive",
+        )
+        assertEquals(
+            expected,
+            expected.sortedBy { orderIndex[it] ?: Int.MAX_VALUE },
+            "K6.7 新增默认源必须排在既有默认源之后，保持默认搜索顺序稳定",
+        )
+        // 因上游限流未通过验收的来源不得默认启用。
+        listOf("fish-music-openverse").forEach { id ->
+            assertTrue(id !in DEFAULT_ENABLED_PROVIDER_IDS, "$id 未通过验收，不得默认启用")
+            assertTrue(id !in DEFAULT_PROVIDER_ORDER_IDS, "$id 未默认启用，不得占用默认搜索顺序")
+            assertTrue(id !in PROVIDER_DEFAULTS_ADDED_IN_V4, "$id 不得进入 v4 迁移新增集合")
+        }
         assertTrue("nianxin-preview" !in DEFAULT_PROVIDER_ORDER_IDS, "试听源不得占用默认搜索顺序")
     }
 

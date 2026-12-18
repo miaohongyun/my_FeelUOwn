@@ -272,11 +272,19 @@ val DEFAULT_ENABLED_PROVIDER_IDS = setOf(
     "changqing-independent", "stellarwave-independent", "yuanli-independent",
     // K6.6：长青第二来源 FMA、念心完整曲目替代 Scott Buckley、全豆要替代 OpenGameArt。
     "changqing-fma", "nianxin-scottbuckley", "qdy-opengameart",
+    // K6.7：长青中文增强 Internet Archive、统一音乐源替代 Wikimedia Commons、
+    // 玉宁熙替代 Incompetech（CC BY 4.0，含中国民族器乐）、Fish-Music 替代 Open Music Archive。
+    // 四者均已完成桌面真实搜索 / 重取 / Range 206 / 本机解码验证（后两者为本机直连，
+    // 前两者经由本机代理，remote=127.0.0.1，未写成直连或中国大陆网络）。
+    "changqing-internetarchive", "tongyi-wikimedia",
+    "yuningxi-incompetech", "fish-music-openmusicarchive",
 )
 val DEFAULT_PROVIDER_ORDER_IDS = listOf(
     "netease", "qqmusic", "bilibili", "lxscript", "ytmusic", "modeb", "jamendo",
     "changqing-independent", "stellarwave-independent", "yuanli-independent",
     "changqing-fma", "nianxin-scottbuckley", "qdy-opengameart",
+    "changqing-internetarchive", "tongyi-wikimedia",
+    "yuningxi-incompetech", "fish-music-openmusicarchive",
 )
 
 /**
@@ -286,7 +294,7 @@ val DEFAULT_PROVIDER_ORDER_IDS = listOf(
  * then the version is bumped and written back. New installs already get the full default set,
  * so they skip this. The user remains free to disable any provider afterwards.
  */
-const val CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION = 3
+const val CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION = 4
 val PROVIDER_DEFAULTS_ADDED_IN_V1 = setOf("jamendo")
 
 /**
@@ -310,6 +318,24 @@ val PROVIDER_DEFAULTS_ADDED_IN_V2 = setOf(
  */
 val PROVIDER_DEFAULTS_ADDED_IN_V3 = setOf(
     "changqing-fma", "nianxin-scottbuckley", "qdy-opengameart",
+)
+
+/**
+ * K6.7 v4 一次性迁移新增的默认音源。
+ *
+ * - `changqing-internetarchive`：长青中文增强（Internet Archive，CC0 中国器乐/校园民歌等）；
+ * - `tongyi-wikimedia`：统一音乐源替代（Wikimedia Commons，中文历史录音，逐文件 Public domain / CC）；
+ * - `yuningxi-incompetech`：玉宁熙替代（Incompetech，CC BY 4.0，含中国民族器乐作品）；
+ * - `fish-music-openmusicarchive`：Fish-Music 替代（Open Music Archive，逐条 Public Domain / 标准 CC 录音）。
+ *
+ * 四者均已完成桌面真实搜索、URL 重取、Range 206 与本机解码验证；其中 Internet Archive 与
+ * Wikimedia Commons 经由本机代理（remote=127.0.0.1），不得表述为直连或中国大陆网络成功。
+ * 因匿名检索中文关键词返回空结果（result_count=0，此前亦遇到 HTTP 429 限流）未通过验收的
+ * `fish-music-openverse` 不在此列。
+ */
+val PROVIDER_DEFAULTS_ADDED_IN_V4 = setOf(
+    "changqing-internetarchive", "tongyi-wikimedia",
+    "yuningxi-incompetech", "fish-music-openmusicarchive",
 )
 
 /**
@@ -341,6 +367,9 @@ val LEGACY_DEFAULT_ENABLED_PROVIDER_SETS: List<Set<String>> = listOf(
     LEGACY_DEFAULT_ENABLED_PROVIDER_IDS + PROVIDER_DEFAULTS_ADDED_IN_V1,
     // K6.6：v2 时代默认集（v0 + v1 + v2），老用户升级到 v3 时允许补入 v3 新增默认源。
     LEGACY_DEFAULT_ENABLED_PROVIDER_IDS + PROVIDER_DEFAULTS_ADDED_IN_V1 + PROVIDER_DEFAULTS_ADDED_IN_V2,
+    // K6.7：v3 时代默认集（v0 + v1 + v2 + v3），老用户升级到 v4 时允许补入 v4 新增默认源。
+    LEGACY_DEFAULT_ENABLED_PROVIDER_IDS + PROVIDER_DEFAULTS_ADDED_IN_V1 +
+        PROVIDER_DEFAULTS_ADDED_IN_V2 + PROVIDER_DEFAULTS_ADDED_IN_V3,
 )
 
 /**
@@ -369,8 +398,8 @@ fun migrateProviderDefaults(
             userDisabledProviderIds = cleanDisabled,
         )
     }
-    // 只补「对应版本新增默认源里用户没有明确禁用过」的那些（K6.2.3 / K6.5 / K6.6）。
-    // 分段迁移：v0 补 v1+v2+v3，v1 补 v2+v3，v2 补 v3，v3 不再补。
+    // 只补「对应版本新增默认源里用户没有明确禁用过」的那些（K6.2.3 / K6.5 / K6.6 / K6.7）。
+    // 分段迁移：v0 补 v1+v2+v3+v4，v1 补 v2+v3+v4，v2 补 v3+v4，v3 补 v4，v4 不再补。
     var migratedEnabled = enabledProviderIds
     if (fromVersion < 1) {
         migratedEnabled = migratedEnabled + (PROVIDER_DEFAULTS_ADDED_IN_V1 - cleanDisabled)
@@ -380,6 +409,9 @@ fun migrateProviderDefaults(
     }
     if (fromVersion < 3) {
         migratedEnabled = migratedEnabled + (PROVIDER_DEFAULTS_ADDED_IN_V3 - cleanDisabled)
+    }
+    if (fromVersion < 4) {
+        migratedEnabled = migratedEnabled + (PROVIDER_DEFAULTS_ADDED_IN_V4 - cleanDisabled)
     }
     return MigratedProviderDefaults(
         enabledProviderIds = migratedEnabled,

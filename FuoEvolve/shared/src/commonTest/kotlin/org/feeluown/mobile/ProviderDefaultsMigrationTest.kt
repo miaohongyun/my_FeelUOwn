@@ -8,11 +8,12 @@ import kotlin.test.assertTrue
 /**
  * 音源默认集一次性迁移测试（纯函数）。
  *
- * K6.6 起迁移分为三段：
- * - v0 → v3：补入 v1（jamendo）、v2（三个已验证独立替代 Provider）与 v3（K6.6 新增三个默认源）；
- * - v1 → v3：补入 v2 与 v3；
- * - v2 → v3：只补入 v3；
- * - v3 及更高版本：不再补入，用户可自由关闭。
+ * K6.7 起迁移分为四段：
+ * - v0 → v4：补入 v1（jamendo）、v2、v3 与 v4（K6.7 新增四个通过桌面验收的来源）；
+ * - v1 → v4：补入 v2、v3 与 v4；
+ * - v2 → v4：补入 v3 与 v4；
+ * - v3 → v4：只补入 v4；
+ * - v4 及更高版本：不再补入，用户可自由关闭。
  */
 class ProviderDefaultsMigrationTest {
 
@@ -24,28 +25,61 @@ class ProviderDefaultsMigrationTest {
         assertTrue("jamendo" in migrated.enabledProviderIds, "升级后应自动补入 jamendo")
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, migrated.migrationVersion)
         assertEquals(
-            old + PROVIDER_DEFAULTS_ADDED_IN_V1 + PROVIDER_DEFAULTS_ADDED_IN_V2 + PROVIDER_DEFAULTS_ADDED_IN_V3,
+            old + PROVIDER_DEFAULTS_ADDED_IN_V1 + PROVIDER_DEFAULTS_ADDED_IN_V2 +
+                PROVIDER_DEFAULTS_ADDED_IN_V3 + PROVIDER_DEFAULTS_ADDED_IN_V4,
             migrated.enabledProviderIds,
         )
     }
 
     @Test
-    fun v1UserOnlyGetsV2AndV3Defaults() {
-        // v1 用户已有 jamendo，不应重复计算，只补 v2 与 v3 新增源。
+    fun v1UserOnlyGetsV2V3AndV4Defaults() {
+        // v1 用户已有 jamendo，不应重复计算，只补后续版本新增源。
         val v1Set = setOf("netease", "qqmusic", "bilibili", "modeb", "jamendo")
         val migrated = migrateProviderDefaults(v1Set, fromVersion = 1)
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, migrated.migrationVersion)
-        assertEquals(v1Set + PROVIDER_DEFAULTS_ADDED_IN_V2 + PROVIDER_DEFAULTS_ADDED_IN_V3, migrated.enabledProviderIds)
+        assertEquals(
+            v1Set + PROVIDER_DEFAULTS_ADDED_IN_V2 + PROVIDER_DEFAULTS_ADDED_IN_V3 +
+                PROVIDER_DEFAULTS_ADDED_IN_V4,
+            migrated.enabledProviderIds,
+        )
     }
 
     @Test
-    fun v2UserOnlyGetsV3Defaults() {
-        // v2 用户已有 K6.5 三个来源，升级到 v3 只补 K6.6 新增三个来源。
+    fun v2UserOnlyGetsV3AndV4Defaults() {
+        // v2 用户已有 K6.5 三个来源，升级后补入 K6.6 与 K6.7 新增来源。
         val v2Set = setOf("netease", "qqmusic", "bilibili", "modeb", "jamendo") +
             PROVIDER_DEFAULTS_ADDED_IN_V2
         val migrated = migrateProviderDefaults(v2Set, fromVersion = 2)
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, migrated.migrationVersion)
-        assertEquals(v2Set + PROVIDER_DEFAULTS_ADDED_IN_V3, migrated.enabledProviderIds)
+        assertEquals(
+            v2Set + PROVIDER_DEFAULTS_ADDED_IN_V3 + PROVIDER_DEFAULTS_ADDED_IN_V4,
+            migrated.enabledProviderIds,
+        )
+    }
+
+    @Test
+    fun v3UserOnlyGetsV4Defaults() {
+        val v3Set = setOf("netease", "qqmusic", "bilibili", "modeb", "jamendo") +
+            PROVIDER_DEFAULTS_ADDED_IN_V2 + PROVIDER_DEFAULTS_ADDED_IN_V3
+        val migrated = migrateProviderDefaults(v3Set, fromVersion = 3)
+        assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, migrated.migrationVersion)
+        assertEquals(v3Set + PROVIDER_DEFAULTS_ADDED_IN_V4, migrated.enabledProviderIds)
+    }
+
+    @Test
+    fun userDisabledV4SourceIsNeverReAddedByMigration() {
+        val disabled = setOf("yuningxi-incompetech")
+        val v3Set = setOf("netease", "qqmusic", "bilibili", "modeb", "jamendo") +
+            PROVIDER_DEFAULTS_ADDED_IN_V2 + PROVIDER_DEFAULTS_ADDED_IN_V3
+        val migrated = migrateProviderDefaults(
+            enabledProviderIds = v3Set,
+            fromVersion = 3,
+            userControlled = false,
+            userDisabledProviderIds = disabled,
+        )
+        assertFalse("yuningxi-incompetech" in migrated.enabledProviderIds, "用户明确关闭的来源不得被 v4 迁移补回")
+        assertEquals(disabled, migrated.userDisabledProviderIds)
+        assertTrue("fish-music-openmusicarchive" in migrated.enabledProviderIds)
     }
 
     @Test
@@ -100,6 +134,7 @@ class ProviderDefaultsMigrationTest {
         assertEquals(custom, migrated.enabledProviderIds)
         assertFalse(migrated.enabledProviderIds.any { it in PROVIDER_DEFAULTS_ADDED_IN_V2 })
         assertFalse(migrated.enabledProviderIds.any { it in PROVIDER_DEFAULTS_ADDED_IN_V3 })
+        assertFalse(migrated.enabledProviderIds.any { it in PROVIDER_DEFAULTS_ADDED_IN_V4 })
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, migrated.migrationVersion)
     }
 

@@ -13,6 +13,8 @@ class SearchProviderSelectionTest {
                 "netease", "qqmusic", "bilibili", "modeb", "jamendo",
                 "changqing-independent", "stellarwave-independent", "yuanli-independent",
                 "changqing-fma", "nianxin-scottbuckley", "qdy-opengameart",
+                "changqing-internetarchive", "tongyi-wikimedia",
+                "yuningxi-incompetech", "fish-music-openmusicarchive",
             ),
             AppSettings().searchProviderIdsForFeature(),
         )

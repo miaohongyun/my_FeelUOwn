@@ -3,11 +3,16 @@ package org.feeluown.mobile.provider.community
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.feeluown.mobile.provider.core.network.BoundedBodyRead
+import org.feeluown.mobile.provider.core.network.ProviderBodyLimits
 import org.feeluown.mobile.provider.core.network.readProviderBodyBounded
 
 /**
@@ -35,21 +40,14 @@ internal suspend fun fetchCommunityText(
     url: String,
     timeoutMillis: Long = 8_000L,
     headers: Map<String, String> = emptyMap(),
+    maxBytes: Int = ProviderBodyLimits.JSON_BYTES,
 ): CommunityFetchResult = withContext(Dispatchers.Default) {
     val result = withTimeoutOrNull(timeoutMillis) {
         try {
             val response = client.get(url) {
                 headers.forEach { (name, value) -> header(name, value) }
             }
-            if (response.status.value !in 200..299) {
-                CommunityFetchResult.Failure(CommunityFailure.Upstream)
-            } else {
-                when (val bounded = readProviderBodyBounded(response)) {
-                    is BoundedBodyRead.Ok -> CommunityFetchResult.Success(bounded.text)
-                    is BoundedBodyRead.TooLarge ->
-                        CommunityFetchResult.Failure(CommunityFailure.Upstream)
-                }
-            }
+            readCommunityResponse(response, maxBytes)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -57,6 +55,52 @@ internal suspend fun fetchCommunityText(
         }
     }
     result ?: CommunityFetchResult.Failure(CommunityFailure.Network)
+}
+
+/**
+ * 以 `application/x-www-form-urlencoded` POST 读取公开页面（K6.7：Open Music Archive 搜索）。
+ *
+ * 表单值全部用 [percentEncode] 编码，调用方不能注入额外字段；响应仍走统一有界读取与失败分类。
+ */
+internal suspend fun fetchCommunityFormText(
+    client: HttpClient,
+    url: String,
+    form: Map<String, String>,
+    timeoutMillis: Long = 8_000L,
+    headers: Map<String, String> = emptyMap(),
+    maxBytes: Int = ProviderBodyLimits.JSON_BYTES,
+): CommunityFetchResult = withContext(Dispatchers.Default) {
+    val encodedForm = form.entries.joinToString("&") { (key, value) ->
+        "${percentEncode(key)}=${percentEncode(value)}"
+    }
+    val result = withTimeoutOrNull(timeoutMillis) {
+        try {
+            val response = client.post(url) {
+                headers.forEach { (name, value) -> header(name, value) }
+                contentType(ContentType.Application.FormUrlEncoded)
+                setBody(encodedForm)
+            }
+            readCommunityResponse(response, maxBytes)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            CommunityFetchResult.Failure(CommunityFailure.Network)
+        }
+    }
+    result ?: CommunityFetchResult.Failure(CommunityFailure.Network)
+}
+
+private suspend fun readCommunityResponse(
+    response: io.ktor.client.statement.HttpResponse,
+    maxBytes: Int,
+): CommunityFetchResult {
+    if (response.status.value !in 200..299) {
+        return CommunityFetchResult.Failure(CommunityFailure.Upstream)
+    }
+    return when (val bounded = readProviderBodyBounded(response, maxBytes)) {
+        is BoundedBodyRead.Ok -> CommunityFetchResult.Success(bounded.text)
+        is BoundedBodyRead.TooLarge -> CommunityFetchResult.Failure(CommunityFailure.Upstream)
+    }
 }
 
 /** 只编码查询参数值；不允许调用方注入额外查询参数。 */
@@ -73,6 +117,31 @@ internal fun percentEncode(value: String): String = buildString {
             append("0123456789ABCDEF"[code and 15])
         }
     }
+}
+
+/** 逐段编码相对路径，保留 `/` 分隔符（K6.7：Open Music Archive 音频文件名含空格）。 */
+internal fun percentEncodePath(path: String): String =
+    path.trimStart('/').split('/').joinToString("/") { percentEncode(it) }
+
+/** 解码 [percentEncode] 生成的值；格式非法时原样返回，不抛异常。 */
+internal fun decodePercent(value: String): String {
+    if ('%' !in value) return value
+    val bytes = ArrayList<Byte>(value.length)
+    var index = 0
+    while (index < value.length) {
+        val ch = value[index]
+        if (ch == '%' && index + 2 < value.length) {
+            val code = value.substring(index + 1, index + 3).toIntOrNull(16)
+            if (code != null) {
+                bytes += code.toByte()
+                index += 3
+                continue
+            }
+        }
+        bytes.addAll(ch.toString().encodeToByteArray().toList())
+        index += 1
+    }
+    return bytes.toByteArray().decodeToString()
 }
 
 /** 解析后的标准 CC 许可代码与条款链接。 */

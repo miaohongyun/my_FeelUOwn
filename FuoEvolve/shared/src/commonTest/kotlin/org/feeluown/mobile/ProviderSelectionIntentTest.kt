@@ -27,6 +27,8 @@ class ProviderSelectionIntentTest {
         "netease", "qqmusic", "bilibili", "modeb", "jamendo", "lxscript",
         "changqing-independent", "stellarwave-independent", "yuanli-independent",
         "changqing-fma", "nianxin-scottbuckley", "qdy-opengameart",
+        "changqing-internetarchive", "tongyi-wikimedia",
+        "yuningxi-incompetech", "fish-music-openmusicarchive",
     )
 
     private fun restart(settings: AppSettings): AppSettings =
@@ -120,14 +122,15 @@ class ProviderSelectionIntentTest {
         assertEquals(setOf("netease"), settings.enabledProviderIds, "老版本的用户选择不能被覆盖")
         assertFalse(settings.providerSelectionUserControlled, "非空老快照无法判断意图，按未知处理")
 
-        // 一次性迁移按分段规则补新增默认源（v0 补 v1+v2+v3），不会把用户选择丢掉。
+        // 一次性迁移按分段规则补新增默认源（v0 补 v1+v2+v3+v4），不会把用户选择丢掉。
         val migrated = migrateProviderDefaults(
             enabledProviderIds = settings.enabledProviderIds,
             fromVersion = 0,
             userControlled = settings.providerSelectionUserControlled,
         )
         assertEquals(
-            setOf("netease") + PROVIDER_DEFAULTS_ADDED_IN_V1 + PROVIDER_DEFAULTS_ADDED_IN_V2 + PROVIDER_DEFAULTS_ADDED_IN_V3,
+            setOf("netease") + PROVIDER_DEFAULTS_ADDED_IN_V1 + PROVIDER_DEFAULTS_ADDED_IN_V2 +
+                PROVIDER_DEFAULTS_ADDED_IN_V3 + PROVIDER_DEFAULTS_ADDED_IN_V4,
             migrated.enabledProviderIds,
             "迁移后必须仍保留用户选择",
         )

@@ -3,9 +3,14 @@ package org.feeluown.mobile
 import org.feeluown.mobile.provider.bilibili.BilibiliProviderFactory
 import org.feeluown.mobile.provider.changqing.ChangqingIndependentProviderFactory
 import org.feeluown.mobile.provider.community.ChangqingFmaProviderFactory
+import org.feeluown.mobile.provider.community.ChangqingInternetArchiveProviderFactory
+import org.feeluown.mobile.provider.community.FishMusicOpenMusicArchiveProviderFactory
+import org.feeluown.mobile.provider.community.FishMusicOpenverseProviderFactory
 import org.feeluown.mobile.provider.community.NianxinFullProviderFactory
 import org.feeluown.mobile.provider.community.NianxinPreviewProviderFactory
 import org.feeluown.mobile.provider.community.QdyOpenGameArtProviderFactory
+import org.feeluown.mobile.provider.community.TongyiWikimediaProviderFactory
+import org.feeluown.mobile.provider.community.YuningxiIncompetechProviderFactory
 import org.feeluown.mobile.provider.community.StellarwaveIndependentProviderFactory
 import org.feeluown.mobile.provider.community.YuanliIndependentProviderFactory
 import org.feeluown.mobile.provider.core.KotlinMusicProvider
@@ -93,5 +98,15 @@ internal object ProviderComposition {
             // 全豆要独立替代（OpenGameArt）；三者来源互不相同，均已通过真实搜索/解析/音频响应验证。
             ChangqingFmaProviderFactory() +
             NianxinFullProviderFactory() +
-            QdyOpenGameArtProviderFactory()
+            QdyOpenGameArtProviderFactory() +
+            // K6.7：四个已完成桌面真实网络验收（搜索/重取/Range 206/本机解码）的新来源：
+            // 长青中文增强 Internet Archive、统一音乐源替代 Wikimedia Commons（两者经本机代理验证）、
+            // 玉宁熙替代 Incompetech、Fish-Music 替代 Open Music Archive（两者经本机直连验证）。
+            ChangqingInternetArchiveProviderFactory +
+            TongyiWikimediaProviderFactory +
+            YuningxiIncompetechProviderFactory +
+            FishMusicOpenMusicArchiveProviderFactory +
+            // K6.7：Openverse 聚合检索本机直连失败，经代理匿名检索中文关键词返回空结果
+            // （result_count=0，此前亦遇 HTTP 429 限流），未通过验收，只注册、不默认启用。
+            FishMusicOpenverseProviderFactory
 }

@@ -59,7 +59,7 @@ class K66CommunityProviderRegistrationTest {
         assertFalse(previewId in DEFAULT_ENABLED_PROVIDER_IDS, "30 秒试听不是完整播放，不默认启用")
         assertFalse(previewId in DEFAULT_PROVIDER_ORDER_IDS, "未默认启用的试听源不占用默认搜索顺序")
         assertFalse(previewId in PROVIDER_DEFAULTS_ADDED_IN_V3)
-        assertEquals(3, CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION)
+        assertEquals(4, CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION)
 
         val orderIndex = DEFAULT_PROVIDER_ORDER_IDS.withIndex().associate { it.value to it.index }
         val orderedK65 = k65Ids.sortedBy { orderIndex[it] ?: Int.MAX_VALUE }

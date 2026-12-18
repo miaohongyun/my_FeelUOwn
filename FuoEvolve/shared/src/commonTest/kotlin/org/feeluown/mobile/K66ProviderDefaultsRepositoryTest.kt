@@ -26,9 +26,13 @@ class K66ProviderDefaultsRepositoryTest {
 
         assertEquals(DEFAULT_ENABLED_PROVIDER_IDS, settings.enabledProviderIds)
         assertTrue(settings.enabledProviderIds.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V3))
-        assertEquals(11, settings.enabledProviderIds.size)
+        assertTrue(settings.enabledProviderIds.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V4))
+        assertEquals(15, settings.enabledProviderIds.size)
         assertTrue("nianxin-preview" !in settings.enabledProviderIds)
-        assertEquals(3, settings.providerDefaultsMigrationVersion)
+        assertTrue("changqing-internetarchive" in settings.enabledProviderIds)
+        assertTrue("tongyi-wikimedia" in settings.enabledProviderIds)
+        assertTrue("fish-music-openverse" !in settings.enabledProviderIds, "匿名检索空结果来源不默认启用")
+        assertEquals(4, settings.providerDefaultsMigrationVersion)
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, settings.providerDefaultsMigrationVersion)
         assertFalse(settings.providerSelectionUserControlled)
         assertEquals(1, store.writes)
@@ -47,10 +51,51 @@ class K66ProviderDefaultsRepositoryTest {
         val settings = PersistentAppSettingsRepository(store, legacyLoader = null, scope = backgroundScope)
             .awaitSettings()
 
-        assertEquals(v2Defaults + PROVIDER_DEFAULTS_ADDED_IN_V3, settings.enabledProviderIds)
+        assertEquals(v2Defaults + PROVIDER_DEFAULTS_ADDED_IN_V3 + PROVIDER_DEFAULTS_ADDED_IN_V4, settings.enabledProviderIds)
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, settings.providerDefaultsMigrationVersion)
         assertFalse(settings.providerSelectionUserControlled)
         assertTrue(settings.enabledProviderIds.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V2), "不得丢失 K6.5 来源")
+    }
+
+    @Test
+    fun v3UserUpgradeAddsOnlyV4Defaults() = runTest {
+        val v3Defaults = v2Defaults + PROVIDER_DEFAULTS_ADDED_IN_V3
+        val store = MemorySettingsSnapshotStore(
+            SettingsSnapshotReadResult.Loaded(
+                PersistedSettingsV1(
+                    enabledProviderIds = v3Defaults,
+                    providerDefaultsMigrationVersion = 3,
+                ),
+            ),
+        )
+        val settings = PersistentAppSettingsRepository(store, legacyLoader = null, scope = backgroundScope)
+            .awaitSettings()
+
+        assertEquals(v3Defaults + PROVIDER_DEFAULTS_ADDED_IN_V4, settings.enabledProviderIds)
+        assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, settings.providerDefaultsMigrationVersion)
+        assertFalse(settings.providerSelectionUserControlled)
+        assertTrue(settings.enabledProviderIds.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V3), "不得丢失 K6.6 来源")
+    }
+
+    @Test
+    fun v3UserDisabledV4SourceIsNeverReEnabledWhileOthersAreAdded() = runTest {
+        val v3Defaults = v2Defaults + PROVIDER_DEFAULTS_ADDED_IN_V3
+        val store = MemorySettingsSnapshotStore(
+            SettingsSnapshotReadResult.Loaded(
+                PersistedSettingsV1(
+                    enabledProviderIds = v3Defaults,
+                    userDisabledProviderIds = setOf("yuningxi-incompetech"),
+                    providerDefaultsMigrationVersion = 3,
+                ),
+            ),
+        )
+        val settings = PersistentAppSettingsRepository(store, legacyLoader = null, scope = backgroundScope)
+            .awaitSettings()
+
+        assertFalse("yuningxi-incompetech" in settings.enabledProviderIds, "用户明确关闭的来源不得被 v4 迁移补回")
+        assertEquals(setOf("yuningxi-incompetech"), settings.userDisabledProviderIds)
+        assertTrue("fish-music-openmusicarchive" in settings.enabledProviderIds)
+        assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, settings.providerDefaultsMigrationVersion)
     }
 
     @Test
@@ -134,6 +179,7 @@ class K66ProviderDefaultsRepositoryTest {
         assertEquals(setOf("netease", "qqmusic"), settings.enabledProviderIds)
         assertTrue(settings.providerSelectionUserControlled)
         assertFalse(settings.enabledProviderIds.any { it in PROVIDER_DEFAULTS_ADDED_IN_V3 })
+        assertFalse(settings.enabledProviderIds.any { it in PROVIDER_DEFAULTS_ADDED_IN_V4 })
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, settings.providerDefaultsMigrationVersion)
     }
 
@@ -151,7 +197,7 @@ class K66ProviderDefaultsRepositoryTest {
             scope = backgroundScope,
         ).awaitSettings()
 
-        assertEquals(v2Defaults + PROVIDER_DEFAULTS_ADDED_IN_V3, settings.enabledProviderIds)
+        assertEquals(v2Defaults + PROVIDER_DEFAULTS_ADDED_IN_V3 + PROVIDER_DEFAULTS_ADDED_IN_V4, settings.enabledProviderIds)
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, settings.providerDefaultsMigrationVersion)
     }
 
@@ -171,6 +217,7 @@ class K66ProviderDefaultsRepositoryTest {
 
         assertEquals(setOf("netease", "jamendo"), settings.enabledProviderIds)
         assertFalse(settings.enabledProviderIds.any { it in PROVIDER_DEFAULTS_ADDED_IN_V3 })
+        assertFalse(settings.enabledProviderIds.any { it in PROVIDER_DEFAULTS_ADDED_IN_V4 })
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, settings.providerDefaultsMigrationVersion)
     }
 
