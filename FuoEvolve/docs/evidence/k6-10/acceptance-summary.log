@@ -1,0 +1,14 @@
+== all-tests ==
+all-tests exit=0 log=docs/evidence/k6-10/all-tests.log
+== android-debug ==
+android-debug exit=0 log=docs/evidence/k6-10/android-debug.log
+== ios-compile ==
+ios-compile exit=0 log=docs/evidence/k6-10/ios-compile.log
+== real-k67 ==
+real-k67 exit=0 log=docs/evidence/k6-10/real-k67.log
+== real-k68-chinese ==
+real-k68-chinese exit=0 log=docs/evidence/k6-10/real-k68-chinese.log
+== real-k69-new ==
+real-k69-new exit=0 log=docs/evidence/k6-10/real-k69-new.log
+== real-metrics ==
+real-metrics exit=0 log=docs/evidence/k6-10/real-metrics.log

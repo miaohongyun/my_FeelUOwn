@@ -18,5 +18,6 @@ internal val ProviderFailure.userMessage: String
         ProviderFailureKind.UnsupportedOperation -> "not supported"
         ProviderFailureKind.UpstreamContractChanged -> "response format changed"
         ProviderFailureKind.Network -> "network request failed"
+        ProviderFailureKind.RateLimited -> "rate limited"
         ProviderFailureKind.Unknown -> "provider request failed"
     }

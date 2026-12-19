@@ -34,7 +34,7 @@ class K69CommunityProviderRegistrationTest {
             assertTrue(id in DEFAULT_ENABLED_PROVIDER_IDS)
             assertTrue(id in DEFAULT_PROVIDER_ORDER_IDS)
         }
-        assertEquals(19, DEFAULT_ENABLED_PROVIDER_IDS.size)
+        assertEquals(17, DEFAULT_ENABLED_PROVIDER_IDS.size, "K6.10 移除忆音/星海零可播放来源后保留 17 个默认源")
         assertEquals(21, DEFAULT_PROVIDER_ORDER_IDS.size)
         val order = DEFAULT_PROVIDER_ORDER_IDS.withIndex().associate { it.value to it.index }
         val earlierMax = (DEFAULT_ENABLED_PROVIDER_IDS - v6Ids).maxOf { order.getValue(it) }

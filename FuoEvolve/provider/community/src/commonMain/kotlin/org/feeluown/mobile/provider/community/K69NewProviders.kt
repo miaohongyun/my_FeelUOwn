@@ -76,16 +76,16 @@ class SuyinAudioMusicProvider(
             if (attempt < METADATA_MAX_ATTEMPTS - 1) delay(METADATA_RETRY_DELAY_MS)
         }
         val resolved = fresh ?: return null
-        if (!validateInternetArchiveAudioUrl(
-                client = audioClient,
-                rawUrl = resolved.audioUrl,
-                headers = mapOf("User-Agent" to USER_AGENT),
-            )
-        ) {
-            return null
-        }
+        // K6.10：受控 GET 逐跳校验并固定最终存储节点地址，播放器不再自动跟随未校验重定向。
+        val resolution = resolveInternetArchiveAudioUrl(
+            client = audioClient,
+            rawUrl = resolved.audioUrl,
+            headers = mapOf("User-Agent" to USER_AGENT),
+        )
+        val finalUrl = (resolution as? IaAudioResolution.Allowed)?.finalUrl ?: return null
         return PlaybackPayload(
-            url = resolved.audioUrl,
+            url = finalUrl,
+            urlResolvedByControlledNetwork = true,
             title = resolved.name.ifBlank { track.title },
             artists = resolved.artist.ifBlank { track.artists },
             album = resolved.album.ifBlank { track.album },
@@ -100,6 +100,7 @@ class SuyinAudioMusicProvider(
     private fun CommunityFailure.toProviderFailure(): ProviderFailure? = when (this) {
         CommunityFailure.None -> null
         CommunityFailure.Network -> ProviderFailure(kind = ProviderFailureKind.Network, providerId = ID)
+        CommunityFailure.RateLimited -> ProviderFailure(kind = ProviderFailureKind.RateLimited, providerId = ID)
         CommunityFailure.Upstream -> ProviderFailure(
             kind = ProviderFailureKind.UpstreamContractChanged,
             providerId = ID,
@@ -122,17 +123,20 @@ class SuyinAudioMusicProvider(
             add("source-identity:internet-archive-audio-music:$id")
             add("original-file:$fileName")
             add("rights-status:${rightsStatus.name}")
+            add("rights-basis:${rightsBasis.name}")
         },
         license = TrackLicense(
             licenseType = licenseInfo.displayName,
             licenseUrl = licenseInfo.url,
-            attribution = "Internet Archive audio_music：$album / $name；作者 $artist；许可 ${licenseInfo.displayName}；$rightsEvidence",
+            attribution = "Internet Archive audio_music：$album / $name；作者 $artist；许可 ${licenseInfo.displayName}；" +
+                "权利依据 $rightsBasis；$rightsEvidence；证据来源 ${rightsEvidenceRecord?.evidenceSource.orEmpty()}",
             playLicense = playable,
             downloadLicense = false,
-            commercialUseAllowed = licenseInfo.kind == IaLicenseKind.CC0,
-            derivativesAllowed = licenseInfo.kind == IaLicenseKind.CC0,
-            redistributionAllowed = licenseInfo.isKnown,
-            licenseSource = "internet-archive:audio_music:licenseurl",
+            commercialUseAllowed = iaCommercialUseAllowed(licenseInfo, rightsBasis),
+            derivativesAllowed = iaDerivativesAllowed(licenseInfo, rightsBasis),
+            redistributionAllowed = playable,
+            licenseVerifiedAt = rightsEvidenceRecord?.verifiedAt,
+            licenseSource = "internet-archive:audio_music:licenseurl+rights-evidence",
             personalCopyAllowed = false,
             platformDownloadAllowed = false,
             downloadPermissionStatus = DownloadPermissionStatus.UNKNOWN,
@@ -221,16 +225,16 @@ class V6LegalDownloadProvider(
             if (attempt < METADATA_MAX_ATTEMPTS - 1) delay(METADATA_RETRY_DELAY_MS)
         }
         val resolved = fresh ?: return null
-        if (!validateInternetArchiveAudioUrl(
-                client = audioClient,
-                rawUrl = resolved.audioUrl,
-                headers = mapOf("User-Agent" to USER_AGENT),
-            )
-        ) {
-            return null
-        }
+        // K6.10：受控 GET 逐跳校验并固定最终存储节点地址，播放器不再自动跟随未校验重定向。
+        val resolution = resolveInternetArchiveAudioUrl(
+            client = audioClient,
+            rawUrl = resolved.audioUrl,
+            headers = mapOf("User-Agent" to USER_AGENT),
+        )
+        val finalUrl = (resolution as? IaAudioResolution.Allowed)?.finalUrl ?: return null
         return PlaybackPayload(
-            url = resolved.audioUrl,
+            url = finalUrl,
+            urlResolvedByControlledNetwork = true,
             title = resolved.name.ifBlank { track.title },
             artists = resolved.artist.ifBlank { track.artists },
             album = resolved.album.ifBlank { track.album },
@@ -245,6 +249,7 @@ class V6LegalDownloadProvider(
     private fun CommunityFailure.toProviderFailure(): ProviderFailure? = when (this) {
         CommunityFailure.None -> null
         CommunityFailure.Network -> ProviderFailure(kind = ProviderFailureKind.Network, providerId = ID)
+        CommunityFailure.RateLimited -> ProviderFailure(kind = ProviderFailureKind.RateLimited, providerId = ID)
         CommunityFailure.Upstream -> ProviderFailure(
             kind = ProviderFailureKind.UpstreamContractChanged,
             providerId = ID,
@@ -267,33 +272,37 @@ class V6LegalDownloadProvider(
             add("source-identity:internet-archive-opensource-audio:$id")
             add("original-file:$fileName")
             add("rights-status:${rightsStatus.name}")
+            add("rights-basis:${rightsBasis.name}")
             add(if (downloadAllowed) "download-license:allow" else "download-license:unknown")
         },
         license = TrackLicense(
             licenseType = licenseInfo.displayName,
             licenseUrl = licenseInfo.url,
-            attribution = "Internet Archive opensource_audio：$album / $name；作者 $artist；原始文件 $fileName；许可 ${licenseInfo.displayName}（${licenseInfo.url.orEmpty()}）",
+            attribution = "Internet Archive opensource_audio：$album / $name；作者 $artist；原始文件 $fileName；" +
+                "许可 ${licenseInfo.displayName}（${licenseInfo.url.orEmpty()}）；权利依据 $rightsBasis；$rightsEvidence",
             playLicense = playable,
             downloadLicense = downloadAllowed,
-            commercialUseAllowed = licenseInfo.kind == IaLicenseKind.CC0 ||
-                licenseInfo.kind == IaLicenseKind.PUBLIC_DOMAIN_MARK,
-            derivativesAllowed = licenseInfo.kind == IaLicenseKind.CC0 ||
-                licenseInfo.kind == IaLicenseKind.PUBLIC_DOMAIN_MARK,
-            redistributionAllowed = licenseInfo.kind == IaLicenseKind.CC0 ||
-                licenseInfo.kind == IaLicenseKind.PUBLIC_DOMAIN_MARK,
-            licenseSource = "internet-archive:opensource_audio:licenseurl",
+            commercialUseAllowed = downloadAllowed && iaCommercialUseAllowed(licenseInfo, rightsBasis),
+            derivativesAllowed = downloadAllowed && iaDerivativesAllowed(licenseInfo, rightsBasis),
+            redistributionAllowed = downloadAllowed && playable,
+            licenseVerifiedAt = rightsEvidenceRecord?.verifiedAt,
+            licenseSource = "internet-archive:opensource_audio:licenseurl+rights-evidence",
             personalCopyAllowed = downloadAllowed,
             platformDownloadAllowed = downloadAllowed,
             downloadPermissionStatus = if (downloadAllowed) {
-                DownloadPermissionStatus.ALLOWED_PERSONAL
+                iaDownloadPermissionStatus(licenseInfo, rightsBasis)
             } else {
                 DownloadPermissionStatus.UNKNOWN
             },
-            downloadPermissionEvidence = "$downloadEvidence；页面 $pageUrl",
+            downloadPermissionEvidence = if (downloadAllowed) {
+                "$downloadEvidence；页面 $pageUrl；作者 $artist；原始文件 $fileName"
+            } else {
+                "页面 $pageUrl；权利状态 ${rightsStatus.name}；$rightsEvidence"
+            },
             downloadPermissionReason = if (downloadAllowed) {
                 null
             } else {
-                "仅明确公有领域单曲允许下载，其余 UNKNOWN 默认拒绝"
+                "仅作品与录音依据充分且许可允许个人保存的条目可下载，其余 UNKNOWN 默认拒绝"
             },
         ),
     )

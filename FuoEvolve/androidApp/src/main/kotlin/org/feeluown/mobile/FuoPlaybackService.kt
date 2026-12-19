@@ -675,7 +675,8 @@ class FuoPlaybackService : MediaSessionService() {
             .setDefaultRequestProperties(headers)
             .setConnectTimeoutMs(15_000)
             .setReadTimeoutMs(15_000)
-            .setAllowCrossProtocolRedirects(true)
+            // K6.10：Internet Archive 地址已在受控网络层固定最终地址，禁止播放器再做跨协议降级跳转。
+            .setAllowCrossProtocolRedirects(false)
         val upstreamFactory = DefaultDataSource.Factory(this, httpFactory)
         val sourceFactory = if (url.isRemoteUrl()) {
             CacheDataSource.Factory()

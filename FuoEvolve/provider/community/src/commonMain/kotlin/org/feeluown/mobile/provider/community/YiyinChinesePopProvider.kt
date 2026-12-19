@@ -79,15 +79,16 @@ class YiyinChinesePopProvider(
             if (attempt < METADATA_MAX_ATTEMPTS) delay(METADATA_RETRY_DELAY_MS)
         }
         val resolved = fresh ?: return null
-        // K6.9：不能只校验初始 URL；IA 官方下载地址会跳转到存储节点，必须逐跳校验。
-        val urlAllowed = validateInternetArchiveAudioUrl(
+        // K6.10：受控 GET 逐跳校验并固定最终存储节点地址，播放器不再自动跟随未校验重定向。
+        val resolution = resolveInternetArchiveAudioUrl(
             client = audioClient,
             rawUrl = resolved.audioUrl,
             headers = mapOf("User-Agent" to USER_AGENT),
         )
-        if (!urlAllowed) return null
+        val finalUrl = (resolution as? IaAudioResolution.Allowed)?.finalUrl ?: return null
         return PlaybackPayload(
-            url = resolved.audioUrl,
+            url = finalUrl,
+            urlResolvedByControlledNetwork = true,
             title = resolved.name.ifBlank { track.title },
             artists = resolved.artist.ifBlank { track.artists },
             album = resolved.album.ifBlank { track.album },
@@ -102,6 +103,7 @@ class YiyinChinesePopProvider(
     private fun CommunityFailure.toProviderFailure(): ProviderFailure? = when (this) {
         CommunityFailure.None -> null
         CommunityFailure.Network -> ProviderFailure(kind = ProviderFailureKind.Network, providerId = ID)
+        CommunityFailure.RateLimited -> ProviderFailure(kind = ProviderFailureKind.RateLimited, providerId = ID)
         CommunityFailure.Upstream -> ProviderFailure(
             kind = ProviderFailureKind.UpstreamContractChanged,
             providerId = ID,
@@ -127,24 +129,22 @@ class YiyinChinesePopProvider(
                 add("source-identity:internet-archive-chinesepop:$id")
                 add("original-file:$fileName")
                 add("rights-status:${rightsStatus.name}")
+                add("rights-basis:${rightsBasis.name}")
                 license?.let { add("cc:${it.code}") }
                 if (licenseInfo.kind == IaLicenseKind.PUBLIC_DOMAIN_MARK) add("rights:public-domain-mark")
             },
             license = TrackLicense(
                 licenseType = licenseType,
                 licenseUrl = licenseInfo.url,
-                attribution = "Internet Archive：$album / $name；作者 $artist；许可 $licenseType；权利依据 $rightsEvidence",
+                attribution = "Internet Archive：$album / $name；作者 $artist；许可 $licenseType；" +
+                    "权利依据 $rightsBasis；$rightsEvidence；证据来源 ${rightsEvidenceRecord?.evidenceSource.orEmpty()}",
                 playLicense = playable,
                 downloadLicense = false,
-                commercialUseAllowed = licenseInfo.kind == IaLicenseKind.CC0 ||
-                    licenseInfo.kind == IaLicenseKind.PUBLIC_DOMAIN_MARK ||
-                    (license != null && "NC" !in license.code),
-                derivativesAllowed = licenseInfo.kind == IaLicenseKind.CC0 ||
-                    licenseInfo.kind == IaLicenseKind.PUBLIC_DOMAIN_MARK ||
-                    (license != null && "ND" !in license.code),
-                redistributionAllowed = licenseInfo.isKnown,
-                licenseVerifiedAt = null,
-                licenseSource = "internet-archive:metadata:licenseurl+rights-chain",
+                commercialUseAllowed = iaCommercialUseAllowed(licenseInfo, rightsBasis),
+                derivativesAllowed = iaDerivativesAllowed(licenseInfo, rightsBasis),
+                redistributionAllowed = playable,
+                licenseVerifiedAt = rightsEvidenceRecord?.verifiedAt,
+                licenseSource = "internet-archive:metadata:licenseurl+rights-evidence",
                 personalCopyAllowed = false,
                 platformDownloadAllowed = false,
                 downloadPermissionStatus = DownloadPermissionStatus.UNKNOWN,

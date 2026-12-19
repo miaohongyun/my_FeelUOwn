@@ -278,10 +278,10 @@ val DEFAULT_ENABLED_PROVIDER_IDS = setOf(
     // 前两者经由本机代理，remote=127.0.0.1，未写成直连或中国大陆网络）。
     "changqing-internetarchive", "tongyi-wikimedia",
     "yuningxi-incompetech", "fish-music-openmusicarchive",
-    // K6.8：忆音替代（Internet Archive 带 CC 许可的现代中文人声流行）、
-    // 星海替代（Internet Archive 78rpm 中文历史录音）。两者曲库内容、许可与检索语境互不相同，
-    // 均完成桌面真实搜索 / 重取 / Range 206 / 本机解码验证，经本机代理（remote=127.0.0.1）。
-    "yiyin-chinesepop", "xinghai-historical",
+    // K6.10：K6.8 的忆音/星海替代源在新权利准入规则下真实可播放为 0：
+    // 《余生》4 个文件均为 RIGHTS_UNVERIFIED，78rpm 馆藏仅录音制品 PD 依据、底层作品未核验。
+    // 新安装不再默认启用这两个零可播放来源；Provider 与默认顺序保留，用户可显式开启。
+    // 注意：v1..v6 的分段迁移常量保持不变，老用户既有启用配置不被改写（见下方迁移说明）。
     // K6.9：溯音替代（Internet Archive audio_music 公有领域馆藏）与音乐下载器 V6 合法下载路径
     // （Internet Archive opensource_audio 公有领域单曲逐曲下载），两者馆藏与功能不同。
     "suyin-audiomusic", "music-downloader-v6-legal",

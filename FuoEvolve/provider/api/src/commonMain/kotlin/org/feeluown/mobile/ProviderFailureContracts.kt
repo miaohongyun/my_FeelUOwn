@@ -9,6 +9,8 @@ enum class ProviderFailureKind {
     UnsupportedOperation,
     UpstreamContractChanged,
     Network,
+    /** K6.10：上游明确限流（如 HTTP 429），与网络故障、契约变化、无结果区分。 */
+    RateLimited,
     Unknown,
 }
 

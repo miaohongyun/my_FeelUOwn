@@ -36,12 +36,12 @@ class K68CommunityProviderRegistrationTest {
     }
 
     @Test
-    fun onlyVerifiedK68ProvidersAreDefaultEnabledAndOrderedAfterEarlierOnes() {
+    fun k68ProvidersRemainRegisteredButAreNotDefaultEnabledInK610() {
         v5Ids.forEach { id ->
-            assertTrue(id in DEFAULT_ENABLED_PROVIDER_IDS, "$id 已通过桌面验收，必须默认启用")
-            assertTrue(id in DEFAULT_PROVIDER_ORDER_IDS, "$id 必须进入默认搜索顺序")
+            assertTrue(id !in DEFAULT_ENABLED_PROVIDER_IDS, "$id 权利隔离后真实可播放为 0，新安装不得默认启用")
+            assertTrue(id in DEFAULT_PROVIDER_ORDER_IDS, "$id 必须保留默认顺序，便于用户显式开启")
         }
-        assertEquals(19, DEFAULT_ENABLED_PROVIDER_IDS.size)
+        assertEquals(17, DEFAULT_ENABLED_PROVIDER_IDS.size)
         assertEquals(21, DEFAULT_PROVIDER_ORDER_IDS.size)
         val orderIndex = DEFAULT_PROVIDER_ORDER_IDS.withIndex().associate { it.value to it.index }
         assertEquals(listOf("yiyin-chinesepop", "xinghai-historical"), v5Ids.sortedBy { orderIndex[it] })

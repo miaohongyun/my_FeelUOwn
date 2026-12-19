@@ -10,6 +10,17 @@ const val ALL_PROVIDERS_DISABLED_MESSAGE = "开启至少一个音源后，才能
 const val ALL_PROVIDERS_DISABLED_ACTION = "去开启音源"
 
 /**
+ * K6.10：当前真实可播放为 0 的来源（忆音中文流行、星海 78rpm 历史录音）。
+ *
+ * 这些 Provider 仍保留生产注册和默认顺序，老用户已启用的配置也不被改写；
+ * 但默认搜索必须把它们排到最后，不占用默认搜索优先级。用户显式指定搜索来源时尊重其选择；
+ * 找到可核实授权内容后再从本集合移除、提升优先级。
+ */
+val DEFAULT_SEARCH_DEPRIORITIZED_PROVIDER_IDS = setOf(
+    "yiyin-chinesepop", "xinghai-historical",
+)
+
+/**
  * Resolves the provider subset/order used by global search directly from persisted app settings.
  * This keeps search construction independent from `FuoPlayerController` provider presentation state.
  *
@@ -20,9 +31,15 @@ const val ALL_PROVIDERS_DISABLED_ACTION = "去开启音源"
 fun AppSettings.searchProviderIdsForFeature(): List<String> {
     val enabledIds = enabledProviderIds
     val selectedIds = searchProviderIds.ifEmpty { enabledIds }
-    return (providerOrderIds + DEFAULT_PROVIDER_ORDER_IDS + enabledIds)
+    val ordered = (providerOrderIds + DEFAULT_PROVIDER_ORDER_IDS + enabledIds)
         .distinct()
         .filter { providerId -> providerId in enabledIds && providerId in selectedIds }
+    // K6.10：未显式指定搜索来源时，零可播放来源排到最后，不占用默认搜索优先级。
+    // sortedBy 稳定排序，其它来源保持用户原有相对顺序。
+    if (searchProviderIds.isNotEmpty()) return ordered
+    return ordered.sortedBy { providerId ->
+        if (providerId in DEFAULT_SEARCH_DEPRIORITIZED_PROVIDER_IDS) 1 else 0
+    }
 }
 
 fun AppSettings.hasSearchProvider(providerId: String): Boolean =

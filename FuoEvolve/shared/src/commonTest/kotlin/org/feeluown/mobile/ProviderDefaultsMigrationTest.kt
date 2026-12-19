@@ -209,6 +209,31 @@ class ProviderDefaultsMigrationTest {
     }
 
     @Test
+    fun k610V6UserKeepsPreviouslyEnabledZeroPlayableSources() {
+        // K6.10 只调整新安装默认集；v6 老用户已启用的忆音/星海不被自动关闭。
+        val v6Set = setOf("netease", "qqmusic", "yiyin-chinesepop", "xinghai-historical")
+        val migrated = migrateProviderDefaults(v6Set, fromVersion = 6)
+        assertEquals(v6Set, migrated.enabledProviderIds)
+        assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, migrated.migrationVersion)
+    }
+
+    @Test
+    fun k610AllDisabledAndCustomUsersAreNeverReEnabledByMigration() {
+        val allDisabled = migrateProviderDefaults(
+            enabledProviderIds = emptySet(),
+            fromVersion = 0,
+            userControlled = true,
+            userDisabledProviderIds = DEFAULT_ENABLED_PROVIDER_IDS,
+        )
+        assertTrue(allDisabled.enabledProviderIds.isEmpty())
+
+        val custom = setOf("netease", "yiyin-chinesepop")
+        val customMigrated = migrateProviderDefaults(custom, fromVersion = 0, userControlled = true)
+        assertEquals(custom, customMigrated.enabledProviderIds)
+        assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, customMigrated.migrationVersion)
+    }
+
+    @Test
     fun userDisabledV5SourceIsNeverReAddedByMigration() {
         // 用户在 v4 明确关闭的源，v5 迁移不得重新启用。
         val disabled = setOf("yiyin-chinesepop")

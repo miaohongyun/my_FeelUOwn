@@ -89,6 +89,10 @@ class TongyiWikimediaProvider(
             providerId = ID,
         )
 
+        CommunityFailure.RateLimited -> org.feeluown.mobile.ProviderFailure(
+            kind = org.feeluown.mobile.ProviderFailureKind.RateLimited,
+            providerId = ID,
+        )
         CommunityFailure.Upstream -> org.feeluown.mobile.ProviderFailure(
             kind = org.feeluown.mobile.ProviderFailureKind.UpstreamContractChanged,
             providerId = ID,

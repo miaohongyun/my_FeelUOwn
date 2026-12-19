@@ -33,6 +33,9 @@ data class OpenCollectionTrack(
     val downloadAllowed: Boolean,
     val downloadEvidence: String,
     val subject: String,
+    /** K6.10：完整权利证据记录，供 UI/审计追溯。 */
+    val rightsEvidenceRecord: RightsEvidence? = null,
+    val rightsBasis: IaRightsBasis = IaRightsBasis.UNVERIFIED,
 ) {
     val playable: Boolean
         get() = licenseInfo.isKnown && rightsStatus == IaRightsStatus.VERIFIED_OPEN
@@ -150,7 +153,7 @@ private suspend fun searchCollection(
         tracks += parseMetadataInternal(body, json, collection, allowDownload)
     }
     val ranked = tracks
-        .filter { it.playable }
+        .filter { it.playable && (!allowDownload || it.downloadAllowed) }
         .distinctBy { it.id }
         .map { track ->
             track to ChineseQuerySupport.relevanceScore(
@@ -185,7 +188,7 @@ private suspend fun trackByKeyInternal(
         is CommunityFetchResult.Failure -> return null
     }
     return parseMetadataInternal(body, json, collection, allowDownload)
-        .firstOrNull { it.fileName == fileName && it.playable }
+        .firstOrNull { it.fileName == fileName && it.playable && (!allowDownload || it.downloadAllowed) }
 }
 
 private fun parseMetadataInternal(
@@ -201,19 +204,21 @@ private fun parseMetadataInternal(
     if (collection !in collections) return emptyList()
     val licenseUrl = metadata.textList("licenseurl").firstOrNull { it.isNotBlank() }
     val licenseInfo = parseIaLicense(licenseUrl, metadata.textList("license").firstOrNull())
-    val rightsText = listOf(metadata.textList("rights"), metadata.textList("description"))
-        .flatten().joinToString(" ")
-    if (rightsText.contains("copyright status unknown", ignoreCase = true) ||
-        rightsText.contains("all rights reserved", ignoreCase = true)
-    ) {
-        return emptyList()
-    }
-    val publicDomain = licenseInfo.kind == IaLicenseKind.CC0 ||
-        licenseInfo.kind == IaLicenseKind.PUBLIC_DOMAIN_MARK
-    if (!licenseInfo.isKnown || !publicDomain) return emptyList()
-    val rights = IaRightsDecision(
-        IaRightsStatus.VERIFIED_OPEN,
-        "$collection 馆藏 + ${licenseInfo.displayName}",
+    // K6.10：不再把馆藏名称 + PDM/CC0 直接当作权利链已核实；逐条生成 RightsEvidence。
+    val rights = evaluateIaRights(
+        licenseInfo,
+        IaRightsMetadata(
+            identifier = identifier,
+            title = metadata.textList("title").joinToString(" / "),
+            date = metadata.textList("date").joinToString(" / "),
+            creator = metadata.textList("creator").joinToString(" / "),
+            uploader = metadata.textList("uploader").joinToString(" / "),
+            submitter = metadata.textList("submitter").joinToString(" / "),
+            rightsHolder = metadata.textList("rightsHolder").joinToString(" / "),
+            rights = metadata.textList("rights").joinToString(" / "),
+            collection = collections.joinToString(" / "),
+            description = metadata.textList("description").joinToString(" / "),
+        ),
     )
     val storageHosts = listOf(root.text("d1"), root.text("d2"), root.text("server"))
         .filter { it.isNotBlank() }
@@ -226,8 +231,22 @@ private fun parseMetadataInternal(
     val album = metadata.textList("title").joinToString(" / ").ifBlank { identifier }
     val subject = metadata.textList("subject").joinToString(" / ")
     val pageUrl = "https://archive.org/details/$identifier"
-    val downloadEvidence = if (allowDownload && publicDomain) {
-        "官方永久下载地址 archive.org/download/$identifier + ${licenseInfo.displayName}（${licenseInfo.url.orEmpty()}）"
+    // K6.10：下载只在权利依据充分且许可允许个人非商业原样保存时成立；
+    // PDM 标签本身不授予下载许可，必须先核验作品与录音两层公有领域依据。
+    val downloadAllowed = allowDownload &&
+        rights.status == IaRightsStatus.VERIFIED_OPEN &&
+        iaPersonalDownloadAllowed(licenseInfo, rights.basis)
+    val downloadConditions = buildString {
+        if (licenseInfo.requiresAttribution) append("保留署名；")
+        if (licenseInfo.nonCommercialOnly) append("仅限非商业；")
+        if (licenseInfo.noDerivatives) append("禁止演绎；")
+        append("个人非商业原样保存")
+    }
+    val downloadEvidence = if (downloadAllowed) {
+        "官方永久下载地址 archive.org/download/$identifier；原始文件集合 $collection；" +
+            "许可 ${licenseInfo.displayName}（${licenseInfo.url.orEmpty()}）；" +
+            "权利依据 ${rights.basis}；下载条件 $downloadConditions；${rights.evidence}；" +
+            "${rights.rightsEvidence.digitizationTerms}"
     } else {
         ""
     }
@@ -237,6 +256,7 @@ private fun parseMetadataInternal(
         val fileName = file.text("name").takeIf { it.isNotBlank() } ?: return@mapNotNull null
         if (!AUDIO_EXTENSION.containsMatchIn(fileName) || fileName.startsWith("._")) return@mapNotNull null
         if (file.text("source").equals("derivative", ignoreCase = true)) return@mapNotNull null
+        if (file.text("private").equals("true", ignoreCase = true)) return@mapNotNull null
         val audioUrl = buildInternetArchiveDownloadUrl(identifier, fileName) ?: return@mapNotNull null
         OpenCollectionTrack(
             id = "$identifier::$fileName",
@@ -250,19 +270,23 @@ private fun parseMetadataInternal(
             licenseInfo = licenseInfo,
             rightsStatus = rights.status,
             rightsEvidence = rights.evidence,
-            downloadAllowed = allowDownload && publicDomain,
+            downloadAllowed = downloadAllowed,
             downloadEvidence = downloadEvidence,
             subject = subject,
+            rightsEvidenceRecord = rights.rightsEvidence,
+            rightsBasis = rights.basis,
         )
     }
 }
 
-private fun buildOpenCollectionSearchUrl(baseUrl: String, collection: String, keyword: String): String {
+internal fun buildOpenCollectionSearchUrl(baseUrl: String, collection: String, keyword: String): String {
     val terms = ChineseQuerySupport.expand(keyword).distinct()
     val termClause = terms.joinToString(" OR ") { "\"${it.replace("\\", "\\\\").replace("\"", "\\\"")}\"" }
     val query = buildString {
         append("collection:$collection AND mediatype:audio AND licenseurl:*")
-        append(" AND (licenseurl:*publicdomain* OR licenseurl:*zero*)")
+        // K6.10：IA Elasticsearch 对含斜杠的 licenseurl 通配符（creativecommons.org/licenses*）
+        // 返回 BACKEND_ERROR；改用不含斜杠的 *creativecommons*，仍由 parseIaLicense 严格识别标准 CC。
+        append(" AND (licenseurl:*publicdomain* OR licenseurl:*zero* OR licenseurl:*creativecommons*)")
         append(" AND format:MP3")
         append(" AND (title:($termClause) OR creator:($termClause) OR subject:($termClause))")
     }

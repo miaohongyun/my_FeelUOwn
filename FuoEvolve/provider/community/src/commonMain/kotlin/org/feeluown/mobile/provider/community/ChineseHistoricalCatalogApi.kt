@@ -29,6 +29,9 @@ data class ChineseHistoricalTrack(
     val licenseInfo: IaLicenseInfo = IaLicenseInfo(IaLicenseKind.UNKNOWN, "UNKNOWN", null),
     val rightsStatus: IaRightsStatus = IaRightsStatus.RIGHTS_UNVERIFIED,
     val rightsEvidence: String = "未评估",
+    /** K6.10：独立权利证据与依据类型，供 UI/审计追溯。 */
+    val rightsEvidenceRecord: RightsEvidence? = null,
+    val rightsBasis: IaRightsBasis = IaRightsBasis.UNVERIFIED,
 ) {
     val standardLicense: StandardCcLicense?
         get() = licenseInfo.standardCc
@@ -58,8 +61,17 @@ class ChineseHistoricalCatalogApi(
     private val json: Json = Json { ignoreUnknownKeys = true; isLenient = true },
 ) {
 
-    /** 按中文关键词搜索带许可的 78rpm 中文历史录音，再取元数据展开为单曲。 */
-    suspend fun search(keyword: String, limit: Int = 20): ChineseHistoricalSearchResult {
+    /**
+     * 按中文关键词搜索带许可的 78rpm 中文历史录音，再取元数据展开为单曲。
+     *
+     * 默认只返回权利依据已核实的可播放条目；[includeUnverified] 仅供审计/报告保留历史音乐
+     * 搜索能力，返回隔离条目及其证据，不改变 Provider 的普通搜索结果。
+     */
+    suspend fun search(
+        keyword: String,
+        limit: Int = 20,
+        includeUnverified: Boolean = false,
+    ): ChineseHistoricalSearchResult {
         val query = keyword.trim()
         if (query.isEmpty()) return ChineseHistoricalSearchResult(emptyList())
         val searchUrl = buildSearchUrl(query)
@@ -89,7 +101,7 @@ class ChineseHistoricalCatalogApi(
             }
         }
         val ranked = tracks
-            .filter { it.playable }
+            .filter { includeUnverified || it.playable }
             .distinctBy { it.id }
             .map { track ->
                 track to ChineseQuerySupport.relevanceScore(
@@ -150,6 +162,9 @@ class ChineseHistoricalCatalogApi(
         val rights = evaluateIaRights(
             licenseInfo,
             IaRightsMetadata(
+                identifier = identifier,
+                title = collectionTitle,
+                date = metadata.textList("date").joinToString(" / "),
                 creator = creator,
                 uploader = metadata.textList("uploader").joinToString(" / "),
                 submitter = metadata.textList("submitter").joinToString(" / "),
@@ -192,6 +207,8 @@ class ChineseHistoricalCatalogApi(
                 licenseInfo = licenseInfo,
                 rightsStatus = rights.status,
                 rightsEvidence = rights.evidence,
+                rightsEvidenceRecord = rights.rightsEvidence,
+                rightsBasis = rights.basis,
             )
         }
     }

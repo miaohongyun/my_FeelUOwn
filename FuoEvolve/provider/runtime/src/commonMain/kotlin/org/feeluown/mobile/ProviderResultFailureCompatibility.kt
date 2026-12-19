@@ -83,6 +83,14 @@ private fun String?.toProviderResultFailure(providerId: String? = null): Provide
         ) -> ProviderFailureKind.CopyrightUnavailable
 
         normalized.containsAny(
+            "rate limited",
+            "too many requests",
+            "请求过于频繁",
+            "请求频繁",
+            "限流",
+        ) -> ProviderFailureKind.RateLimited
+
+        normalized.containsAny(
             "network",
             "timeout",
             "timed out",

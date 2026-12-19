@@ -40,7 +40,7 @@ class K67PlaybackStabilityTest {
 
     private fun iaMetadata(fileName: String) = """
         {"d1":"ia600909.us.archive.org","dir":"/31/items/chinese-instrumental-music",
-         "metadata":{"identifier":"chinese-instrumental-music","title":"Guzheng Chinese Instrumental Music","creator":"cl0udn0te","licenseurl":"https://creativecommons.org/publicdomain/zero/1.0/"},
+         "metadata":{"identifier":"chinese-instrumental-music","title":"Guzheng Chinese Instrumental Music","creator":"cl0udn0te","uploader":"cl0udn0te","description":"作者本人发布","licenseurl":"https://creativecommons.org/publicdomain/zero/1.0/"},
          "files":[{"name":"$fileName","format":"VBR MP3","size":"4551168","length":"142.22","source":"original"}]}
     """.trimIndent()
 
@@ -104,13 +104,18 @@ class K67PlaybackStabilityTest {
             HttpStatusCode.InternalServerError,
         )
         for (status in statuses) {
+            val expectedKind = if (status == HttpStatusCode.TooManyRequests) {
+                ProviderFailureKind.RateLimited
+            } else {
+                ProviderFailureKind.UpstreamContractChanged
+            }
             for (id in providerIds) {
                 val client = HttpClient(MockEngine { respond("status=$status", status) })
                 val result = providerFor(client, id).search("古筝")
                 assertEquals(
-                    ProviderFailureKind.UpstreamContractChanged,
+                    expectedKind,
                     result.failure?.kind,
-                    "$id 在 HTTP ${status.value} 时应归类为上游契约变化",
+                    "$id 在 HTTP ${status.value} 时应归类为 ${expectedKind.name}",
                 )
                 assertEquals(id, result.failure?.providerId, "失败必须保留自身 Provider 身份")
                 assertTrue(result.tracks.isEmpty(), "失败时不得伪造曲目")
@@ -184,7 +189,7 @@ class K67PlaybackStabilityTest {
                             respond(iaMetadata("fresh-guzheng.mp3"), HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
                         }
                     }
-                    else -> respond("unexpected", HttpStatusCode.NotFound)
+                    else -> respond("", HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "audio/mpeg"))
                 }
             },
         )
@@ -282,8 +287,10 @@ class K67PlaybackStabilityTest {
                 iaAgents += request.headers[HttpHeaders.UserAgent]
                 val body = if (request.url.toString().contains("advancedsearch.php")) {
                     iaSearchJson
-                } else {
+                } else if (request.url.toString().contains("/metadata/")) {
                     iaMetadata("guzheng.mp3")
+                } else {
+                    return@MockEngine respond("", HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "audio/mpeg"))
                 }
                 respond(body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
             },
@@ -362,7 +369,13 @@ class K67PlaybackStabilityTest {
             credentials,
             HttpClient(
                 MockEngine { request ->
-                    val body = if (request.url.toString().contains("advancedsearch.php")) iaSearchJson else iaMetadata("guzheng.mp3")
+                    val body = if (request.url.toString().contains("advancedsearch.php")) {
+                        iaSearchJson
+                    } else if (request.url.toString().contains("/metadata/")) {
+                        iaMetadata("guzheng.mp3")
+                    } else {
+                        return@MockEngine respond("", HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "audio/mpeg"))
+                    }
                     respond(body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
                 },
             ),

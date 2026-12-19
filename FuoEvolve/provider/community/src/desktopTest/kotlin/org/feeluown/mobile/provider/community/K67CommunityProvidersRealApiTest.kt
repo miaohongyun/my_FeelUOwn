@@ -232,9 +232,29 @@ class K67CommunityProvidersRealApiTest {
         )
         assertEquals(200, metaCode, "Internet Archive 元数据应 HTTP 200")
         val tracks = iaApi.parseMetadata(metaBody)
-        assertTrue(tracks.isNotEmpty(), "Internet Archive 元数据必须含可播放音频")
-        val track = tracks.first()
-        println("[REAL][changqing-internetarchive][PROXY] resolve file=${track.fileName} host=${URL(track.audioUrl).host}")
+        assertTrue(tracks.isNotEmpty(), "Internet Archive 元数据必须解析出音频条目")
+        tracks.forEach { track ->
+            assertTrue(
+                track.rightsEvidenceRecord != null,
+                "Internet Archive 每个条目必须生成独立 RightsEvidence：${track.id}",
+            )
+        }
+        val playable = tracks.filter { it.playable }
+        if (playable.isEmpty()) {
+            // K6.10：权利链无法核实的条目被隔离；保留真实搜索/元数据能力，不冒充可播放。
+            println(
+                "[REAL][changqing-internetarchive][PROXY] rights quarantined: " +
+                    "items=${tracks.size} statuses=${tracks.map { "${it.id}:${it.rightsStatus}:${it.rightsBasis}" }.distinct()} " +
+                    "evidence=${tracks.first().rightsEvidence}",
+            )
+            assertTrue(tracks.all { it.rightsStatus != IaRightsStatus.VERIFIED_OPEN })
+            return
+        }
+        val track = playable.first()
+        println(
+            "[REAL][changqing-internetarchive][PROXY] resolve file=${track.fileName} " +
+                "host=${URL(track.audioUrl).host} basis=${track.rightsBasis}",
+        )
 
         assertRangeAudio(track.audioUrl, "changqing-internetarchive", proxy, headers = iaHeaders())
         assertFfmpegDecodes(track.audioUrl, "changqing-internetarchive", useProxy = true)

@@ -1,5 +1,6 @@
 package org.feeluown.mobile
 
+import io.ktor.client.HttpClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -13,6 +14,7 @@ import org.feeluown.mobile.provider.core.ProviderDeviceAuthorizationCapability
 import org.feeluown.mobile.provider.core.splitResourceId
 import org.feeluown.mobile.provider.core.network.ProviderHttpClient
 import org.feeluown.mobile.provider.core.network.ProviderPersistentCache
+import org.feeluown.mobile.provider.community.resolveInternetArchivePlaybackUrl
 import org.feeluown.mobile.provider.lx.LxScriptMusicProvider
 
 /**
@@ -40,6 +42,14 @@ class KotlinProviderRepository :
     private var initialized = false
     private var wifiAudioQualityPolicy = DEFAULT_WIFI_AUDIO_QUALITY_POLICY
     private var cellularAudioQualityPolicy = DEFAULT_CELLULAR_AUDIO_QUALITY_POLICY
+
+    /**
+     * K6.10：Internet Archive 播放地址必须经 `followRedirects = false` 的受控客户端逐跳校验，
+     * 不能沿用 ProviderHttpClient 默认自动跟随重定向的客户端。
+     */
+    private val internetArchivePlaybackClient: HttpClient by lazy {
+        http.client.config { followRedirects = false }
+    }
 
     constructor() {
         http = ProviderHttpClient()
@@ -162,7 +172,10 @@ class KotlinProviderRepository :
     override suspend fun resolveTrack(track: MusicTrack): PlaybackPayload? {
         initialize()
         val quality = if (isCellularConnection()) cellularAudioQualityPolicy.policy else wifiAudioQualityPolicy.policy
-        return providerMap[providerIdFor(track)]?.value?.resolve(track, quality)
+        val payload = providerMap[providerIdFor(track)]?.value?.resolve(track, quality) ?: return null
+        // K6.10：实际播放边界再次经受控网络层逐跳校验并固定 Internet Archive 最终地址；
+        // 校验失败直接返回 null，不把未验证重定向链交给播放器。
+        return resolveInternetArchivePlaybackUrl(internetArchivePlaybackClient, payload)
     }
 
     /**
@@ -174,7 +187,8 @@ class KotlinProviderRepository :
      */
     override suspend fun resolveWithQualityPolicy(track: MusicTrack, qualityPolicy: String): PlaybackPayload? {
         initialize()
-        return providerMap[providerIdFor(track)]?.value?.resolve(track, qualityPolicy)
+        val payload = providerMap[providerIdFor(track)]?.value?.resolve(track, qualityPolicy) ?: return null
+        return resolveInternetArchivePlaybackUrl(internetArchivePlaybackClient, payload)
     }
 
     /** Reports the tiers the track's provider says it can actually resolve. */

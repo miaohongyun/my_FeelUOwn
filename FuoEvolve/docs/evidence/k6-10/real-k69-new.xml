@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="K69NewProvidersRealApiTest[desktop]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-19T04:50:35.953Z" hostname="小苗" time="67.092">
+  <properties/>
+  <testcase name="realSuyinAudioMusicSearchResolveAudioAndDecodeViaProxy[desktop]" classname="org.feeluown.mobile.provider.community.K69NewProvidersRealApiTest" time="49.886"/>
+  <testcase name="realV6PublicDomainSearchResolveAudioAndDecodeViaProxy[desktop]" classname="org.feeluown.mobile.provider.community.K69NewProvidersRealApiTest" time="17.2"/>
+  <system-out><![CDATA[[REAL][suyin-audiomusic][PROXY] search sample has no admitted item; recheck known admitted identifier=nizamdredd-belladonna (not a current search hit)
+[REAL][suyin-audiomusic][PROXY] id=nizamdredd-belladonna::Низам DRedd - До самого конца.mp3 lic=CC BY-NC-ND basis=AUTHOR_SELF_PUBLISHED status=VERIFIED_OPEN
+[REAL][suyin-audiomusic][PROXY] resolve file=Низам DRedd - До самого конца.mp3 host=archive.org
+[REAL][suyin-audiomusic][PROXY] audio HTTP=206 type=audio/mpeg bytes=16
+[REAL][suyin-audiomusic[PROXY]] ffmpeg decoded 10s ok
+[REAL][music-downloader-v6-legal][PROXY] id=retro-evolucion-15-programa-temapada-11::Retro-Evolución 15 programa temapada 11.mp3 lic=CC BY-NC-ND basis=AUTHOR_SELF_PUBLISHED status=VERIFIED_OPEN
+[REAL][music-downloader-v6-legal][PROXY] resolve file=Retro-Evolución 15 programa temapada 11.mp3 host=archive.org
+[REAL][music-downloader-v6-legal][PROXY] audio HTTP=206 type=audio/mpeg bytes=16
+[REAL][music-downloader-v6-legal[PROXY]] ffmpeg decoded 10s ok
+]]></system-out>
+  <system-err><![CDATA[SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+]]></system-err>
+</testsuite>

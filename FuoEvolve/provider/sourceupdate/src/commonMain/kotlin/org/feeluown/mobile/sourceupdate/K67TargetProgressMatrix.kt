@@ -8,6 +8,13 @@ enum class K67TargetStage {
     /** 已有真实生产 Provider 与代理取证，但证据不完整或上游限流；只注册、不默认启用。 */
     REGISTERED_NOT_DEFAULT,
 
+    /**
+     * K6.10：已有真实独立 Provider 与桌面搜索/元数据证据，但在当前权利准入规则下
+     * 真实可播放为 0（条目被权利隔离）。目标与 Provider 保留，不能计为完整目标；
+     * 新安装不再默认启用，默认搜索降权，找到可核实授权内容后再提升优先级。
+     */
+    PARTIAL,
+
     /** 保留目标，尚无真实独立 Provider；不创建空壳，不默认启用。 */
     NOT_IMPLEMENTED,
 }

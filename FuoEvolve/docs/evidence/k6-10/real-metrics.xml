@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="K69ChineseRealMetricsTest[desktop]" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-19T04:59:58.379Z" hostname="小苗" time="27.413">
+  <properties/>
+  <testcase name="recordRealChineseSearchMetrics[desktop]" classname="org.feeluown.mobile.provider.community.K69ChineseRealMetricsTest" time="27.402"/>
+  <system-out><![CDATA[[MOCK] Precision@5 由 K68ChinesePrecisionAtFiveTest 独立统计；真实指标不混入 Mock 结果
+[REAL][K6.10][PROXY remote=127.0.0.1] query|category|search_hits|metadata_valid|rights_admitted|playable|playable_rate|audio_attempts|audio_ok|playback_failure_rate|duplicate_rate|licenses|status
+余生|中文歌名|1|4|0|0|0.000|0|0|-|0.750|-|RIGHTS_QUARANTINED
+王菲|中文歌手|1|0|0|0|0.000|0|0|-|0.000|-|NO_VERIFIED_PLAYBACK
+周杰伦|中文歌手（商业）|0|0|0|0|0.000|0|0|-|0.000|-|NO_RESULTS
+Faye Wong|英文艺名|1|0|0|0|0.000|0|0|-|0.000|-|NO_VERIFIED_PLAYBACK
+wang fei|拼音歌手名|1|0|0|0|0.000|0|0|-|0.000|-|NO_VERIFIED_PLAYBACK
+彭羚|粤语歌手|1|16|0|0|0.000|0|0|-|0.938|-|RIGHTS_QUARANTINED
+張學友|繁体歌手|3|44|0|0|0.000|0|0|-|0.932|-|RIGHTS_QUARANTINED
+青花瓷|热门歌曲|0|0|0|0|0.000|0|0|-|0.000|-|NO_RESULTS
+qing hua ci|拼音歌名|0|0|0|0|0.000|0|0|-|0.000|-|NO_RESULTS
+王菲 開到荼蘼|歌手+歌曲|0|0|0|0|0.000|0|0|-|0.000|-|NO_RESULTS
+開到荼蘼|繁体歌名|0|0|0|0|0.000|0|0|-|0.000|-|NO_RESULTS
+粤语|粤语|6|22|0|0|0.000|0|0|-|0.818|-|RIGHTS_QUARANTINED
+普通话|普通话|1|0|0|0|0.000|0|0|-|0.000|-|NO_VERIFIED_PLAYBACK
+翻唱|翻唱|0|0|0|0|0.000|0|0|-|0.000|-|NO_RESULTS
+Live|Live|1|1|0|0|0.000|0|0|-|0.000|-|RIGHTS_QUARANTINED
+伴奏|伴奏|0|0|0|0|0.000|0|0|-|0.000|-|NO_RESULTS
+独立音乐人|独立音乐人|0|0|0|0|0.000|0|0|-|0.000|-|NO_RESULTS
+[REAL][K6.10][SUMMARY][PROXY] queries=17 search_hits=16 metadata_valid=87 rights_admitted=0 playable=0 playable_rate=0.000 audio_attempts=0 audio_ok=0 playback_failure_rate=- source_duplicate_rate=0.908
+]]></system-out>
+  <system-err><![CDATA[SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+]]></system-err>
+</testsuite>

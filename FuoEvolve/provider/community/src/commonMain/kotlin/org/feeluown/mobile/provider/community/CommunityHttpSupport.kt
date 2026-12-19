@@ -27,6 +27,8 @@ enum class CommunityFailure {
     None,
     Network,
     Upstream,
+    /** K6.10：上游返回 429，调用方应提示稍后重试而不是当成无结果或契约变化。 */
+    RateLimited,
 }
 
 internal sealed interface CommunityFetchResult {
@@ -94,6 +96,9 @@ private suspend fun readCommunityResponse(
     response: io.ktor.client.statement.HttpResponse,
     maxBytes: Int,
 ): CommunityFetchResult {
+    if (response.status.value == 429) {
+        return CommunityFetchResult.Failure(CommunityFailure.RateLimited)
+    }
     if (response.status.value !in 200..299) {
         return CommunityFetchResult.Failure(CommunityFailure.Upstream)
     }

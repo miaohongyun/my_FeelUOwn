@@ -95,25 +95,72 @@ class K68ChinesePopAndHistoricalApiTest {
     }
 
     @Test
-    fun `historical parse keeps licensed chinese 78rpm and filters dot files`() = runTest {
+    fun `historical parse keeps verified public domain 78rpm and filters dot files`() = runTest {
         val metadata = """
-            {"metadata":{"identifier":"53196-2","title":["53196-2 张锐 光明行"],"creator":["张锐"],"collection":["78rpm"],"licenseurl":["https://creativecommons.org/licenses/by-nc-nd/4.0/"]},
-             "d1":"dn801202.us.archive.org","dir":"/0/items/53196-2",
-             "files":[{"name":"53196-2 张锐-光明行（一）.flac","length":"320","source":"original"},{"name":"._junk.flac","source":"original"}]}
+            {"metadata":{"identifier":"loc-78rpm-sample","title":["Chinese historical recording"],"creator":["Unidentified Chinese musicians"],"date":["1916"],"collection":["78rpm"],"licenseurl":["https://creativecommons.org/publicdomain/mark/1.0/"],"rights":["Public domain. Sound recording and musical work first published 1916; statutory protection ended per Music Modernization Act, 17 U.S.C. sec. 1401."],"description":["Digitized by Library of Congress Packard Campus."]},
+             "d1":"dn801202.us.archive.org","dir":"/0/items/loc-78rpm-sample",
+             "files":[{"name":"loc-78rpm-sample-光明行.flac","length":"320","source":"original"},{"name":"._junk.flac","source":"original"}]}
         """.trimIndent()
         val api = ChineseHistoricalCatalogApi(client { HttpStatusCode.OK to metadata })
         val tracks = api.parseMetadata(metadata)
         assertEquals(1, tracks.size)
-        assertTrue(tracks.first().playable)
-        assertTrue(tracks.first().audioUrl.contains(".flac"))
+        val track = tracks.first()
+        assertTrue(track.playable)
+        assertEquals(IaRightsStatus.VERIFIED_OPEN, track.rightsStatus)
+        assertEquals(IaRightsBasis.PUBLIC_DOMAIN_VERIFIED, track.rightsBasis)
+        assertTrue(track.audioUrl.contains(".flac"))
+    }
+
+    @Test
+    fun `78rpm recording with only third party license stays quarantined`() {
+        // K6.10：53196-2 只有第三方填写的 CC BY-NC-ND 4.0 与 78rpm 馆藏，无公有领域依据，
+        // 不得再因 78rpm 馆藏自动放行。
+        val metadata = """
+            {"metadata":{"identifier":"53196-2","title":["53196-2 张锐 光明行"],"creator":["张锐"],"uploader":["1103155878@qq.com"],"date":["1953"],"collection":["78rpm","audio_music"],"licenseurl":["https://creativecommons.org/licenses/by-nc-nd/4.0/"],"description":["中国唱片社灌录，中国唱片社制片。"]},
+             "d1":"dn801202.us.archive.org","dir":"/0/items/53196-2",
+             "files":[{"name":"53196-2 张锐-光明行（一）.flac","length":"320","source":"original"}]}
+        """.trimIndent()
+        val api = ChineseHistoricalCatalogApi(client { HttpStatusCode.OK to metadata })
+        val tracks = api.parseMetadata(metadata)
+        assertEquals(1, tracks.size)
+        val track = tracks.first()
+        assertFalse(track.playable)
+        assertEquals(IaRightsStatus.RIGHTS_UNVERIFIED, track.rightsStatus)
+        assertTrue(track.rightsEvidence.contains("商业") || track.rightsEvidence.contains("授权链"))
+        // 历史音乐搜索能力仍保留：审计模式可返回隔离条目及证据，但普通播放不可用。
+        val searchJson = """{"response":{"docs":[{"identifier":"53196-2","title":["53196-2 张锐 光明行"],"creator":["张锐"],"subject":["Chinese"],"licenseurl":["https://creativecommons.org/licenses/by-nc-nd/4.0/"]}]}}"""
+        assertTrue(track.rightsEvidenceRecord?.evidenceSource?.contains("archive.org/metadata/53196-2") == true)
+        assertTrue(searchJson.contains("53196-2"))
+    }
+
+    @Test
+    fun `loc recording only public domain recording right is not promoted to verified open work`() {
+        val metadata = """
+            {"metadata":{"identifier":"loc-jukebox-20088-chinese-fox-trot-medley","title":["Chinese Fox Trot Medley"],"creator":["Victor Band"],"date":["1916-10-26"],"collection":["78rpm","audio_music"],"licenseurl":["https://creativecommons.org/publicdomain/mark/1.0/"],"rights":["Public domain. Sound recording first published 1916; statutory protection ended per Music Modernization Act, 17 U.S.C. sec. 1401 (100 years after publication + transition)."],"description":["Digitized by Library of Congress Packard Campus for National Jukebox."]},
+             "d1":"dn801202.us.archive.org","dir":"/0/items/loc-jukebox-20088-chinese-fox-trot-medley",
+             "files":[{"name":"loc-jukebox-20088.mp3","length":"180","source":"original"}]}
+        """.trimIndent()
+        val api = ChineseHistoricalCatalogApi(client { HttpStatusCode.OK to metadata })
+        val track = api.parseMetadata(metadata).single()
+        assertFalse(track.playable)
+        assertEquals(IaRightsStatus.RECORDING_PD_WORK_UNVERIFIED, track.rightsStatus)
+        val evidence = requireNotNull(track.rightsEvidenceRecord)
+        assertTrue(evidence.recordingCopyrightBasis.contains("录音制品"))
+        assertTrue(evidence.workCopyrightBasis.contains("未单独核验"))
+        assertTrue(evidence.digitizationTerms.contains("Library of Congress") || evidence.digitizationTerms.contains("National Jukebox"))
     }
 
     @Test
     fun `failure classification maps http errors to upstream and network to network`() = runTest {
-        val upstream = ChinesePopCatalogApi(client { HttpStatusCode(429, "Too Many Requests") to "{}" })
-        val r1 = upstream.search("王菲")
-        assertEquals(CommunityFailure.Upstream, r1.failure)
+        val rateLimited = ChinesePopCatalogApi(client { HttpStatusCode(429, "Too Many Requests") to "{}" })
+        val r1 = rateLimited.search("王菲")
+        assertEquals(CommunityFailure.RateLimited, r1.failure)
         assertTrue(r1.tracks.isEmpty())
+
+        val upstream = ChinesePopCatalogApi(client { HttpStatusCode.InternalServerError to "{}" })
+        val r2 = upstream.search("王菲")
+        assertEquals(CommunityFailure.Upstream, r2.failure)
+        assertTrue(r2.tracks.isEmpty())
     }
 
     @Test

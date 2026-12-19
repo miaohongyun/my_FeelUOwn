@@ -66,6 +66,8 @@ data class PlaybackPayload(
     val artists: String,
     val album: String,
     val source: String,
+    /** K6.10：URL 已由受控网络层逐跳校验重定向并固定最终地址，播放器不得再自行跟随未校验重定向。 */
+    val urlResolvedByControlledNetwork: Boolean = false,
     val headers: Map<String, String> = emptyMap(),
     val coverUrl: String? = null,
     val durationMs: Long? = null,

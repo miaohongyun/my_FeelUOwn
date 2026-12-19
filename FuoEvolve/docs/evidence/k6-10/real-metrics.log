@@ -1,0 +1,61 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.5.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :core:model:kmpPartiallyResolvedDependenciesChecker
+> Task :core:model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:modeb:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:modeb:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:model:compileKotlinDesktop UP-TO-DATE
+> Task :provider:modeb:compileKotlinDesktop UP-TO-DATE
+> Task :core:model:compileDesktopMainJava NO-SOURCE
+> Task :provider:modeb:compileDesktopMainJava NO-SOURCE
+> Task :core:model:desktopProcessResources NO-SOURCE
+> Task :provider:modeb:desktopProcessResources NO-SOURCE
+> Task :core:model:processDesktopMainResources SKIPPED
+> Task :provider:modeb:processDesktopMainResources SKIPPED
+> Task :core:model:desktopMainClasses UP-TO-DATE
+> Task :provider:modeb:desktopMainClasses UP-TO-DATE
+> Task :core:model:desktopJar UP-TO-DATE
+> Task :provider:modeb:desktopJar UP-TO-DATE
+> Task :playback:api:kmpPartiallyResolvedDependenciesChecker
+> Task :playback:api:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:api:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:api:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :playback:api:compileKotlinDesktop UP-TO-DATE
+> Task :playback:api:compileDesktopMainJava NO-SOURCE
+> Task :playback:api:desktopProcessResources NO-SOURCE
+> Task :provider:api:compileKotlinDesktop UP-TO-DATE
+> Task :playback:api:processDesktopMainResources SKIPPED
+> Task :playback:api:desktopMainClasses UP-TO-DATE
+> Task :provider:api:compileDesktopMainJava NO-SOURCE
+> Task :playback:api:desktopJar UP-TO-DATE
+> Task :provider:api:desktopProcessResources NO-SOURCE
+> Task :provider:api:processDesktopMainResources SKIPPED
+> Task :provider:api:desktopMainClasses UP-TO-DATE
+> Task :provider:api:desktopJar UP-TO-DATE
+> Task :provider:community:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:community:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:community:desktopProcessResources NO-SOURCE
+> Task :provider:community:processDesktopMainResources SKIPPED
+> Task :provider:community:desktopTestProcessResources NO-SOURCE
+> Task :provider:community:processDesktopTestResources SKIPPED
+> Task :provider:community:koverFindJar UP-TO-DATE
+> Task :provider:runtime:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:runtime:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:runtime:compileKotlinDesktop UP-TO-DATE
+> Task :provider:runtime:compileDesktopMainJava NO-SOURCE
+> Task :provider:runtime:desktopProcessResources NO-SOURCE
+> Task :provider:runtime:processDesktopMainResources SKIPPED
+> Task :provider:runtime:desktopMainClasses UP-TO-DATE
+> Task :provider:runtime:desktopJar UP-TO-DATE
+> Task :provider:community:compileKotlinDesktop UP-TO-DATE
+> Task :provider:community:compileDesktopMainJava NO-SOURCE
+> Task :provider:community:desktopMainClasses UP-TO-DATE
+> Task :provider:community:desktopJar UP-TO-DATE
+> Task :provider:community:compileTestKotlinDesktop UP-TO-DATE
+> Task :provider:community:compileDesktopTestJava NO-SOURCE
+> Task :provider:community:desktopTestClasses UP-TO-DATE
+> Task :provider:community:desktopTest
+
+BUILD SUCCESSFUL in 57s
+21 actionable tasks: 7 executed, 14 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.5.0/userguide/configuration_cache_enabling.html

@@ -44,4 +44,20 @@ class ProviderFailureMappingTest {
 
         assertEquals(ProviderFailureKind.Network, failure?.kind)
     }
+
+    @Test
+    fun mapsHttp429ToRateLimitedFailure() {
+        val failure = ProviderNetworkException.Http(429, "Too Many Requests").providerFailureOrNull("archive")
+
+        assertEquals(ProviderFailureKind.RateLimited, failure?.kind)
+        assertEquals("archive", failure?.providerId)
+    }
+
+    @Test
+    fun mapsRateLimitBusinessMessageToRateLimitedFailure() {
+        val exception = providerBusinessException("archive", 429, "too many requests")
+
+        assertIs<ProviderOperationException>(exception)
+        assertEquals(ProviderFailureKind.RateLimited, exception.failure.kind)
+    }
 }

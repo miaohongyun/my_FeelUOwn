@@ -1,0 +1,1096 @@
+Initialized native services in: C:\Users\alum\.gradle\native
+Initialized jansi services in: C:\Users\alum\.gradle\native
+Found daemon DaemonInfo{pid=16312, address=[ca976dd8-8392-41fc-97f1-a250bc0872f4 port:50430, addresses:[/127.0.0.1]], state=Idle, lastBusy=1797403985420, context=DefaultDaemonContext[uid=1fa2be05-ce94-467e-b580-013cb308bb7d,javaHome=E:\mypro\.tools\jdk-25.0.5+8,javaVersion=25,javaVendor=Eclipse Adoptium,daemonRegistryDir=C:\Users\alum\.gradle\daemon,pid=16312,idleTimeout=10800000,priority=NORMAL,applyInstrumentationAgent=true,nativeServicesMode=ENABLED,daemonOpts=-Xmx4096m,-Dfile.encoding=UTF-8,-Duser.country=CN,-Duser.language=zh,-Duser.variant]} however its context does not match the desired criteria.
+JVM is incompatible.
+Wanted: DaemonRequestContext{jvmCriteria=D:\Soft\Java\jdk-17.0.5 (no Daemon JVM specified, using current Java home), daemonOpts=[-Xmx4096m, -Dfile.encoding=UTF-8, -Duser.country=CN, -Duser.language=zh, -Duser.variant], applyInstrumentationAgent=true, nativeServicesMode=ENABLED, priority=NORMAL}
+Actual: DefaultDaemonContext[uid=1fa2be05-ce94-467e-b580-013cb308bb7d,javaHome=E:\mypro\.tools\jdk-25.0.5+8,javaVersion=25,javaVendor=Eclipse Adoptium,daemonRegistryDir=C:\Users\alum\.gradle\daemon,pid=16312,idleTimeout=10800000,priority=NORMAL,applyInstrumentationAgent=true,nativeServicesMode=ENABLED,daemonOpts=-Xmx4096m,-Dfile.encoding=UTF-8,-Duser.country=CN,-Duser.language=zh,-Duser.variant]
+
+  Looking for a different daemon...
+The client will now receive all logging from the daemon (pid: 26360). The daemon log file: C:\Users\alum\.gradle\daemon\9.5.0\daemon-26360.out.log
+Starting 13th build in daemon [uptime: 51 mins 43.187 secs, performance: 100%, GC rate: 0.00/s, heap usage: 0% of 4 GiB]
+Using 6 worker leases.
+Operational build model parameters: {cachingModelBuilding=false, configurationCache=false, configurationCacheDisabledReason=null, configurationCacheParallelLoad=false, configurationCacheParallelStore=false, configureOnDemand=false, invalidateCoupledProjects=false, isolatedProjects=false, modelAsProjectDependency=false, modelBuilding=false, parallelModelBuilding=false, parallelProjectConfiguration=false, parallelProjectExecution=true, resilientModelBuilding=false}
+Now considering [E:\mypro\.wb_d_ws\FuoEvolve] as hierarchies to watch
+Watching the file system is configured to be enabled if available
+File system watching is active
+Starting Build
+Settings evaluated using settings file 'E:\mypro\.wb_d_ws\FuoEvolve\settings.gradle.kts'.
+Using local directory build cache for the root build (location = C:\Users\alum\.gradle\caches\build-cache-1, remove unused entries = after 7 days).
+Projects loaded. Root project using build file 'E:\mypro\.wb_d_ws\FuoEvolve\build.gradle.kts'.
+Included projects: [root project 'FuoEvolve', project ':androidApp', project ':core', project ':desktopApp', project ':desktopRuntime', project ':feature', project ':persistence', project ':playback', project ':provider', project ':shared', project ':core:model', project ':feature:cast', project ':feature:download', project ':feature:home', project ':feature:localmusic', project ':feature:localplaylist', project ':feature:onboarding', project ':feature:playback', project ':feature:providerauth', project ':feature:providercatalog', project ':feature:providerdetail', project ':feature:recognition', project ':feature:search', project ':feature:settings', project ':persistence:listening', project ':persistence:settings', project ':playback:api', project ':playback:runtime', project ':provider:api', project ':provider:bilibili', project ':provider:changqing', project ':provider:community', project ':provider:jamendo', project ':provider:lxruntime', project ':provider:modeb', project ':provider:musicfree', project ':provider:netease', project ':provider:qqmusic', project ':provider:runtime', project ':provider:sourceupdate', project ':provider:ytmusic']
+
+> Configure project :
+Evaluating root project 'FuoEvolve' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\build.gradle.kts'.
+Resolved plugin [id: 'com.android.application', version: '9.1.1', apply: false]
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1', apply: false]
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10', apply: false]
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.serialization', version: '2.4.10', apply: false]
+Resolved plugin [id: 'org.jetbrains.compose', version: '1.12.0', apply: false]
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.compose', version: '2.4.10', apply: false]
+Resolved plugin [id: 'org.jetbrains.kotlinx.kover', version: '0.9.8']
+
+> Configure project :androidApp
+Evaluating project ':androidApp' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\androidApp\build.gradle.kts'.
+Resolved plugin [id: 'com.android.application', version: '9.1.1']
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.compose', version: '2.4.10']
+Build a22340d8-9bd0-4115-9738-c221bec76ac4 is started
+Using default execution profile
+Starting process 'command 'git''. Working directory: E:\mypro\.wb_d_ws\FuoEvolve Command: git describe --tags --match [0-9]* --always --dirty
+Successfully started process 'command 'git''
+Starting process 'command 'git''. Working directory: E:\mypro\.wb_d_ws\FuoEvolve Command: git merge-base HEAD master
+Successfully started process 'command 'git''
+Starting process 'command 'git''. Working directory: E:\mypro\.wb_d_ws\FuoEvolve Command: git merge-base HEAD origin/master
+Successfully started process 'command 'git''
+Starting process 'command 'git''. Working directory: E:\mypro\.wb_d_ws\FuoEvolve Command: git rev-list --count HEAD
+Successfully started process 'command 'git''
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+
+> Configure project :core
+Evaluating project ':core' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\core\build.gradle'.
+
+> Configure project :desktopApp
+Evaluating project ':desktopApp' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\desktopApp\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm']
+Resolved plugin [id: 'org.jetbrains.compose', version: '1.12.0']
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.compose', version: '2.4.10']
+Resolved plugin [id: 'dev.nucleusframework', version: '2.5.15']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Configure java-only compose resources
+Configure compose resources generation
+Configure Res object generation for main
+Configure resource accessors generation for main
+Configure resource accessors generation for test
+Configure actual resource collectors generation for main
+Configure main resources for '' target
+Configure test resources for '' target
+Starting process 'command 'git''. Working directory: E:\mypro\.wb_d_ws\FuoEvolve Command: git tag --points-at HEAD --list [0-9]* --sort=-version:refname
+Successfully started process 'command 'git''
+Starting process 'command 'git''. Working directory: E:\mypro\.wb_d_ws\FuoEvolve Command: git tag --merged HEAD --list [0-9]* --sort=-version:refname
+Successfully started process 'command 'git''
+Starting process 'command 'git''. Working directory: E:\mypro\.wb_d_ws\FuoEvolve Command: git rev-parse HEAD
+Successfully started process 'command 'git''
+Check that new 'org.jetbrains.kotlin.plugin.compose' was applied
+Configure resource accessors generation for dev
+kotlin scripting plugin: created the scripting discovery configuration: devKotlinScriptDef
+Configure dev resources for '' target
+
+> Configure project :desktopRuntime
+Evaluating project ':desktopRuntime' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\desktopRuntime\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :feature
+Evaluating project ':feature' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\feature\build.gradle'.
+
+> Configure project :persistence
+Evaluating project ':persistence' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\persistence\build.gradle'.
+
+> Configure project :playback
+Evaluating project ':playback' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\playback\build.gradle'.
+
+> Configure project :provider
+Evaluating project ':provider' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\provider\build.gradle'.
+
+> Configure project :shared
+Evaluating project ':shared' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\shared\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.serialization', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Resolved plugin [id: 'org.jetbrains.compose', version: '1.12.0']
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.compose', version: '2.4.10']
+Resolved plugin [id: 'org.jetbrains.kotlinx.kover', version: '0.9.8']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+Configure multi-module compose resources
+Configure compose resources generation
+Configure resource accessors generation for androidMain
+Configure Res object generation for commonMain
+Configure resource accessors generation for commonMain
+Configure resource accessors generation for commonTest
+Configure resource accessors generation for desktopMain
+Configure resource accessors generation for desktopTest
+Configure expect resource collectors generation for commonMain
+Configure actual resource collectors generation for androidMain
+Configure actual resource collectors generation for desktopMain
+Configure main resources for 'desktop' target
+Configure test resources for 'desktop' target
+Configure compose resources with KotlinMultiplatformAndroidComponentsExtension
+Configure resource accessors generation for androidHostTest
+kotlin scripting plugin: created the scripting discovery configuration: hostTestKotlinScriptDef
+Created compile task: compileAndroidHostTest
+Configure resource accessors generation for iosArm64Main
+Configure resource accessors generation for iosArm64Test
+Configure actual resource collectors generation for iosArm64Main
+Configure main resources for 'iosArm64' target
+Configure KMP component publication for 'iosArm64'
+Collect resolved main resources for 'iosArm64'
+Configure test resources for 'iosArm64' target
+Configure resource accessors generation for iosSimulatorArm64Main
+Configure resource accessors generation for iosSimulatorArm64Test
+Configure actual resource collectors generation for iosSimulatorArm64Main
+Configure main resources for 'iosSimulatorArm64' target
+Configure KMP component publication for 'iosSimulatorArm64'
+Collect resolved main resources for 'iosSimulatorArm64'
+Configure test resources for 'iosSimulatorArm64' target
+Configure resource accessors generation for iosMain
+compileSdkVersion=android-37.0
+Configure androidMain resources for 'android' target
+Check that new 'org.jetbrains.kotlin.plugin.compose' was applied
+Configure resource accessors generation for desktopDev
+kotlin scripting plugin: created the scripting discovery configuration: devKotlinScriptDef
+Configure dev resources for 'desktop' target
+Configure resource accessors generation for nativeMain
+Configure resource accessors generation for appleMain
+Configure resource accessors generation for nativeTest
+Configure resource accessors generation for appleTest
+Configure resource accessors generation for iosTest
+
+> Configure project :core:model
+Evaluating project ':core:model' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\core\model\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.serialization', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+compileSdkVersion=android-37.0
+
+> Configure project :feature:cast
+Evaluating project ':feature:cast' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\feature\cast\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+kotlin scripting plugin: created the scripting discovery configuration: hostTestKotlinScriptDef
+Created compile task: compileAndroidHostTest
+compileSdkVersion=android-37.0
+
+> Configure project :feature:download
+Evaluating project ':feature:download' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\feature\download\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+kotlin scripting plugin: created the scripting discovery configuration: hostTestKotlinScriptDef
+Created compile task: compileAndroidHostTest
+compileSdkVersion=android-37.0
+
+> Configure project :feature:home
+Evaluating project ':feature:home' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\feature\home\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+kotlin scripting plugin: created the scripting discovery configuration: hostTestKotlinScriptDef
+Created compile task: compileAndroidHostTest
+compileSdkVersion=android-37.0
+
+> Configure project :feature:localmusic
+Evaluating project ':feature:localmusic' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\feature\localmusic\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+kotlin scripting plugin: created the scripting discovery configuration: hostTestKotlinScriptDef
+Created compile task: compileAndroidHostTest
+compileSdkVersion=android-37.0
+
+> Configure project :feature:localplaylist
+Evaluating project ':feature:localplaylist' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\feature\localplaylist\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+kotlin scripting plugin: created the scripting discovery configuration: hostTestKotlinScriptDef
+Created compile task: compileAndroidHostTest
+compileSdkVersion=android-37.0
+
+> Configure project :feature:onboarding
+Evaluating project ':feature:onboarding' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\feature\onboarding\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+kotlin scripting plugin: created the scripting discovery configuration: hostTestKotlinScriptDef
+Created compile task: compileAndroidHostTest
+compileSdkVersion=android-37.0
+
+> Configure project :feature:playback
+Evaluating project ':feature:playback' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\feature\playback\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Resolved plugin [id: 'org.jetbrains.compose', version: '1.12.0']
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.compose', version: '2.4.10']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+Configure multi-module compose resources
+Configure compose resources generation
+Configure resource accessors generation for androidMain
+Configure Res object generation for commonMain
+Configure resource accessors generation for commonMain
+Configure resource accessors generation for commonTest
+Configure resource accessors generation for desktopMain
+Configure resource accessors generation for desktopTest
+Configure expect resource collectors generation for commonMain
+Configure actual resource collectors generation for androidMain
+Configure actual resource collectors generation for desktopMain
+Configure main resources for 'desktop' target
+Configure test resources for 'desktop' target
+Configure compose resources with KotlinMultiplatformAndroidComponentsExtension
+Configure resource accessors generation for androidHostTest
+kotlin scripting plugin: created the scripting discovery configuration: hostTestKotlinScriptDef
+Created compile task: compileAndroidHostTest
+Configure resource accessors generation for iosArm64Main
+Configure resource accessors generation for iosArm64Test
+Configure actual resource collectors generation for iosArm64Main
+Configure main resources for 'iosArm64' target
+Configure KMP component publication for 'iosArm64'
+Collect resolved main resources for 'iosArm64'
+Configure test resources for 'iosArm64' target
+Configure resource accessors generation for iosSimulatorArm64Main
+Configure resource accessors generation for iosSimulatorArm64Test
+Configure actual resource collectors generation for iosSimulatorArm64Main
+Configure main resources for 'iosSimulatorArm64' target
+Configure KMP component publication for 'iosSimulatorArm64'
+Collect resolved main resources for 'iosSimulatorArm64'
+Configure test resources for 'iosSimulatorArm64' target
+compileSdkVersion=android-37.0
+Configure androidMain resources for 'android' target
+Check that new 'org.jetbrains.kotlin.plugin.compose' was applied
+Configure resource accessors generation for desktopDev
+kotlin scripting plugin: created the scripting discovery configuration: devKotlinScriptDef
+Configure dev resources for 'desktop' target
+Configure resource accessors generation for nativeMain
+Configure resource accessors generation for appleMain
+Configure resource accessors generation for iosMain
+Configure resource accessors generation for nativeTest
+Configure resource accessors generation for appleTest
+Configure resource accessors generation for iosTest
+
+> Configure project :feature:providerauth
+Evaluating project ':feature:providerauth' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\feature\providerauth\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+kotlin scripting plugin: created the scripting discovery configuration: hostTestKotlinScriptDef
+Created compile task: compileAndroidHostTest
+compileSdkVersion=android-37.0
+
+> Configure project :feature:providercatalog
+Evaluating project ':feature:providercatalog' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\feature\providercatalog\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+kotlin scripting plugin: created the scripting discovery configuration: hostTestKotlinScriptDef
+Created compile task: compileAndroidHostTest
+compileSdkVersion=android-37.0
+
+> Configure project :feature:providerdetail
+Evaluating project ':feature:providerdetail' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\feature\providerdetail\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+kotlin scripting plugin: created the scripting discovery configuration: hostTestKotlinScriptDef
+Created compile task: compileAndroidHostTest
+compileSdkVersion=android-37.0
+
+> Configure project :feature:recognition
+Evaluating project ':feature:recognition' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\feature\recognition\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+kotlin scripting plugin: created the scripting discovery configuration: hostTestKotlinScriptDef
+Created compile task: compileAndroidHostTest
+compileSdkVersion=android-37.0
+
+> Configure project :feature:search
+Evaluating project ':feature:search' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\feature\search\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.serialization', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+kotlin scripting plugin: created the scripting discovery configuration: hostTestKotlinScriptDef
+Created compile task: compileAndroidHostTest
+compileSdkVersion=android-37.0
+
+> Configure project :feature:settings
+Evaluating project ':feature:settings' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\feature\settings\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+kotlin scripting plugin: created the scripting discovery configuration: hostTestKotlinScriptDef
+Created compile task: compileAndroidHostTest
+compileSdkVersion=android-37.0
+
+> Configure project :persistence:listening
+Evaluating project ':persistence:listening' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\persistence\listening\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Resolved plugin [id: 'app.cash.sqldelight', version: '2.3.2']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+kotlin scripting plugin: created the scripting discovery configuration: hostTestKotlinScriptDef
+Created compile task: compileAndroidHostTest
+compileSdkVersion=android-37.0
+
+> Configure project :persistence:settings
+Evaluating project ':persistence:settings' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\persistence\settings\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.serialization', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+kotlin scripting plugin: created the scripting discovery configuration: hostTestKotlinScriptDef
+Created compile task: compileAndroidHostTest
+compileSdkVersion=android-37.0
+
+> Configure project :playback:api
+Evaluating project ':playback:api' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\playback\api\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.serialization', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+compileSdkVersion=android-37.0
+
+> Configure project :playback:runtime
+Evaluating project ':playback:runtime' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\playback\runtime\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+kotlin scripting plugin: created the scripting discovery configuration: hostTestKotlinScriptDef
+Created compile task: compileAndroidHostTest
+compileSdkVersion=android-37.0
+
+> Configure project :provider:api
+Evaluating project ':provider:api' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\provider\api\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.serialization', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+kotlin scripting plugin: created the scripting discovery configuration: hostTestKotlinScriptDef
+Created compile task: compileAndroidHostTest
+compileSdkVersion=android-37.0
+
+> Configure project :provider:bilibili
+Evaluating project ':provider:bilibili' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\provider\bilibili\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.serialization', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+kotlin scripting plugin: created the scripting discovery configuration: hostTestKotlinScriptDef
+Created compile task: compileAndroidHostTest
+compileSdkVersion=android-37.0
+
+> Configure project :provider:changqing
+Evaluating project ':provider:changqing' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\provider\changqing\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.serialization', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+kotlin scripting plugin: created the scripting discovery configuration: hostTestKotlinScriptDef
+Created compile task: compileAndroidHostTest
+compileSdkVersion=android-37.0
+
+> Configure project :provider:community
+Evaluating project ':provider:community' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\provider\community\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.serialization', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+kotlin scripting plugin: created the scripting discovery configuration: hostTestKotlinScriptDef
+Created compile task: compileAndroidHostTest
+compileSdkVersion=android-37.0
+
+> Configure project :provider:jamendo
+Evaluating project ':provider:jamendo' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\provider\jamendo\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.serialization', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+kotlin scripting plugin: created the scripting discovery configuration: hostTestKotlinScriptDef
+Created compile task: compileAndroidHostTest
+compileSdkVersion=android-37.0
+
+> Configure project :provider:lxruntime
+Evaluating project ':provider:lxruntime' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\provider\lxruntime\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.serialization', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+kotlin scripting plugin: created the scripting discovery configuration: hostTestKotlinScriptDef
+Created compile task: compileAndroidHostTest
+compileSdkVersion=android-37.0
+
+> Configure project :provider:modeb
+Evaluating project ':provider:modeb' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\provider\modeb\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.serialization', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+kotlin scripting plugin: created the scripting discovery configuration: hostTestKotlinScriptDef
+Created compile task: compileAndroidHostTest
+compileSdkVersion=android-37.0
+
+> Configure project :provider:musicfree
+Evaluating project ':provider:musicfree' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\provider\musicfree\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.serialization', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+kotlin scripting plugin: created the scripting discovery configuration: hostTestKotlinScriptDef
+Created compile task: compileAndroidHostTest
+compileSdkVersion=android-37.0
+
+> Configure project :provider:netease
+Evaluating project ':provider:netease' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\provider\netease\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.serialization', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+kotlin scripting plugin: created the scripting discovery configuration: hostTestKotlinScriptDef
+Created compile task: compileAndroidHostTest
+compileSdkVersion=android-37.0
+
+> Configure project :provider:qqmusic
+Evaluating project ':provider:qqmusic' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\provider\qqmusic\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.serialization', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+kotlin scripting plugin: created the scripting discovery configuration: hostTestKotlinScriptDef
+Created compile task: compileAndroidHostTest
+compileSdkVersion=android-37.0
+
+> Configure project :provider:runtime
+Evaluating project ':provider:runtime' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\provider\runtime\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.serialization', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+kotlin scripting plugin: created the scripting discovery configuration: hostTestKotlinScriptDef
+Created compile task: compileAndroidHostTest
+compileSdkVersion=android-37.0
+
+> Configure project :provider:sourceupdate
+Evaluating project ':provider:sourceupdate' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\provider\sourceupdate\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.serialization', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+kotlin scripting plugin: created the scripting discovery configuration: hostTestKotlinScriptDef
+Created compile task: compileAndroidHostTest
+compileSdkVersion=android-37.0
+
+> Configure project :provider:ytmusic
+Evaluating project ':provider:ytmusic' using build file 'E:\mypro\.wb_d_ws\FuoEvolve\provider\ytmusic\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.multiplatform', version: '2.4.10']
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.serialization', version: '2.4.10']
+Resolved plugin [id: 'com.android.kotlin.multiplatform.library', version: '9.1.1']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Created androidJvm target
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+Created compile task: compileAndroidMain
+Using default execution profile
+kotlin scripting plugin: created the scripting discovery configuration: hostTestKotlinScriptDef
+Created compile task: compileAndroidHostTest
+compileSdkVersion=android-37.0
+All projects evaluated.
+Task path ':provider:community:desktopTest' matched project ':provider:community'
+Task name matched 'desktopTest'
+Selected primary task 'desktopTest' from project :provider:community
+Tasks to be executed: [task ':core:model:kmpPartiallyResolvedDependenciesChecker', task ':core:model:checkKotlinGradlePluginConfigurationErrors', task ':core:model:compileKotlinDesktop', task ':core:model:compileDesktopMainJava', task ':core:model:desktopProcessResources', task ':core:model:processDesktopMainResources', task ':core:model:desktopMainClasses', task ':core:model:desktopJar', task ':playback:api:kmpPartiallyResolvedDependenciesChecker', task ':playback:api:checkKotlinGradlePluginConfigurationErrors', task ':playback:api:compileKotlinDesktop', task ':playback:api:compileDesktopMainJava', task ':playback:api:desktopProcessResources', task ':playback:api:processDesktopMainResources', task ':playback:api:desktopMainClasses', task ':playback:api:desktopJar', task ':provider:api:kmpPartiallyResolvedDependenciesChecker', task ':provider:api:checkKotlinGradlePluginConfigurationErrors', task ':provider:api:compileKotlinDesktop', task ':provider:api:compileDesktopMainJava', task ':provider:api:desktopProcessResources', task ':provider:api:processDesktopMainResources', task ':provider:api:desktopMainClasses', task ':provider:api:desktopJar', task ':provider:community:kmpPartiallyResolvedDependenciesChecker', task ':provider:community:checkKotlinGradlePluginConfigurationErrors', task ':provider:modeb:kmpPartiallyResolvedDependenciesChecker', task ':provider:modeb:checkKotlinGradlePluginConfigurationErrors', task ':provider:modeb:compileKotlinDesktop', task ':provider:modeb:compileDesktopMainJava', task ':provider:modeb:desktopProcessResources', task ':provider:modeb:processDesktopMainResources', task ':provider:modeb:desktopMainClasses', task ':provider:modeb:desktopJar', task ':provider:runtime:kmpPartiallyResolvedDependenciesChecker', task ':provider:runtime:checkKotlinGradlePluginConfigurationErrors', task ':provider:runtime:compileKotlinDesktop', task ':provider:runtime:compileDesktopMainJava', task ':provider:runtime:desktopProcessResources', task ':provider:runtime:processDesktopMainResources', task ':provider:runtime:desktopMainClasses', task ':provider:runtime:desktopJar', task ':provider:community:compileKotlinDesktop', task ':provider:community:compileDesktopMainJava', task ':provider:community:desktopProcessResources', task ':provider:community:processDesktopMainResources', task ':provider:community:desktopMainClasses', task ':provider:community:desktopJar', task ':provider:community:compileTestKotlinDesktop', task ':provider:community:compileDesktopTestJava', task ':provider:community:desktopTestProcessResources', task ':provider:community:processDesktopTestResources', task ':provider:community:desktopTestClasses', task ':provider:community:koverFindJar', task ':provider:community:desktopTest']
+Tasks that were excluded: []
+Resolve mutations for :core:model:kmpPartiallyResolvedDependenciesChecker (Thread[Execution worker,5,main]) started.
+Resolve mutations for :playback:api:kmpPartiallyResolvedDependenciesChecker (Thread[Execution worker Thread 2,5,main]) started.
+Resolve mutations for :provider:community:kmpPartiallyResolvedDependenciesChecker (Thread[included builds,5,main]) started.
+Resolve mutations for :provider:api:kmpPartiallyResolvedDependenciesChecker (Thread[Execution worker Thread 3,5,main]) started.
+:playback:api:kmpPartiallyResolvedDependenciesChecker (Thread[Execution worker Thread 2,5,main]) started.
+:core:model:kmpPartiallyResolvedDependenciesChecker (Thread[Execution worker,5,main]) started.
+:provider:community:kmpPartiallyResolvedDependenciesChecker (Thread[included builds,5,main]) started.
+:provider:api:kmpPartiallyResolvedDependenciesChecker (Thread[Execution worker Thread 3,5,main]) started.
+Resolve mutations for :provider:modeb:kmpPartiallyResolvedDependenciesChecker (Thread[Execution worker Thread 5,5,main]) started.
+Resolve mutations for :provider:runtime:kmpPartiallyResolvedDependenciesChecker (Thread[Execution worker Thread 4,5,main]) started.
+:provider:modeb:kmpPartiallyResolvedDependenciesChecker (Thread[Execution worker Thread 5,5,main]) started.
+:provider:runtime:kmpPartiallyResolvedDependenciesChecker (Thread[Execution worker Thread 4,5,main]) started.
+
+> Task :core:model:kmpPartiallyResolvedDependenciesChecker
+Custom actions are attached to task ':core:model:kmpPartiallyResolvedDependenciesChecker'.
+Caching disabled for task ':core:model:kmpPartiallyResolvedDependenciesChecker' because:
+  This task is not intended for execution
+Task ':core:model:kmpPartiallyResolvedDependenciesChecker' is not up-to-date because:
+  Task has not declared any outputs despite executing actions.
+Execution stopped by some action with message: null
+Resolve mutations for :core:model:checkKotlinGradlePluginConfigurationErrors (Thread[Execution worker,5,main]) started.
+:core:model:checkKotlinGradlePluginConfigurationErrors (Thread[Execution worker,5,main]) started.
+
+> Task :core:model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':core:model:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+Resolve mutations for :core:model:compileKotlinDesktop (Thread[Execution worker,5,main]) started.
+:core:model:compileKotlinDesktop (Thread[Execution worker,5,main]) started.
+
+> Task :core:model:compileKotlinDesktop UP-TO-DATE
+Build cache key for task ':core:model:compileKotlinDesktop' is ffdb215de8544d1be8c5fe360e4f7a0c
+Skipping task ':core:model:compileKotlinDesktop' as it is up-to-date.
+Resolve mutations for :core:model:compileDesktopMainJava (Thread[Execution worker,5,main]) started.
+:core:model:compileDesktopMainJava (Thread[Execution worker,5,main]) started.
+
+> Task :playback:api:kmpPartiallyResolvedDependenciesChecker
+Custom actions are attached to task ':playback:api:kmpPartiallyResolvedDependenciesChecker'.
+Caching disabled for task ':playback:api:kmpPartiallyResolvedDependenciesChecker' because:
+  This task is not intended for execution
+Task ':playback:api:kmpPartiallyResolvedDependenciesChecker' is not up-to-date because:
+  Task has not declared any outputs despite executing actions.
+Execution stopped by some action with message: null
+Resolve mutations for :playback:api:checkKotlinGradlePluginConfigurationErrors (Thread[Execution worker Thread 2,5,main]) started.
+:playback:api:checkKotlinGradlePluginConfigurationErrors (Thread[Execution worker Thread 2,5,main]) started.
+
+> Task :provider:api:kmpPartiallyResolvedDependenciesChecker
+Custom actions are attached to task ':provider:api:kmpPartiallyResolvedDependenciesChecker'.
+Caching disabled for task ':provider:api:kmpPartiallyResolvedDependenciesChecker' because:
+  This task is not intended for execution
+Task ':provider:api:kmpPartiallyResolvedDependenciesChecker' is not up-to-date because:
+  Task has not declared any outputs despite executing actions.
+Execution stopped by some action with message: null
+Resolve mutations for :provider:api:checkKotlinGradlePluginConfigurationErrors (Thread[Execution worker Thread 3,5,main]) started.
+
+> Task :playback:api:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':playback:api:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+Resolve mutations for :playback:api:desktopProcessResources (Thread[Execution worker Thread 2,5,main]) started.
+:provider:api:checkKotlinGradlePluginConfigurationErrors (Thread[Execution worker Thread 3,5,main]) started.
+:playback:api:desktopProcessResources (Thread[Execution worker Thread 2,5,main]) started.
+
+> Task :provider:api:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':provider:api:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+Resolve mutations for :provider:api:desktopProcessResources (Thread[Execution worker Thread 3,5,main]) started.
+:provider:api:desktopProcessResources (Thread[Execution worker Thread 3,5,main]) started.
+
+> Task :playback:api:desktopProcessResources NO-SOURCE
+Skipping task ':playback:api:desktopProcessResources' as it has no source files and no previous output files.
+
+> Task :core:model:compileDesktopMainJava NO-SOURCE
+Skipping task ':core:model:compileDesktopMainJava' as it has no source files and no previous output files.
+Resolve mutations for :playback:api:processDesktopMainResources (Thread[Execution worker Thread 2,5,main]) started.
+Resolve mutations for :core:model:desktopProcessResources (Thread[Execution worker,5,main]) started.
+
+> Task :provider:api:desktopProcessResources NO-SOURCE
+Skipping task ':provider:api:desktopProcessResources' as it has no source files and no previous output files.
+:core:model:desktopProcessResources (Thread[Execution worker Thread 2,5,main]) started.
+Resolve mutations for :provider:api:processDesktopMainResources (Thread[Execution worker Thread 3,5,main]) started.
+:playback:api:processDesktopMainResources (Thread[Execution worker,5,main]) started.
+:provider:api:processDesktopMainResources (Thread[Execution worker Thread 3,5,main]) started.
+
+> Task :playback:api:processDesktopMainResources SKIPPED
+Skipping task ':playback:api:processDesktopMainResources' as task onlyIf 'Task is enabled' is false.
+
+> Task :provider:api:processDesktopMainResources SKIPPED
+Skipping task ':provider:api:processDesktopMainResources' as task onlyIf 'Task is enabled' is false.
+
+> Task :core:model:desktopProcessResources NO-SOURCE
+Skipping task ':core:model:desktopProcessResources' as it has no source files and no previous output files.
+Resolve mutations for :core:model:processDesktopMainResources (Thread[Execution worker Thread 3,5,main]) started.
+:core:model:processDesktopMainResources (Thread[Execution worker Thread 3,5,main]) started.
+
+> Task :core:model:processDesktopMainResources SKIPPED
+Skipping task ':core:model:processDesktopMainResources' as task onlyIf 'Task is enabled' is false.
+Resolve mutations for :core:model:desktopMainClasses (Thread[Execution worker Thread 3,5,main]) started.
+:core:model:desktopMainClasses (Thread[Execution worker Thread 3,5,main]) started.
+
+> Task :core:model:desktopMainClasses UP-TO-DATE
+Skipping task ':core:model:desktopMainClasses' as it has no actions.
+Resolve mutations for :core:model:desktopJar (Thread[Execution worker Thread 3,5,main]) started.
+:core:model:desktopJar (Thread[Execution worker Thread 3,5,main]) started.
+
+> Task :core:model:desktopJar UP-TO-DATE
+Caching disabled for task ':core:model:desktopJar' because:
+  Not worth caching
+Skipping task ':core:model:desktopJar' as it is up-to-date.
+work action resolve model-desktop.jar (project :core:model) (Thread[Execution worker Thread 3,5,main]) started.
+Resolve mutations for :playback:api:compileKotlinDesktop (Thread[Execution worker Thread 3,5,main]) started.
+Resolve mutations for :provider:api:compileKotlinDesktop (Thread[Execution worker Thread 2,5,main]) started.
+:playback:api:compileKotlinDesktop (Thread[Execution worker Thread 2,5,main]) started.
+:provider:api:compileKotlinDesktop (Thread[Execution worker Thread 3,5,main]) started.
+
+> Task :provider:modeb:kmpPartiallyResolvedDependenciesChecker
+Custom actions are attached to task ':provider:modeb:kmpPartiallyResolvedDependenciesChecker'.
+Caching disabled for task ':provider:modeb:kmpPartiallyResolvedDependenciesChecker' because:
+  This task is not intended for execution
+Task ':provider:modeb:kmpPartiallyResolvedDependenciesChecker' is not up-to-date because:
+  Task has not declared any outputs despite executing actions.
+Execution stopped by some action with message: null
+Resolve mutations for :provider:modeb:checkKotlinGradlePluginConfigurationErrors (Thread[Execution worker,5,main]) started.
+:provider:modeb:checkKotlinGradlePluginConfigurationErrors (Thread[Execution worker,5,main]) started.
+
+> Task :provider:modeb:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':provider:modeb:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+Resolve mutations for :provider:modeb:compileKotlinDesktop (Thread[Execution worker,5,main]) started.
+:provider:modeb:compileKotlinDesktop (Thread[Execution worker,5,main]) started.
+
+> Task :provider:api:compileKotlinDesktop UP-TO-DATE
+Build cache key for task ':provider:api:compileKotlinDesktop' is d78d5edb9eed5863ff3d16142bdee9e0
+Skipping task ':provider:api:compileKotlinDesktop' as it is up-to-date.
+Resolve mutations for :provider:api:compileDesktopMainJava (Thread[Execution worker Thread 3,5,main]) started.
+:provider:api:compileDesktopMainJava (Thread[Execution worker Thread 3,5,main]) started.
+
+> Task :provider:api:compileDesktopMainJava NO-SOURCE
+Skipping task ':provider:api:compileDesktopMainJava' as it has no source files and no previous output files.
+Resolve mutations for :provider:api:desktopMainClasses (Thread[Execution worker Thread 3,5,main]) started.
+:provider:api:desktopMainClasses (Thread[Execution worker Thread 3,5,main]) started.
+
+> Task :playback:api:compileKotlinDesktop UP-TO-DATE
+Build cache key for task ':playback:api:compileKotlinDesktop' is 8044ce5b527d54acd110f1276b125ea2
+Skipping task ':playback:api:compileKotlinDesktop' as it is up-to-date.
+Resolve mutations for :playback:api:compileDesktopMainJava (Thread[Execution worker Thread 2,5,main]) started.
+
+> Task :provider:api:desktopMainClasses UP-TO-DATE
+Skipping task ':provider:api:desktopMainClasses' as it has no actions.
+Resolve mutations for :provider:api:desktopJar (Thread[Execution worker Thread 3,5,main]) started.
+:playback:api:compileDesktopMainJava (Thread[Execution worker Thread 2,5,main]) started.
+:provider:api:desktopJar (Thread[Execution worker Thread 3,5,main]) started.
+
+> Task :playback:api:compileDesktopMainJava NO-SOURCE
+Skipping task ':playback:api:compileDesktopMainJava' as it has no source files and no previous output files.
+Resolve mutations for :playback:api:desktopMainClasses (Thread[Execution worker Thread 2,5,main]) started.
+:playback:api:desktopMainClasses (Thread[Execution worker Thread 2,5,main]) started.
+
+> Task :playback:api:desktopMainClasses UP-TO-DATE
+Skipping task ':playback:api:desktopMainClasses' as it has no actions.
+Resolve mutations for :playback:api:desktopJar (Thread[Execution worker Thread 2,5,main]) started.
+:playback:api:desktopJar (Thread[Execution worker Thread 2,5,main]) started.
+
+> Task :provider:api:desktopJar UP-TO-DATE
+Caching disabled for task ':provider:api:desktopJar' because:
+  Not worth caching
+Skipping task ':provider:api:desktopJar' as it is up-to-date.
+work action resolve api-desktop.jar (project :provider:api) (Thread[Execution worker Thread 3,5,main]) started.
+
+> Task :playback:api:desktopJar UP-TO-DATE
+Caching disabled for task ':playback:api:desktopJar' because:
+  Not worth caching
+Skipping task ':playback:api:desktopJar' as it is up-to-date.
+work action resolve api-desktop.jar (project :playback:api) (Thread[Execution worker Thread 3,5,main]) started.
+
+> Task :provider:modeb:compileKotlinDesktop UP-TO-DATE
+Build cache key for task ':provider:modeb:compileKotlinDesktop' is 7229b51ae36613d3de249cbef65696f3
+Skipping task ':provider:modeb:compileKotlinDesktop' as it is up-to-date.
+Resolve mutations for :provider:modeb:compileDesktopMainJava (Thread[Execution worker,5,main]) started.
+:provider:modeb:compileDesktopMainJava (Thread[Execution worker,5,main]) started.
+
+> Task :provider:modeb:compileDesktopMainJava NO-SOURCE
+Skipping task ':provider:modeb:compileDesktopMainJava' as it has no source files and no previous output files.
+Resolve mutations for :provider:modeb:desktopProcessResources (Thread[Execution worker,5,main]) started.
+:provider:modeb:desktopProcessResources (Thread[Execution worker,5,main]) started.
+
+> Task :provider:modeb:desktopProcessResources NO-SOURCE
+Skipping task ':provider:modeb:desktopProcessResources' as it has no source files and no previous output files.
+Resolve mutations for :provider:modeb:processDesktopMainResources (Thread[Execution worker,5,main]) started.
+:provider:modeb:processDesktopMainResources (Thread[Execution worker,5,main]) started.
+
+> Task :provider:modeb:processDesktopMainResources SKIPPED
+Skipping task ':provider:modeb:processDesktopMainResources' as task onlyIf 'Task is enabled' is false.
+Resolve mutations for :provider:modeb:desktopMainClasses (Thread[Execution worker,5,main]) started.
+:provider:modeb:desktopMainClasses (Thread[Execution worker,5,main]) started.
+
+> Task :provider:modeb:desktopMainClasses UP-TO-DATE
+Skipping task ':provider:modeb:desktopMainClasses' as it has no actions.
+Resolve mutations for :provider:modeb:desktopJar (Thread[Execution worker,5,main]) started.
+:provider:modeb:desktopJar (Thread[Execution worker,5,main]) started.
+
+> Task :provider:modeb:desktopJar UP-TO-DATE
+Caching disabled for task ':provider:modeb:desktopJar' because:
+  Not worth caching
+Skipping task ':provider:modeb:desktopJar' as it is up-to-date.
+work action resolve modeb-desktop.jar (project :provider:modeb) (Thread[Execution worker,5,main]) started.
+
+> Task :provider:community:kmpPartiallyResolvedDependenciesChecker
+Custom actions are attached to task ':provider:community:kmpPartiallyResolvedDependenciesChecker'.
+Caching disabled for task ':provider:community:kmpPartiallyResolvedDependenciesChecker' because:
+  This task is not intended for execution
+Task ':provider:community:kmpPartiallyResolvedDependenciesChecker' is not up-to-date because:
+  Task has not declared any outputs despite executing actions.
+Execution stopped by some action with message: null
+Resolve mutations for :provider:community:checkKotlinGradlePluginConfigurationErrors (Thread[included builds,5,main]) started.
+:provider:community:checkKotlinGradlePluginConfigurationErrors (Thread[included builds,5,main]) started.
+
+> Task :provider:community:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':provider:community:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+Resolve mutations for :provider:community:desktopProcessResources (Thread[included builds,5,main]) started.
+:provider:community:desktopProcessResources (Thread[included builds,5,main]) started.
+
+> Task :provider:community:desktopProcessResources NO-SOURCE
+Skipping task ':provider:community:desktopProcessResources' as it has no source files and no previous output files.
+Resolve mutations for :provider:community:processDesktopMainResources (Thread[included builds,5,main]) started.
+:provider:community:processDesktopMainResources (Thread[included builds,5,main]) started.
+
+> Task :provider:community:processDesktopMainResources SKIPPED
+Skipping task ':provider:community:processDesktopMainResources' as task onlyIf 'Task is enabled' is false.
+Resolve mutations for :provider:community:desktopTestProcessResources (Thread[included builds,5,main]) started.
+:provider:community:desktopTestProcessResources (Thread[included builds,5,main]) started.
+
+> Task :provider:community:desktopTestProcessResources NO-SOURCE
+Skipping task ':provider:community:desktopTestProcessResources' as it has no source files and no previous output files.
+Resolve mutations for :provider:community:processDesktopTestResources (Thread[Execution worker Thread 3,5,main]) started.
+:provider:community:processDesktopTestResources (Thread[Execution worker Thread 3,5,main]) started.
+
+> Task :provider:community:processDesktopTestResources SKIPPED
+Skipping task ':provider:community:processDesktopTestResources' as task onlyIf 'Task is enabled' is false.
+Resolve mutations for :provider:community:koverFindJar (Thread[Execution worker Thread 3,5,main]) started.
+:provider:community:koverFindJar (Thread[Execution worker Thread 3,5,main]) started.
+
+> Task :provider:community:koverFindJar UP-TO-DATE
+Caching disabled for task ':provider:community:koverFindJar' because:
+  Local file operations are faster then using build cache
+Skipping task ':provider:community:koverFindJar' as it is up-to-date.
+
+> Task :provider:runtime:kmpPartiallyResolvedDependenciesChecker
+Custom actions are attached to task ':provider:runtime:kmpPartiallyResolvedDependenciesChecker'.
+Caching disabled for task ':provider:runtime:kmpPartiallyResolvedDependenciesChecker' because:
+  This task is not intended for execution
+Task ':provider:runtime:kmpPartiallyResolvedDependenciesChecker' is not up-to-date because:
+  Task has not declared any outputs despite executing actions.
+Execution stopped by some action with message: null
+Resolve mutations for :provider:runtime:checkKotlinGradlePluginConfigurationErrors (Thread[Execution worker Thread 4,5,main]) started.
+:provider:runtime:checkKotlinGradlePluginConfigurationErrors (Thread[Execution worker Thread 4,5,main]) started.
+
+> Task :provider:runtime:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':provider:runtime:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+Resolve mutations for :provider:runtime:compileKotlinDesktop (Thread[Execution worker Thread 3,5,main]) started.
+:provider:runtime:compileKotlinDesktop (Thread[Execution worker Thread 3,5,main]) started.
+
+> Task :provider:runtime:compileKotlinDesktop UP-TO-DATE
+Build cache key for task ':provider:runtime:compileKotlinDesktop' is f2617aaecee6d5aa40d2d15e06f701af
+Skipping task ':provider:runtime:compileKotlinDesktop' as it is up-to-date.
+Resolve mutations for :provider:runtime:compileDesktopMainJava (Thread[Execution worker Thread 3,5,main]) started.
+:provider:runtime:compileDesktopMainJava (Thread[Execution worker Thread 3,5,main]) started.
+
+> Task :provider:runtime:compileDesktopMainJava NO-SOURCE
+Skipping task ':provider:runtime:compileDesktopMainJava' as it has no source files and no previous output files.
+Resolve mutations for :provider:runtime:desktopProcessResources (Thread[Execution worker Thread 3,5,main]) started.
+:provider:runtime:desktopProcessResources (Thread[Execution worker Thread 3,5,main]) started.
+
+> Task :provider:runtime:desktopProcessResources NO-SOURCE
+Skipping task ':provider:runtime:desktopProcessResources' as it has no source files and no previous output files.
+Resolve mutations for :provider:runtime:processDesktopMainResources (Thread[Execution worker Thread 3,5,main]) started.
+:provider:runtime:processDesktopMainResources (Thread[Execution worker Thread 3,5,main]) started.
+
+> Task :provider:runtime:processDesktopMainResources SKIPPED
+Skipping task ':provider:runtime:processDesktopMainResources' as task onlyIf 'Task is enabled' is false.
+Resolve mutations for :provider:runtime:desktopMainClasses (Thread[Execution worker Thread 3,5,main]) started.
+:provider:runtime:desktopMainClasses (Thread[Execution worker Thread 3,5,main]) started.
+
+> Task :provider:runtime:desktopMainClasses UP-TO-DATE
+Skipping task ':provider:runtime:desktopMainClasses' as it has no actions.
+Resolve mutations for :provider:runtime:desktopJar (Thread[Execution worker Thread 3,5,main]) started.
+:provider:runtime:desktopJar (Thread[Execution worker Thread 3,5,main]) started.
+
+> Task :provider:runtime:desktopJar UP-TO-DATE
+Caching disabled for task ':provider:runtime:desktopJar' because:
+  Not worth caching
+Skipping task ':provider:runtime:desktopJar' as it is up-to-date.
+work action resolve runtime-desktop.jar (project :provider:runtime) (Thread[Execution worker Thread 3,5,main]) started.
+Resolve mutations for :provider:community:compileKotlinDesktop (Thread[Execution worker Thread 3,5,main]) started.
+:provider:community:compileKotlinDesktop (Thread[Execution worker Thread 3,5,main]) started.
+
+> Task :provider:community:compileKotlinDesktop UP-TO-DATE
+Build cache key for task ':provider:community:compileKotlinDesktop' is d885f54b772121d9450e929b15c086a4
+Skipping task ':provider:community:compileKotlinDesktop' as it is up-to-date.
+Resolve mutations for :provider:community:compileDesktopMainJava (Thread[Execution worker Thread 3,5,main]) started.
+:provider:community:compileDesktopMainJava (Thread[Execution worker Thread 3,5,main]) started.
+
+> Task :provider:community:compileDesktopMainJava NO-SOURCE
+Skipping task ':provider:community:compileDesktopMainJava' as it has no source files and no previous output files.
+Resolve mutations for :provider:community:desktopMainClasses (Thread[Execution worker Thread 3,5,main]) started.
+:provider:community:desktopMainClasses (Thread[Execution worker Thread 3,5,main]) started.
+
+> Task :provider:community:desktopMainClasses UP-TO-DATE
+Skipping task ':provider:community:desktopMainClasses' as it has no actions.
+Resolve mutations for :provider:community:desktopJar (Thread[Execution worker Thread 3,5,main]) started.
+:provider:community:desktopJar (Thread[Execution worker Thread 3,5,main]) started.
+
+> Task :provider:community:desktopJar UP-TO-DATE
+Caching disabled for task ':provider:community:desktopJar' because:
+  Not worth caching
+Skipping task ':provider:community:desktopJar' as it is up-to-date.
+Resolve mutations for :provider:community:compileTestKotlinDesktop (Thread[included builds,5,main]) started.
+:provider:community:compileTestKotlinDesktop (Thread[included builds,5,main]) started.
+
+> Task :provider:community:compileTestKotlinDesktop
+Build cache key for task ':provider:community:compileTestKotlinDesktop' is e69c206a7eee3a0097c55c13237a2f10
+Task ':provider:community:compileTestKotlinDesktop' is not up-to-date because:
+  Input property 'multiplatformStructure.fragments.$0.sources' file E:\mypro\.wb_d_ws\FuoEvolve\provider\community\src\desktopTest\kotlin\org\feeluown\mobile\provider\community\K68ChineseSourcesRealApiTest.kt has changed.
+  Input property 'sources' file E:\mypro\.wb_d_ws\FuoEvolve\provider\community\src\desktopTest\kotlin\org\feeluown\mobile\provider\community\K68ChineseSourcesRealApiTest.kt has changed.
+file or directory 'E:\mypro\.wb_d_ws\FuoEvolve\provider\community\src\desktopTest\java', not found
+file or directory 'E:\mypro\.wb_d_ws\FuoEvolve\provider\community\src\desktopTest\java', not found
+file or directory 'E:\mypro\.wb_d_ws\FuoEvolve\provider\community\src\desktopTest\java', not found
+file or directory 'E:\mypro\.wb_d_ws\FuoEvolve\provider\community\src\desktopTest\java', not found
+file or directory 'E:\mypro\.wb_d_ws\FuoEvolve\provider\community\src\desktopTest\java', not found
+Kotlin source files: E:\mypro\.wb_d_ws\FuoEvolve\provider\community\src\desktopTest\kotlin\org\feeluown\mobile\provider\community\CommunityProvidersRealApiTest.kt, E:\mypro\.wb_d_ws\FuoEvolve\provider\community\src\desktopTest\kotlin\org\feeluown\mobile\provider\community\K66CommunityProvidersRealApiTest.kt, E:\mypro\.wb_d_ws\FuoEvolve\provider\community\src\desktopTest\kotlin\org\feeluown\mobile\provider\community\K67CommunityProvidersRealApiTest.kt, E:\mypro\.wb_d_ws\FuoEvolve\provider\community\src\desktopTest\kotlin\org\feeluown\mobile\provider\community\K68ChineseSourcesRealApiTest.kt, E:\mypro\.wb_d_ws\FuoEvolve\provider\community\src\desktopTest\kotlin\org\feeluown\mobile\provider\community\K69ChineseRealMetricsTest.kt, E:\mypro\.wb_d_ws\FuoEvolve\provider\community\src\desktopTest\kotlin\org\feeluown\mobile\provider\community\K69NewProvidersRealApiTest.kt, E:\mypro\.wb_d_ws\FuoEvolve\provider\community\src\commonTest\kotlin\org\feeluown\mobile\provider\community\CcLicenseMatrixTest.kt, E:\mypro\.wb_d_ws\FuoEvolve\provider\community\src\commonTest\kotlin\org\feeluown\mobile\provider\community\ChangqingFmaProviderTest.kt, E:\mypro\.wb_d_ws\FuoEvolve\provider\community\src\commonTest\kotlin\org\feeluown\mobile\provider\community\K66CommunityCatalogApiTest.kt, E:\mypro\.wb_d_ws\FuoEvolve\provider\community\src\commonTest\kotlin\org\feeluown\mobile\provider\community\K67ChineseCatalogApiTest.kt, E:\mypro\.wb_d_ws\FuoEvolve\provider\community\src\commonTest\kotlin\org\feeluown\mobile\provider\community\K67ChineseProviderTest.kt, E:\mypro\.wb_d_ws\FuoEvolve\provider\community\src\commonTest\kotlin\org\feeluown\mobile\provider\community\K67IncompetechAndOpenMusicArchiveTest.kt, E:\mypro\.wb_d_ws\FuoEvolve\provider\community\src\commonTest\kotlin\org\feeluown\mobile\provider\community\K67PlaybackStabilityTest.kt, E:\mypro\.wb_d_ws\FuoEvolve\provider\community\src\commonTest\kotlin\org\feeluown\mobile\provider\community\K68ChinesePopAndHistoricalApiTest.kt, E:\mypro\.wb_d_ws\FuoEvolve\provider\community\src\commonTest\kotlin\org\feeluown\mobile\provider\community\K68ChinesePrecisionAtFiveTest.kt, E:\mypro\.wb_d_ws\FuoEvolve\provider\community\src\commonTest\kotlin\org\feeluown\mobile\provider\community\K69InternetArchiveSecurityAndRightsTest.kt, E:\mypro\.wb_d_ws\FuoEvolve\provider\community\src\commonTest\kotlin\org\feeluown\mobile\provider\community\K69NewProvidersTest.kt, E:\mypro\.wb_d_ws\FuoEvolve\provider\community\src\commonTest\kotlin\org\feeluown\mobile\provider\community\NianxinFullProviderTest.kt, E:\mypro\.wb_d_ws\FuoEvolve\provider\community\src\commonTest\kotlin\org\feeluown\mobile\provider\community\NianxinPreviewProviderTest.kt, E:\mypro\.wb_d_ws\FuoEvolve\provider\community\src\commonTest\kotlin\org\feeluown\mobile\provider\community\QdyOpenGameArtProviderTest.kt, E:\mypro\.wb_d_ws\FuoEvolve\provider\community\src\commonTest\kotlin\org\feeluown\mobile\provider\community\StellarwaveIndependentProviderTest.kt, E:\mypro\.wb_d_ws\FuoEvolve\provider\community\src\commonTest\kotlin\org\feeluown\mobile\provider\community\YuanliIndependentProviderTest.kt
+Java source files: 
+Script source files: 
+Script file extensions: 
+file or directory 'E:\mypro\.wb_d_ws\FuoEvolve\provider\community\src\desktopTest\java', not found
+Using Kotlin/JVM incremental compilation
+[KOTLIN] Kotlin compilation 'jdkHome' argument: D:\Soft\Java\jdk-17.0.5
+i: Options for KOTLIN DAEMON: IncrementalCompilationOptions(super=CompilationOptions(compilerMode=INCREMENTAL_COMPILER, targetPlatform=JVM, reportCategories=[0], reportSeverity=2, requestedCompilationResults=[0], kotlinScriptExtensions=[], generateCompilerRefIndex=false), sourceChanges=org.jetbrains.kotlin.buildtools.api.SourcesChanges$Known@1e605f9a, classpathChanges=NoChanges, workingDir=E:\mypro\.wb_d_ws\FuoEvolve\provider\community\build\kotlin\compileTestKotlinDesktop\cacheable, multiModuleICSettings=null, icFeatures=IncrementalCompilationFeatures(usePreciseJavaTracking=true, withAbiSnapshot=false, preciseCompilationResultsBackup=true, keepIncrementalCompilationCachesInMemory=true, enableUnsafeIncrementalCompilationForMultiplatform=false, enableMonotonousIncrementalCompileSetExpansion=true), outputFiles=[E:\mypro\.wb_d_ws\FuoEvolve\provider\community\build\classes\kotlin\desktop\test, E:\mypro\.wb_d_ws\FuoEvolve\provider\community\build\kotlin\compileTestKotlinDesktop\cacheable, E:\mypro\.wb_d_ws\FuoEvolve\provider\community\build\kotlin\compileTestKotlinDesktop\local-state])
+i: Finished executing kotlin compiler using DAEMON strategy
+Stored cache entry for task ':provider:community:compileTestKotlinDesktop' with cache key e69c206a7eee3a0097c55c13237a2f10
+Resolve mutations for :provider:community:compileDesktopTestJava (Thread[included builds,5,main]) started.
+:provider:community:compileDesktopTestJava (Thread[included builds,5,main]) started.
+
+> Task :provider:community:compileDesktopTestJava NO-SOURCE
+Skipping task ':provider:community:compileDesktopTestJava' as it has no source files and no previous output files.
+Resolve mutations for :provider:community:desktopTestClasses (Thread[included builds,5,main]) started.
+:provider:community:desktopTestClasses (Thread[included builds,5,main]) started.
+
+> Task :provider:community:desktopTestClasses
+Skipping task ':provider:community:desktopTestClasses' as it has no actions.
+Resolve mutations for :provider:community:desktopTest (Thread[included builds,5,main]) started.
+:provider:community:desktopTest (Thread[included builds,5,main]) started.
+Gradle Test Executor 11 started executing tests.
+
+> Task :provider:community:desktopTest
+Custom actions are attached to task ':provider:community:desktopTest'.
+Build cache key for task ':provider:community:desktopTest' is ac5c3eabb8a06280afd7471c2766ba19
+Task ':provider:community:desktopTest' is not up-to-date because:
+  Value of input property 'filter.commandLineIncludePatterns' has changed for task ':provider:community:desktopTest'
+file or directory 'E:\mypro\.wb_d_ws\FuoEvolve\provider\community\build\classes\java\desktopTest', not found
+Starting process 'Gradle Test Executor 11'. Working directory: E:\mypro\.wb_d_ws\FuoEvolve\provider\community Command: D:\Soft\Java\jdk-17.0.5\bin\java.exe -Dorg.gradle.internal.worker.tmpdir=E:\mypro\.wb_d_ws\FuoEvolve\provider\community\build\tmp\desktopTest\work -javaagent:E:\mypro\.wb_d_ws\FuoEvolve\provider\community\build\kover\kover-jvm-agent-0.9.8.jar=file:E:\mypro\.wb_d_ws\FuoEvolve\provider\community\build\tmp\desktopTest\kover-agent.args @C:\Users\alum\.gradle\.tmp\gradle-worker-classpath9138493367227399094txt -Xmx512m -Dfile.encoding=UTF-8 -Duser.country=CN -Duser.language=zh -Duser.variant -ea worker.org.gradle.process.internal.worker.GradleWorkerMain 'Gradle Test Executor 11'
+Successfully started process 'Gradle Test Executor 11'
+
+K67CommunityProvidersRealApiTest[desktop] > realWikimediaSearchResolveAudioAndDecodeViaProxy[desktop] STANDARD_ERROR
+    SLF4J(W): No SLF4J providers were found.
+    SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+    SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+
+K67CommunityProvidersRealApiTest[desktop] > realWikimediaSearchResolveAudioAndDecodeViaProxy[desktop] STANDARD_OUT
+    [REAL][tongyi-wikimedia][PROXY] pageid=94087451 title=File:Shanghainese popular song, possibly Part Three of Five, 127-127a (scy 2921-2922).mp3 license=Public domain
+    [REAL][tongyi-wikimedia][PROXY] resolve pageid=94087451 host=upload.wikimedia.org
+    [REAL][tongyi-wikimedia] audio HTTP=206 type=audio/mpeg bytes=bytes=16
+    [REAL][tongyi-wikimedia] ffmpeg decoded 10s ok
+
+K67CommunityProvidersRealApiTest[desktop] > realOpenMusicArchiveSearchResolveAudioAndDecodeDirect[desktop] STANDARD_OUT
+    [REAL][fish-music-openmusicarchive][DIRECT] entries=20 pick=Pine Top Smith - Pinetop's Blues license=Public domain
+    [REAL][fish-music-openmusicarchive][DIRECT] resolve path=audio/Pinetops_Blues.mp3 host=www.openmusicarchive.org
+    [REAL][fish-music-openmusicarchive] audio HTTP=206 type=audio/mpeg bytes=bytes=16
+    [REAL][fish-music-openmusicarchive] ffmpeg decoded 10s ok
+
+K67CommunityProvidersRealApiTest[desktop] > realIncompetechSearchResolveAudioAndDecodeDirect[desktop] STANDARD_OUT
+    [REAL][yuningxi-incompetech][DIRECT] pieces=1443 chinese_hits=7 pick=Shenyang instruments=Erhu, Pipa, Yangqin, Percussion
+    [REAL][yuningxi-incompetech][DIRECT] resolve file=Shenyang.mp3 host=incompetech.com
+    [REAL][yuningxi-incompetech] audio HTTP=206 type=application/octet-stream bytes=bytes=16
+    [REAL][yuningxi-incompetech] ffmpeg decoded 10s ok
+
+K67CommunityProvidersRealApiTest[desktop] > realOpenverseAnonymousSearchReportsEmptyOrThrottledWithoutFakeTracks[desktop] STANDARD_OUT
+    [REAL][fish-music-openverse][PROXY] search HTTP=200 body=
+
+
+
+    <!DOCTYPE html>
+    <html>
+      <head>
+    
+
+      
+            <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+            <meta name="robots" conten
+    [REAL][fish-music-openverse][PROXY] parsed tracks=0（空结果不伪造曲目）
+
+K67CommunityProvidersRealApiTest[desktop] > realInternetArchiveSearchResolveAudioAndDecodeViaProxy[desktop] STANDARD_OUT
+    [REAL][changqing-internetarchive][PROXY] identifier=lpmr-liu-fang license=https://creativecommons.org/publicdomain/mark/1.0/
+    [REAL][changqing-internetarchive][PROXY] rights quarantined: items=1 statuses=[lpmr-liu-fang::LPMR LIU FANG.mp3:RIGHTS_UNVERIFIED:UNVERIFIED] evidence=Public Domain Mark/公有领域声明缺少可核实依据（作品与录音均未核验）
+
+Gradle Test Executor 11 finished executing tests.
+
+> Task :provider:community:desktopTest
+Generating HTML test report...
+Finished generating test html results (0.042 secs) into: E:\mypro\.wb_d_ws\FuoEvolve\provider\community\build\reports\tests\desktopTest
+Finished generating test XML results (0.005 secs) into: E:\mypro\.wb_d_ws\FuoEvolve\provider\community\build\test-results\desktopTest
+Stored cache entry for task ':provider:community:desktopTest' with cache key ac5c3eabb8a06280afd7471c2766ba19
+Build a22340d8-9bd0-4115-9738-c221bec76ac4 is closed
+
+BUILD SUCCESSFUL in 1m 56s
+21 actionable tasks: 8 executed, 13 up-to-date
+Watched directory hierarchies: [E:\mypro\.wb_d_ws\FuoEvolve]
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.5.0/userguide/configuration_cache_enabling.html

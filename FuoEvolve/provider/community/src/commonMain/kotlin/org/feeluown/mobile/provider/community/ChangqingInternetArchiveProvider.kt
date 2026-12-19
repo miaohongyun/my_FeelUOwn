@@ -41,6 +41,8 @@ class ChangqingInternetArchiveProvider(
 ) {
 
     private val api = InternetArchiveCatalogApi(httpClient)
+    /** K6.10：播放链路独立关闭自动重定向，受控 GET 逐跳校验并固定最终地址。 */
+    private val audioClient = httpClient.config { followRedirects = false }
 
     override suspend fun search(keyword: String): ProviderSearchResults {
         val result = try {
@@ -78,8 +80,15 @@ class ChangqingInternetArchiveProvider(
             if (attempt < METADATA_MAX_ATTEMPTS) delay(METADATA_RETRY_DELAY_MS)
         }
         val resolved = fresh ?: return null
+        val resolution = resolveInternetArchiveAudioUrl(
+            client = audioClient,
+            rawUrl = resolved.audioUrl,
+            headers = mapOf("User-Agent" to USER_AGENT),
+        )
+        val finalUrl = (resolution as? IaAudioResolution.Allowed)?.finalUrl ?: return null
         return PlaybackPayload(
-            url = resolved.audioUrl,
+            url = finalUrl,
+            urlResolvedByControlledNetwork = true,
             title = resolved.name.ifBlank { track.title },
             artists = resolved.artist.ifBlank { track.artists },
             album = resolved.album.ifBlank { track.album },
@@ -94,6 +103,7 @@ class ChangqingInternetArchiveProvider(
     private fun CommunityFailure.toProviderFailure(): ProviderFailure? = when (this) {
         CommunityFailure.None -> null
         CommunityFailure.Network -> ProviderFailure(kind = ProviderFailureKind.Network, providerId = ID)
+        CommunityFailure.RateLimited -> ProviderFailure(kind = ProviderFailureKind.RateLimited, providerId = ID)
         CommunityFailure.Upstream -> ProviderFailure(
             kind = ProviderFailureKind.UpstreamContractChanged,
             providerId = ID,
@@ -101,10 +111,7 @@ class ChangqingInternetArchiveProvider(
     }
 
     private fun InternetArchiveTrack.toMusicTrack(): MusicTrack {
-        val license = standardLicense
-        val licenseType = license?.let { ccLicenseDisplayName(it.code) }
-            ?: licenseName?.takeIf { it.contains("public domain", ignoreCase = true) }?.let { "Public domain" }
-            ?: "UNKNOWN"
+        val licenseType = licenseInfo.displayName
         return track(
             identifier = id,
             title = name,
@@ -120,24 +127,27 @@ class ChangqingInternetArchiveProvider(
                 add("coverage:chinese-open-catalog")
                 add("source-identity:internet-archive:$id")
                 add("original-file:$fileName")
-                license?.let { add("cc:${it.code}") }
+                add("rights-status:${rightsStatus.name}")
+                add("rights-basis:${rightsBasis.name}")
+                licenseInfo.standardCc?.let { add("cc:${it.code}") }
             },
             license = TrackLicense(
                 licenseType = licenseType,
-                licenseUrl = licenseUrl,
-                attribution = "Internet Archive：$album / $name；作者 $artist；许可 $licenseType",
-                playLicense = license != null || licenseType == "Public domain",
+                licenseUrl = licenseInfo.url,
+                attribution = "Internet Archive：$album / $name；作者 $artist；许可 $licenseType；" +
+                    "权利依据 $rightsBasis；$rightsEvidence",
+                playLicense = playable,
                 downloadLicense = false,
-                commercialUseAllowed = license != null && "NC" !in license.code,
-                derivativesAllowed = license != null && "ND" !in license.code,
-                redistributionAllowed = license != null,
-                licenseVerifiedAt = null,
-                licenseSource = "internet-archive:metadata:licenseurl",
+                commercialUseAllowed = iaCommercialUseAllowed(licenseInfo, rightsBasis),
+                derivativesAllowed = iaDerivativesAllowed(licenseInfo, rightsBasis),
+                redistributionAllowed = playable,
+                licenseVerifiedAt = rightsEvidenceRecord?.verifiedAt,
+                licenseSource = "internet-archive:metadata:licenseurl+rights-evidence",
                 personalCopyAllowed = false,
                 platformDownloadAllowed = false,
                 downloadPermissionStatus = DownloadPermissionStatus.UNKNOWN,
                 downloadPermissionEvidence = pageUrl,
-                downloadPermissionReason = "条目级许可不等于平台下载条款，下载权限未核验",
+                downloadPermissionReason = "条目级许可与权利依据只覆盖公开播放，下载权限未逐曲核验",
             ),
         )
     }

@@ -70,6 +70,16 @@ class ProviderFailureTest {
         assertEquals("该内容因版权或资源限制不可用", messages[ProviderFailureKind.CopyrightUnavailable])
         assertEquals("音源接口响应已变化，请更新应用或稍后重试", messages[ProviderFailureKind.UpstreamContractChanged])
         assertEquals("网络请求失败，请检查网络后重试", messages[ProviderFailureKind.Network])
+        assertEquals("音源请求过于频繁，请稍后重试", messages[ProviderFailureKind.RateLimited])
+    }
+
+    @Test
+    fun classifiesRateLimitedAsDistinctUserMessage() {
+        val failure = ProviderNetworkException.Http(429, "Too Many Requests")
+            .providerFailureOrNull("archive")
+
+        assertEquals(ProviderFailureKind.RateLimited, failure?.kind)
+        assertEquals("音源请求过于频繁，请稍后重试", failure?.userMessage)
     }
 
     @Test

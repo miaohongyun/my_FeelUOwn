@@ -33,7 +33,7 @@ class K67CommunitySearchToPlaybackFlowTest {
 
     private fun iaMetadata(fileName: String) = """
         {"d1":"ia600909.us.archive.org","d2":"ia800909.us.archive.org","dir":"/31/items/chinese-instrumental-music",
-         "metadata":{"identifier":"chinese-instrumental-music","title":"Guzheng Chinese Instrumental Music","creator":"cl0udn0te","licenseurl":"https://creativecommons.org/publicdomain/zero/1.0/"},
+         "metadata":{"identifier":"chinese-instrumental-music","title":"Guzheng Chinese Instrumental Music","creator":"cl0udn0te","uploader":"cl0udn0te","description":"作者本人发布","licenseurl":"https://creativecommons.org/publicdomain/zero/1.0/"},
          "files":[{"name":"$fileName","format":"VBR MP3","size":"4551168","length":"142.22","source":"original"}]}
     """.trimIndent()
 
@@ -101,6 +101,19 @@ class K67CommunitySearchToPlaybackFlowTest {
                     url.startsWith("https://archive.org/metadata/chinese-instrumental-music") -> json(
                         if (state.iaResolve) iaMetadata("fresh-guzheng.mp3") else iaMetadata("old-guzheng.mp3"),
                     )
+                    url.startsWith("https://archive.org/download/chinese-instrumental-music/") -> respond(
+                        "",
+                        HttpStatusCode.Found,
+                        headersOf(
+                            HttpHeaders.Location,
+                            "https://ia600909.us.archive.org/31/items/chinese-instrumental-music/${url.substringAfterLast('/')}",
+                        ),
+                    )
+                    url.startsWith("https://ia600909.us.archive.org/31/items/chinese-instrumental-music/") -> respond(
+                        "",
+                        HttpStatusCode.OK,
+                        headersOf(HttpHeaders.ContentType, "audio/mpeg"),
+                    )
                     url.startsWith("https://commons.wikimedia.org/w/api.php") &&
                         url.contains("pageids=94087451") -> json(commonsFreshJson)
                     url.startsWith("https://commons.wikimedia.org/w/api.php") -> json(commonsSearchJson)
@@ -152,8 +165,50 @@ class K67CommunitySearchToPlaybackFlowTest {
             assertEquals(142_000L, payload.durationMs)
             assertEquals("changqing-internetarchive", payload.source)
             assertEquals("FeelUOwn-K6.7-Chinese-Catalog/1.0", payload.headers["User-Agent"])
+            assertTrue(payload.urlResolvedByControlledNetwork, "IA 播放地址必须在受控网络层逐跳校验并固定最终地址")
+            assertTrue(
+                requests.any { it.startsWith("https://archive.org/download/chinese-instrumental-music/") },
+                "实际播放解析必须经过受控 GET 重定向校验",
+            )
         } finally {
             client.close()
+        }
+    }
+
+    @Test
+    fun internetArchivePlaybackRejectsMaliciousRedirectAtRepositoryBoundary() = runTest {
+        val requests = mutableListOf<String>()
+        val raw = HttpClient(
+            MockEngine { request ->
+                val url = request.url.toString()
+                requests += url
+                when {
+                    url.startsWith("https://archive.org/advancedsearch.php") -> json(iaSearchJson)
+                    url.startsWith("https://archive.org/metadata/chinese-instrumental-music") -> json(
+                        iaMetadata("fresh-guzheng.mp3"),
+                    )
+                    url.startsWith("https://archive.org/download/chinese-instrumental-music/") -> respond(
+                        "",
+                        HttpStatusCode.Found,
+                        headersOf(HttpHeaders.Location, "https://evil.example/steal.mp3"),
+                    )
+                    else -> respond("unexpected: $url", HttpStatusCode.NotFound)
+                }
+            },
+        )
+        val repo = createKotlinProviderRepository(
+            http = ProviderHttpClient(raw),
+            credentials = InMemoryProviderCredentialStore(),
+            dynamicProviders = DynamicProviderDependencies(jamendoClientId = { "test-client" }),
+        )
+        try {
+            repo.updateEnabledProviders(setOf("changqing-internetarchive"))
+            val track = repo.searchAll("古筝", null).tracks.single()
+            val payload = repo.resolveTrack(track)
+            assertEquals(null, payload, "恶意重定向不得返回可播放地址")
+            assertTrue(requests.none { it.contains("evil.example") }, "恶意 Location 不得被实际请求")
+        } finally {
+            raw.close()
         }
     }
 
@@ -257,7 +312,7 @@ class K67CommunitySearchToPlaybackFlowTest {
             val result = repo.searchAll("中文音乐", null)
             assertTrue(result.tracks.isEmpty(), "429 限流不得伪造搜索结果")
             assertEquals("fish-music-openverse", result.failure?.providerId)
-            assertEquals(ProviderFailureKind.UpstreamContractChanged, result.failure?.kind)
+            assertEquals(ProviderFailureKind.RateLimited, result.failure?.kind)
             assertTrue(requests.any { it.startsWith("https://api.openverse.org/v1/audio/") })
         } finally {
             client.close()

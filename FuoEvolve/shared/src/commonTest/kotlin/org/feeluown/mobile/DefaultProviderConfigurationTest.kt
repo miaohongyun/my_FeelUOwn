@@ -17,8 +17,7 @@ class DefaultProviderConfigurationTest {
                 // 玉宁熙替代 Incompetech、Fish-Music 替代 Open Music Archive。
                 "changqing-internetarchive", "tongyi-wikimedia",
                 "yuningxi-incompetech", "fish-music-openmusicarchive",
-                // K6.8：忆音替代（中文流行）、星海替代（78rpm 中文历史录音）。
-                "yiyin-chinesepop", "xinghai-historical",
+                // K6.10：K6.8 忆音/星海替代源真实可播放为 0，不再默认启用（目标与注册保留）。
                 // K6.9：溯音替代与音乐下载器 V6 合法下载路径。
                 "suyin-audiomusic", "music-downloader-v6-legal",
             ),
@@ -85,7 +84,7 @@ class DefaultProviderConfigurationTest {
             ),
             PROVIDER_DEFAULTS_ADDED_IN_V4,
         )
-        assertEquals(6, CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION)
+        assertEquals(6, CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, "K6.10 不新增默认源，保留 v6 迁移基线")
         val orderIndex = DEFAULT_PROVIDER_ORDER_IDS.withIndex().associate { it.value to it.index }
         val expected = listOf(
             "changqing-independent", "stellarwave-independent", "yuanli-independent",
@@ -108,18 +107,21 @@ class DefaultProviderConfigurationTest {
     }
 
     @Test
-    fun k68VerifiedChineseProvidersAreEnabledByDefault() {
+    fun k68ChineseProvidersAreKeptRegisteredButNotDefaultEnabledInK610() {
         assertEquals(
             setOf("yiyin-chinesepop", "xinghai-historical"),
             PROVIDER_DEFAULTS_ADDED_IN_V5,
-        )
-        assertTrue(
-            DEFAULT_ENABLED_PROVIDER_IDS.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V5),
-            "K6.8 完成桌面真实搜索 / 重取 / 解码验收的中文来源必须开箱即用",
+            "v5 迁移基线不改；老用户既有配置不被改写",
         )
         val orderIndex = DEFAULT_PROVIDER_ORDER_IDS.withIndex().associate { it.value to it.index }
-        val expected = listOf("yiyin-chinesepop", "xinghai-historical")
-        assertEquals(expected, expected.sortedBy { orderIndex[it] ?: Int.MAX_VALUE })
+        assertEquals(
+            listOf("yiyin-chinesepop", "xinghai-historical"),
+            PROVIDER_DEFAULTS_ADDED_IN_V5.sortedBy { orderIndex[it] ?: Int.MAX_VALUE },
+        )
+        PROVIDER_DEFAULTS_ADDED_IN_V5.forEach { id ->
+            assertTrue(id !in DEFAULT_ENABLED_PROVIDER_IDS, "$id 权利隔离后真实可播放为 0，新安装不得默认启用")
+            assertTrue(id in DEFAULT_PROVIDER_ORDER_IDS, "$id 必须保留默认顺序，便于用户显式开启")
+        }
     }
 
     @Test
@@ -132,6 +134,14 @@ class DefaultProviderConfigurationTest {
         val orderIndex = DEFAULT_PROVIDER_ORDER_IDS.withIndex().associate { it.value to it.index }
         val expected = listOf("suyin-audiomusic", "music-downloader-v6-legal")
         assertEquals(expected, expected.sortedBy { orderIndex[it] ?: Int.MAX_VALUE })
+    }
+
+    @Test
+    fun k610RemovesZeroPlayableSourcesFromFreshDefaults() {
+        assertEquals(17, DEFAULT_ENABLED_PROVIDER_IDS.size)
+        assertEquals(21, DEFAULT_PROVIDER_ORDER_IDS.size)
+        assertTrue(DEFAULT_PROVIDER_ORDER_IDS.containsAll(DEFAULT_ENABLED_PROVIDER_IDS))
+        assertTrue(DEFAULT_SEARCH_DEPRIORITIZED_PROVIDER_IDS.all { it in DEFAULT_PROVIDER_ORDER_IDS })
     }
 
     @Test

@@ -27,7 +27,7 @@ class K67ChineseCatalogApiTest {
 
     private val iaMetadataJson = """
         {"d1":"ia600909.us.archive.org","d2":"ia800909.us.archive.org","dir":"/31/items/chinese-instrumental-music",
-         "metadata":{"identifier":"chinese-instrumental-music","title":"Chinese Instrumental Music","creator":"cl0udn0te","licenseurl":"https://creativecommons.org/publicdomain/zero/1.0/"},
+         "metadata":{"identifier":"chinese-instrumental-music","title":"Chinese Instrumental Music","creator":"cl0udn0te","uploader":"cl0udn0te","description":"作者本人发布","licenseurl":"https://creativecommons.org/publicdomain/zero/1.0/"},
          "files":[
            {"name":"celestial-bamboo-melody-297315.mp3","format":"VBR MP3","size":"4551168","length":"142.22","source":"original"},
            {"name":"preview.mp3","source":"derivative"},
@@ -60,21 +60,31 @@ class K67ChineseCatalogApiTest {
         assertEquals("cl0udn0te", track.artist)
         assertEquals(142, track.durationSeconds)
         assertEquals(
-            "https://ia600909.us.archive.org/31/items/chinese-instrumental-music/celestial-bamboo-melody-297315.mp3",
+            "https://archive.org/download/chinese-instrumental-music/celestial-bamboo-melody-297315.mp3",
             track.audioUrl,
         )
         assertEquals("CC0", track.standardLicense?.code)
+        assertEquals(IaRightsStatus.VERIFIED_OPEN, track.rightsStatus)
+        assertEquals(IaRightsBasis.CC0_DEDICATION, track.rightsBasis)
     }
 
     @Test
-    fun internetArchiveReadsDownloadServerAndDirectoryFromTopLevelOnly() {
+    fun internetArchiveUsesOfficialDownloadUrlAndRejectsUnsafeStorageHost() {
         val api = InternetArchiveCatalogApi(noopClient)
-        // 历史缺陷：把 d1/dir 放在 metadata 内会被误读；真实接口在顶层，缺失时必须返回空而不是猜地址。
-        val misplaced = """
-            {"metadata":{"identifier":"chinese-instrumental-music","title":"Chinese Instrumental Music","d1":"ia600909.us.archive.org","dir":"/31/items/chinese-instrumental-music","licenseurl":"https://creativecommons.org/publicdomain/zero/1.0/"},
+        // K6.10：音频地址使用官方永久下载路径，不再依赖 d1/d2/server 拼接。
+        val withoutStorageFields = """
+            {"metadata":{"identifier":"chinese-instrumental-music","title":"Chinese Instrumental Music","creator":"cl0udn0te","uploader":"cl0udn0te","description":"作者本人发布","licenseurl":"https://creativecommons.org/publicdomain/zero/1.0/"},
              "files":[{"name":"track.mp3","length":"100","source":"original"}]}
         """.trimIndent()
-        assertTrue(api.parseMetadata(misplaced).isEmpty(), "缺少顶层 dir/d1 时不得构造音频地址")
+        val parsed = api.parseMetadata(withoutStorageFields)
+        assertEquals(1, parsed.size)
+        assertEquals(
+            "https://archive.org/download/chinese-instrumental-music/track.mp3",
+            parsed.single().audioUrl,
+        )
+        // 若上游提供了非白名单存储主机，必须拒绝而不是使用。
+        val evilHost = withoutStorageFields.replace("{", "{\"d1\":\"evil.example\",")
+        assertTrue(api.parseMetadata(evilHost).isEmpty(), "非 Internet Archive 白名单存储主机必须拒绝")
     }
 
     @Test

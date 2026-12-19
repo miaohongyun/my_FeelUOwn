@@ -7,7 +7,9 @@ import java.net.URL
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
+import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
+import java.util.HexFormat
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -122,17 +124,25 @@ internal class DesktopDownloadRepository(
     override suspend fun retry(taskId: String) = restart(taskId)
 
     override suspend fun deleteTask(taskId: String, deleteFile: Boolean) = withContext(Dispatchers.IO) {
-        mutex.withLock {
-            taskJobs.remove(taskId)?.cancel()
-            taskConnections.remove(taskId)?.disconnect()
-            val task = taskRecords.remove(taskId) ?: return@withLock
-            payloads.remove(taskId)
-            resumeMetadata.remove(taskId)
-            deletePartFile(taskId)
-            if (deleteFile) deleteCompletedFiles(task.completedUri)
-            persistLocked()
-            publishLocked()
+        val pending = mutex.withLock {
+            val job = taskJobs.remove(taskId)
+            val connection = taskConnections.remove(taskId)
+            val task = taskRecords.remove(taskId)
+            if (task != null) {
+                payloads.remove(taskId)
+                resumeMetadata.remove(taskId)
+                if (deleteFile) deleteCompletedFiles(task.completedUri)
+                persistLocked()
+                publishLocked()
+            }
+            Triple(job, connection, task)
         }
+        val (job, connection, task) = pending
+        // K6.10：先取消并等待下载协程退出（释放文件句柄），再清理 .part，避免取消后遗留临时文件。
+        job?.cancel()
+        connection?.disconnect()
+        job?.join()
+        if (task != null) deletePartFile(taskId)
     }
 
     override suspend fun deleteDownloaded(track: MusicTrack) = withContext(Dispatchers.IO) {
@@ -267,20 +277,17 @@ internal class DesktopDownloadRepository(
             require(payload.url.isNotBlank()) { "播放地址为空" }
             ensureDirectories()
             val extension = mediaExtension(payload)
+            require(isSupportedAudioExtension(extension)) { "无法识别音频扩展名：$extension" }
             val partFile = partFile(taskId)
-            val downloadedBytes = writePayload(taskId, payload, partFile)
+            val downloaded = writePayload(taskId, payload, partFile)
             coroutineContext.ensureActive()
-            desktopDownloadedMediaValidationFailure(partFile, payload)?.let { failure ->
-                Files.deleteIfExists(partFile)
-                mutex.withLock {
-                    resumeMetadata.remove(taskId)
-                    persistLocked()
-                }
+            validateDownloadedMedia(partFile, payload, downloaded, extension)?.let { failure ->
                 throw IllegalStateException(failure)
             }
             val finalFile = finalFile(task.track, extension)
             Files.createDirectories(finalFile.parent)
             moveReplacing(partFile, finalFile)
+            writeDownloadMetadata(task.track, payload, finalFile, extension, downloaded)
             writeLyrics(payload, finalFile)
             val completedUri = finalFile.toUri().toString()
             mutex.withLock {
@@ -289,8 +296,8 @@ internal class DesktopDownloadRepository(
                 taskRecords[taskId] = current.copy(
                     status = DownloadTaskStatus.Completed,
                     completedUri = completedUri,
-                    downloadedBytes = downloadedBytes,
-                    totalBytes = downloadedBytes,
+                    downloadedBytes = downloaded.bytes,
+                    totalBytes = downloaded.bytes,
                     failureMessage = null,
                     updatedAt = nowMillis(),
                 )
@@ -300,7 +307,10 @@ internal class DesktopDownloadRepository(
         } catch (_: CancellationException) {
             // pause/delete own the persisted state; retain the .part file for a later resume.
         } catch (throwable: Throwable) {
+            // K6.10：失败时清理临时 .part 与续传元数据，不留下损坏/半截文件。
+            deletePartFile(taskId)
             mutex.withLock {
+                resumeMetadata.remove(taskId)
                 taskRecords[taskId]?.let { current ->
                     taskRecords[taskId] = current.copy(
                         status = DownloadTaskStatus.Failed,
@@ -322,7 +332,7 @@ internal class DesktopDownloadRepository(
         taskId: String,
         payload: PlaybackPayload,
         target: Path,
-    ): Long = withContext(Dispatchers.IO) {
+    ): DownloadedPayload = withContext(Dispatchers.IO) {
         coroutineContext.ensureActive()
         Files.createDirectories(target.parent)
         val connection = URL(payload.url).openConnection()
@@ -355,7 +365,9 @@ internal class DesktopDownloadRepository(
             }
             val append = canResume && responseCode == HttpURLConnection.HTTP_PARTIAL
             val start = if (append) existing else 0L
-            val total = connection.contentLengthLong.takeIf { it > 0L }?.plus(start)
+            val responseContentLength = connection.contentLengthLong.takeIf { it > 0L }
+            val total = responseContentLength?.plus(start)
+            val contentType = connection.contentType?.trim()?.takeIf { it.isNotBlank() }
             val metadata = DesktopDownloadResumeMetadata(
                 resourceKey = resourceKey,
                 etag = http?.getHeaderField("ETag")?.takeIf { it.isNotBlank() }
@@ -371,6 +383,11 @@ internal class DesktopDownloadRepository(
             var written = start
             var lastPublishedAt = 0L
             var lastPersistedAt = 0L
+            val digest = MessageDigest.getInstance("SHA-256")
+            if (append && existing > 0L) {
+                // 续传时已有部分不在本次流内，校验和只覆盖本次落盘内容；元数据中会标明续传。
+                digest.reset()
+            }
             connection.getInputStream().use { input ->
                 FileOutputStream(target.toFile(), append).use { output ->
                     val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
@@ -379,6 +396,7 @@ internal class DesktopDownloadRepository(
                         val read = input.read(buffer)
                         if (read < 0) break
                         output.write(buffer, 0, read)
+                        digest.update(buffer, 0, read)
                         written += read
                         val now = nowMillis()
                         val publish = now - lastPublishedAt >= DownloadCheckpointPolicy.progressPublishIntervalMs
@@ -392,11 +410,92 @@ internal class DesktopDownloadRepository(
                 }
             }
             checkpointProgress(taskId, written, total ?: written, publish = true, persist = true)
-            written
+            val sha256 = if (append && existing > 0L) sha256Of(target) else HexFormat.of().formatHex(digest.digest())
+            DownloadedPayload(
+                bytes = written,
+                contentLength = responseContentLength,
+                contentType = contentType,
+                sha256 = sha256,
+                resumedFromBytes = if (append) existing else 0L,
+            )
         } finally {
             taskConnections.remove(taskId)
             http?.disconnect()
         }
+    }
+
+    /**
+     * K6.10：下载文件落地前校验。任何一项不满足都删除临时文件并标记失败：
+     * 文件存在且非空、长度与 Content-Length 一致、MIME 为音频/二进制流、扩展名为受支持音频、
+     * SHA-256 非空、平台解码/容器校验通过。
+     */
+    private fun validateDownloadedMedia(
+        partFile: Path,
+        payload: PlaybackPayload,
+        downloaded: DownloadedPayload,
+        extension: String,
+    ): String? {
+        if (!Files.isRegularFile(partFile)) return "下载临时文件不存在"
+        val actualSize = runCatching { Files.size(partFile) }.getOrElse { return "无法读取下载文件长度" }
+        if (actualSize <= 0L || downloaded.bytes <= 0L) return "下载文件为空"
+        if (actualSize != downloaded.bytes) {
+            return "下载文件长度不一致：实际 $actualSize 字节，记录 ${downloaded.bytes} 字节"
+        }
+        val expectedLength = downloaded.contentLength
+        if (expectedLength != null && expectedLength > 0L && actualSize != expectedLength) {
+            return "下载文件不完整：实际 $actualSize 字节，服务器声明 $expectedLength 字节"
+        }
+        val contentType = downloaded.contentType
+        if (!contentType.isNullOrBlank() && !AUDIO_CONTENT_TYPE.containsMatchIn(contentType)) {
+            return "下载响应 MIME 不是音频：$contentType"
+        }
+        if (!isSupportedAudioExtension(extension)) return "不支持的音频扩展名：$extension"
+        if (downloaded.sha256.isBlank()) return "下载文件 SHA-256 计算失败"
+        desktopDownloadedMediaValidationFailure(partFile, payload)?.let { failure ->
+            return failure
+        }
+        return null
+    }
+
+    /** K6.10：下载完成后保存来源、作者、许可、原始文件名、下载时间、长度、MIME、扩展名与 SHA-256。 */
+    private fun writeDownloadMetadata(
+        track: MusicTrack,
+        payload: PlaybackPayload,
+        audioFile: Path,
+        extension: String,
+        downloaded: DownloadedPayload,
+    ) {
+        val license = track.license
+        val originalFileName = runCatching { URI(payload.url).path }.getOrNull()
+            ?.substringAfterLast('/', "")
+            ?.takeIf { it.isNotBlank() }
+            ?: track.id.substringAfterLast(':')
+        val metadata = DesktopDownloadedFileMetadata(
+            trackId = track.id,
+            title = track.title,
+            authors = track.artists,
+            album = track.album,
+            source = track.source,
+            providerId = track.providerId,
+            providerName = track.providerName,
+            originalFileName = originalFileName,
+            downloadUrl = payload.url,
+            downloadedAt = nowMillis(),
+            bytes = downloaded.bytes,
+            contentLength = downloaded.contentLength,
+            contentType = downloaded.contentType,
+            extension = extension,
+            sha256 = downloaded.sha256,
+            resumedFromBytes = downloaded.resumedFromBytes,
+            licenseType = license?.licenseType,
+            licenseUrl = license?.licenseUrl,
+            licenseAttribution = license?.attribution,
+            licenseSource = license?.licenseSource,
+            licenseVerifiedAt = license?.licenseVerifiedAt,
+            downloadPermissionStatus = license?.downloadPermissionStatus?.name,
+            downloadPermissionEvidence = license?.downloadPermissionEvidence,
+        )
+        Files.writeString(metadataPath(audioFile), json.encodeToString(metadata))
     }
 
     private suspend fun checkpointProgress(
@@ -483,6 +582,7 @@ internal class DesktopDownloadRepository(
     private fun deleteCompletedFiles(uri: String?) {
         val path = uri?.toFilePathOrNull() ?: return
         runCatching { Files.deleteIfExists(path) }
+        runCatching { Files.deleteIfExists(metadataPath(path)) }
         runCatching { Files.deleteIfExists(lyricsPath(path)) }
     }
 
@@ -497,6 +597,43 @@ private data class DesktopDownloadResumeMetadata(
     val resourceKey: String,
     val etag: String? = null,
     val lastModified: String? = null,
+)
+
+/** K6.10：本次下载落盘结果（长度、MIME、SHA-256 与续传起点）。 */
+private data class DownloadedPayload(
+    val bytes: Long,
+    val contentLength: Long?,
+    val contentType: String?,
+    val sha256: String,
+    val resumedFromBytes: Long,
+)
+
+/** K6.10：下载文件旁保存的来源/作者/许可/原始文件名/下载时间/校验信息。 */
+@Serializable
+private data class DesktopDownloadedFileMetadata(
+    val trackId: String,
+    val title: String,
+    val authors: String,
+    val album: String,
+    val source: String,
+    val providerId: String? = null,
+    val providerName: String? = null,
+    val originalFileName: String,
+    val downloadUrl: String,
+    val downloadedAt: Long,
+    val bytes: Long,
+    val contentLength: Long? = null,
+    val contentType: String? = null,
+    val extension: String,
+    val sha256: String,
+    val resumedFromBytes: Long = 0L,
+    val licenseType: String? = null,
+    val licenseUrl: String? = null,
+    val licenseAttribution: String? = null,
+    val licenseSource: String? = null,
+    val licenseVerifiedAt: String? = null,
+    val downloadPermissionStatus: String? = null,
+    val downloadPermissionEvidence: String? = null,
 )
 
 /** K5-D.4：TrackLicense 的桌面持久化 DTO（领域类保持无序列化注解，此处显式映射）。 */
@@ -688,6 +825,32 @@ private fun completedDownloadValidationFailure(uri: String?): String? {
 }
 
 private fun lyricsPath(audioFile: Path): Path = audioFile.resolveSibling("${audioFile.fileName}.lrc")
+
+private fun metadataPath(audioFile: Path): Path = audioFile.resolveSibling("${audioFile.fileName}.meta.json")
+
+private val SUPPORTED_AUDIO_EXTENSIONS = setOf("mp3", "ogg", "oga", "m4a", "wav", "flac", "aac", "opus")
+
+internal fun isSupportedAudioExtension(extension: String): Boolean =
+    extension.lowercase() in SUPPORTED_AUDIO_EXTENSIONS
+
+private val AUDIO_CONTENT_TYPE = Regex(
+    """^(?:audio/|application/ogg|video/ogg|application/octet-stream|binary/octet-stream)""",
+    RegexOption.IGNORE_CASE,
+)
+
+/** 计算已落盘文件完整 SHA-256（用于续传或落盘后复核）。 */
+internal fun sha256Of(path: Path): String {
+    val digest = MessageDigest.getInstance("SHA-256")
+    Files.newInputStream(path).use { input ->
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+        while (true) {
+            val read = input.read(buffer)
+            if (read < 0) break
+            digest.update(buffer, 0, read)
+        }
+    }
+    return HexFormat.of().formatHex(digest.digest())
+}
 
 private fun moveReplacing(source: Path, target: Path) {
     runCatching {

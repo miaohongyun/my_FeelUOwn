@@ -19,6 +19,7 @@ fun Throwable.providerFailureOrNull(providerId: String? = null): ProviderFailure
             401, 403 -> ProviderFailureKind.LoginExpired
             451 -> ProviderFailureKind.RegionRestricted
             404, 410, 422 -> ProviderFailureKind.UpstreamContractChanged
+            429 -> ProviderFailureKind.RateLimited
             else -> ProviderFailureKind.Network
         }
         return ProviderFailure(kind, providerId, technicalMessage)
@@ -54,6 +55,11 @@ fun providerBusinessException(
         )
         451 -> ProviderFailure(
             ProviderFailureKind.RegionRestricted,
+            providerId,
+            technicalMessage,
+        )
+        429 -> ProviderFailure(
+            ProviderFailureKind.RateLimited,
             providerId,
             technicalMessage,
         )
@@ -121,6 +127,14 @@ private fun failureKindFromMessage(message: String): ProviderFailureKind? = when
         "无版权",
         "资源不可用",
     ) -> ProviderFailureKind.CopyrightUnavailable
+
+    message.containsAny(
+        "rate limited",
+        "too many requests",
+        "请求过于频繁",
+        "请求频繁",
+        "限流",
+    ) -> ProviderFailureKind.RateLimited
 
     message.containsAny(
         "payload missing",

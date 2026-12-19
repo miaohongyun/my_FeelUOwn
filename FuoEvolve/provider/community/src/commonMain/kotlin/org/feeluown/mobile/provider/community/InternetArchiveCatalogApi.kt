@@ -29,9 +29,18 @@ data class InternetArchiveTrack(
     val licenseUrl: String?,
     val licenseName: String?,
     val subject: String = "",
+    /** K6.10：许可、权利状态与证据分离；只有权利依据核实的条目才可播放。 */
+    val licenseInfo: IaLicenseInfo = IaLicenseInfo(IaLicenseKind.UNKNOWN, "UNKNOWN", null),
+    val rightsStatus: IaRightsStatus = IaRightsStatus.RIGHTS_UNVERIFIED,
+    val rightsEvidence: String = "未评估",
+    val rightsEvidenceRecord: RightsEvidence? = null,
+    val rightsBasis: IaRightsBasis = IaRightsBasis.UNVERIFIED,
 ) {
     val standardLicense: StandardCcLicense?
         get() = parseStandardCcLicense(licenseUrl, licenseName)
+
+    val playable: Boolean
+        get() = licenseInfo.isKnown && rightsStatus == IaRightsStatus.VERIFIED_OPEN
 }
 
 data class InternetArchiveSearchResult(
@@ -90,6 +99,7 @@ class InternetArchiveCatalogApi(
             }
         }
         val ranked = tracks
+            .filter { it.playable }
             .distinctBy { it.id }
             .map { track ->
                 track to (
@@ -126,7 +136,7 @@ class InternetArchiveCatalogApi(
             is CommunityFetchResult.Success -> response.body
             is CommunityFetchResult.Failure -> return null
         }
-        val tracks = parseMetadata(body)
+        val tracks = parseMetadata(body).filter { it.playable }
         return tracks.firstOrNull { it.fileName == fileName }
             ?: tracks.firstOrNull { it.audioUrl.isNotBlank() }
     }
@@ -157,26 +167,45 @@ class InternetArchiveCatalogApi(
         val root = runCatching { json.parseToJsonElement(rawJson) as? JsonObject }.getOrNull() ?: return emptyList()
         val metadata = root["metadata"] as? JsonObject ?: return emptyList()
         val identifier = metadata.text("identifier").takeIf { it.isNotBlank() } ?: return emptyList()
+        if (!IA_IDENTIFIER.matches(identifier)) return emptyList()
         val collectionTitle = metadata.textList("title").joinToString(" / ")
         val creator = metadata.textList("creator").joinToString(" / ")
         val licenseUrl = metadata.textList("licenseurl").firstOrNull { it.isNotBlank() }
-        val license = parseStandardCcLicense(licenseUrl, null)
-        val licenseName = license?.let { ccLicenseDisplayName(it.code) }
-            ?: licenseUrl?.takeIf { it.contains("publicdomain/mark", ignoreCase = true) }?.let { "Public domain mark" }
-        // Internet Archive 的 /metadata/{id} 把下载节点 d1/d2/server 与目录 dir 放在响应顶层，
-        // 不在 metadata 对象内部；历史代理返回的真实结构即如此，不能只读 metadata 内字段。
-        val server = listOf(root.text("d1"), root.text("d2"), root.text("server"))
-            .firstOrNull { it.isNotBlank() } ?: return emptyList()
-        val dir = root.text("dir").takeIf { it.isNotBlank() } ?: return emptyList()
+        val licenseInfo = parseIaLicense(licenseUrl, metadata.textList("license").firstOrNull())
+        val rights = evaluateIaRights(
+            licenseInfo,
+            IaRightsMetadata(
+                identifier = identifier,
+                title = collectionTitle,
+                date = metadata.textList("date").joinToString(" / "),
+                creator = creator,
+                uploader = metadata.textList("uploader").joinToString(" / "),
+                submitter = metadata.textList("submitter").joinToString(" / "),
+                rightsHolder = metadata.textList("rightsHolder").joinToString(" / "),
+                rights = metadata.textList("rights").joinToString(" / "),
+                collection = metadata.textList("collection").joinToString(" / "),
+                description = metadata.textList("description").joinToString(" / "),
+            ),
+        )
+        // K6.10：d1/d2/server 仅作可识别性校验；音频地址使用官方永久下载地址。
+        val storageHosts = listOf(root.text("d1"), root.text("d2"), root.text("server"))
+            .filter { it.isNotBlank() }
+        if (storageHosts.isNotEmpty() && storageHosts.none { validateInternetArchiveStorageHost(it) }) {
+            return emptyList()
+        }
+        val dir = root.text("dir").takeIf { it.isNotBlank() }
+        if (dir != null && !validateInternetArchiveDir(dir, identifier)) return emptyList()
+        val licenseName = licenseInfo.displayName
         val pageUrl = "$baseUrl/details/$identifier"
         val files = root["files"] as? JsonArray ?: return emptyList()
         return files.mapNotNull { element ->
             val file = element as? JsonObject ?: return@mapNotNull null
             val fileName = file.text("name").takeIf { it.isNotBlank() } ?: return@mapNotNull null
-            if (!fileName.contains(Regex("""\.(mp3|ogg|oga|m4a|wav)$""", RegexOption.IGNORE_CASE))) return@mapNotNull null
+            if (!fileName.contains(Regex("""\.(mp3|ogg|oga|m4a|wav|flac)$""", RegexOption.IGNORE_CASE))) return@mapNotNull null
+            if (fileName.startsWith("._")) return@mapNotNull null
             if (file.text("source").equals("derivative", ignoreCase = true)) return@mapNotNull null
-            val path = if (dir.startsWith("/")) dir else "/$dir"
-            val audioUrl = "https://$server$path/${percentEncode(fileName)}"
+            if (file.text("private").equals("true", ignoreCase = true)) return@mapNotNull null
+            val audioUrl = buildInternetArchiveDownloadUrl(identifier, fileName) ?: return@mapNotNull null
             val durationSeconds = file.text("length").toDoubleOrNull()?.toInt()?.takeIf { it > 0 }
             InternetArchiveTrack(
                 id = "$identifier::$fileName",
@@ -187,8 +216,13 @@ class InternetArchiveCatalogApi(
                 durationSeconds = durationSeconds,
                 audioUrl = audioUrl,
                 pageUrl = pageUrl,
-                licenseUrl = licenseUrl,
+                licenseUrl = licenseInfo.url,
                 licenseName = licenseName,
+                licenseInfo = licenseInfo,
+                rightsStatus = rights.status,
+                rightsEvidence = rights.evidence,
+                rightsEvidenceRecord = rights.rightsEvidence,
+                rightsBasis = rights.basis,
             )
         }
     }

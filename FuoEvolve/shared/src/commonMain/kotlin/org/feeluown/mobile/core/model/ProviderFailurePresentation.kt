@@ -14,5 +14,6 @@ val ProviderFailure.userMessage: String
         ProviderFailureKind.UnsupportedOperation -> "当前音源暂不支持该操作或内容"
         ProviderFailureKind.UpstreamContractChanged -> "音源接口响应已变化，请更新应用或稍后重试"
         ProviderFailureKind.Network -> "网络请求失败，请检查网络后重试"
+        ProviderFailureKind.RateLimited -> "音源请求过于频繁，请稍后重试"
         ProviderFailureKind.Unknown -> "音源请求失败，请稍后重试"
     }

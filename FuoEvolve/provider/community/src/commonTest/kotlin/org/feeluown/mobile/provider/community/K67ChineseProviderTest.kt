@@ -38,7 +38,7 @@ class K67ChineseProviderTest {
 
     private fun iaMetadata(audioName: String) = """
         {"d1":"ia600909.us.archive.org","d2":"ia800909.us.archive.org","dir":"/31/items/chinese-instrumental-music",
-         "metadata":{"identifier":"chinese-instrumental-music","title":"Guzheng Chinese Instrumental Music","creator":"cl0udn0te","licenseurl":"https://creativecommons.org/publicdomain/zero/1.0/"},
+         "metadata":{"identifier":"chinese-instrumental-music","title":"Guzheng Chinese Instrumental Music","creator":"cl0udn0te","uploader":"cl0udn0te","description":"作者本人发布","licenseurl":"https://creativecommons.org/publicdomain/zero/1.0/"},
          "files":[{"name":"$audioName","format":"VBR MP3","size":"4551168","length":"142.22","source":"original"}]}
     """.trimIndent()
 
@@ -49,7 +49,13 @@ class K67ChineseProviderTest {
             MockEngine { request ->
                 val url = request.url.toString()
                 urls += url
-                val body = if (url.contains("advancedsearch.php")) iaSearch else iaMetadata("fresh-bamboo.mp3")
+                val body = if (url.contains("advancedsearch.php")) {
+                    iaSearch
+                } else if (url.contains("/metadata/")) {
+                    iaMetadata("fresh-bamboo.mp3")
+                } else {
+                    return@MockEngine respond("", HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "audio/mpeg"))
+                }
                 respond(body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
             },
         )

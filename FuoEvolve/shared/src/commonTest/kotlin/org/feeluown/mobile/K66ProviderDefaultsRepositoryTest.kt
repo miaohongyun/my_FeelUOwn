@@ -27,10 +27,10 @@ class K66ProviderDefaultsRepositoryTest {
         assertEquals(DEFAULT_ENABLED_PROVIDER_IDS, settings.enabledProviderIds)
         assertTrue(settings.enabledProviderIds.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V3))
         assertTrue(settings.enabledProviderIds.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V4))
-        assertTrue(settings.enabledProviderIds.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V5))
+        // K6.10：v5 两个来源真实可播放为 0，新安装不再默认启用；v5 迁移常量仍保留给老用户。
+        assertTrue(PROVIDER_DEFAULTS_ADDED_IN_V5.none { it in settings.enabledProviderIds })
         assertTrue(settings.enabledProviderIds.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V6))
-        assertTrue(settings.enabledProviderIds.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V6))
-        assertEquals(19, settings.enabledProviderIds.size)
+        assertEquals(17, settings.enabledProviderIds.size)
         assertTrue("nianxin-preview" !in settings.enabledProviderIds)
         assertTrue("changqing-internetarchive" in settings.enabledProviderIds)
         assertTrue("tongyi-wikimedia" in settings.enabledProviderIds)

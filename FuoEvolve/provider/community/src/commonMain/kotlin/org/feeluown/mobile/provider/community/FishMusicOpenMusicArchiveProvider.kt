@@ -96,6 +96,7 @@ class FishMusicOpenMusicArchiveProvider(
     private fun CommunityFailure.toProviderFailure(): ProviderFailure? = when (this) {
         CommunityFailure.None -> null
         CommunityFailure.Network -> ProviderFailure(kind = ProviderFailureKind.Network, providerId = ID)
+        CommunityFailure.RateLimited -> ProviderFailure(kind = ProviderFailureKind.RateLimited, providerId = ID)
         CommunityFailure.Upstream -> ProviderFailure(
             kind = ProviderFailureKind.UpstreamContractChanged,
             providerId = ID,

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="K67CommunityProvidersRealApiTest[desktop]" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-19T04:54:51.273Z" hostname="小苗" time="202.815">
+  <properties/>
+  <testcase name="realWikimediaSearchResolveAudioAndDecodeViaProxy[desktop]" classname="org.feeluown.mobile.provider.community.K67CommunityProvidersRealApiTest" time="7.853"/>
+  <testcase name="realOpenMusicArchiveSearchResolveAudioAndDecodeDirect[desktop]" classname="org.feeluown.mobile.provider.community.K67CommunityProvidersRealApiTest" time="17.307"/>
+  <testcase name="realIncompetechSearchResolveAudioAndDecodeDirect[desktop]" classname="org.feeluown.mobile.provider.community.K67CommunityProvidersRealApiTest" time="174.238"/>
+  <testcase name="realOpenverseAnonymousSearchReportsEmptyOrThrottledWithoutFakeTracks[desktop]" classname="org.feeluown.mobile.provider.community.K67CommunityProvidersRealApiTest" time="1.24"/>
+  <testcase name="realInternetArchiveSearchResolveAudioAndDecodeViaProxy[desktop]" classname="org.feeluown.mobile.provider.community.K67CommunityProvidersRealApiTest" time="2.169"/>
+  <system-out><![CDATA[[REAL][tongyi-wikimedia][PROXY] pageid=94087451 title=File:Shanghainese popular song, possibly Part Three of Five, 127-127a (scy 2921-2922).mp3 license=Public domain
+[REAL][tongyi-wikimedia][PROXY] resolve pageid=94087451 host=upload.wikimedia.org
+[REAL][tongyi-wikimedia] audio HTTP=206 type=audio/mpeg bytes=bytes=16
+[REAL][tongyi-wikimedia] ffmpeg decoded 10s ok
+[REAL][fish-music-openmusicarchive][DIRECT] entries=20 pick=Pine Top Smith - Pinetop's Blues license=Public domain
+[REAL][fish-music-openmusicarchive][DIRECT] resolve path=audio/Pinetops_Blues.mp3 host=www.openmusicarchive.org
+[REAL][fish-music-openmusicarchive] audio HTTP=206 type=audio/mpeg bytes=bytes=16
+[REAL][fish-music-openmusicarchive] ffmpeg decoded 10s ok
+[REAL][yuningxi-incompetech][DIRECT] pieces=1443 chinese_hits=7 pick=Shenyang instruments=Erhu, Pipa, Yangqin, Percussion
+[REAL][yuningxi-incompetech][DIRECT] resolve file=Shenyang.mp3 host=incompetech.com
+[REAL][yuningxi-incompetech] audio HTTP=206 type=application/octet-stream bytes=bytes=16
+[REAL][yuningxi-incompetech] ffmpeg decoded 10s ok
+[REAL][fish-music-openverse][PROXY] search HTTP=200 body=
+
+
+
+<!DOCTYPE html>
+<html>
+  <head>
+    
+
+      
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+        <meta name="robots" conten
+[REAL][fish-music-openverse][PROXY] parsed tracks=0（空结果不伪造曲目）
+[REAL][changqing-internetarchive][PROXY] identifier=tantrum-ego license=https://creativecommons.org/licenses/by-nc-nd/4.0/
+[REAL][changqing-internetarchive][PROXY] rights quarantined: items=1 statuses=[tantrum-ego::tantrum ego.mp3:RIGHTS_UNVERIFIED:UNVERIFIED] evidence=仅见上游许可元数据，未核实作者本人发布或授权链
+]]></system-out>
+  <system-err><![CDATA[SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+]]></system-err>
+</testsuite>

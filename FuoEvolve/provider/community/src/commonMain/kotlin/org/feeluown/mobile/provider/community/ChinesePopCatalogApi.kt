@@ -29,6 +29,9 @@ data class ChinesePopTrack(
     val licenseInfo: IaLicenseInfo = IaLicenseInfo(IaLicenseKind.UNKNOWN, "UNKNOWN", null),
     val rightsStatus: IaRightsStatus = IaRightsStatus.RIGHTS_UNVERIFIED,
     val rightsEvidence: String = "未评估",
+    /** K6.10：独立权利证据与依据类型，供 UI/审计追溯。 */
+    val rightsEvidenceRecord: RightsEvidence? = null,
+    val rightsBasis: IaRightsBasis = IaRightsBasis.UNVERIFIED,
 ) {
     /** 只识别标准 CC / 公有领域；解析失败不视为已授权。 */
     val standardLicense: StandardCcLicense?
@@ -170,6 +173,9 @@ class ChinesePopCatalogApi(
         val rights = evaluateIaRights(
             licenseInfo,
             IaRightsMetadata(
+                identifier = identifier,
+                title = collectionTitle,
+                date = metadata.textList("date").joinToString(" / "),
                 creator = creator,
                 uploader = metadata.textList("uploader").joinToString(" / "),
                 submitter = metadata.textList("submitter").joinToString(" / "),
@@ -213,6 +219,8 @@ class ChinesePopCatalogApi(
                 licenseInfo = licenseInfo,
                 rightsStatus = rights.status,
                 rightsEvidence = rights.evidence,
+                rightsEvidenceRecord = rights.rightsEvidence,
+                rightsBasis = rights.basis,
             )
         }
     }

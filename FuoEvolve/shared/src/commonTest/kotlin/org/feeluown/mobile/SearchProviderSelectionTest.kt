@@ -15,10 +15,34 @@ class SearchProviderSelectionTest {
                 "changqing-fma", "nianxin-scottbuckley", "qdy-opengameart",
                 "changqing-internetarchive", "tongyi-wikimedia",
                 "yuningxi-incompetech", "fish-music-openmusicarchive",
-                "yiyin-chinesepop", "xinghai-historical",
                 "suyin-audiomusic", "music-downloader-v6-legal",
             ),
             AppSettings().searchProviderIdsForFeature(),
+        )
+    }
+
+    @Test
+    fun k610ZeroPlayableSourcesAreDeprioritizedButRemainExplicitlySelectable() {
+        // 老用户已启用这两个来源：默认搜索仍包含它们，但排到最后，不占默认搜索优先级。
+        val legacy = AppSettings(
+            enabledProviderIds = setOf(
+                "netease", "yiyin-chinesepop", "xinghai-historical", "suyin-audiomusic",
+            ),
+            providerOrderIds = listOf("yiyin-chinesepop", "netease", "xinghai-historical", "suyin-audiomusic"),
+        )
+        assertEquals(
+            listOf("netease", "suyin-audiomusic", "yiyin-chinesepop", "xinghai-historical"),
+            legacy.searchProviderIdsForFeature(),
+        )
+        assertEquals(
+            setOf("yiyin-chinesepop", "xinghai-historical"),
+            DEFAULT_SEARCH_DEPRIORITIZED_PROVIDER_IDS,
+        )
+        // 用户显式指定搜索来源时尊重其顺序，不擅自重排。
+        val explicit = legacy.copy(searchProviderIds = setOf("yiyin-chinesepop", "netease"))
+        assertEquals(
+            listOf("yiyin-chinesepop", "netease"),
+            explicit.searchProviderIdsForFeature(),
         )
     }
 

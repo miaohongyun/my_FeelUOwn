@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="K68ChineseSourcesRealApiTest[desktop]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-19T04:58:48.248Z" hostname="小苗" time="10.497">
+  <properties/>
+  <testcase name="realChineseHistoricalSearchResolveAudioAndDecodeViaProxy[desktop]" classname="org.feeluown.mobile.provider.community.K68ChineseSourcesRealApiTest" time="8.186"/>
+  <testcase name="realChinesePopSearchResolveAudioAndDecodeViaProxy[desktop]" classname="org.feeluown.mobile.provider.community.K68ChineseSourcesRealApiTest" time="2.303"/>
+  <system-out><![CDATA[[REAL][xinghai-historical][PROXY] search hits=9 first=loc-jukebox-242261-chinese-recording
+[REAL][xinghai-historical][PROXY] 53196-2 status=RIGHTS_UNVERIFIED basis=UNVERIFIED evidence=存在第三方商业录音/唱片公司线索，授权链未核实
+[REAL][xinghai-historical][PROXY] LOC 78rpm status=RECORDING_PD_WORK_UNVERIFIED work=底层作品：未单独核验（不能由录音制品公有领域推导） recording=录音制品：Public domain. Sound recording first published 1902; statutory protection ended per Music Modernization Act, 17 U.S.C. sec. 1401 (100 years after publication + transition).（出版/首次发行年份 1902）
+[REAL][xinghai-historical][PROXY] no verified-open playback in inspected=8 statuses=[loc-jukebox-242261-chinese-recording::jukebox-242261_chinese-recording.mp3:RECORDING_PD_WORK_UNVERIFIED, columbia-c-128-n19074::Columbia C128_N19064_hq.wav:RIGHTS_UNVERIFIED, loc-jukebox-312589-chinese-recording::jukebox-312589_chinese-recording.mp3:RECORDING_PD_WORK_UNVERIFIED, SoliloquyOfAConvalescent::ErhuConval.mp3:RIGHTS_UNVERIFIED, loc-jukebox-312636-chinese-recording::jukebox-312636_chinese-recording.mp3:RECORDING_PD_WORK_UNVERIFIED, columbia-c-128-n-19075-hq::Columbia C128_N19065_hq.wav:RIGHTS_UNVERIFIED, 53196-2::53196-2 张锐-光明行（一）.wav:RIGHTS_UNVERIFIED, 53196-2::53197-2 张锐-光明行（二）.wav:RIGHTS_UNVERIFIED]
+[REAL][yiyin-chinesepop][PROXY] search hits=1 first=YuZhongping-YuSheng-2026
+[REAL][yiyin-chinesepop][PROXY] rights quarantined: items=4 statuses=[YuZhongping-YuSheng-2026::余生-正式版.mp3:RIGHTS_UNVERIFIED:UNVERIFIED, YuZhongping-YuSheng-2026::余生-正式版备选.mp3:RIGHTS_UNVERIFIED:UNVERIFIED, YuZhongping-YuSheng-2026::余生-版本二.mp3:RIGHTS_UNVERIFIED:UNVERIFIED, YuZhongping-YuSheng-2026::余生.mp3:RIGHTS_UNVERIFIED:UNVERIFIED] evidence=仅见上游许可元数据，未核实作者本人发布或授权链
+]]></system-out>
+  <system-err><![CDATA[SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+]]></system-err>
+</testsuite>

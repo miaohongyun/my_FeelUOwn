@@ -61,7 +61,7 @@ class K67CommunityProviderRegistrationTest {
             assertFalse(id in PROVIDER_DEFAULTS_ADDED_IN_V4, "$id 不得进入 v4 迁移新增集合")
         }
         assertFalse(previewId in DEFAULT_ENABLED_PROVIDER_IDS, "30 秒试听不是完整播放，不默认启用")
-        assertEquals(19, DEFAULT_ENABLED_PROVIDER_IDS.size)
+        assertEquals(17, DEFAULT_ENABLED_PROVIDER_IDS.size, "K6.10 移除两个零可播放来源后保留 17 个默认源")
         assertEquals(21, DEFAULT_PROVIDER_ORDER_IDS.size)
 
         val orderIndex = DEFAULT_PROVIDER_ORDER_IDS.withIndex().associate { it.value to it.index }

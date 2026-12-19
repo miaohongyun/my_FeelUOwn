@@ -10,14 +10,17 @@ import java.net.URLEncoder
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
  * K6.8 中文流行与中文历史录音真实公开接口验证（opt-in；`FUOE_REAL_VERIFY=1` 启用）。
  *
+ * K6.10：权利准入收紧后，真实搜索命中不等于可播放。测试记录每个条目的权利状态与证据；
+ * 只有 VERIFIED_OPEN 的条目才进入音频 Range / ffmpeg 解码，隔离条目必须带有 RightsEvidence。
+ *
  * 两个来源本机直连 archive.org 失败，经本机代理取证（默认 127.0.0.1:7897，
  * 可用 FUOE_REAL_PROXY 覆盖），标签 [PROXY]，不冒充直连或中国大陆网络。
- * 每个来源验证：真实搜索 → 元数据重取 → Range 206 → ffmpeg 本机解码 10 秒。
  * ffmpeg 解码不等于 App 播放器、真机或模拟器播放；本测试不执行 adb。
  */
 class K68ChineseSourcesRealApiTest {
@@ -41,7 +44,7 @@ class K68ChineseSourcesRealApiTest {
         connection.instanceFollowRedirects = true
         connection.connectTimeout = 30_000
         connection.readTimeout = 30_000
-        connection.setRequestProperty("User-Agent", "FeelUOwn-K6.8-RealVerify/1.0")
+        connection.setRequestProperty("User-Agent", "FeelUOwn-K6.10-RealVerify/1.0")
         rangeBytes?.let { connection.setRequestProperty("Range", "bytes=$it") }
         val code = connection.responseCode
         val type = connection.contentType.orEmpty()
@@ -92,17 +95,26 @@ class K68ChineseSourcesRealApiTest {
         val (mCode, _, mBody) = get("https://archive.org/metadata/${items.first().identifier}")
         assertEquals(200, mCode)
         val allTracks = popApi.parseMetadata(mBody)
+        assertTrue(allTracks.isNotEmpty(), "[PROXY] 元数据应能解析出音频文件")
+        allTracks.forEach { track ->
+            assertTrue(
+                track.rightsEvidenceRecord != null,
+                "[PROXY] 每个条目必须生成独立 RightsEvidence：${track.id}",
+            )
+        }
         val tracks = allTracks.filter { it.playable }
         if (tracks.isEmpty()) {
+            // 真实结果：权利链无法核实的现代中文流行被隔离，不冒充可播放。
             println(
                 "[REAL][yiyin-chinesepop][PROXY] rights quarantined: " +
-                    "hits=${allTracks.size} status=${allTracks.firstOrNull()?.rightsStatus} " +
-                    "evidence=${allTracks.firstOrNull()?.rightsEvidence}",
+                    "items=${allTracks.size} statuses=${allTracks.map { "${it.id}:${it.rightsStatus}:${it.rightsBasis}" }.distinct()} " +
+                    "evidence=${allTracks.first().rightsEvidence}",
             )
+            assertTrue(allTracks.all { it.rightsStatus != IaRightsStatus.VERIFIED_OPEN })
             return
         }
         val track = tracks.first()
-        println("[REAL][yiyin-chinesepop][PROXY] resolve file=${track.fileName} lic=${track.standardLicense?.code}")
+        println("[REAL][yiyin-chinesepop][PROXY] resolve file=${track.fileName} lic=${track.licenseInfo.displayName} basis=${track.rightsBasis}")
 
         val (aCode, aType, aBytes) = get(track.audioUrl, rangeBytes = "0-15")
         assertEquals(206, aCode, "[PROXY] 音频 Range 应为 206")
@@ -122,14 +134,62 @@ class K68ChineseSourcesRealApiTest {
         assertTrue(items.isNotEmpty(), "[PROXY] 中文历史录音搜索应返回带许可条目")
         println("[REAL][xinghai-historical][PROXY] search hits=${items.size} first=${items.first().identifier}")
 
-        // 选一个含真实中文音频的条目（光明行），避免 macOS 分叉文件干扰
-        val target = items.firstOrNull { it.identifier == "53196-2" } ?: items.first()
-        val (mCode, _, mBody) = get("https://archive.org/metadata/${target.identifier}")
-        assertEquals(200, mCode)
-        val tracks = historicalApi.parseMetadata(mBody).filter { it.playable }
-        assertTrue(tracks.isNotEmpty(), "[PROXY] 中文历史录音条目应有可播放音频")
-        val track = tracks.first()
-        println("[REAL][xinghai-historical][PROXY] resolve file=${track.fileName} lic=${track.standardLicense?.code}")
+        // 逐个检查前几个条目：保留历史音乐搜索能力，但只有权利依据核实的条目才可播放。
+        val inspected = mutableListOf<ChineseHistoricalTrack>()
+        var playable: ChineseHistoricalTrack? = null
+        for (item in items.take(6)) {
+            val (mCode, _, mBody) = get("https://archive.org/metadata/${item.identifier}")
+            if (mCode != 200) continue
+            val parsed = historicalApi.parseMetadata(mBody)
+            inspected += parsed
+            playable = parsed.firstOrNull { it.playable }
+            if (playable != null) break
+        }
+        assertTrue(inspected.isNotEmpty(), "[PROXY] 中文历史录音元数据应可解析")
+        inspected.forEach { track ->
+            assertTrue(
+                track.rightsEvidenceRecord != null,
+                "[PROXY] 历史录音条目必须生成 RightsEvidence：${track.id}",
+            )
+        }
+        var guangmingxing = inspected.firstOrNull { it.id.startsWith("53196-2::") }
+        if (guangmingxing == null) {
+            // K6.10 明确复核《光明行》所在条目 53196-2 的权利状态（即使不在搜索结果前几条）。
+            val (gCode, _, gBody) = get("https://archive.org/metadata/53196-2")
+            if (gCode == 200) {
+                val parsed = historicalApi.parseMetadata(gBody)
+                inspected += parsed
+                guangmingxing = parsed.firstOrNull { it.id.startsWith("53196-2::") }
+            }
+        }
+        if (guangmingxing != null) {
+            assertFalse(guangmingxing.playable, "[PROXY] 《光明行》当前授权链未核实，不得进入普通播放")
+            println(
+                "[REAL][xinghai-historical][PROXY] 53196-2 status=${guangmingxing.rightsStatus} " +
+                    "basis=${guangmingxing.rightsBasis} evidence=${guangmingxing.rightsEvidence}",
+            )
+        }
+        val locRecording = inspected.firstOrNull { it.rightsStatus == IaRightsStatus.RECORDING_PD_WORK_UNVERIFIED }
+        if (locRecording != null) {
+            println(
+                "[REAL][xinghai-historical][PROXY] LOC 78rpm status=${locRecording.rightsStatus} " +
+                    "work=${locRecording.rightsEvidenceRecord?.workCopyrightBasis} " +
+                    "recording=${locRecording.rightsEvidenceRecord?.recordingCopyrightBasis}",
+            )
+        }
+        val track = playable
+        if (track == null) {
+            println(
+                "[REAL][xinghai-historical][PROXY] no verified-open playback in inspected=${inspected.size} " +
+                    "statuses=${inspected.map { "${it.id}:${it.rightsStatus}" }.distinct()}",
+            )
+            assertTrue(
+                inspected.all { it.rightsStatus != IaRightsStatus.VERIFIED_OPEN },
+                "[PROXY] 无 VERIFIED_OPEN 条目时不得出现 playable",
+            )
+            return
+        }
+        println("[REAL][xinghai-historical][PROXY] resolve file=${track.fileName} lic=${track.licenseInfo.displayName} basis=${track.rightsBasis}")
 
         val (aCode, aType, aBytes) = get(track.audioUrl, rangeBytes = "0-15")
         assertEquals(206, aCode, "[PROXY] 音频 Range 应为 206")
