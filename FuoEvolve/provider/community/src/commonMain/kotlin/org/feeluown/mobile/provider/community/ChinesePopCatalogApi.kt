@@ -25,14 +25,18 @@ data class ChinesePopTrack(
     val licenseUrl: String?,
     val licenseName: String?,
     val subject: String,
+    /** K6.9：许可种类与版权/授权链状态分离展示，避免用 licenseurl 冒充版权授权。 */
+    val licenseInfo: IaLicenseInfo = IaLicenseInfo(IaLicenseKind.UNKNOWN, "UNKNOWN", null),
+    val rightsStatus: IaRightsStatus = IaRightsStatus.RIGHTS_UNVERIFIED,
+    val rightsEvidence: String = "未评估",
 ) {
     /** 只识别标准 CC / 公有领域；解析失败不视为已授权。 */
     val standardLicense: StandardCcLicense?
-        get() = parseStandardCcLicense(licenseUrl, licenseName)
+        get() = licenseInfo.standardCc
 
-    /** 是否允许公开流媒体播放：仅当条目有明确 CC 或公有领域许可。 */
+    /** K6.9：只有许可可识别且版权链核实，才允许进入普通用户播放结果。 */
     val playable: Boolean
-        get() = standardLicense != null || licenseName?.contains("public domain", ignoreCase = true) == true
+        get() = licenseInfo.isKnown && rightsStatus == IaRightsStatus.VERIFIED_OPEN
 }
 
 data class ChinesePopSearchResult(
@@ -158,15 +162,31 @@ class ChinesePopCatalogApi(
         val root = runCatching { json.parseToJsonElement(rawJson) as? JsonObject }.getOrNull() ?: return emptyList()
         val metadata = root["metadata"] as? JsonObject ?: return emptyList()
         val identifier = metadata.text("identifier").takeIf { it.isNotBlank() } ?: return emptyList()
+        if (!IA_IDENTIFIER.matches(identifier)) return emptyList()
         val collectionTitle = metadata.textList("title").joinToString(" / ")
         val creator = metadata.textList("creator").joinToString(" / ")
         val licenseUrl = metadata.textList("licenseurl").firstOrNull { it.isNotBlank() }
-        val license = parseStandardCcLicense(licenseUrl, null)
-        val licenseName = license?.let { ccLicenseDisplayName(it.code) }
-            ?: licenseUrl?.takeIf { it.contains("publicdomain", ignoreCase = true) }?.let { "Public domain" }
-        val server = listOf(root.text("d1"), root.text("d2"), root.text("server"))
-            .firstOrNull { it.isNotBlank() } ?: return emptyList()
-        val dir = root.text("dir").takeIf { it.isNotBlank() } ?: return emptyList()
+        val licenseInfo = parseIaLicense(licenseUrl, metadata.textList("license").firstOrNull())
+        val rights = evaluateIaRights(
+            licenseInfo,
+            IaRightsMetadata(
+                creator = creator,
+                uploader = metadata.textList("uploader").joinToString(" / "),
+                submitter = metadata.textList("submitter").joinToString(" / "),
+                rightsHolder = metadata.textList("rightsHolder").joinToString(" / "),
+                rights = metadata.textList("rights").joinToString(" / "),
+                collection = metadata.textList("collection").joinToString(" / "),
+                description = metadata.textList("description").joinToString(" / "),
+            ),
+        )
+        // d1/d2/server 只作为可识别性校验；真正的音频地址使用官方永久下载路径。
+        val storageHosts = listOf(root.text("d1"), root.text("d2"), root.text("server"))
+            .filter { it.isNotBlank() }
+        if (storageHosts.isNotEmpty() && storageHosts.none { validateInternetArchiveStorageHost(it) }) {
+            return emptyList()
+        }
+        val dir = root.text("dir").takeIf { it.isNotBlank() }
+        if (dir != null && !validateInternetArchiveDir(dir, identifier)) return emptyList()
         val pageUrl = "$baseUrl/details/$identifier"
         val files = root["files"] as? JsonArray ?: return emptyList()
         return files.mapNotNull { element ->
@@ -176,8 +196,7 @@ class ChinesePopCatalogApi(
             // 过滤 macOS 资源分叉（._ 前缀）与上游派生转码，避免把垃圾文件/重复曲当真实音频。
             if (fileName.startsWith("._")) return@mapNotNull null
             if (file.text("source").equals("derivative", ignoreCase = true)) return@mapNotNull null
-            val path = if (dir.startsWith("/")) dir else "/$dir"
-            val audioUrl = "https://$server$path/${percentEncode(fileName)}"
+            val audioUrl = buildInternetArchiveDownloadUrl(identifier, fileName) ?: return@mapNotNull null
             val durationSeconds = file.text("length").toDoubleOrNull()?.toInt()?.takeIf { it > 0 }
             ChinesePopTrack(
                 id = "$identifier::$fileName",
@@ -188,9 +207,12 @@ class ChinesePopCatalogApi(
                 durationSeconds = durationSeconds,
                 audioUrl = audioUrl,
                 pageUrl = pageUrl,
-                licenseUrl = licenseUrl,
-                licenseName = licenseName,
+                licenseUrl = licenseInfo.url,
+                licenseName = licenseInfo.displayName,
                 subject = "",
+                licenseInfo = licenseInfo,
+                rightsStatus = rights.status,
+                rightsEvidence = rights.evidence,
             )
         }
     }
@@ -215,7 +237,7 @@ class ChinesePopCatalogApi(
         }
         val fields = listOf("identifier", "title", "creator", "subject", "licenseurl")
         val fieldParams = fields.joinToString("&") { "fl%5B%5D=${percentEncode(it)}" }
-        return "$baseUrl/advancedsearch.php?q=${percentEncode(query)}&$fieldParams&rows=20&page=1&output=json"
+        return "$baseUrl/advancedsearch.php?q=${percentEncode(query)}&$fieldParams&rows=50&page=1&output=json"
     }
 
     private fun metadataUrl(identifier: String): String = "$baseUrl/metadata/${percentEncode(identifier)}"
@@ -261,7 +283,7 @@ class ChinesePopCatalogApi(
     companion object {
         const val DEFAULT_BASE_URL = "https://archive.org"
         const val JAMENDO_MIRROR_PREFIX = "jamendo-"
-        const val MAX_METADATA_ITEMS = 8
+        const val MAX_METADATA_ITEMS = 24
         const val USER_AGENT = "FeelUOwn-K6.8-ChinesePop/1.0"
         private val AUDIO_EXTENSION = Regex("""\.(mp3|ogg|oga|m4a|wav)$""", RegexOption.IGNORE_CASE)
 

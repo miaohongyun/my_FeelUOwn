@@ -282,6 +282,9 @@ val DEFAULT_ENABLED_PROVIDER_IDS = setOf(
     // 星海替代（Internet Archive 78rpm 中文历史录音）。两者曲库内容、许可与检索语境互不相同，
     // 均完成桌面真实搜索 / 重取 / Range 206 / 本机解码验证，经本机代理（remote=127.0.0.1）。
     "yiyin-chinesepop", "xinghai-historical",
+    // K6.9：溯音替代（Internet Archive audio_music 公有领域馆藏）与音乐下载器 V6 合法下载路径
+    // （Internet Archive opensource_audio 公有领域单曲逐曲下载），两者馆藏与功能不同。
+    "suyin-audiomusic", "music-downloader-v6-legal",
 )
 val DEFAULT_PROVIDER_ORDER_IDS = listOf(
     "netease", "qqmusic", "bilibili", "lxscript", "ytmusic", "modeb", "jamendo",
@@ -290,6 +293,7 @@ val DEFAULT_PROVIDER_ORDER_IDS = listOf(
     "changqing-internetarchive", "tongyi-wikimedia",
     "yuningxi-incompetech", "fish-music-openmusicarchive",
     "yiyin-chinesepop", "xinghai-historical",
+    "suyin-audiomusic", "music-downloader-v6-legal",
 )
 
 /**
@@ -299,7 +303,7 @@ val DEFAULT_PROVIDER_ORDER_IDS = listOf(
  * then the version is bumped and written back. New installs already get the full default set,
  * so they skip this. The user remains free to disable any provider afterwards.
  */
-const val CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION = 5
+const val CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION = 6
 val PROVIDER_DEFAULTS_ADDED_IN_V1 = setOf("jamendo")
 
 /**
@@ -359,6 +363,18 @@ val PROVIDER_DEFAULTS_ADDED_IN_V5 = setOf(
 )
 
 /**
+ * K6.9 v6 一次性迁移新增的默认音源。
+ *
+ * - `suyin-audiomusic`：溯音替代，Internet Archive `audio_music` 馆藏公有领域音频；
+ * - `music-downloader-v6-legal`：V6 合法下载替代，只处理逐曲核实为公有领域的音频。
+ *
+ * 墨澜仍无可通过授权的独立来源，保留 NOT_IMPLEMENTED，不加入空壳 ID。
+ */
+val PROVIDER_DEFAULTS_ADDED_IN_V6 = setOf(
+    "suyin-audiomusic", "music-downloader-v6-legal",
+)
+
+/**
  * v1 迁移之前的历史默认启用集合（K6.2.3 / K6.5）。
  *
  * K6.5 后 `DEFAULT_ENABLED_PROVIDER_IDS` 已包含 v1/v2 新增源，不能再写成
@@ -393,6 +409,10 @@ val LEGACY_DEFAULT_ENABLED_PROVIDER_SETS: List<Set<String>> = listOf(
     // K6.8：v4 时代默认集（v0 + v1 + v2 + v3 + v4），老用户升级到 v5 时允许补入 v5 新增默认源。
     LEGACY_DEFAULT_ENABLED_PROVIDER_IDS + PROVIDER_DEFAULTS_ADDED_IN_V1 +
         PROVIDER_DEFAULTS_ADDED_IN_V2 + PROVIDER_DEFAULTS_ADDED_IN_V3 + PROVIDER_DEFAULTS_ADDED_IN_V4,
+    // K6.9：v5 时代默认集，老用户升级到 v6 时允许补入 v6 新增默认源。
+    LEGACY_DEFAULT_ENABLED_PROVIDER_IDS + PROVIDER_DEFAULTS_ADDED_IN_V1 +
+        PROVIDER_DEFAULTS_ADDED_IN_V2 + PROVIDER_DEFAULTS_ADDED_IN_V3 + PROVIDER_DEFAULTS_ADDED_IN_V4 +
+        PROVIDER_DEFAULTS_ADDED_IN_V5,
 )
 
 /**
@@ -422,8 +442,8 @@ fun migrateProviderDefaults(
         )
     }
     // 只补「对应版本新增默认源里用户没有明确禁用过」的那些（K6.2.3 / K6.5 / K6.6 / K6.7 / K6.8）。
-    // 分段迁移：v0 补 v1+v2+v3+v4+v5，v1 补 v2+v3+v4+v5，v2 补 v3+v4+v5，
-    // v3 补 v4+v5，v4 补 v5，v5 不再补。
+    // 分段迁移：v0 补 v1..v6，v1 补 v2..v6，v2 补 v3..v6，v3 补 v4..v6，
+    // v4 补 v5+v6，v5 补 v6，v6 不再补。
     var migratedEnabled = enabledProviderIds
     if (fromVersion < 1) {
         migratedEnabled = migratedEnabled + (PROVIDER_DEFAULTS_ADDED_IN_V1 - cleanDisabled)
@@ -439,6 +459,9 @@ fun migrateProviderDefaults(
     }
     if (fromVersion < 5) {
         migratedEnabled = migratedEnabled + (PROVIDER_DEFAULTS_ADDED_IN_V5 - cleanDisabled)
+    }
+    if (fromVersion < 6) {
+        migratedEnabled = migratedEnabled + (PROVIDER_DEFAULTS_ADDED_IN_V6 - cleanDisabled)
     }
     return MigratedProviderDefaults(
         enabledProviderIds = migratedEnabled,

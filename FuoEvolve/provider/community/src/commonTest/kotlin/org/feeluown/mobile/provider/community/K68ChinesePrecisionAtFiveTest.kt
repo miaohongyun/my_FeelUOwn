@@ -38,7 +38,10 @@ class K68ChinesePrecisionAtFiveTest {
         QueryCase("青花瓷", "热门中文歌名+拼音别名", listOf("青花瓷"), listOf("瓷器 纪录片", "Blue Pottery"), 0.5),
         QueryCase("余生", "中文歌名", listOf("余生 正式版"), listOf("Recording Interview"), 0.5),
         QueryCase("王菲 開到荼蘼", "歌手+歌曲组合", listOf("王菲 開到荼蘼"), listOf("Documentary"), 0.5),
-        QueryCase("翻唱", "翻唱易混淆", listOf("開到荼蘼 翻唱"), listOf("Flower", "Cover Band"), 0.0),
+        QueryCase("開到荼蘼", "繁体歌名", listOf("王菲 開到荼蘼"), listOf("Instrumental"), 0.5),
+        QueryCase("wang fei", "拼音歌手名", listOf("王菲 開到荼蘼"), listOf("Instrumental"), 0.5),
+        // K6.9：翻唱不再允许“空结果也算通过”，必须返回相关条目且 Precision@5 达标。
+        QueryCase("翻唱", "翻唱易混淆", listOf("開到荼蘼 翻唱"), listOf("Flower", "Cover Band"), 0.5),
     )
 
     /** 每个 case 生成一份 advancedsearch 响应与按 identifier 索引的 metadata 响应。 */
@@ -46,11 +49,11 @@ class K68ChinesePrecisionAtFiveTest {
         val entries = case.relevantTitles.mapIndexed { i, t -> "rel-$i" to t } +
             case.irrelevantTitles.mapIndexed { i, t -> "irr-$i" to t }
         val docs = entries.joinToString(",") { (id, title) ->
-            """{"identifier":"$id","title":["$title"],"creator":["$title"],"subject":["Mandopop"],"licenseurl":["https://creativecommons.org/licenses/by/4.0/"]}"""
+            """{"identifier":"$id","title":["$title"],"creator":["$title"],"uploader":["$title"],"subject":["Mandopop"],"licenseurl":["https://creativecommons.org/licenses/by/4.0/"]}"""
         }
         val searchJson = """{"response":{"docs":[$docs]}}"""
         val metadata = entries.associate { (id, title) ->
-            id to """{"metadata":{"identifier":"$id","title":["$title"],"creator":["$title"],"licenseurl":["https://creativecommons.org/licenses/by/4.0/"]},"d1":"ia.us.archive.org","dir":"/0/items/$id","files":[{"name":"$title.mp3","source":"original","length":"200"}]}"""
+            id to """{"metadata":{"identifier":"$id","title":["$title"],"creator":["$title"],"uploader":["$title"],"licenseurl":["https://creativecommons.org/licenses/by/4.0/"]},"d1":"ia001.us.archive.org","dir":"/0/items/$id","files":[{"name":"$title.mp3","source":"original","length":"200"}]}"""
         }
         return searchJson to metadata
     }
@@ -76,10 +79,14 @@ class K68ChinesePrecisionAtFiveTest {
         for (case in cases) {
             val result = apiFor(case).search(case.query)
             val top5 = result.tracks.take(5)
+            assertTrue(
+                top5.isNotEmpty(),
+                "查询「${case.query}」(${case.category}) 返回空结果，不得计作有效搜索成功",
+            )
             val relevantInTop5 = top5.count { track ->
                 case.relevantTitles.any { rel -> track.name.contains(rel, ignoreCase = true) }
             }
-            val precision = if (top5.isEmpty()) 0.0 else relevantInTop5.toDouble() / top5.size
+            val precision = relevantInTop5.toDouble() / top5.size
             precisions += case.query to precision
             assertTrue(
                 precision >= case.minPrecision,

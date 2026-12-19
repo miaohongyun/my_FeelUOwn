@@ -33,14 +33,22 @@ class K68ChinesePopAndHistoricalApiTest {
 
     private val popMetadataJson = """
         {
-          "metadata":{"identifier":"faye-wong-lovers-strangers","title":["Lovers & Strangers"],"creator":["Faye Wong"],"licenseurl":["https://creativecommons.org/licenses/by-nc-nd/4.0/"]},
-          "d1":"ia601800.us.archive.org","dir":"/16/items/faye-wong-lovers-strangers",
+          "metadata":{"identifier":"indie-song-2024","title":["独立音乐人作品"],"creator":["独立音乐人 A"],"uploader":["独立音乐人 A"],"licenseurl":["https://creativecommons.org/licenses/by/4.0/"],"description":["作者本人发布"]},
+          "d1":"ia601800.us.archive.org","dir":"/16/items/indie-song-2024",
           "files":[
             {"name":"01 開到荼蘼.mp3","length":"271.1","source":"original"},
             {"name":"._hidden.mp3","length":"10","source":"original"},
             {"name":"01 開到荼蘼.ogg","length":"271.1","source":"derivative"},
             {"name":"cover.jpg","source":"original"}
           ]
+        }
+    """.trimIndent()
+
+    private val commercialPopMetadataJson = """
+        {
+          "metadata":{"identifier":"faye-wong-lovers-strangers","title":["Lovers & Strangers"],"creator":["Faye Wong"],"uploader":["archive-uploader"],"licenseurl":["https://creativecommons.org/licenses/by-nc-nd/4.0/"],"description":["Commercial CD rip"]},
+          "d1":"ia601800.us.archive.org","dir":"/16/items/faye-wong-lovers-strangers",
+          "files":[{"name":"01 開到荼蘼.mp3","length":"271.1","source":"original"}]
         }
     """.trimIndent()
 
@@ -59,15 +67,28 @@ class K68ChinesePopAndHistoricalApiTest {
         assertEquals(1, tracks.size)
         val track = tracks.first()
         assertTrue(track.playable)
-        assertEquals("BY-NC-ND", track.standardLicense?.code)
-        assertTrue(track.audioUrl.startsWith("https://ia601800.us.archive.org/"))
+        assertEquals("CC BY", track.licenseInfo.displayName)
+        assertEquals(IaRightsStatus.VERIFIED_OPEN, track.rightsStatus)
+        assertEquals("BY", track.standardLicense?.code)
+        assertTrue(track.audioUrl.startsWith("https://archive.org/download/indie-song-2024/"))
         assertTrue(track.audioUrl.contains("%E9%96%8B"))
         assertEquals(271, track.durationSeconds)
     }
 
     @Test
+    fun `commercial recording with unclear rights chain is quarantined`() {
+        val api = ChinesePopCatalogApi(client { HttpStatusCode.OK to commercialPopMetadataJson })
+        val tracks = api.parseMetadata(commercialPopMetadataJson)
+        assertEquals(1, tracks.size)
+        val track = tracks.first()
+        assertFalse(track.playable)
+        assertEquals(IaRightsStatus.RIGHTS_UNVERIFIED, track.rightsStatus)
+        assertTrue(track.rightsEvidence.contains("商业") || track.rightsEvidence.contains("授权链"))
+    }
+
+    @Test
     fun `unlicensed or public-domain-mark metadata playLicense is conservative`() {
-        val unlicensed = popMetadataJson.replace("https://creativecommons.org/licenses/by-nc-nd/4.0/", "")
+        val unlicensed = popMetadataJson.replace("https://creativecommons.org/licenses/by/4.0/", "")
         val api = ChinesePopCatalogApi(client { HttpStatusCode.OK to unlicensed })
         val tracks = api.parseMetadata(unlicensed)
         assertTrue(tracks.none { it.playable }, "未声明许可的条目不得进入可播放结果")
@@ -76,7 +97,7 @@ class K68ChinesePopAndHistoricalApiTest {
     @Test
     fun `historical parse keeps licensed chinese 78rpm and filters dot files`() = runTest {
         val metadata = """
-            {"metadata":{"identifier":"53196-2","title":["53196-2 张锐 光明行"],"creator":["张锐"],"licenseurl":["https://creativecommons.org/licenses/by-nc-nd/4.0/"]},
+            {"metadata":{"identifier":"53196-2","title":["53196-2 张锐 光明行"],"creator":["张锐"],"collection":["78rpm"],"licenseurl":["https://creativecommons.org/licenses/by-nc-nd/4.0/"]},
              "d1":"dn801202.us.archive.org","dir":"/0/items/53196-2",
              "files":[{"name":"53196-2 张锐-光明行（一）.flac","length":"320","source":"original"},{"name":"._junk.flac","source":"original"}]}
         """.trimIndent()
@@ -101,7 +122,7 @@ class K68ChinesePopAndHistoricalApiTest {
         val api = ChinesePopCatalogApi(client { called = true; HttpStatusCode.OK to popMetadataJson })
         assertNull(api.trackByKey("no-separator"))
         assertFalse(called)
-        assertNotNull(api.trackByKey("faye-wong-lovers-strangers::01 開到荼蘼.mp3"))
+        assertNotNull(api.trackByKey("indie-song-2024::01 開到荼蘼.mp3"))
         assertTrue(called)
     }
 }

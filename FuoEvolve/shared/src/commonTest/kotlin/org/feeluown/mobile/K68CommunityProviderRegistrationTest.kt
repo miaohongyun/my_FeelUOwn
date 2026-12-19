@@ -32,7 +32,7 @@ class K68CommunityProviderRegistrationTest {
         val ids = ProviderComposition.providerInfos().map { it.providerId }.toSet()
         v5Ids.forEach { id -> assertTrue(id in ids, "K6.8 声明的 Provider $id 必须注册：$ids") }
         assertEquals(v5Ids, PROVIDER_DEFAULTS_ADDED_IN_V5)
-        assertEquals(5, CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION)
+        assertEquals(6, CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION)
     }
 
     @Test
@@ -41,11 +41,12 @@ class K68CommunityProviderRegistrationTest {
             assertTrue(id in DEFAULT_ENABLED_PROVIDER_IDS, "$id 已通过桌面验收，必须默认启用")
             assertTrue(id in DEFAULT_PROVIDER_ORDER_IDS, "$id 必须进入默认搜索顺序")
         }
-        assertEquals(17, DEFAULT_ENABLED_PROVIDER_IDS.size)
-        assertEquals(19, DEFAULT_PROVIDER_ORDER_IDS.size)
+        assertEquals(19, DEFAULT_ENABLED_PROVIDER_IDS.size)
+        assertEquals(21, DEFAULT_PROVIDER_ORDER_IDS.size)
         val orderIndex = DEFAULT_PROVIDER_ORDER_IDS.withIndex().associate { it.value to it.index }
         assertEquals(listOf("yiyin-chinesepop", "xinghai-historical"), v5Ids.sortedBy { orderIndex[it] })
-        val earlierMax = (DEFAULT_ENABLED_PROVIDER_IDS - v5Ids).maxOf { orderIndex.getValue(it) }
+        val earlierMax = (DEFAULT_ENABLED_PROVIDER_IDS - v5Ids - PROVIDER_DEFAULTS_ADDED_IN_V6)
+            .maxOf { orderIndex.getValue(it) }
         assertTrue(earlierMax < v5Ids.minOf { orderIndex.getValue(it) }, "K6.8 新增默认源必须排在既有默认源之后")
     }
 

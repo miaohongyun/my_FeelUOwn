@@ -27,7 +27,7 @@ class ProviderDefaultsMigrationTest {
         assertEquals(
             old + PROVIDER_DEFAULTS_ADDED_IN_V1 + PROVIDER_DEFAULTS_ADDED_IN_V2 +
                 PROVIDER_DEFAULTS_ADDED_IN_V3 + PROVIDER_DEFAULTS_ADDED_IN_V4 +
-                PROVIDER_DEFAULTS_ADDED_IN_V5,
+                PROVIDER_DEFAULTS_ADDED_IN_V5 + PROVIDER_DEFAULTS_ADDED_IN_V6,
             migrated.enabledProviderIds,
         )
     }
@@ -40,7 +40,7 @@ class ProviderDefaultsMigrationTest {
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, migrated.migrationVersion)
         assertEquals(
             v1Set + PROVIDER_DEFAULTS_ADDED_IN_V2 + PROVIDER_DEFAULTS_ADDED_IN_V3 +
-                PROVIDER_DEFAULTS_ADDED_IN_V4 + PROVIDER_DEFAULTS_ADDED_IN_V5,
+                PROVIDER_DEFAULTS_ADDED_IN_V4 + PROVIDER_DEFAULTS_ADDED_IN_V5 + PROVIDER_DEFAULTS_ADDED_IN_V6,
             migrated.enabledProviderIds,
         )
     }
@@ -54,7 +54,7 @@ class ProviderDefaultsMigrationTest {
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, migrated.migrationVersion)
         assertEquals(
             v2Set + PROVIDER_DEFAULTS_ADDED_IN_V3 + PROVIDER_DEFAULTS_ADDED_IN_V4 +
-                PROVIDER_DEFAULTS_ADDED_IN_V5,
+                PROVIDER_DEFAULTS_ADDED_IN_V5 + PROVIDER_DEFAULTS_ADDED_IN_V6,
             migrated.enabledProviderIds,
         )
     }
@@ -65,7 +65,10 @@ class ProviderDefaultsMigrationTest {
             PROVIDER_DEFAULTS_ADDED_IN_V2 + PROVIDER_DEFAULTS_ADDED_IN_V3
         val migrated = migrateProviderDefaults(v3Set, fromVersion = 3)
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, migrated.migrationVersion)
-        assertEquals(v3Set + PROVIDER_DEFAULTS_ADDED_IN_V4 + PROVIDER_DEFAULTS_ADDED_IN_V5, migrated.enabledProviderIds)
+        assertEquals(
+            v3Set + PROVIDER_DEFAULTS_ADDED_IN_V4 + PROVIDER_DEFAULTS_ADDED_IN_V5 + PROVIDER_DEFAULTS_ADDED_IN_V6,
+            migrated.enabledProviderIds,
+        )
     }
 
     @Test
@@ -174,8 +177,35 @@ class ProviderDefaultsMigrationTest {
             PROVIDER_DEFAULTS_ADDED_IN_V2 + PROVIDER_DEFAULTS_ADDED_IN_V3 + PROVIDER_DEFAULTS_ADDED_IN_V4
         val migrated = migrateProviderDefaults(v4Set, fromVersion = 4)
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, migrated.migrationVersion)
-        assertEquals(v4Set + PROVIDER_DEFAULTS_ADDED_IN_V5, migrated.enabledProviderIds)
+        assertEquals(v4Set + PROVIDER_DEFAULTS_ADDED_IN_V5 + PROVIDER_DEFAULTS_ADDED_IN_V6, migrated.enabledProviderIds)
         assertEquals(setOf("yiyin-chinesepop", "xinghai-historical"), PROVIDER_DEFAULTS_ADDED_IN_V5)
+    }
+
+    @Test
+    fun v5UserOnlyGetsV6Defaults() {
+        val v5Set = setOf("netease", "qqmusic", "bilibili", "modeb", "jamendo") +
+            PROVIDER_DEFAULTS_ADDED_IN_V2 + PROVIDER_DEFAULTS_ADDED_IN_V3 +
+            PROVIDER_DEFAULTS_ADDED_IN_V4 + PROVIDER_DEFAULTS_ADDED_IN_V5
+        val migrated = migrateProviderDefaults(v5Set, fromVersion = 5)
+        assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, migrated.migrationVersion)
+        assertEquals(v5Set + PROVIDER_DEFAULTS_ADDED_IN_V6, migrated.enabledProviderIds)
+        assertEquals(setOf("suyin-audiomusic", "music-downloader-v6-legal"), PROVIDER_DEFAULTS_ADDED_IN_V6)
+    }
+
+    @Test
+    fun userDisabledV6SourceIsNeverReAddedByMigration() {
+        val disabled = setOf("music-downloader-v6-legal")
+        val v5Set = setOf("netease", "qqmusic", "bilibili", "modeb", "jamendo") +
+            PROVIDER_DEFAULTS_ADDED_IN_V2 + PROVIDER_DEFAULTS_ADDED_IN_V3 +
+            PROVIDER_DEFAULTS_ADDED_IN_V4 + PROVIDER_DEFAULTS_ADDED_IN_V5
+        val migrated = migrateProviderDefaults(
+            enabledProviderIds = v5Set,
+            fromVersion = 5,
+            userDisabledProviderIds = disabled,
+        )
+        assertFalse("music-downloader-v6-legal" in migrated.enabledProviderIds)
+        assertTrue("suyin-audiomusic" in migrated.enabledProviderIds)
+        assertEquals(disabled, migrated.userDisabledProviderIds)
     }
 
     @Test

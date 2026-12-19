@@ -16,6 +16,7 @@ class SearchProviderSelectionTest {
                 "changqing-internetarchive", "tongyi-wikimedia",
                 "yuningxi-incompetech", "fish-music-openmusicarchive",
                 "yiyin-chinesepop", "xinghai-historical",
+                "suyin-audiomusic", "music-downloader-v6-legal",
             ),
             AppSettings().searchProviderIdsForFeature(),
         )

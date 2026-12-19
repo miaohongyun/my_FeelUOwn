@@ -52,7 +52,7 @@ class K65ProviderDefaultsRepositoryTest {
         assertEquals(
             v0Defaults + PROVIDER_DEFAULTS_ADDED_IN_V1 + PROVIDER_DEFAULTS_ADDED_IN_V2 +
                 PROVIDER_DEFAULTS_ADDED_IN_V3 + PROVIDER_DEFAULTS_ADDED_IN_V4 +
-                PROVIDER_DEFAULTS_ADDED_IN_V5,
+                PROVIDER_DEFAULTS_ADDED_IN_V5 + PROVIDER_DEFAULTS_ADDED_IN_V6,
             upgraded.enabledProviderIds,
         )
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, upgraded.providerDefaultsMigrationVersion)
@@ -88,7 +88,7 @@ class K65ProviderDefaultsRepositoryTest {
 
         assertEquals(
             v1Defaults + PROVIDER_DEFAULTS_ADDED_IN_V2 + PROVIDER_DEFAULTS_ADDED_IN_V3 +
-                PROVIDER_DEFAULTS_ADDED_IN_V4 + PROVIDER_DEFAULTS_ADDED_IN_V5,
+                PROVIDER_DEFAULTS_ADDED_IN_V4 + PROVIDER_DEFAULTS_ADDED_IN_V5 + PROVIDER_DEFAULTS_ADDED_IN_V6,
             settings.enabledProviderIds,
         )
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, settings.providerDefaultsMigrationVersion)
@@ -173,7 +173,7 @@ class K65ProviderDefaultsRepositoryTest {
 
         assertEquals(
             v1Defaults + PROVIDER_DEFAULTS_ADDED_IN_V2 + PROVIDER_DEFAULTS_ADDED_IN_V3 +
-                PROVIDER_DEFAULTS_ADDED_IN_V4 + PROVIDER_DEFAULTS_ADDED_IN_V5,
+                PROVIDER_DEFAULTS_ADDED_IN_V4 + PROVIDER_DEFAULTS_ADDED_IN_V5 + PROVIDER_DEFAULTS_ADDED_IN_V6,
             settings.enabledProviderIds,
         )
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, settings.providerDefaultsMigrationVersion)

@@ -46,7 +46,7 @@ class K67CommunityProviderRegistrationTest {
             assertTrue(id in ids, "K6.7 声明的 Provider $id 必须注册：$ids")
         }
         assertEquals(v4Ids, PROVIDER_DEFAULTS_ADDED_IN_V4)
-        assertEquals(5, CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION)
+        assertEquals(6, CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION)
     }
 
     @Test
@@ -61,8 +61,8 @@ class K67CommunityProviderRegistrationTest {
             assertFalse(id in PROVIDER_DEFAULTS_ADDED_IN_V4, "$id 不得进入 v4 迁移新增集合")
         }
         assertFalse(previewId in DEFAULT_ENABLED_PROVIDER_IDS, "30 秒试听不是完整播放，不默认启用")
-        assertEquals(17, DEFAULT_ENABLED_PROVIDER_IDS.size)
-        assertEquals(19, DEFAULT_PROVIDER_ORDER_IDS.size)
+        assertEquals(19, DEFAULT_ENABLED_PROVIDER_IDS.size)
+        assertEquals(21, DEFAULT_PROVIDER_ORDER_IDS.size)
 
         val orderIndex = DEFAULT_PROVIDER_ORDER_IDS.withIndex().associate { it.value to it.index }
         val orderedEarlier = earlierIds.sortedBy { orderIndex[it] ?: Int.MAX_VALUE }

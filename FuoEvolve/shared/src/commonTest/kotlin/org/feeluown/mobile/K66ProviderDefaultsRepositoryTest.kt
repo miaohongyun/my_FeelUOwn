@@ -28,12 +28,14 @@ class K66ProviderDefaultsRepositoryTest {
         assertTrue(settings.enabledProviderIds.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V3))
         assertTrue(settings.enabledProviderIds.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V4))
         assertTrue(settings.enabledProviderIds.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V5))
-        assertEquals(17, settings.enabledProviderIds.size)
+        assertTrue(settings.enabledProviderIds.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V6))
+        assertTrue(settings.enabledProviderIds.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V6))
+        assertEquals(19, settings.enabledProviderIds.size)
         assertTrue("nianxin-preview" !in settings.enabledProviderIds)
         assertTrue("changqing-internetarchive" in settings.enabledProviderIds)
         assertTrue("tongyi-wikimedia" in settings.enabledProviderIds)
         assertTrue("fish-music-openverse" !in settings.enabledProviderIds, "匿名检索空结果来源不默认启用")
-        assertEquals(5, settings.providerDefaultsMigrationVersion)
+        assertEquals(6, settings.providerDefaultsMigrationVersion)
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, settings.providerDefaultsMigrationVersion)
         assertFalse(settings.providerSelectionUserControlled)
         assertEquals(1, store.writes)
@@ -52,7 +54,7 @@ class K66ProviderDefaultsRepositoryTest {
         val settings = PersistentAppSettingsRepository(store, legacyLoader = null, scope = backgroundScope)
             .awaitSettings()
 
-        assertEquals(v2Defaults + PROVIDER_DEFAULTS_ADDED_IN_V3 + PROVIDER_DEFAULTS_ADDED_IN_V4 + PROVIDER_DEFAULTS_ADDED_IN_V5, settings.enabledProviderIds)
+        assertEquals(v2Defaults + PROVIDER_DEFAULTS_ADDED_IN_V3 + PROVIDER_DEFAULTS_ADDED_IN_V4 + PROVIDER_DEFAULTS_ADDED_IN_V5 + PROVIDER_DEFAULTS_ADDED_IN_V6, settings.enabledProviderIds)
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, settings.providerDefaultsMigrationVersion)
         assertFalse(settings.providerSelectionUserControlled)
         assertTrue(settings.enabledProviderIds.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V2), "不得丢失 K6.5 来源")
@@ -72,7 +74,7 @@ class K66ProviderDefaultsRepositoryTest {
         val settings = PersistentAppSettingsRepository(store, legacyLoader = null, scope = backgroundScope)
             .awaitSettings()
 
-        assertEquals(v3Defaults + PROVIDER_DEFAULTS_ADDED_IN_V4 + PROVIDER_DEFAULTS_ADDED_IN_V5, settings.enabledProviderIds)
+        assertEquals(v3Defaults + PROVIDER_DEFAULTS_ADDED_IN_V4 + PROVIDER_DEFAULTS_ADDED_IN_V5 + PROVIDER_DEFAULTS_ADDED_IN_V6, settings.enabledProviderIds)
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, settings.providerDefaultsMigrationVersion)
         assertFalse(settings.providerSelectionUserControlled)
         assertTrue(settings.enabledProviderIds.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V3), "不得丢失 K6.6 来源")
@@ -198,7 +200,7 @@ class K66ProviderDefaultsRepositoryTest {
             scope = backgroundScope,
         ).awaitSettings()
 
-        assertEquals(v2Defaults + PROVIDER_DEFAULTS_ADDED_IN_V3 + PROVIDER_DEFAULTS_ADDED_IN_V4 + PROVIDER_DEFAULTS_ADDED_IN_V5, settings.enabledProviderIds)
+        assertEquals(v2Defaults + PROVIDER_DEFAULTS_ADDED_IN_V3 + PROVIDER_DEFAULTS_ADDED_IN_V4 + PROVIDER_DEFAULTS_ADDED_IN_V5 + PROVIDER_DEFAULTS_ADDED_IN_V6, settings.enabledProviderIds)
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, settings.providerDefaultsMigrationVersion)
     }
 

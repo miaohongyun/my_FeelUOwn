@@ -40,6 +40,8 @@ class YiyinChinesePopProvider(
 ) {
 
     private val api = ChinesePopCatalogApi(httpClient)
+    /** K6.9：播放链路独立关闭自动重定向，逐跳校验 Internet Archive 主机。 */
+    private val audioClient = httpClient.config { followRedirects = false }
 
     override suspend fun search(keyword: String): ProviderSearchResults {
         val result = try {
@@ -77,6 +79,13 @@ class YiyinChinesePopProvider(
             if (attempt < METADATA_MAX_ATTEMPTS) delay(METADATA_RETRY_DELAY_MS)
         }
         val resolved = fresh ?: return null
+        // K6.9：不能只校验初始 URL；IA 官方下载地址会跳转到存储节点，必须逐跳校验。
+        val urlAllowed = validateInternetArchiveAudioUrl(
+            client = audioClient,
+            rawUrl = resolved.audioUrl,
+            headers = mapOf("User-Agent" to USER_AGENT),
+        )
+        if (!urlAllowed) return null
         return PlaybackPayload(
             url = resolved.audioUrl,
             title = resolved.name.ifBlank { track.title },
@@ -100,10 +109,8 @@ class YiyinChinesePopProvider(
     }
 
     private fun ChinesePopTrack.toMusicTrack(): MusicTrack {
-        val license = standardLicense
-        val licenseType = license?.let { ccLicenseDisplayName(it.code) }
-            ?: licenseName?.takeIf { it.contains("public domain", ignoreCase = true) }?.let { "Public domain" }
-            ?: "UNKNOWN"
+        val license = licenseInfo.standardCc
+        val licenseType = licenseInfo.displayName
         return track(
             identifier = id,
             title = name,
@@ -119,24 +126,30 @@ class YiyinChinesePopProvider(
                 add("coverage:chinese-pop-vocal")
                 add("source-identity:internet-archive-chinesepop:$id")
                 add("original-file:$fileName")
+                add("rights-status:${rightsStatus.name}")
                 license?.let { add("cc:${it.code}") }
+                if (licenseInfo.kind == IaLicenseKind.PUBLIC_DOMAIN_MARK) add("rights:public-domain-mark")
             },
             license = TrackLicense(
                 licenseType = licenseType,
-                licenseUrl = licenseUrl,
-                attribution = "Internet Archive：$album / $name；作者 $artist；许可 $licenseType",
-                playLicense = license != null || licenseType == "Public domain",
+                licenseUrl = licenseInfo.url,
+                attribution = "Internet Archive：$album / $name；作者 $artist；许可 $licenseType；权利依据 $rightsEvidence",
+                playLicense = playable,
                 downloadLicense = false,
-                commercialUseAllowed = license != null && "NC" !in license.code,
-                derivativesAllowed = license != null && "ND" !in license.code,
-                redistributionAllowed = license != null,
+                commercialUseAllowed = licenseInfo.kind == IaLicenseKind.CC0 ||
+                    licenseInfo.kind == IaLicenseKind.PUBLIC_DOMAIN_MARK ||
+                    (license != null && "NC" !in license.code),
+                derivativesAllowed = licenseInfo.kind == IaLicenseKind.CC0 ||
+                    licenseInfo.kind == IaLicenseKind.PUBLIC_DOMAIN_MARK ||
+                    (license != null && "ND" !in license.code),
+                redistributionAllowed = licenseInfo.isKnown,
                 licenseVerifiedAt = null,
-                licenseSource = "internet-archive:metadata:licenseurl",
+                licenseSource = "internet-archive:metadata:licenseurl+rights-chain",
                 personalCopyAllowed = false,
                 platformDownloadAllowed = false,
                 downloadPermissionStatus = DownloadPermissionStatus.UNKNOWN,
                 downloadPermissionEvidence = pageUrl,
-                downloadPermissionReason = "条目级 CC 许可只覆盖公开播放，不等于平台下载条款，下载权限未核验",
+                downloadPermissionReason = "条目级许可与权利链只覆盖公开播放，下载权限未逐曲核验",
             ),
         )
     }

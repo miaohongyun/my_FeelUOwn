@@ -19,6 +19,8 @@ class DefaultProviderConfigurationTest {
                 "yuningxi-incompetech", "fish-music-openmusicarchive",
                 // K6.8：忆音替代（中文流行）、星海替代（78rpm 中文历史录音）。
                 "yiyin-chinesepop", "xinghai-historical",
+                // K6.9：溯音替代与音乐下载器 V6 合法下载路径。
+                "suyin-audiomusic", "music-downloader-v6-legal",
             ),
             DEFAULT_ENABLED_PROVIDER_IDS,
         )
@@ -83,7 +85,7 @@ class DefaultProviderConfigurationTest {
             ),
             PROVIDER_DEFAULTS_ADDED_IN_V4,
         )
-        assertEquals(5, CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION)
+        assertEquals(6, CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION)
         val orderIndex = DEFAULT_PROVIDER_ORDER_IDS.withIndex().associate { it.value to it.index }
         val expected = listOf(
             "changqing-independent", "stellarwave-independent", "yuanli-independent",
@@ -117,6 +119,18 @@ class DefaultProviderConfigurationTest {
         )
         val orderIndex = DEFAULT_PROVIDER_ORDER_IDS.withIndex().associate { it.value to it.index }
         val expected = listOf("yiyin-chinesepop", "xinghai-historical")
+        assertEquals(expected, expected.sortedBy { orderIndex[it] ?: Int.MAX_VALUE })
+    }
+
+    @Test
+    fun k69VerifiedProvidersAreEnabledByDefault() {
+        assertEquals(
+            setOf("suyin-audiomusic", "music-downloader-v6-legal"),
+            PROVIDER_DEFAULTS_ADDED_IN_V6,
+        )
+        assertTrue(DEFAULT_ENABLED_PROVIDER_IDS.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V6))
+        val orderIndex = DEFAULT_PROVIDER_ORDER_IDS.withIndex().associate { it.value to it.index }
+        val expected = listOf("suyin-audiomusic", "music-downloader-v6-legal")
         assertEquals(expected, expected.sortedBy { orderIndex[it] ?: Int.MAX_VALUE })
     }
 

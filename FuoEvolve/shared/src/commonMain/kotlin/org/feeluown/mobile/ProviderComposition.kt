@@ -6,6 +6,8 @@ import org.feeluown.mobile.provider.community.ChangqingFmaProviderFactory
 import org.feeluown.mobile.provider.community.ChangqingInternetArchiveProviderFactory
 import org.feeluown.mobile.provider.community.FishMusicOpenMusicArchiveProviderFactory
 import org.feeluown.mobile.provider.community.FishMusicOpenverseProviderFactory
+import org.feeluown.mobile.provider.community.SuyinAudioMusicProviderFactory
+import org.feeluown.mobile.provider.community.V6LegalDownloadProviderFactory
 import org.feeluown.mobile.provider.community.NianxinFullProviderFactory
 import org.feeluown.mobile.provider.community.NianxinPreviewProviderFactory
 import org.feeluown.mobile.provider.community.QdyOpenGameArtProviderFactory
@@ -113,6 +115,10 @@ internal object ProviderComposition {
             // 现代中文人声流行；星海替代 = Internet Archive 78rpm 中文历史录音（曲库内容互不相同）。
             YiyinChinesePopProviderFactory +
             XinghaiHistoricalProviderFactory +
+            // K6.9：溯音替代 audio_music 馆藏与 V6 合法下载 opensource_audio 馆藏；
+            // 两者有独立 ID/Factory/检索式/来源标签，墨澜无合法来源不注册空壳。
+            SuyinAudioMusicProviderFactory +
+            V6LegalDownloadProviderFactory +
             // K6.7：Openverse 聚合检索本机直连失败，经代理匿名检索中文关键词返回空结果
             // （result_count=0，此前亦遇 HTTP 429 限流），未通过验收，只注册、不默认启用。
             FishMusicOpenverseProviderFactory
