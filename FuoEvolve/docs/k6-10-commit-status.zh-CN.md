@@ -17,11 +17,11 @@
 
 | 项目 | 值 |
 |---|---|
-| K6.10 代码/测试/脚本/证据/报告提交 | 本文提交，SHA 以最终 `git log -1` 为准 |
-| K6.10 SHA 回填提交 | 回填后以最终 `git log -1` 为准 |
+| K6.10 代码/测试/脚本/证据/报告提交 | `2a3d26d4c2ab9897a8568ad7d327ae3b58b3cef7`（87 文件，+11,035/-322） |
+| K6.10 SHA 回填提交 | 本文提交，SHA 以最终 `git log -1` 为准 |
 | 远端 `work/android-community-discovery` | 推送后以 `git ls-remote` 为准（只推送工作分支） |
 | 远端 `master` | `fc05530c09966dedacb413168a1dc6fda0d3afe1` |
-| 工作区 | 提交后 `git status --short` 为空 |
+| 工作区 | 回填提交后 `git status --short` 为空 |
 
 K6.10 主体提交包含：IA 权利准入模型（CC0/PDM/CC BY 分离、RightsEvidence、V6 逐曲下载许可）、播放 GET 逐跳重定向校验与固定最终地址、429 限流分类、忆音/星海 PARTIAL 与默认降权、V6 下载落盘闭环、墨澜调查证据、中文真实指标 17 查询、验收脚本与 11 份交付报告。
 
