@@ -1,0 +1,25 @@
+{
+  "existingImplementation": {
+    "contract": "core/model/RepositoryContracts.kt LocalMusicRepository",
+    "models": "MediaModels.kt LocalMusicScanSettings/LocalMusicDirectory/LocalTrackMetadata/MusicTrack.localUri",
+    "android": "AndroidLocalMusicRepository 使用 MediaStore.Audio.Media.EXTERNAL_CONTENT_URI、IS_MUSIC != 0、本地 SQLite 索引、ContentObserver、封面与歌词扫描、元数据覆盖",
+    "ios": "IosLocalMusicRepository 存在",
+    "desktop": "DesktopLocalMusicRepository 存在并有测试",
+    "ui": "LocalMusicCollectionScreen、按全部/艺术家/专辑分组，设置页可配置目录与最短时长",
+    "playback": "MusicTrack.localUri 交给播放层，服务端不再走音源解析"
+  },
+  "formatSupport": {
+    "mediaStore": "Android 由系统 MediaStore 的 IS_MUSIC 判定，通常覆盖 MP3/FLAC/WAV/AAC/ALAC/OGG/M4A，实际取决于设备与系统解码器",
+    "desktop": "由 DesktopLocalMusicRepository 文件扫描决定，需按扩展名与 MIME 双重识别",
+    "ios": "由系统文件/媒体库能力决定，需真机专项验证"
+  },
+  "gaps": [
+    "没有统一读取 FLAC/WAV 位深、采样率、码率的共享音质模型",
+    "没有跨格式指纹去重，只按目录/URI 建索引",
+    "本地与在线曲目尚未做统一匹配，仅保留替换/智能替换字段",
+    "备份/恢复只覆盖应用内设置和元数据覆盖，未覆盖用户原始音乐文件",
+    "歌词管理已有文件夹/app 歌词扫描，但缺少统一歌词来源仲裁",
+    "Android/iOS/Desktop 的平台差异未做真机专项"
+  ],
+  "recommendation": "作为核心补充能力继续完善，但不能替代在线中文曲库；K6.13 优先做统一元数据/音质模型与去重，不重写播放器"
+}

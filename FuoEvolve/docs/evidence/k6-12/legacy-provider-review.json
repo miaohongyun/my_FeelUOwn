@@ -1,0 +1,30 @@
+{
+  "grading": {
+    "A": "核心曲库来源，值得持续投入，能真实改善中文歌曲搜索与播放",
+    "B": "有局部价值，保留但不作为中文流行核心",
+    "C": "仅作为发现或补充来源",
+    "D": "无实际价值或阻塞，停止继续投入"
+  },
+  "targets": [
+    {"name":"长青","providers":["changqing-independent","changqing-fma","changqing-internetarchive"],"grade":"B","reason":"Audius/FMA 有真实可播放开放音频，但中文流行覆盖弱、授权链不稳；IA 中文条目被隔离"},
+    {"name":"星澜","providers":["stellarwave-independent"],"grade":"C","reason":"ccMixter 有真实开放人声音频，但中文命中极少，非现代中文流行"},
+    {"name":"元力菌","providers":["yuanli-independent"],"grade":"C","reason":"open.audio 可播放但中文覆盖与授权证据不足"},
+    {"name":"念心","providers":["nianxin-scottbuckley","nianxin-preview"],"grade":"C","reason":"完整曲目为器乐；30 秒试听不是完整歌曲，不能算中文曲库"},
+    {"name":"全豆要","providers":["qdy-opengameart"],"grade":"C","reason":"游戏音乐/音效，不是中文流行曲库"},
+    {"name":"LX-玉宁熙","providers":["yuningxi-incompetech"],"grade":"C","reason":"民族器乐/配乐，无中文人声"},
+    {"name":"墨澜","providers":[],"grade":"D","reason":"无自有 API Key、无合格独立来源，历史脚本 BLOCKED；保持 NOT_IMPLEMENTED"},
+    {"name":"星海","providers":["xinghai-historical"],"grade":"C","reason":"78rpm 历史录音权利隔离，真实可播放 0；仅历史发现价值"},
+    {"name":"溯音","providers":["suyin-audiomusic"],"grade":"B","reason":"IA audio_music 有可播放 PDM/CC0 样本，但搜索命中不稳定、非中文流行"},
+    {"name":"音乐下载器V6","providers":["music-downloader-v6-legal"],"grade":"B","reason":"下载落盘闭环完整且逐曲许可控制可靠，但中文曲库覆盖为 0"},
+    {"name":"忆音","providers":["yiyin-chinesepop"],"grade":"C","reason":"现代中文流行真实可播放 0，权利隔离；仅 PARTIAL 发现价值"},
+    {"name":"统一音乐源","providers":["tongyi-wikimedia"],"grade":"C","reason":"Wikimedia Commons 有 Public domain 音频，中文多为语言样本、历史录音，不是现代流行"},
+    {"name":"Fish-Music","providers":["fish-music-openmusicarchive","fish-music-openverse"],"grade":"C","reason":"OpenMusicArchive 可播放但无中文；Openverse 403/异常页，不能依赖"}
+  ],
+  "summary": {
+    "A": 0,
+    "B": 3,
+    "C": 9,
+    "D": 1,
+    "conclusion": "没有旧目标达到 A；不应为 13/13 制造空 Provider，也不应把 B/C 来源重新默认提升为现代中文流行核心。"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "scope": "只读代码调查；本阶段不修改生产代码",
+  "currentModels": {
+    "MusicTrack": "core/model/MediaModels.kt：id/title/artists/album/source/sourceType/coverUrl/durationMs/localUri/lyrics/providerId/providerTags/license，以及智能替换字段",
+    "ProviderInfo": "provider/api/ProviderContracts.kt：providerId/providerName/loginConfig/supportedLoginModes",
+    "ProviderCapabilities": "provider/api/ProviderContracts.kt：仅描述歌单/收藏等变更能力，不含搜索/解析/播放/完整曲目/高音质/下载/地域能力声明",
+    "PlaybackPayload": "playback/api/PlaybackContracts.kt：url/title/artists/album/source/headers/qualityProfile/urlResolvedByControlledNetwork 等",
+    "AudioQualityProfile": "playback/api/AudioQualityProfile.kt：tier/codec/container/bitrateKbps/sampleRateHz/bitsPerSample/channels/isLossless/evidence",
+    "CrossProviderPlaybackFailover": "feature/playback：原曲优先、用户替换、跨来源搜索候选、健康状态过滤、最多 6 候选",
+    "SearchProviderSelection": "shared/feature/search：按用户启用与顺序选择，零可播放来源默认降权，显式全关不回退",
+    "LocalMusicRepository": "core/model/RepositoryContracts.kt；Android/iOS/Desktop 各有实现，Android 走 MediaStore 与本地 SQLite 索引"
+  },
+  "gaps": [
+    "MusicTrack 的 id 主要是 provider 前缀或 local URI，不具备跨来源统一曲目身份与版本身份",
+    "缺少 ISRC、发行时间、语言、歌曲版本、统一专辑/艺术家实体 ID",
+    "ProviderCapabilities 不声明搜索/元数据/解析/完整曲目/高音质/下载/地域/登录/运行状态",
+    "跨来源合并依赖标题相似度与替换策略，缺少录音级指纹与多方元数据仲裁",
+    "音质 tier 可由 bitrate 粗略推断，但缺少转码链、母带来源与 rights/quality evidence 的绑定",
+    "播放回退已有健康状态与候选上限，但缺少基于来源能力、地域、登录状态与授权状态的统一筛选",
+    "本地曲库已可扫描/播放/改元数据，但尚未与在线曲目做统一重复检测和匹配",
+    "Provider 管理仍是高级功能；普通用户默认搜索结果应尽量隐藏 Provider 概念"
+  ],
+  "recommendedAdditions": [
+    "CanonicalTrack 实体：canonicalTrackId + 艺术家/专辑/版本/语言/发行时间/ISRC + 外部来源 ID 映射",
+    "RecordingIdentity：以 ISRC、时长容差、指纹、标题/艺术家/专辑归一化分数综合判定，禁止仅凭标题合并",
+    "SourceCapabilityDeclaration：search/metadata/resolve/fullTrack/highQuality/download/licensing/region/login/health",
+    "QualityEvidence：与 RightsEvidence 分离，记录 ContainerVerified/SpectralVerified/PlaybackEngine 与母带来源",
+    "UnifiedPlaybackRouter：先授权与能力过滤，再质量优先级，再健康状态与回退顺序",
+    "LocalOnlineMatch：本地曲目与在线曲目仅做展示关联，不自动改变本地播放来源"
+  ]
+}

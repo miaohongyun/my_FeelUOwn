@@ -1,0 +1,11 @@
+K6.12 baseline
+captured_at=2026-12-19T14:25:42+08:00
+git_toplevel=E:/mypro/.wb_d_ws
+branch=work/android-community-discovery
+HEAD=a2fd60ed67437f1f12f766e365c26f8c34f92ea1
+master_baseline=fc05530c09966dedacb413168a1dc6fda0d3afe1
+worktree_status=clean
+scope=investigation-and-design-only
+production_code_changes=none
+default_provider_config_changes=none
+push=not_performed

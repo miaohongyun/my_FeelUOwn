@@ -1,0 +1,27 @@
+HTTP/1.1 200 Connection Established
+
+HTTP/1.1 200 OK
+Server: Apple
+Date: Sat, 19 Dec 2026 06:29:35 GMT
+Content-Type: text/html
+X-Frame-Options: SAMEORIGIN
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+Cache-Control: max-age=60, public
+Accept-Ranges: bytes
+X-XSS-Protection: 1; mode=block
+Content-Security-Policy: default-src 'self' data: blob: 'unsafe-inline' 'unsafe-eval' https://*.apple.com http://*.apple.com https://*.mzstatic.com https://*.apple-mapkit.com https://p-events-delivery.akamaized.net http://p-events-delivery.akamaized.net https://apple-events.akamaized.net https://mediaservices.cdn-apple.com http://mediaservices.cdn-apple.com https://wwdr-aws-dev.apple.com https://bricks.cdn-apple.com https://sfss.cdn-apple.com https://sf-saas.cdn-apple.com https://df-webapp-blue-ausw2.apple.com https://df-webapp-green-ausw2.apple.com https://cdn.captionhub.com https://timbra.com https://cdnjs.cloudflare.com
+Cache-Control: max-age=300, public
+Host: developer.apple.com
+X-Frame-Options: SAMEORIGIN
+rqId: 8ec22be13f0752ade7e113dcb1291aca
+Strict-Transport-Security: max-age=31536000; includeSubdomains
+X-Content-Type-Options: nosniff
+Vary: Accept-Encoding
+Age: 0
+Via: https/1.1 hkhkg3-edge-lx-004.ts.apple.com (acdn/29.17865), https/1.1 hkhkg3-edge-bx-002.ts.apple.com (acdn/29.17865)
+X-Cache: hit-stale, miss
+CDNUUID: 811519d7-a743-4f8b-8fbf-005d96331cf0-83763529
+Transfer-Encoding: chunked
+Connection: keep-alive
+

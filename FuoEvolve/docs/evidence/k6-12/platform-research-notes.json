@@ -1,0 +1,125 @@
+{
+  "network": "本机代理环境；未做中国大陆直连；未使用 Cookie/Token/会员凭据",
+  "platforms": [
+    {
+      "id": "qqmusic",
+      "name": "QQ 音乐",
+      "official_surface": "QQ 音乐开发者平台 open.y.qq.com；移动 WEB 开放平台 y.qq.com/m/api",
+      "official_capabilities": "登录授权、OpenAPI、TME Connect 协议；授权后合作产品可获取 QQ 音乐 APP 音乐流并控制，配合基础音乐服务访问在线音乐服务及个人权益和资产；覆盖移动应用、网站/小程序、智能硬件、车载、公播",
+      "third_party_app_playback": "官方宣称合作产品可获取音乐流并控制，需合作授权",
+      "cache_download": "公开首页未说明第三方缓存/下载授权",
+      "login_member": "需合作授权；用户侧权益/资产需授权；会员条件未在首页明确",
+      "mainland_direct": "未测试",
+      "classification": "官方合作渠道",
+      "evidence": ["qqmusic-open.html", "qqmusic-mobile-web.html"]
+    },
+    {
+      "id": "netease",
+      "name": "网易云音乐",
+      "official_surface": "music.163.com/st/developer/",
+      "official_capabilities": "移动应用、IOT 设备、云音认证、游戏联运、网页应用、活动接入；强调内容、营销、推荐接口赋能",
+      "third_party_app_playback": "首页未明确给出第三方 App 完整曲目播放地址 API；强调多端交互与 Web 能力",
+      "cache_download": "公开首页未说明",
+      "login_member": "接入需申请合作；用户侧登录/会员条件未在首页明确",
+      "mainland_direct": "未测试",
+      "classification": "官方开放平台/合作渠道",
+      "evidence": ["netease-open.html"]
+    },
+    {
+      "id": "kugou",
+      "name": "酷狗音乐",
+      "official_surface": "open.kugou.com；www.kugou.com/musiclibrary_openplan/",
+      "official_capabilities": "曲库开放计划：Android/iOS SDK 播放组件，按调用次数计费，需在接入应用注明酷狗提供；开放平台含小程序、听歌识曲",
+      "third_party_app_playback": "有官方 SDK 播放组件，属于商业合作能力",
+      "cache_download": "公开页面未见下载/离线缓存授权",
+      "login_member": "需商务合作与计费；用户会员条件未明确",
+      "mainland_direct": "未测试",
+      "classification": "官方合作渠道（付费 SDK）",
+      "evidence": ["kugou-open.html", "kugou-musiclibrary.html"]
+    },
+    {
+      "id": "kuwo",
+      "name": "酷我音乐",
+      "official_surface": "未发现面向第三方 App 的官方开放平台公开文档",
+      "official_capabilities": "搜索结果仅见第三方聚合 API、社区逆向资料与非官方网站，不作为官方能力依据",
+      "third_party_app_playback": "未发现官方可确认方案",
+      "cache_download": "未知",
+      "login_member": "未知",
+      "mainland_direct": "未测试",
+      "classification": "未发现官方开放接口",
+      "evidence": []
+    },
+    {
+      "id": "migu",
+      "name": "咪咕音乐",
+      "official_surface": "open.migu.cn 咪咕音乐开放合作平台",
+      "official_capabilities": "注册、审核、开发、测试、签约上线；智能硬件、车载音乐、可穿戴、儿童设备、数字音乐推广、直播互动、游戏互动、智能语音、试听下载",
+      "third_party_app_playback": "需成为合作伙伴并签约上线；公开首页未给出自助播放 API",
+      "cache_download": "首页出现“试听下载”但语境为 IVR/语音内容服务，不能推定为音乐文件下载授权",
+      "login_member": "需公司资料审核与签约",
+      "mainland_direct": "未测试",
+      "classification": "官方合作渠道",
+      "evidence": ["migu-open.html"]
+    },
+    {
+      "id": "qianqian",
+      "name": "千千音乐",
+      "official_surface": "未发现现行官方开放平台公开文档",
+      "official_capabilities": "搜索结果多为历史教程、社区逆向签名与第三方项目；taihe.com 首页可见但无 API 说明",
+      "third_party_app_playback": "未发现官方可确认方案",
+      "cache_download": "未知",
+      "login_member": "未知",
+      "mainland_direct": "未测试",
+      "classification": "未发现官方开放接口",
+      "evidence": ["qianqian-home.html"]
+    },
+    {
+      "id": "qishui",
+      "name": "汽水音乐",
+      "official_surface": "music.douyin.com/promotion/role_selection；music.douyin.com/support",
+      "official_capabilities": "音乐人合作平台：入驻、上传歌曲、数据中心、收益与数据；未发现第三方 App 播放 API",
+      "third_party_app_playback": "未发现",
+      "cache_download": "未发现",
+      "login_member": "创作者侧需入驻；用户侧条件未明确",
+      "mainland_direct": "未测试",
+      "classification": "创作者合作平台，不是第三方音源 API",
+      "evidence": ["qishui-partner.html"]
+    },
+    {
+      "id": "applemusic",
+      "name": "Apple Music",
+      "official_surface": "developer.apple.com/cn/musickit/",
+      "official_capabilities": "MusicKit：用户授权后播放 Apple Music 目录；Apple Music API 搜索歌曲/专辑/艺人/歌单/ MV/电台/排行；支持 Apple 平台、Android、网页；需开发者令牌与媒体标识符",
+      "third_party_app_playback": "官方支持在第三方 App/网站播放，但需用户授权与有效 Apple Music 订阅",
+      "cache_download": "官方页面未说明允许缓存/下载音频",
+      "login_member": "需 Apple 账号授权；播放前需有效订阅或提供试用",
+      "mainland_direct": "未测试；Apple 中国官网可见服务页面",
+      "classification": "官方 API/SDK",
+      "evidence": ["apple-musickit.html"]
+    },
+    {
+      "id": "spotify",
+      "name": "Spotify",
+      "official_surface": "developer.spotify.com/documentation/web-api",
+      "official_capabilities": "Web API 可搜索目录、管理歌单、读取元数据、控制播放；播放控制命令发往用户 active Spotify device",
+      "third_party_app_playback": "播放控制需 Spotify Premium；命令不向第三方 App/浏览器输出音频",
+      "cache_download": "官方文档未说明允许第三方缓存/下载音频",
+      "login_member": "需 OAuth；播放控制需 Premium 与 active device",
+      "mainland_direct": "未测试；面向中国大陆可用性未做直连验证",
+      "classification": "官方 API（控制/元数据，不是音流）",
+      "evidence": ["spotify-webapi.html", "spotify-playback.html"]
+    },
+    {
+      "id": "youtubemusic",
+      "name": "YouTube Music",
+      "official_surface": "developers.google.com/youtube/v3/getting-started（YouTube Data API v3，非 YouTube Music 专用 API）",
+      "official_capabilities": "搜索视频/频道/播放列表；读取视频元数据、统计、状态；API key 与 OAuth；有每日配额",
+      "third_party_app_playback": "Data API 未提供音频流或播放控制；未发现 YouTube Music 专用第三方播放 API",
+      "cache_download": "官方文档未说明音频下载",
+      "login_member": "公开数据可 API key；私有/写入需 OAuth",
+      "mainland_direct": "未测试；中国大陆直连不可用为普遍约束但本阶段未直连验证",
+      "classification": "官方元数据 API，不是音源 API",
+      "evidence": ["youtube-data-api-extract.txt"]
+    }
+  ]
+}

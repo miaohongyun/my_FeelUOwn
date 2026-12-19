@@ -1,0 +1,111 @@
+[
+  {
+    "id": "C25",
+    "bvid": "BV1BV4y1Z7dQ",
+    "owner": "罗一四Noise",
+    "url": "https://api.bilibili.com/x/player/playurl?bvid=BV1BV4y1Z7dQ&cid=1097564644&qn=127&fnval=4048&fourk=1",
+    "status": 200,
+    "code": 0,
+    "dashAudio": [
+      30216,
+      30232,
+      30280
+    ],
+    "codecs": [
+      "mp4a.40.2",
+      "mp4a.40.5"
+    ],
+    "flacDisplay": null,
+    "flacAudioCount": 0
+  },
+  {
+    "id": "C26",
+    "bvid": "BV1fUPszhEG2",
+    "owner": "心之洛Sir",
+    "url": "https://api.bilibili.com/x/player/playurl?bvid=BV1fUPszhEG2&cid=36494576143&qn=127&fnval=4048&fourk=1",
+    "status": 200,
+    "code": 0,
+    "dashAudio": [
+      30216,
+      30232,
+      30280
+    ],
+    "codecs": [
+      "mp4a.40.2"
+    ],
+    "flacDisplay": null,
+    "flacAudioCount": 0
+  },
+  {
+    "id": "C27",
+    "bvid": "BV1ARyTzREUL",
+    "owner": "企鹅少女Cathy",
+    "url": "https://api.bilibili.com/x/player/playurl?bvid=BV1ARyTzREUL&cid=44406016596&qn=127&fnval=4048&fourk=1",
+    "status": 200,
+    "code": 0,
+    "dashAudio": [
+      30216,
+      30232,
+      30280
+    ],
+    "codecs": [
+      "mp4a.40.2"
+    ],
+    "flacDisplay": null,
+    "flacAudioCount": 0
+  },
+  {
+    "id": "C28",
+    "bvid": "BV1xNCdzbE2y",
+    "owner": "原木人探花",
+    "url": "https://api.bilibili.com/x/player/playurl?bvid=BV1xNCdzbE2y&cid=44447368763&qn=127&fnval=4048&fourk=1",
+    "status": 200,
+    "code": 0,
+    "dashAudio": [
+      30216,
+      30232,
+      30280
+    ],
+    "codecs": [
+      "mp4a.40.2"
+    ],
+    "flacDisplay": null,
+    "flacAudioCount": 0
+  },
+  {
+    "id": "C29",
+    "bvid": "BV17mxF6hESA",
+    "owner": "巨岩-Re-X",
+    "url": "https://api.bilibili.com/x/player/playurl?bvid=BV17mxF6hESA&cid=43160045104&qn=127&fnval=4048&fourk=1",
+    "status": 200,
+    "code": 0,
+    "dashAudio": [
+      30216,
+      30232,
+      30280
+    ],
+    "codecs": [
+      "mp4a.40.2"
+    ],
+    "flacDisplay": null,
+    "flacAudioCount": 0
+  },
+  {
+    "id": "C30",
+    "bvid": "BV1uNxq6RERi",
+    "owner": "-波罗猫与海鸥心-",
+    "url": "https://api.bilibili.com/x/player/playurl?bvid=BV1uNxq6RERi&cid=43182655257&qn=127&fnval=4048&fourk=1",
+    "status": 200,
+    "code": 0,
+    "dashAudio": [
+      30216,
+      30232,
+      30280
+    ],
+    "codecs": [
+      "mp4a.40.2"
+    ],
+    "flacDisplay": null,
+    "flacAudioCount": 0
+  }
+]

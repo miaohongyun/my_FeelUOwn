@@ -1,0 +1,19 @@
+HTTP/1.1 200 Connection Established
+
+HTTP/1.1 200 OK
+Date: Sat, 19 Dec 2026 06:29:30 GMT
+Content-Type: text/html
+Content-Length: 2690
+Connection: keep-alive
+Vary: Accept-Encoding
+Last-Modified: Sat, 10 Oct 2026 11:22:01 GMT
+Vary: Accept-Encoding
+ETag: "6aca1fd9-a82"
+Expires: Sat, 19 Dec 2026 06:30:30 GMT
+Cache-Control: max-age=60
+Accept-Ranges: bytes
+KG-BC-MS: 70
+KG-RS-MS: 1797661770764
+Server: kws
+X-Backend-Status: 200
+

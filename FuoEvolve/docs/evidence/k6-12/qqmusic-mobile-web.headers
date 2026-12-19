@@ -1,0 +1,26 @@
+HTTP/1.1 200 Connection Established
+
+HTTP/1.1 200 OK
+Server: nws_static_mid
+Expires: Sat, 19 Dec 2026 06:39:28 GMT
+Content-Type: text/html
+X-NWS-UUID-VERIFY: 25885ec77d64a4fc9641eddd5188b33c
+X-Verify-Code: 54f0962b3038814b0b141968956a2ae9
+X-Daa-Tunnel: hop_count=2
+X-Cache-Lookup: Hit From Upstream
+X-Cache-Lookup: Hit From Disktank
+X-Cache-Lookup: Hit From Inner Cluster
+Last-Modified: Tue, 21 Nov 2017 01:58:55 GMT
+Age: 0
+Content-Length: 15109
+Accept-Ranges: bytes
+X-NWS-LOG-UUID: 16299855718711446277
+Connection: keep-alive
+X-Cache-Lookup: Cache Miss
+Cache-Control: max-age=600
+alt-svc: quic=":443";ma=86400;v="46,43,42"
+X-Server-Ip: 183.204.99.156_eth0
+Access-Control-Expose-Headers: X-Server-Ip, x-server-ip
+Content-Security-Policy: script-src https://res.coc.10086.cn https://*.qcloud.com http://*.amap.com https://*.amap.com https://*.myqcloud.com  http://*.myqcloud.com https://*.cdn-go.cn https://qqhb-2022.cdn-go.cn http://qqhb-2022.cdn-go.cn https://*.xverse.cn http://*.xverse.cn http://*.kugou.com https://*.kugou.com http://*.kuwo.cn https://*.kuwo.cn https://m.12530.com http://m.12530.com https://*.qq.com http://*.qq.com https://*.gtimg.cn http://*.gtimg.cn https://*.url.cn http://*.url.cn https://*.tenpay.com http://*.tenpay.com https://*.qpic.cn http://*.qpic.cn https://*.idqqimg.com http://*.idqqimg.com https://*.gtimg.com http://*.gtimg.com https://*.soso.com http://*.soso.com https://*.jd.com http://*.jd.com http://*.tencent.com https://*.tencent.com 'unsafe-inline' 'unsafe-eval' blob:; worker-src https://*.qq.com http://*.qq.com https://*.gtimg.cn http://*.gtimg.cn blob:; report-uri https://stat.y.qq.com/monitor/report_csp
+Date: Sat, 19 Dec 2026 06:29:28 GMT
+

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>QQ音乐 | 移动WEB开放平台 - 接入说明</title>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="format-detection" content="telephone=no">
+<meta name="renderer" content="webkit">
+<link rel="stylesheet" href="./css/common.css?r=20160321001">
+<style type="text/css">
+.api-demo,body{position:relative}
+body{color:#333}
+.side-border{padding-right:10px;border-left-width:4px;border-left-style:solid}
+.side-border-2px{padding-left:8px;border-left-width:2px}
+.side-border-danger{border-left-color:#d9534f}
+.side-border-warning{border-left-color:#f0ad4e}
+.side-border-info{border-left-color:#5bc0de}
+.side-border-success{border-left-color:#5cb85c}
+.api-content{font-family:"Microsoft Yahei"}
+.api-content>p{margin-bottom:1em}
+.api-side-nav{height:100%;padding-top:40px;overflow-x:hidden;overflow-y:auto}
+.api-nav-discard{color:#ccc;text-decoration:line-through}
+.api-side-nav.affix{top:0}
+.api-side-nav .nav>li>a{display:block;padding:4px 20px;font-size:20px}
+.api-side-nav .nav .nav>li>a{padding:4px 0 0 30px;font-size:14px}
+.api-side-nav .nav .nav{display:none}
+.api-side-nav .nav>.active .nav,.back-to-top{display:block}
+.api-side-nav .nav a:hover,.api-side-nav .nav>.active>a{padding-left:18px;color:#d9534f;border-left:2px solid #d9534f;background-color:transparent}
+.api-docs-section .container-fluid{margin:30px 0}
+.api-ns{margin-bottom:10px;font-size:3em;border-bottom-color:#ddd}
+.api-ns-desc{margin-top:15px;font-size:14px}
+.api-support{font:12px ""}
+.api-support.label-danger{cursor:not-allowed}
+.api-supports{margin-bottom:0;text-align:right}
+.api-method{margin:0;font-size:26px;line-height:30px}
+.api-method-desc,.api-params{margin-bottom:20px}
+.api-method a{color:#d9534f}
+.api-method a:hover{text-decoration:none}
+.api-method-type{font-size:12px}
+.api-param{margin-bottom:0;line-height:24px}
+.api-params-options{padding:10px}
+.api-params-options ul{padding-left:15px}
+.api-params-table{font-size:12px}
+.api-params-title{font:15px ""}
+.api-params-notes{padding:5px;margin-bottom:0}
+.api-params-notes dt{width:50px}
+.api-params-notes dd{margin:0 0 7px 50px}
+.api-demo-code{font-size:11px}
+.api-demo-copy{position:absolute;top:29px;right:0;padding:5px 8px;cursor:pointer;color:#777;border:1px solid #ccc;border-radius:0 4px;background-color:#fff}
+.api-demo-copy-hover{color:#fff;border-color:#563d7c;background-color:#563d7c}
+.api-important dt{width:auto}
+.api-important dd{margin-left:50px}
+.back-to-top{padding:4px 10px;margin-top:10px;margin-left:10px;font-size:12px;font-weight:500;color:#999}
+.body{background:#fff;}
+.banner{position:relative;}
+.banner-footer{position:absolute;bottom:1em;right:1em;}
+.popup{position:fixed;top:0;bottom:0;left:0;right:0;background:rgba(255,255,255,.9);-webkit-overflow-scrolling:touch;overflow:auto;z-index:100}
+.popup-close,.form-params-del{position:absolute;right:5px;top:5px;font-size:40px;padding:0 14px;z-index:1}
+.popup .api-params-table{font-size:14px}
+.form-params{position:relative;padding-right:30px}
+.form-params-del{font-size:24px;right:0;top:0;display:none}
+.show-del .form-params-del{display:block}
+.api-side-nav{-webkit-overflow-scrolling:touch}
+.api-side-nav .nav .nav,.back-to-top{display:block}
+.form-group.col-md-12.js_params_group{float:none;}
+.h5-block{display:none}
+.btn-menu{display:none}
+.api-menu .popup-close{display:none}
+@media screen and (max-width:600px){
+	.api-banner .label-danger{word-wrap:break-word;word-break:break-all;white-space:normal;}
+	.table p,.table div{word-break:break-all;}
+	.alert-info{word-break:break-all;}
+	.api-ns-desc,.label-warning{white-space:pre-wrap}
+	.api-method,.api-supports{width:100%}
+	.api-supports{padding-top:1em}
+	.pc-block{display:none}
+	.h5-block{display:block}
+}
+@media screen and (max-width:992px){
+	.api-menu .popup-close{display:none}
+	.api-menu{position:fixed;display:none;top:0;left:0;right:0;bottom:0;margin:0;padding:0;background-color:rgba(255,255,255,.8);z-index:10}
+	.api-side-nav .nav>li>a{padding:10px 40px;}
+	.api-side-nav .nav .nav>li>a{padding:10px 60px}
+	.api-side-nav .nav a:hover,.api-side-nav .nav>.active>a{padding-left:44px;}
+	.api-menu .popup-close{display:block}
+	.btn-menu{display:block;position:fixed;right:10px;bottom:30px;font-size:14px;padding:10px;z-index:1;width:60px;background-color:rgba(255,255,255,.6);text-align:center;border:1px solid #ddd;}
+}
+
+</style>
+</head>
+
+<body data-spy="scroll" data-target=".api-side-nav">
+
+<script>
+	window.encodeHTML = function (e){for(var t="",n=0;n<e.length;n++)t+=/\W/.test(e[n])&&e.charCodeAt(n)<256?"&#"+e.charCodeAt(n)+";":e[n];return t};
+	window.cout = function (str) {
+		document.write(encodeHTML(str) + '<br>');
+	};
+</script>
+
+<nav class="navbar navbar">
+	<div class="container">
+		<div class="navbar-header">
+			<span class="navbar-brand">QQ音乐 | 移动WEB接入说明</span>
+		</div>
+	</div>
+</nav>
+
+<div class="container">
+	<div class="api-docs-section">
+		<h1 class="side-border-danger page-header" id="js-qm-meta">初始化</h1>
+		<div>
+			<div class="container-fluid">
+				<div class="row">
+					<h4 class="col-xs-12 side-border side-border-info">引入js</h4>
+				</div>
+				<div class="row">
+					<p class="col-xs-12">
+						<pre class="alert alert-info api-method-desc"><script>cout('<scr'+'ipt src="https://y.gtimg.cn/music/h5/client/jsbridge.js?max_age=2592000"></sc'+'ript>');</script></pre>
+					</p>
+				</div>
+			</div>
+		</div>
+		<div class="container-fluid">
+			<div class="row">
+				<h4 class="col-xs-12 side-border side-border-info">或者内联到页面</h4>
+			</div>
+			<div class="row">
+				<p class="col-xs-12">
+					<pre class="alert alert-info api-method-desc">!function(a,b,c){c.M||(c.M={}),b(c.M[a]=c.M[a]||{},c)}("client",function(a,b){"use strict";function n(a,b,c){var d;for(d in b)(b.hasOwnProperty(d)&&!(d in a)||c)&&(a[d]=b[d]);return a}function p(b){var c=b.split("."),d=a;return c.forEach(function(a){!d[a]&&(d[a]={}),d=d[a]}),d}function q(a){var b=""+m++;return j[b]=a||function(){},b}function r(b,c,d,e){var g,h,i,f=a.isFunction(b)?b:j[b]||window[b];c=c||[],g=c[0],a.isUndefined(e)&&(e=!0),a.isObject(g)&&("data"in g||(g.data=n({},g)),"code"in g||(g.code=0),g.msg=g.msg||""),a.isFunction(f)?e?setTimeout(function(){f.apply(null,c)},0):f.apply(null,c):console.log("musicapi: not found such callback: "+b),k[b]&&(i=k[b],delete k[b],g&&(void 0!==g.code?h=g.code:/^-?\d+$/.test(String(g))&&(h=g)))}function s(b){var c=e.call(arguments,1);a.android&&c&&c.length&&c.forEach(function(b,d){a.isObject(b)&&"r"in b&&"result"in b&&(c[d]=b.result)}),r(b,c)}function t(){}function u(b,c){var g,d=null,h=b.split("."),i=b.lastIndexOf("."),j=h[h.length-2],k=h[h.length-1],m=p(b.substring(0,i).replace(/^M\.client\./,""));!c.ios&&c.iOS&&(c.ios=c.iOS),c.support&&!c.support.ios&&c.support.iOS&&(c.support.ios=c.support.iOS),(d=a.ios&&c.ios)?g="ios":(d=a.android&&c.android)&&(g="android"),d&&0!=c.supportInvoke&&(l[j+"."+k]=d),m[k]=d?d:t}function v(a){if(null!=a)if("object"==typeof a)for(var b in a)a[b]=v(a[b]);else"function"!=typeof a&&(a=String(a));return a}function w(b,c,d,e){function h(){s(e,{r:-201,result:"error"})}var f,g=document.createElement("iframe");return g.style.cssText="display:none;width:0px;height:0px;",a.ios&&(g.onload=h,g.src=b),(document.body||document.documentElement).appendChild(g),a.android&&(g.onload=h,g.src=b),f=a.__RETURN_VALUE,a.__RETURN_VALUE=void 0,setTimeout(function(){g&&g.parentNode&&g.parentNode.removeChild(g)},0),f}function x(b,c,e,f){if(!b||!c||window!==window.top)return null;var g,h;if(a.isFunction(e)?(f=e,e=null):a.isFunction(e&&e.callback)&&!a.isFunction(f)&&(f=e.callback),h=q(f),g=d+"qq.com/"+encodeURIComponent(b)+"/"+encodeURIComponent(c),e||(e={}),a.isObject(e)){try{e=v(e)}catch(i){}e=JSON.stringify(e)}return g+="?p="+encodeURIComponent(String(e)),g+="#"+h,w(g,b,c),null}function y(b,c){var g=l[b+"."+c];return a.isFunction(g)?g.apply(this,e.call(arguments,2)):x.apply(this,e.call(arguments))}function z(a,b){y("core","support",{apiName:(""+a).replace(/^M\.client\./,"")},function(a){"function"==typeof b&&b(a&&a.data&&1==a.data.isSupport?1:0)})}function A(a,b){var c="evt-"+a;return j[c]?j[c].push(b):(j[c]=[b],x("event","on",{event:a})),!0}function B(a,b){var f,c="evt-"+a,d=j[c],e=!1;if(d)if(b)for(f=d.length-1;f>=0;f--)b===d[f]&&d.splice(f,1);else delete j[c],d=null;return d&&d.length||(x("event","off",{event:a}),e=!0),e}function C(a){var b="evt-"+a,c=j[b],d=e.call(arguments,1);c&&c.forEach(function(a){r(a,d,!1)})}function D(a,b,c){x("event","trigger",{event:a,data:b||{},options:c||{}})}var o,c=navigator.userAgent,d="qqmusic://",e=Array.prototype.slice,f=Object.prototype.toString,g=/\b(iPad|iPhone|iPod)\b/i,h=/Android/,i=/QQMUSIC\/(\d[\.\d]*)/i,j=b.__aCallbacks||{},k=b.__aReports||{},l=b.__aFunctions||{},m=0;return n(a,function(){var a={},b="Object,Function,String,Number,Boolean,Date,Undefined,Null";return b.split(",").forEach(function(b){a["is"+b]=function(a){return f.call(a)==="[object "+b+"]"}}),a}()),a.android=h.test(c),a.ios=a.ios=!a.android&&g.test(c),a.version="20160419001",o=c.match(i),a.clientVersion=o&&o[1]&&parseFloat(o[1].replace("0",".")),a.clientVersion>0||(a.clientVersion="0"),m=function(){var b,a=1;for(b in j)j.hasOwnProperty(b)&&(b=Number(b),isNaN(b)||(a=Math.max(a,b)));return++a}(),b.__aCallbacks=j,b.__aReports=k,b.__aFunctions=l,a.__fireCallback=r,a.__scheme=d,n(a,{invoke:y,invokeClient:x,build:u,support:z,execGlobalCallback:s,on:A,off:B,trigger:D,execEventCallback:C},!0),a},window);</pre>
+				</p>
+			</div>
+		</div>
+	</div>
+	<div class="api-docs-section">
+		<h1 class="side-border-danger page-header" id="js-qm-urlparam">分享</h1>
+		<div>
+			<div class="container-fluid">
+				<div class="row">
+					<h4 class="col-xs-12 side-border side-border-info">设置分享</h4>
+					<p class="col-xs-12"><pre class="alert alert-info api-method-desc">
+function initShare(data, callback) {
+	M.client.invoke("ui", "setActionBtn", {
+		type: "icon",
+		content: "share"
+	}, function () {
+		M.client.invoke("other", "callShareWeb", data, callback);
+	})
+}
+
+initShare({
+	imgUrl: "https://y.gtimg.cn/music/common/upload/t_cm3_photo_publish/11.png?r=1508325520779",
+	link: location.href,
+	title: "分享标题",
+	desc: "分享简介"
+})
+						</pre></p>
+				</div>
+				<div class="row">
+					<h4 class="col-xs-12 side-border side-border-info">调用分享</h4>
+					<p class="col-xs-12"><pre class="alert alert-info api-method-desc">
+M.client.invoke("other", "callShareWeb", ({
+	imgUrl: "https://y.gtimg.cn/music/common/upload/t_cm3_photo_publish/11.png?r=1508325520779",
+	link: location.href,
+	title: "分享标题",
+	desc: "分享简介"
+})
+						</pre></p>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="api-docs-section">
+		<h1 class="side-border-danger page-header" id="js-qm-meta">歌曲播放</h1>
+		<div>
+			<div class="container-fluid">
+				<div class="row">
+					<h4 class="col-xs-12 side-border side-border-info">DEMO</h4>
+				</div>
+				<div class="row">
+					<p class="col-xs-12">
+						<pre class="alert alert-info api-method-desc"><a href="http://y.qq.com/m/demo/2017/player.html" target="_blank">http://y.qq.com/m/demo/2017/player.html</a></pre>
+					</p>
+				</div>
+			</div>
+			<div class="container-fluid">
+				<div class="row">
+					<h4 class="col-xs-12 side-border side-border-info">引入js</h4>
+				</div>
+				<div class="row">
+					<p class="col-xs-12">
+						<pre class="alert alert-info api-method-desc"><script>cout('<scr'+'ipt src="https://y.gtimg.cn/music/h5/player/player.js?max_age=2592000"></sc'+'ript>');</script></pre>
+					</p>
+				</div>
+			</div>
+			<div class="container-fluid">
+				<div class="row">
+					<h4 class="col-xs-12 side-border side-border-info">使用方法</h4>
+				</div>
+				<div class="row">
+					<p class="col-xs-12">
+						<pre class="alert alert-info api-method-desc">
+// 初始化播放组件
+var player = new Player();
+
+// 播放歌曲
+player.play("003IPDsn4ZWb5H");
+
+// 监听事件
+player.on("play", function () { })
+
+// 支持的方法：play、pause、toggle、playReady、on、off
+// 支持的事件：play、pause、ended、timeupdate、waiting、error
+						</pre>
+					</p>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="api-docs-section">
+		<h1 class="side-border-danger page-header" id="js-qm-meta">&lt;meta&gt;</h1>
+		<div>
+			<div class="container-fluid">
+				<div class="row">
+					<h4 class="col-xs-12 side-border side-border-info">禁用分享</h4>
+					<p class="col-xs-12"><script>cout('<meta name="qqmusic-set" content="share=0">');</script></p>
+				</div>
+				<div class="row">
+					<h4 class="col-xs-12 side-border side-border-info">设置默认分享</h4>
+					<p class="col-xs-12">
+						<script>
+							cout('<meta itemprop="name" content="标题:必填 长度至少为1" />');
+							cout('<meta itemprop="description" content="摘要:必填 长度至少为1" />');
+							cout('<meta itemprop="image" content="图片地址:可不填" />');
+							cout('ps：连接上需要带上参数 show_share=1');
+						</script>
+					</p>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="api-docs-section">
+		<h1 class="side-border-danger page-header" id="js-qm-urlparam">URL参数</h1>
+		<div>
+			<div class="container-fluid">
+				<div class="row">
+					<h4 class="col-xs-12 side-border side-border-info">安卓音乐内强制开启硬件加速</h4>
+					<p class="col-xs-12"><script>cout('_video=true');</script></p>
+				</div>
+				<div class="row">
+					<h4 class="col-xs-12 side-border side-border-info">设置标题栏透明化</h4>
+					<p class="col-xs-12"><script>cout('_hidehd=1');</script></p>
+				</div>
+				<div class="row">
+					<h4 class="col-xs-12 side-border side-border-info">设置标题栏文字及按钮颜色</h4>
+					<p class="col-xs-12"><script>cout('_hdct=1（0-默认、1-黑色、2-白色）');</script></p>
+				</div>
+				<div class="row">
+					<h4 class="col-xs-12 side-border side-border-info">设置webview显示透明度</h4>
+					<p class="col-xs-12"><script>cout('opacity=*（值在0~1之间）');</script></p>
+				</div>
+				<div class="row">
+					<h4 class="col-xs-12 side-border side-border-info">设置控制按钮类型</h4>
+					<p class="col-xs-12"><script>cout('_button=1（0-默认返回按钮、1-隐藏、2-关闭（叉号））');</script></p>
+				</div>
+				<div class="row">
+					<h4 class="col-xs-12 side-border side-border-info">启用分享</h4>
+					<p class="col-xs-12"><script>cout('show_share=1（需配合meta参数使用）');</script></p>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<footer class="footer">
+	<p>Copyright © 1998 - <script>document.write(new Date().getFullYear());</script> Tencent All Rights Reserved</p>
+	<p>腾讯公司 版权所有</p>
+</footer>
+
+</body>
+</html>

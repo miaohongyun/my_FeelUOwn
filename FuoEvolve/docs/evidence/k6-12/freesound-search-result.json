@@ -1,0 +1,7 @@
+{
+  "name": "freesound-search",
+  "url": "https://freesound.org/apiv2/search/text/?query=chinese+vocal&fields=id%2Cname%2Curl%2Clicense&page_size=5",
+  "status": 401,
+  "error": "<HTTPError 401: 'Unauthorized'>",
+  "body": "{\"detail\":\"Authentication credentials were not provided.\"}"
+}

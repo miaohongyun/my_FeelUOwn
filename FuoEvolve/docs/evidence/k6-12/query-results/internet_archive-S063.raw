@@ -1,0 +1,1 @@
+{"responseHeader":{"status":0,"QTime":12,"params":{"query":"title:&quot;\u9093\u7d2b\u68cb \u5149\u5e74\u4e4b\u5916&quot; AND mediatype:audio","qin":"title:(&quot;\u9093\u7d2b\u68cb \u5149\u5e74\u4e4b\u5916&quot;) AND mediatype:audio","fields":"identifier,title,creator,licenseurl","wt":"json","rows":10,"start":0}},"response":{"numFound":0,"start":0,"docs":[]}}

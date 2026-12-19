@@ -1,0 +1,14 @@
+HTTP/1.1 200 Connection Established
+
+HTTP/1.1 200 OK
+Server: nginx
+Date: Sat, 19 Dec 2026 06:29:28 GMT
+Content-Type: text/html; charset=UTF-8
+Content-Length: 838
+Connection: keep-alive
+X-Powered-By: TSW/Node.js
+Cache-Control: no-cache
+Expires: Sat, 19 Dec 2026 06:29:28 GMT
+Content-Security-Policy: script-src https://*.qq.com http://*.qq.com https://*.gtimg.cn http://*.gtimg.cn https://*.url.cn http://*.url.cn https://*.tenpay.com http://*.tenpay.com https://*.qpic.cn http://*.qpic.cn https://*.idqqimg.com http://*.idqqimg.com https://*.gtimg.com http://*.gtimg.com https://*.soso.com http://*.soso.com https://*.jd.com http://*.jd.com https://*.qcloud.com 'unsafe-inline' 'unsafe-eval'; report-uri https://stat.y.qq.com/monitor/report_csp
+Cache-Offline: false
+

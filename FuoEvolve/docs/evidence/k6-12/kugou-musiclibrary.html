@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
+    <meta name="apple-touch-fullscreen" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="format-detection" content="email=no">
+    <meta name="format-detection" content="address=no">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="applicable-device" content="pc,mobile">
+    <meta http-equiv="Cache-Control" content="no-transform" />             
+    <meta http-equiv="Cache-Control" content="no-siteapp" />
+    <title>酷狗曲库开放计划-正版音乐版权购买-APP接入音乐SDK</title>
+    <meta name="keywords" content="音乐播放器SDK,正版商业音乐版权,音乐api,音乐接口" />
+    <meta name="description" content="酷狗曲库开放计划提供优质的正版音乐曲目资源，满足音乐相册、文章背景音乐等内容创作类场景，在线K歌、在线语聊房、直播互动类场景的音乐播放需求，通过接入SDK的方式，快速让你的APP拥有千万级正版曲库。" />
+    <link rel="stylesheet" href="./css/musiclibrary_openplan.css" />
+    <link rel="stylesheet" href="./css/musiclibrary_openplan_mobile_new.css" />
+    <style type="text/css">
+        .s4mobile {
+            display: none;
+            background: #e8eff7 url(./img/bg.03841b6e.png) no-repeat;
+            background-size: 100% 100%;
+            min-height: 100vh;
+        }
+        
+        .mess {
+            width: 200px;
+            padding: 20px 40px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            border-radius: 7px;
+            position: fixed;
+            left: 50%;
+            margin-left: -100px;
+            top: 40%;
+        }
+        @media screen and (max-width: 1200px) {
+            body {
+                min-width: auto;
+            }
+            .s4mobile {
+                display: block;
+            }
+            .s4pc {
+                display: none;
+            }
+            .mess {
+                width: 160px;
+                padding: 16px 32px;
+                margin-left: -80px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="s4pc">
+        <div class="mr_head">
+            <div class="mrh_d1">
+                <div class="mrh_d1_d1">
+                    <img src="./img/logo_white.png" alt="" class="mrh_i1" />
+                    <ul class="mrh_ul1">
+                        <li class="mrh_li1">
+                            <a href="https://www.kugou.com/music_recognition/?from=pcweb" class="mrh_li1_a1">听歌识曲</a>
+                        </li>
+                        <li class="mrh_li1 _avtive">曲库开放计划</li>
+                        <!-- <li class="mrh_li1">音乐监播</li> -->
+                    </ul>
+                </div>
+                <div class="mrh_d1_d2 ">
+                    <div class="mrh_d1_d2_d1 _login ">登录</div>
+                    <div class="mrh_d1_d2_d2 _userinfoCon _hide">
+                        <span class="_userinfoCenter">
+                            <img src="" alt="" class="mrh_d1_d2_d2_i1 _userAvatar">
+                            <span class="mrh_d1_d2_d2_sp1 _userNickname"></span>
+                        </span>
+                        <span class="mrh_d1_d2_d2_sp2 _logout">退出</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="mr_banner">
+            <div class="mrb_d1">
+                <h1 class="mrb_d1_h1">酷狗曲库开放计划</h1>
+                <p class="mrb_d1_p1">想让你的APP拥有千万级正版曲库吗？快来接入酷狗曲库播放组件吧！</p>
+                <div class="mrb_d1_d1 _opennow">立即申请</div>
+            </div>
+        </div>
+        <div class="mr_tab1">
+            <ul class="mrt_ul1">
+                <li class="mrt_ul1_li"><a href="javascript:;" class="mrt_ul1_li_a1">产品优势</a></li>
+                <li class="mrt_ul1_li"><a href="javascript:;" class="mrt_ul1_li_a1">应用场景</a></li>
+                <li class="mrt_ul1_li"><a href="javascript:;" class="mrt_ul1_li_a1">使用说明</a></li>
+                <li class="mrt_ul1_li"><a href="javascript:;" class="mrt_ul1_li_a1">合作联系</a></li>
+            </ul>
+        </div>
+        <div class="mrcontent_d2 _tg0">
+            <div class="mrc_d2_d1">
+                <h2 class="mrc_d2_d1_h2">产品优势</h2>
+                <div class="mrc_d2_d1_d0">
+                    <div class="mrc_d2_d1_d1">
+                        <img src="./img/icon_b1.png" alt="" class="mrc_d2_d1_d1_i1">
+                        <h3 class="mrc_d2_d1_d1_h3">千万曲库</h3>
+                        <p class="mrc_d2_d1_d1_p1">
+                            提供海量正版曲库，满足内容创作、运动健身、社交动态等各种需要结合音乐播放的场景
+                        </p>
+                    </div>
+                    <div class="mrc_d2_d1_d1">
+                        <img src="./img/icon_b2.png" alt="" class="mrc_d2_d1_d1_i1">
+                        <h3 class="mrc_d2_d1_d1_h3">按量收费</h3>
+                        <p class="mrc_d2_d1_d1_p1">
+                            价格透明，根据播放次数计费，扣费有依据，随充随用
+                        </p>
+                    </div>
+                    <div class="mrc_d2_d1_d1">
+                        <img src="./img/icon_b3.png" alt="" class="mrc_d2_d1_d1_i1">
+                        <h3 class="mrc_d2_d1_d1_h3">快速接入</h3>
+                        <p class="mrc_d2_d1_d1_p1">
+                            Android和IOS客户端SDK集成播放器功能，简单接入即可使用
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="mrcontent_d3 _tg1" >
+            <div class="mrc_d3_d1">
+                <h2 class="mrc_d3_d1_h2">应用场景</h2>
+                <div class="mrc_d3_d1_d1">
+                    <div class="mrc_d3_d1_d1_d1 _active">
+                        <div class="mrc_d3_d1_d1_d1_d1">
+                            <div class="mrc_d3_d1_d1_d1_d1_d0">
+                                <h4 class="mrc_d3_d1_d1_d1_d1_d1">图文内容</h4>
+                                <p class="mrc_d3_d1_d1_d1_d1_p1">图文创作添加背景音乐助力高质量内容产出</p>
+                                <h4 class="mrc_d3_d1_d1_d1_d1_d1">视频/相册/游戏</h4>
+                                <p class="mrc_d3_d1_d1_d1_d1_p1">视频、相册、游戏添加音乐有效渲染情绪</p>
+                            </div>
+                        </div>
+                        <div class="mrc_d3_d1_d1_d1_d2">
+                            <img src="./img/desc_22.jpg" style="width: 200px;" alt="" class="mrc_d3_d1_d1_d1_d2_i1">
+                            <img src="./img/desc_21.jpg" style="width: 200px;" alt="" class="mrc_d3_d1_d1_d1_d2_i1">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    
+        <div class="mrcontent_d4 _tg2">
+            <h2 class="mrc_d4_h2">使用说明</h2>
+            <div class="mrc_d4_nd1">
+                <div class="mrc_d4_nd1_d1">
+                    <div class="mrc_d4_nd1_d1_d0">
+                        <img src="./img/icon_ys_connect.png" alt="" class="mrc_d4_nd1_d1_i1">
+                        <div class="mrc_d4_nd1_d1_d1">接入方式</div>
+                    </div>
+                    <div class="mrc_d4_nd1_d1_d2">播放组件为SDK形式，提供接口调用，无界面显示，仅限在线播放</div>
+                </div>
+                <div class="mrc_d4_nd1_d1">
+                    <div class="mrc_d4_nd1_d1_d0">
+                        <img src="./img/icon_ys_pic.png" alt="" class="mrc_d4_nd1_d1_i1">
+                        <div class="mrc_d4_nd1_d1_d1">界面表现</div>
+                    </div>
+                    <div class="mrc_d4_nd1_d1_d2">接入应用页面需注明酷狗提供支持（如上方示例图）</div>
+                </div>
+                <div class="mrc_d4_nd1_d1">
+                    <div class="mrc_d4_nd1_d1_d0">
+                        <img src="./img/icon_ys_money.png" alt="" class="mrc_d4_nd1_d1_i1">
+                        <div class="mrc_d4_nd1_d1_d1">收费标准</div>
+                    </div>
+                    <div class="mrc_d4_nd1_d1_d2">按调用次数计费，具体费用可咨询客户经理</div>
+                </div>
+            </div>
+        </div>
+    
+    </div>
+
+
+
+    <div class="s4mobile">
+        <div class="Index_wrapper__2LNGR" style="padding-top: 0px;">
+            <div class="Index_topbar__zzWP-" style="padding-top: 0px; display: none;">
+                <div class="Index_topbar_inner__1QZRK" style="height: 0px;"><i class="Index_arrow__1j3J2"></i><span></span>
+                </div>
+            </div>
+            <div>
+                <div class="Index_title__2MU9D">
+                    <h1>酷狗曲库开放计划</h1>
+                    <p>想让你的APP拥有千万级正版曲库吗？</p>
+                    <p>快来接入酷狗曲库播放组件吧！</p>
+                </div>
+                <div class="Index_phone__3KPB3"></div>
+                <ul class="Index_features__izq4R">
+                    <li>千万级曲库</li>
+                    <li>按量收费</li>
+                    <li>快速接入</li>
+                </ul>
+                <div class="Index_button__1OE7w _opennow" id="open"><span>立即开通</span></div>
+                <dl class="Index_about__c3gMx">
+                    <dt>说明：</dt>
+                    <dd>1. 播放组件为SDK形式，提供接口调用，无界面显示</dd>
+                    <dd>2. 接入应用页面需注明酷狗提供支持（如上图）</dd>
+                    <dd>3. 按调用次数计费，具体费用可咨询客户经理</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mrc_goup"></div>
+    
+
+    <style type="text/css">
+        .Index_wrapper__2LNGR {
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+    
+        .Index_topbar__zzWP- {
+            width: 100%;
+            position: fixed;
+            top: 0;
+            z-index: 2;
+            background: #e8eff7 url(./img/bg.03841b6e.png) no-repeat;
+            background-size: 100% auto;
+        }
+    
+        .Index_topbar_inner__1QZRK {
+            text-align: center;
+            font-size: 15px;
+            font-weight: 500;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+    
+        .Index_arrow__1j3J2 {
+            width: 34px;
+            height: 34px;
+            background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACIAAAAiCAYAAAA6RwvCAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAyZpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuNi1jMTM4IDc5LjE1OTgyNCwgMjAxNi8wOS8xNC0wMTowOTowMSAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIENDIDIwMTcgKFdpbmRvd3MpIiB4bXBNTTpJbnN0YW5jZUlEPSJ4bXAuaWlkOjBCMzg0NkRDMzBCRjExRUM5NzA3OTE0RTVGMTlCRTVGIiB4bXBNTTpEb2N1bWVudElEPSJ4bXAuZGlkOjBCMzg0NkREMzBCRjExRUM5NzA3OTE0RTVGMTlCRTVGIj4gPHhtcE1NOkRlcml2ZWRGcm9tIHN0UmVmOmluc3RhbmNlSUQ9InhtcC5paWQ6MEIzODQ2REEzMEJGMTFFQzk3MDc5MTRFNUYxOUJFNUYiIHN0UmVmOmRvY3VtZW50SUQ9InhtcC5kaWQ6MEIzODQ2REIzMEJGMTFFQzk3MDc5MTRFNUYxOUJFNUYiLz4gPC9yZGY6RGVzY3JpcHRpb24+IDwvcmRmOlJERj4gPC94OnhtcG1ldGE+IDw/eHBhY2tldCBlbmQ9InIiPz4TMo0tAAABZUlEQVR42mL8//8/w2AAjBTotQZiCyA+CfTMkYHyQDcQ/0fCeaCQpQSTCpiBeC6aI0D4BT0dwgbEa7A4gq4O4QbiXTgcAcKF9HCIIBAfx+OIWkodQYxDJID4Eg4H/APibGo4gpBDFIH4Dg5H/AbiaJAiWjtEG4if4nDEdyD2hSmkpUPMgPgtDkd8AmJ7ZMW0cogzEH/G4YjXQGyMroEWDgkA4h84HPEYiDWwBR+1HRILxH9wOOIWEMvjSkzUdIgmnpA4D8Ri+LIWNR2yHocjDgMxP6GChpoOeYzFEduAmJOYYpdaDmECmsWCo53CSM92BcghR7GIe0ArOQF6OkYLiL/hSCcXgFicXmkEBCIHQ/YltkDTpJdDQMBpMBTxyJXeGzyVngO9HDJomgHENoxi6OUQYpqKOfRyCKzxfGygG8+DqjsxqDpYg6rLiQx60ByST6lDKKnqbZCGJQ5TPD4yWAZqAAIMABM6fAIi4ODcAAAAAElFTkSuQmCC) no-repeat center;
+            background-size: 15px 15px;
+            position: absolute;
+            left: 3px;
+            top: 50%;
+            -webkit-transform: translateY(-50%);
+            transform: translateY(-50%);
+        }
+    
+        .Index_share__1c501 {
+            width: 34px;
+            height: 34px;
+            background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAAACMRWrdAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAyZpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuNi1jMTM4IDc5LjE1OTgyNCwgMjAxNi8wOS8xNC0wMTowOTowMSAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wTU09Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9tbS8iIHhtbG5zOnN0UmVmPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvc1R5cGUvUmVzb3VyY2VSZWYjIiB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iIHhtcE1NOkRvY3VtZW50SUQ9InhtcC5kaWQ6OTVGNzkwQTUzRDREMTFFQzg0MUU4NkRERDcyQTQyRUEiIHhtcE1NOkluc3RhbmNlSUQ9InhtcC5paWQ6OTVGNzkwQTQzRDREMTFFQzg0MUU4NkRERDcyQTQyRUEiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIENDIDIwMTcgKFdpbmRvd3MpIj4gPHhtcE1NOkRlcml2ZWRGcm9tIHN0UmVmOmluc3RhbmNlSUQ9InhtcC5paWQ6RkZENDY1MUMzRDRCMTFFQzgwQTQ5NDU1MDk0MzFDMkIiIHN0UmVmOmRvY3VtZW50SUQ9InhtcC5kaWQ6RkZENDY1MUQzRDRCMTFFQzgwQTQ5NDU1MDk0MzFDMkIiLz4gPC9yZGY6RGVzY3JpcHRpb24+IDwvcmRmOlJERj4gPC94OnhtcG1ldGE+IDw/eHBhY2tldCBlbmQ9InIiPz5S5mruAAAC+klEQVR42uyaPWgUURDHb5MoXGETEFkQUSLBwiBekxMWAtpYqYgoEaJFsAiIlmIjkaBcZ62FhYriR2OllodCtLEwVgmxEEFEEDSFQhLP/+SesGx2Zj/uzds92Ad/jtuPmffb93Zu3tzzan3eOp1O7HEvxb1jUADtyOH3B/QGes+c321s781hexVagZbIBwBX0txUh2agBXooFjQV42MC+mnJ/i+oBfk0gtwoNqBFSw7/az7Gz2PLPkgtDmzcDHFHQfsivtYUfNDIDUfBfOiTEpSrESMdi4LNKTmS3rHfCr4uEdhQyNEJIZg8gpahdYtRsQ0dMFFxl2DjHLQng89t0YDBPYHJgn6iTkF/c4zYbHgqzjAXPSwI6loPU3EDbMAY4n58lx0D+SaoXE+4binpmoEEA+sOoXZCD6DTCdfdMoFHbEMlSfkI6inUlNJCA/0sjcEygPkpoL5Ax4WcM/NUdNHuJkC9hg5lgSoD2D3oqHD+CXTGjFimVuRUbDEZSXgkp/MaL2rECOiKFlRRYIGZgtL0m+7ViWuwEei5cP6leadq/QZ2h9ZLQjZxwZYjl2BXocPMuT/QyYzR73Oa47NcQmkJqpmQuB7JYXM0Zj1H30fD2b0mWD2hhnK5B9sTJmleMyuRIFrz0ASTliAvbNQV46T9jjWE5QWtri9qOdYGuyGcO6u53tMEawp5IGUWr2w58jxvzCVYwByn2t9NSz7OA+odPj/gcx7alHtqBA8uxE9ZfH/j7De0g8fbWrdsF273jTRnROBi2UIB4rZxRvXFtkXbw9JxF+uxtmWgvikNVGAVWAVWgVVgFVgFVoF122CJ+76VOb4aBvvGXDRSYjCub1/TrG2K/HNdapNCfzfWY+FNYrRvaj9jKO92CNtt0IwU97A/AmpTmUBzA4srzcXtpdLccuRC1He/iE1imqLS9ni4YMoVSRb7CIr6ejBaCeaa7Y2YGlowfazHlbjTbp2lf+23Q1sKjor0mnyvdbcJElhPe4JL3TiwfwIMAJrQ99FHB1jdAAAAAElFTkSuQmCC) no-repeat center;
+            background-size: 15px 15px;
+            position: absolute;
+            right: 3px;
+            top: 50%;
+            -webkit-transform: translateY(-50%);
+            transform: translateY(-50%);
+        }
+    
+        .Index_title__2MU9D {
+            margin: 34px 0 0 30px;
+        }
+    
+        .Index_inclient__3QX9r .Index_title__2MU9D {
+            margin-top: 17px;
+        }
+    
+        .Index_title__2MU9D h1 {
+            font-size: 0;
+            word-break: keep-all;
+            display: block;
+            background: url(data:image/png;base64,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) no-repeat;
+            width: 198px;
+            height: 25px;
+            background-size: 100%;
+            margin-bottom: 13px;
+        }
+    
+        .Index_title__2MU9D p {
+            font-size: 11px;
+            color: #556677;
+            line-height: 17px;
+        }
+    
+        .Index_phone__3KPB3 {
+            width: 312px;
+            height: 303px;
+            background: url(./img/phone.50e1c630.png) no-repeat;
+            background-size: 100%;
+            margin: 13px auto -10px;
+        }
+    
+        .Index_features__izq4R {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+    
+        .Index_features__izq4R li {
+            width: 87px;
+            padding-top: 56px;
+            background-size: 43px 43px;
+            background-repeat: no-repeat;
+            background-position: top center;
+            font-size: 10px;
+            color: #000000;
+            text-align: center;
+            line-height: 100%;
+        }
+    
+        .Index_features__izq4R li:nth-child(1) {
+            background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkCAMAAABHPGVmAAAA5FBMVEUAAAD///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8AAAD5+fkcHBxwcHAMDAzU1NSmpqZra2vn5+cqKipDQ0Pu7u7FxcVbW1syMjL19fXOzs6AgIBTU1MTExMGBgbh4eHa2tq5ubmRkZGJiYl5eXk8PDzg4OC8vLy7u7usrKyenp5PT09Omsa7AAAAKXRSTlMA+efJjyIS3/328e7s3NjSvK6em5KHhWxgXFhPOTAnHxwaFw0F4MbFPQ9ErNUAAAMUSURBVGjetNVZb9pAFIbhzzbYJuz7vgWa5DOBsIQmalq1SW+q/v8fFA+yFAmY8QzYzyU68ntxDjZ0uYNOs3pf9gqWVfDK99VmZ+AiSdNuzeMZXq07RSJGrRIVSq0RruS2HcZy2i4uN2nkqCXXmOAy2bpFbVY9C3OzjE8jfmYGQz2bxuweTIwrvEhlDG39PC+U70PPPMMrZObQcOvwKs6txuEWeaVi7DEPbV7NHkLp4YYJuHmAwlA0kqgMFfuwmRBbupfbIhNTlNzY3GGCnDnOyTBRGZzRZ8L6ODHOM2H5MY5VmLgKjvSYgt7Rd9BmCuyZ7LJSu7Csz1T4WXypMyX1r8bEYkqsCRBpMDUNRNwc5Z6Wu1Ugsdotn6iWc6NIm1KLTRBjs6BSO4o48sZzEOtZXXFwMKLUJtCwodIIQku+jyD0uN5SYrt+DELqvbQglCizFI09Ffai8ku5/hJCU0rtwiesqbSOX/8UQJdS4na3VNrGr78LoEapIMQY8euvAfhmFFn8//m2OJ5Rr98DXBpE9n/F896OZw7rX1LGxcAg8rEKhJeTGbH+HWUG6OhH/kRvrO8nM1vxM2U6aOpHfhwSy9+nM+oTaaKqH/Ffxa2SppEq7vQj/BeE3o0jdygbRCheyq++aaQMTz8SbWVtGvFQMInwRfz1FoaRAiyTyLuIBB+GEeuzWTPWQRiGgehX8Am0IhULFWmCShmgIMT//w8EuZ0YchQ9kq1dLDmOfb47Jciut4cSxSBCuprW2enEdAkXf3HzuWoXn1/CcUhP8f4OtRVLuM4N4q2wHilfUpA6v63cXh+jDdxeayuZDdJ68OA3cZTTtRJafZuihGP66bVWLwwt76bTiUNLGb9nixH24viVgIQPKS0ykFAh0ckfGhkSIeAOgakE4EZWB2QJItY5ZDFFVmyCLEBoD4LAQagoglRD6EGC6CQoW4R8Jmh0QhBApA1CpCHkJkI4IyTA/4uZv5FlyxCYl0vl5Yj+i+wLpRkxvrSUlGmOUW0+ZRuWIOvVbCL7uCOvM01kmh2umuxwlWSHewI5uOv1ToYoqgAAAABJRU5ErkJggg==);
+        }
+    
+        .Index_features__izq4R li:nth-child(2) {
+            background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkCAMAAABHPGVmAAABI1BMVEUAAAD///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8AAACAgID39/f7+/s/Pz/y8vIcHBzs7Ozv7++/v786Ojrb29uIiIh+fn5oaGgqKiomJiYQEBBfX18jIyPZ2dnExMQwMDAXFxcMDAwEBATm5uaWlpZwcHBTU1NBQUEHBwfHx8eurq6kpKSgoKCFhYVFRUW7u7shISHV1dXPz8+3t7epqamOjo5VVVXj4+O0tLSCgoI2Njbd3d1tbW1LS0t3d3fCfO4RAAAAKnRSTlMA+eCdIhgSOo/89vHu7Obc2NLIvK6Sh4VsYFxYTzAnHxwNBefJjsbFyugodg3OAAAEeUlEQVRo3s2aeVvaQBDGwy2teB9ALxVQ+wYQEOSuAkIRFbWe1V7f/1M0m4VGhGwGElN+/3A9T152ZnZ2ZnclKl5faG1lZ9EZcDgCzsWdlbWQzytZiSfscmIETlfYY43Cx/UFCFhY/2hWwRuMwpBo0IzhNlbfgMSb1Y0JJdwuB8g4XO4JJDZn/BgL/8zmuBrv5jA2c+/Gkvi0jIlY/kTXeD+LCZl9T5TYisEEsS3S9F6CKZY8hMCdh0nmDYP5QwSmiXwQa/jewgLe+oTj4BrmVQRjcUdgERFdv3jmYRnzHp35sQQLWRo9X2ZgKbGRuQQW835ETpyFxcwOZ8tlWM7y0PqBV+DF+rI5h1dgbtM4sswzMzDV/XgV/G5Jw4VXwqVpbDhA53urWqt3GuW9ancfRji0emwVZO5yssbxyRkMWJV6eN+AyFVJfkHuyKC29EqcIGgkivIIviYhIihxdkEi07NUKZ9tJlKH2XiNf74Uuiba6w2IGmWZ8ZDVvjpsc1WhCu8s1mm2UsdRv8IAp9/UsYgsti4xFkChqLq5OTS+PdUvoi5JXXRpcSUr/EhgiKSqIooxthCHQaHEbPWdm+hc1UqecdNlmMVy0CdMTSl3bOpxlx/I8klC0Xjo//9TWeFMnFqcIMBs0kZPhKkkHzQjtdk30MWpTHdSvpIVsuDk2TPbz9x9yIYpCGOv5AOBFpsNvYFcFL7IKvXCxQFU2KzsQhefFAKBqvKUPFQUBY0vUIkrb6vQJSStgUCNWUtfJKu83YMua9IKdLlNd+ql3EP+KlNXntLsmSsfj8f3lIcqL/kDzSll6LIibUOXtPycxD+fFApMRHnp+ySl/NyALtvSIlXkKTXCXCSRRdE0uR1UqVykhkRI5nJKAWHqbV4ftYq1Tl8mnxjyCcHxAckBY1Ld3z2db2f9mI2DQQphBxOhsP9U4TInNwDOZfn8RYSfi0QCIJLKc5njYkZR4c+kpZUAczyVzK9j7pr7JDikBAknC2E615eySvkUHGGq10J4ByQSfj7jH3k50eEPJS1a2JFWQCJbkku3UEjeV1TP/DRefrW0sgYS97LC70P1r6s1RdG4kNASZAgkujyyvu73l5eycUmkpXofSCR/9VaqVpLnqrpxcactWl4QuelVqbXbVJWNxKhM1fCKConHdLo7ULI05BEUkxDjFJZEaZaSUkZlffqI0G2FxetJ+QbPaFZHqBiYKywsUx9V83Rag64pdoY6FAjxiAvua95YtZv6iaDASmSIWBC2DpoTKvcpjEBbeUWsGzdBdzy/N6rd68xkI+kdr0Qh4GdOFmDskyipMfW3KgIBw+gKElvszEVapHEkbrHJmwXJ7NNledSAGrk/KYhYNdz2MI9jw44NHFu2ouzYVLNle9COjU47tmxt2Xy2dxtdIwZLidlytGH/IY2G+zMsIuK24+DMjiPA/3+Yac2x7HQcMCvzZcZUdt+ankN/U9cXpu0ixoRXSqbzcowt13w43uAuDNkNeqf/6pV1l8jo1+G2+9fhtse6DvcXaI8hrMlQAVcAAAAASUVORK5CYII=);
+        }
+    
+        .Index_features__izq4R li:nth-child(3) {
+            background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkCAMAAABHPGVmAAAAxlBMVEUAAAD///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8AAAAEBAQXFxcdHR3p6emmpqa9vb1+fn7z8/OIiIgvLy8MDAzm5uawsLCqqqojIyMmJibNzc2Xl5fh4eHDw8O3t7dxcXFHR0c1NTWlYWCQAAAAKHRSTlMA+ufgjyIbyPz28e7s3NjSxryunpuSh4VsYFxYTzkwJx8XExINBT3KYjogggAAAt5JREFUaN7NmulyokAURhvQoHHfcYtxSfxQxl2jyazv/1IjKStMgDR9he7x/KY4BXRf7tJMlHG/3ayWS0Ze0/JGqVxttvtjliR3nZqBEIxa5y4Zw6BVBIdiaxDXMLJMRGJaozivqZGFENnGta8tXdcgjFZPMzqTVAYkMqkJ1dHVQUbvkhSPFVxF5VHc0cvhSnI9QcVTCjFIPYk4hiZiYQ4FFm4BMSlELuYHHbHRH/iO53skwP0z9zk8RzwL51nSOhJCT3+5rgpIjMLwi/1hIkHM8P2SQqKkQmMJEqYXEhNzSJhcMFpWkDgVv6MLCXR9/0EdEtAnxJUVf4WlM5BCJs086pBE3XPcaZCE5uVjDUij8ZGLZiGN7OgiscBjvdru7H84vYGCdZFMwWHp2H5WIGBeagOuww5hAQID5tLivSsnTDKbf3D8/aaBS4u58GqclXvLzR4eP2Z+5fYVPIrvmwQctuebbPCJRfDB+BZ3q3TAwV1Xe3zmJfAKT2tw6JwlNXCwzyDAN4/XX/b7w3KonSUGWRL8bH/AwWBsjJiS7+dLduAxZn2qhH5Nn7XlS9qsKV/SZFXyDX46zoEkqbIyWeLY9mxBkZRZ6QqJayFISswgSw4zzyIkMVieLMHCswhJ8kwTlSxPvrB4EJVo4pKj7eMoLsnLl+TFP/xh5ovvS+EPT1jCL75VRVjCYpvRs9gLsqQsGlY8y5wsqdICpGuhS5rEUH9w5gd6qFfz0xrLl4wZM2RLDDclki2pkZO7IPuobKVDTlODbNx0mJumEhPuIPvNLKJiKRJKBx7OOqJ0iC6CollGF0HMjCjnInC4DpNcmAbZbVdr8LCUlNgqmgVK2h4qGjhKWlEqmmpK2oMqGp0qWrZKms8q2ugqBgJKRhsqhjQqxk0qBmcqRoD/f5iZzFj2NgbM8UfltzP0j3V84dYOYlx5pOQ2D8fEOOZDZWRNEcnUGt3+0SsJh8hkHYf7C4nSypYxubYZAAAAAElFTkSuQmCC);
+        }
+    
+        .Index_about__c3gMx {
+            font-size: 11px;
+            color: #818894;
+            line-height: 22px;
+            margin: 4px 0 35px 26px;
+        }
+    
+        .Index_button__1OE7w {
+            width: 100%;
+            height: 61px;
+            padding: 13px 22px;
+            box-sizing: border-box;
+        }
+    
+        .Index_button__1OE7w span {
+            width: 100%;
+            height: 100%;
+            display: block;
+            background: #00BAFF;
+            border-radius: 17px;
+            font-size: 14px;
+            color: #FFFFFF;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    
+        .Index_short__6J3xz .Index_button__1OE7w {
+            position: fixed;
+            bottom: 0;
+            background: #E1EBF6;
+        }
+    
+        .Index_short__6J3xz .Index_about__c3gMx {
+            margin-bottom: 61px;
+        }
+    </style>
+    <style>
+        p.copyright {
+            text-align: center;
+            color: #fff;
+            padding: 50px;
+            background: #2c323b
+        }
+        @media screen and (max-width: 1200px) {
+            p.copyright {
+                display: none;
+                text-align: center;
+                color: #fff;
+                padding: 16px;
+                font-size: 12px;
+            }
+        }
+    </style>
+    <div class="footerWrapper">
+        <p class="copyright">Copyright&nbsp;&nbsp;©&nbsp;&nbsp;2004-2023 KuGou-Inc.All Rights Reserved</p>
+    </div>
+
+
+    <script>
+        (function() {
+          var hm = document.createElement("script");
+          hm.src = "https://hm.baidu.com/hm.js?aedee6983d4cfc62f509129360d6bb3d";
+          var s = document.getElementsByTagName("script")[0];
+          s.parentNode.insertBefore(hm, s);
+        })();
+    </script>
+
+    <script src="./js/clipboard.min.js" ></script>
+    <script src="./js/jquery.js" ></script>
+    <script src="https://staticssl.kugou.com/common/js/min/popuplogin-min.js"></script>
+    <script src="https://staticssl.kugou.com/common/js/min/login/kguser.v2.min.js"></script>
+    <script src="https://jswebcollects.kugou.com/v2/web/collect.js?appid=1010"></script>
+    <!-- <script src="https://staticssl.kugou.com/common/js/min/npm/openKugouApp.min.0.9.24.js"></script>
+    <script src="https://staticssl.kugou.com/common/js/min/npm/share.min.1.0.30.js"></script> -->
+    <script src="./js/musiclibrary_openplan_all.js?v=20211227"></script>
+
+</body>
+</html> 

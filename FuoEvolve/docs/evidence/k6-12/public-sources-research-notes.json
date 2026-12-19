@@ -1,0 +1,131 @@
+{
+  "network": "本机代理 http://127.0.0.1:7897；非中国大陆直连；无 Cookie/Token/会员凭据",
+  "sources": [
+    {
+      "id": "internet_archive",
+      "name": "Internet Archive",
+      "api": "advancedsearch.php + metadata + download",
+      "auth": "无需密钥",
+      "chinese_evidence": "title:(青花瓷) AND mediatype:audio 返回 3 条：青花瓷、青花瓷 R&B Version、Sứ Thanh Hoa；licenseurl 均未给出；K6.10 中文真实指标 rights_admitted=0、playable=0",
+      "rights": "需逐条两层版权与数字化依据；现代商业录音无法核实授权链时隔离",
+      "verdict": "保留为补充来源；不能作为现代中文流行核心曲库"
+    },
+    {
+      "id": "wikimedia_commons",
+      "name": "Wikimedia Commons",
+      "api": "MediaWiki API",
+      "auth": "无需密钥",
+      "chinese_evidence": "周杰伦搜索多为演唱会图片；filetype:audio 中文命中语言样本、语音验证码、地名音频；filetype:audio vocal China 多为国歌/历史录音",
+      "rights": "逐文件许可可查，Public domain/CC 需核实",
+      "verdict": "有少量可播放开放音频，但无现代中文流行"
+    },
+    {
+      "id": "free_music_archive",
+      "name": "Free Music Archive",
+      "api": "公开搜索 HTML + data-track-info；未见官方稳定公共 API 文档",
+      "auth": "无",
+      "chinese_evidence": "quicksearch=中文 返回 200 但 data-track-info 数 0；K6.6 记录中文仅少量田野录音",
+      "rights": "逐曲许可需打开曲目页；下载授权未确认",
+      "verdict": "补充来源，不解决中文流行"
+    },
+    {
+      "id": "jamendo",
+      "name": "Jamendo",
+      "api": "官方 API v3.0",
+      "auth": "需应用注册；官方页面区分非商业应用与请求额度",
+      "chinese_evidence": "本阶段未取得凭据，未做真实中文播放验证",
+      "rights": "许可随曲库，需核实具体用途",
+      "verdict": "有潜力但需申请与许可复核；当前无中文实证"
+    },
+    {
+      "id": "audius",
+      "name": "Audius",
+      "api": "公开 REST API；/v1/tracks/search 与 /v1/tracks/{id}/stream",
+      "auth": "公开只读无需密钥（app_name 参数）",
+      "chinese_evidence": "搜索青花瓷返回 10 条，其中《青花瓷》粵語 by annie；完整下载 9,650,266 B，MP3 48kHz 立体声 320kbps，241.186 s，ffmpeg 解码成功",
+      "rights": "用户上传疑似翻唱，版权链未核实；不得作为授权曲目",
+      "verdict": "技术可用、发现能力强；授权风险高，不作生产默认来源"
+    },
+    {
+      "id": "soundcloud",
+      "name": "SoundCloud",
+      "api": "官方 API 需客户端注册/令牌",
+      "auth": "需 client_id/OAuth",
+      "chinese_evidence": "本阶段未取得凭据，未做真实中文播放验证",
+      "rights": "逐曲授权需权利人确认",
+      "verdict": "有发现价值但当前不可落地为生产音源"
+    },
+    {
+      "id": "bandcamp",
+      "name": "Bandcamp",
+      "api": "未发现公开统一音乐搜索播放 API；主要是艺人/厂牌页面",
+      "auth": "无统一公开 API",
+      "chinese_evidence": "本阶段未取得可验证中文播放样本",
+      "rights": "购买/下载不等于 App 分发授权",
+      "verdict": "适合作者合作入口，不适合自动 Provider"
+    },
+    {
+      "id": "ccmixter",
+      "name": "ccMixter",
+      "api": "公开 API /api/query",
+      "auth": "无需密钥",
+      "chinese_evidence": "tags=chinese 返回 5 条；《LI Bai – A Homesick Night(vocals)》MP3 44.1kHz 立体声 110kbps 9.872 s，ffmpeg 解码成功；属于中文诗歌/人声，不是现代中文流行",
+      "rights": " systags 显示 cczero，但仍需逐曲回源核实",
+      "verdict": "补充来源，有真实开放人声音频但非现代流行"
+    },
+    {
+      "id": "opengameart",
+      "name": "OpenGameArt",
+      "api": "公开页面/资源",
+      "auth": "无",
+      "chinese_evidence": "K6.6/K6.10 记录逐作品 CC 许可与播放通过；内容为游戏音乐/音效",
+      "rights": "逐作品许可",
+      "verdict": "不作中文流行曲库"
+    },
+    {
+      "id": "openmusicarchive",
+      "name": "Open Music Archive",
+      "api": "公开站点/资源",
+      "auth": "无",
+      "chinese_evidence": "K6.7/K6.10 复核 Pinetop's Blues，Range 206 + ffmpeg 通过；无中文曲目",
+      "rights": "开放馆藏许可需逐条核实",
+      "verdict": "补充来源，不解决中文流行"
+    },
+    {
+      "id": "musopen",
+      "name": "Musopen",
+      "api": "公开站点/API",
+      "auth": "部分能力需注册",
+      "chinese_evidence": "K6.9/K6.10 记录 403/无可用凭据；古典器乐为主",
+      "rights": "需逐曲核实",
+      "verdict": "非中文流行来源"
+    },
+    {
+      "id": "freesound",
+      "name": "Freesound",
+      "api": "apiv2",
+      "auth": "API key 必需",
+      "chinese_evidence": "本阶段匿名请求返回 401 Unauthorized；K6.9/K6.10 亦记录无项目凭据",
+      "rights": "逐音源许可；音效库不适合填充歌曲",
+      "verdict": "不投入中文歌曲建设"
+    },
+    {
+      "id": "openverse",
+      "name": "Openverse",
+      "api": "v1/audio",
+      "auth": "匿名可请求，但cloudflare/风控",
+      "chinese_evidence": "本阶段 q=青花瓷 返回 403 Cloudflare；K6.10 记录 HTTP 200 但 body 异常页、parsed tracks=0",
+      "rights": "聚合来源许可需回源",
+      "verdict": "不依赖；仅观察"
+    },
+    {
+      "id": "other_new_sources",
+      "name": "其他候选",
+      "api": "待调查",
+      "auth": "未知",
+      "chinese_evidence": "本阶段未发现比已列来源更优且无需凭据的现代中文完整歌曲开放源",
+      "rights": "未知",
+      "verdict": "继续关注官方音乐人合作与授权曲库，而非继续堆砌开放音效库"
+    }
+  ]
+}

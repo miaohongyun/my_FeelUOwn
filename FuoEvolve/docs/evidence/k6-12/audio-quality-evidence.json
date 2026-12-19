@@ -1,0 +1,113 @@
+{
+  "classificationRule": {
+    "LOSSLESS_VERIFIED": "有实际音频数据证明无损编码，且母带/作者直供来源可核实，无有损转码历史",
+    "LOSSLESS_FORMAT_ONLY": "容器/编码无损但母带质量不明",
+    "HIGH_BITRATE_LOSSY": "AAC/MP3/OGG 等有损编码，码率较高",
+    "STANDARD_AUDIO": "有损编码且码率一般",
+    "UNKNOWN": "没有足够实测数据"
+  },
+  "samples": [
+    {
+      "id": "bilibili-30280",
+      "source": "Bilibili DASH",
+      "bvid": "BV1f9yZz4EKP",
+      "codec": "aac",
+      "sampleRateHz": 48000,
+      "bitDepth": null,
+      "bitrateKbps": 223,
+      "durationSeconds": 8.256,
+      "bytes": 208416,
+      "classification": "HIGH_BITRATE_LOSSY",
+      "evidence": "docs/evidence/k6-11a/audio30280.ffprobe.json；ffmpeg 解码成功；无 Referer 403",
+      "rights": "未取得授权；仅技术探测"
+    },
+    {
+      "id": "bilibili-30232",
+      "source": "Bilibili DASH",
+      "bvid": "BV1f9yZz4EKP",
+      "codec": "aac",
+      "sampleRateHz": 48000,
+      "bitDepth": null,
+      "bitrateKbps": 132,
+      "durationSeconds": 8.256,
+      "bytes": 126406,
+      "classification": "HIGH_BITRATE_LOSSY",
+      "evidence": "docs/evidence/k6-11a/audio30232.ffprobe.json",
+      "rights": "未取得授权；仅技术探测"
+    },
+    {
+      "id": "bilibili-30216",
+      "source": "Bilibili DASH",
+      "bvid": "BV1f9yZz4EKP",
+      "codec": "aac",
+      "sampleRateHz": 48000,
+      "bitDepth": null,
+      "bitrateKbps": 65,
+      "durationSeconds": 8.256,
+      "bytes": 68714,
+      "classification": "STANDARD_AUDIO",
+      "evidence": "docs/evidence/k6-11a/audio30216.ffprobe.json",
+      "rights": "未取得授权；仅技术探测"
+    },
+    {
+      "id": "audius-qinghuaci-cantonese",
+      "source": "Audius",
+      "trackId": "VPOqQ4P",
+      "title": "《青花瓷》粵語",
+      "artist": "annie",
+      "codec": "mp3",
+      "sampleRateHz": 48000,
+      "bitDepth": null,
+      "bitrateKbps": 320,
+      "durationSeconds": 241.185688,
+      "bytes": 9650266,
+      "classification": "HIGH_BITRATE_LOSSY",
+      "evidence": "audius-track-VPOqQ4P.ffprobe.json；audius-track-VPOqQ4P-ffmpeg.exit=0",
+      "rights": "用户上传疑似翻唱，版权链未核实，不得计入授权曲目"
+    },
+    {
+      "id": "ccmixter-li-bai",
+      "source": "ccMixter",
+      "title": "LI Bai – A Homesick Night(vocals)",
+      "artist": "moonofmagick",
+      "codec": "mp3",
+      "sampleRateHz": 44100,
+      "bitDepth": null,
+      "bitrateKbps": 110,
+      "durationSeconds": 9.872268,
+      "bytes": 140459,
+      "classification": "STANDARD_AUDIO",
+      "evidence": "ccmixter-li-bai.ffprobe.json；ccmixter-li-bai-ffmpeg.exit=0；systags 含 cczero",
+      "rights": "中文诗歌人声，非现代中文流行；仍需回源核实许可"
+    },
+    {
+      "id": "ccmixter-the-king-flac-attempt",
+      "source": "ccMixter",
+      "title": "The King 之王",
+      "classification": "UNKNOWN",
+      "evidence": "ccmixter-the-king.flac 仅 10 字节 Forbidden，不能作为 FLAC/Hi-Res 证据",
+      "rights": "未取得"
+    },
+    {
+      "id": "internet-archive-k610",
+      "source": "Internet Archive",
+      "classification": "UNKNOWN",
+      "evidence": "K6.10 报告记录 Range 206 + ffmpeg 10 秒通过；本阶段未重新取得完整 ffprobe 数据，不补造编码参数",
+      "rights": "逐曲权利证据经 K6.10 准入模型核验"
+    },
+    {
+      "id": "wikimedia-commons-k610",
+      "source": "Wikimedia Commons",
+      "classification": "UNKNOWN",
+      "evidence": "K6.10 报告记录 pageid=94087451、Public domain、Range 206 + ffmpeg 10 秒通过；本阶段未补造位深/码率",
+      "rights": "逐文件许可"
+    }
+  ],
+  "negativeFindings": [
+    "B 站 33 份 playurl 证据中只观察到 30216/30232/30280，无 30250/30251，无 dash.flac.audio",
+    "flac.display=true 不能作为无损证据",
+    "B 站 AAC 重封装为 FLAC 不算无损",
+    "ccMixter .flac 下载返回 Forbidden，不算无损文件",
+    "本阶段未取得任何现代中文流行的 LOSSLESS_VERIFIED 样本"
+  ]
+}

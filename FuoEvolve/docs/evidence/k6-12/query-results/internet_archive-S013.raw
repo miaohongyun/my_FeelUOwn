@@ -1,0 +1,1 @@
+{"responseHeader":{"status":0,"QTime":20,"params":{"query":"title:&quot;\u90ed\u5bcc\u57ce \u5bf9\u4f60\u7231\u4e0d\u5b8c&quot; AND mediatype:audio","qin":"title:(&quot;\u90ed\u5bcc\u57ce \u5bf9\u4f60\u7231\u4e0d\u5b8c&quot;) AND mediatype:audio","fields":"identifier,title,creator,licenseurl","wt":"json","rows":10,"start":0}},"response":{"numFound":0,"start":0,"docs":[]}}

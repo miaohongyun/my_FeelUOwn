@@ -1,0 +1,21 @@
+{
+    "programs": [
+
+    ],
+    "stream_groups": [
+
+    ],
+    "streams": [
+        {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 2,
+            "bit_rate": "110084"
+        }
+    ],
+    "format": {
+        "duration": "9.872268",
+        "size": "140459",
+        "bit_rate": "113821"
+    }
+}

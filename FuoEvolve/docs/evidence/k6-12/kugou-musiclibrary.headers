@@ -1,0 +1,23 @@
+HTTP/1.1 200 Connection Established
+
+HTTP/1.1 200 OK
+Date: Sat, 19 Dec 2026 06:29:31 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 29641
+Connection: keep-alive
+Expires: Sat, 19 Dec 2026 06:34:31 GMT
+Last-Modified: Thu, 26 Nov 2026 10:35:08 GMT
+ETag: "6b080b5c-73c9"
+Content-Security-Policy: frame-ancestors 'self' *.kugou.com
+X-Frame-Options: SAMEORIGIN
+X-Content-Type-Options: nosniff
+Cache-Control: max-age=300
+Strict-Transport-Security: max-age=604800
+Accept-Ranges: bytes
+KG-BC-MS: 3
+KG-RS-MS: 1796185727495
+Server: kws
+X-Backend-Status: 200
+x-via: 1.1 PS-TAO-01aGX147:6 (Cdn Cache Server V2.0), 1.1 PS-WUH-01QQg94:27 (Cdn Cache Server V2.0)
+x-ws-request-id: 6b26244b_PS-WUH-01QQg94_40503-58042
+

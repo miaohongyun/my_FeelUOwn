@@ -1,0 +1,31 @@
+{
+  "decision": "PARTIAL",
+  "rationale": "发现官方合作与授权路径，但当前没有可立即投入生产、无需凭据、无需授权即可真实播放的现代中文完整曲库；没有 GO 条件，也不是完全 NO-GO。",
+  "top_three_sources": [
+    {"rank": 1, "source": "QQ 音乐官方合作（TME Connect/OpenAPI）", "reason": "官方宣称授权后可获取音乐流并控制，中文曲库最强；阻塞为合作申请与授权"},
+    {"rank": 2, "source": "酷狗曲库开放计划（SDK）", "reason": "官方按量计费播放组件，有千万正版曲库；阻塞为商务、费用与缓存下载条款"},
+    {"rank": 3, "source": "原创作者授权曲库", "reason": "30 位候选已核验，可形成自有权利链；阻塞为逐人联系、书面授权与原始音源"}
+  ],
+  "runner_up": ["网易云音乐开放平台", "咪咕音乐开放合作", "Apple Music MusicKit", "Spotify Web API"],
+  "official_jump_candidates": ["B 站外链播放器", "Apple Music", "Spotify", "YouTube/YouTube Music 页面"],
+  "production_provider_candidates": [],
+  "no_go_paths": ["社区逆向网页接口", "Audius 未授权翻唱", "B 站 DASH 音流提取", "无授权 IA 中文商业录音", "音效库冒充中文流行"],
+  "k613_priority": [
+    "P0: 启动 QQ/酷狗/网易云/咪咕商务或开发者申请，准备授权材料；不写生产 Provider",
+    "P1: 设计并实现 CanonicalTrack/SourceCapability/QualityEvidence 模型原型",
+    "P2: 统一搜索合并与播放路由原型，含录音级去重和健康状态",
+    "P3: 本地曲库音质/元数据/去重增强，复用现有播放器",
+    "P4: 30 位原创作者联系与 3-5 首授权样板曲目入库工具",
+    "P5: B 站/Apple/Spotify/YouTube 官方跳转入口，明确外链边界"
+  ],
+  "engineering_estimate_engineer_weeks": {
+    "authorization_and_application_support": "2-4",
+    "catalog_models_and_merge": "3-4",
+    "quality_and_dedupe": "2-3",
+    "local_library_enhancement": "2-3",
+    "external_player_entries": "1-2",
+    "creator_onboarding_tooling": "4-6",
+    "recommended_k613_scope": "6-9（P0/P1/P2/P3 原型；不做新生产 Provider）"
+  },
+  "deferred_validation": ["Android 真机", "iOS 真机", "模拟器", "ADB", "设备抓包", "中国大陆家庭 Wi-Fi/移动数据", "网络切换", "App 持续播放"]
+}

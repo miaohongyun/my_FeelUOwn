@@ -1,0 +1,64 @@
+[
+  {
+    "source": "bilibili",
+    "songId": "S100",
+    "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E9%83%91%E7%A7%80%E6%96%87%20%E7%BB%88%E8%BA%AB%E7%BE%8E%E4%B8%BD&page=1&order=click",
+    "status": 412,
+    "error": "<HTTPError 412: 'Precondition Failed'>",
+    "latencyMs": 71,
+    "query": "郑秀文 终身美丽"
+  },
+  {
+    "source": "internet_archive",
+    "songId": "S100",
+    "url": "https://archive.org/advancedsearch.php?q=title%3A%28%22%E9%83%91%E7%A7%80%E6%96%87%20%E7%BB%88%E8%BA%AB%E7%BE%8E%E4%B8%BD%22%29%20AND%20mediatype%3Aaudio&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=licenseurl&rows=10&page=1&output=json",
+    "status": 200,
+    "rawFile": "internet_archive-S100.raw",
+    "bytes": 362,
+    "hits": 0,
+    "latencyMs": 664,
+    "query": "郑秀文 终身美丽"
+  },
+  {
+    "source": "audius",
+    "songId": "S100",
+    "url": "https://api.audius.co/v1/tracks/search?query=%E9%83%91%E7%A7%80%E6%96%87+%E7%BB%88%E8%BA%AB%E7%BE%8E%E4%B8%BD&app_name=FuoEvolveResearch",
+    "status": 200,
+    "rawFile": "audius-S100.raw",
+    "bytes": 41789,
+    "hits": 7,
+    "latencyMs": 1703,
+    "query": "郑秀文 终身美丽"
+  },
+  {
+    "source": "ccmixter",
+    "songId": "S100",
+    "url": "https://ccmixter.org/api/query?f=js&q=%E9%83%91%E7%A7%80%E6%96%87+%E7%BB%88%E8%BA%AB%E7%BE%8E%E4%B8%BD&limit=10",
+    "status": 200,
+    "rawFile": "ccmixter-S100.raw",
+    "bytes": 2,
+    "hits": 0,
+    "latencyMs": 22632,
+    "query": "郑秀文 终身美丽"
+  },
+  {
+    "source": "commons",
+    "songId": "S100",
+    "url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srsearch=%E9%83%91%E7%A7%80%E6%96%87+%E7%BB%88%E8%BA%AB%E7%BE%8E%E4%B8%BD&srnamespace=6&srlimit=10",
+    "status": 429,
+    "error": "<HTTPError 429: 'We suspect this request is automated: if so, please respect our robot policy (https://w.wiki/4wJS). If you think you were incorrectly blocked, please contact noc@wikimedia.org reporting this message (01f0bde)'>",
+    "latencyMs": 2231,
+    "query": "郑秀文 终身美丽"
+  },
+  {
+    "source": "fma",
+    "songId": "S100",
+    "url": "https://freemusicarchive.org/search?quicksearch=%E9%83%91%E7%A7%80%E6%96%87%20%E7%BB%88%E8%BA%AB%E7%BE%8E%E4%B8%BD",
+    "status": 200,
+    "rawFile": "fma-S100.raw",
+    "bytes": 38528,
+    "hits": 0,
+    "latencyMs": 2141,
+    "query": "郑秀文 终身美丽"
+  }
+]

@@ -1,0 +1,1 @@
+{"responseHeader":{"status":0,"QTime":22,"params":{"query":"title:&quot;\u5f20\u4fe1\u54f2 \u7231\u5982\u6f6e\u6c34&quot; AND mediatype:audio","qin":"title:(&quot;\u5f20\u4fe1\u54f2 \u7231\u5982\u6f6e\u6c34&quot;) AND mediatype:audio","fields":"identifier,title,creator,licenseurl","wt":"json","rows":10,"start":0}},"response":{"numFound":0,"start":0,"docs":[]}}

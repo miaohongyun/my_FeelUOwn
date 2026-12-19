@@ -1,0 +1,6 @@
+{
+  "name": "ccmixter-search",
+  "url": "https://ccmixter.org/api/query?f=js&tags=chinese&limit=5",
+  "status": 200,
+  "json": true
+}

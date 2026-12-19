@@ -1,0 +1,1 @@
+{"responseHeader":{"status":0,"QTime":23,"params":{"query":"title:&quot;\u7f57\u5927\u4f51 \u604b\u66f21990&quot; AND mediatype:audio","qin":"title:(&quot;\u7f57\u5927\u4f51 \u604b\u66f21990&quot;) AND mediatype:audio","fields":"identifier,title,creator,licenseurl","wt":"json","rows":10,"start":0}},"response":{"numFound":0,"start":0,"docs":[]}}

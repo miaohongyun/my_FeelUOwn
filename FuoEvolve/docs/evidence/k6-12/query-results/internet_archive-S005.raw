@@ -1,0 +1,1 @@
+{"responseHeader":{"status":0,"QTime":43,"params":{"query":"title:&quot;\u5468\u6770\u4f26 \u53cc\u622a\u68cd&quot; AND mediatype:audio","qin":"title:(&quot;\u5468\u6770\u4f26 \u53cc\u622a\u68cd&quot;) AND mediatype:audio","fields":"identifier,title,creator,licenseurl","wt":"json","rows":10,"start":0}},"response":{"numFound":0,"start":0,"docs":[]}}

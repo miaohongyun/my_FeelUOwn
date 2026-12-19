@@ -1,0 +1,8 @@
+{
+  "method": "raw response file mtime delta; approximate network+processing latency; excludes gaps >=10s and session boundaries",
+  "files": 449,
+  "samples": 422,
+  "averageMs": 2657.2,
+  "medianMs": 2167.5,
+  "p95Ms": 6551.7
+}

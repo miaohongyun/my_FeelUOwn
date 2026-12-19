@@ -1,0 +1,9 @@
+{
+  "name": "audius-search",
+  "url": "https://api.audius.co/v1/tracks/search?query=%E9%9D%92%E8%8A%B1%E7%93%B7&app_name=FuoEvolveResearch",
+  "status": 200,
+  "json": true,
+  "keys": [
+    "data"
+  ]
+}

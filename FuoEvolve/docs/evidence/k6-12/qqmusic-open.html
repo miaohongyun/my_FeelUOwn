@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="zh-CN" data-reactroot=""><head><meta charSet="utf-8"/><script>if (location.protocol != 'https:') { location.href = location.href.replace('http:', 'https:') }
+          if (location.hostname === 'developer.y.qq.com' || location.hostname === 'open.y.qq.com') {
+            var baseUrl = 'https://y.qq.com/music_developer/';
+            var isLegacyHashRoute = (location.pathname === '/' || location.pathname === '/index.html') && location.hash.indexOf('#/') === 0;
+            var hashRoute = location.hash.indexOf('#/') === 0 ? location.hash.slice(1) : '';
+            var route = isLegacyHashRoute
+              ? hashRoute + location.search
+              : location.pathname + location.search + location.hash;
+            location.replace(baseUrl + '#' + route);
+          }</script></head><body></body></html>

@@ -1,0 +1,49 @@
+HTTP/1.1 200 Connection established
+
+HTTP/1.1 302 Found
+Date: Sat, 19 Dec 2026 06:34:37 GMT
+Content-Length: 0
+Connection: keep-alive
+location: https://creatornode.audius.co/tracks/cidstream/QmU92KUNouPrwuxC7W5nBVAKQN9NLJAddcvrb4WQ36Rc3G?signature=%7B%22data%22%3A%22%7B%5C%22cid%5C%22%3A%5C%22QmU92KUNouPrwuxC7W5nBVAKQN9NLJAddcvrb4WQ36Rc3G%5C%22%2C%5C%22timestamp%5C%22%3A1797662077000%2C%5C%22trackId%5C%22%3A1375388660%2C%5C%22userId%5C%22%3A0%7D%22%2C%22signature%22%3A%220x1e9c61ab42a83351f2cbc86d2477ec4f6b9295caa1b5d43c84f6502330f8b57e1903fac17ff83e687463c9c733aa69cc47c42f7e6533b298d18f003761269c9400%22%7D&skip_play_count=true
+x-request-id: 77a19ce8584eb8a2af9951340b891dff
+strict-transport-security: max-age=15724800; includeSubDomains
+cf-cache-status: MISS
+set-cookie: [REDACTED]
+Server: cloudflare
+CF-RAY: a6c461efefbafa5a-SJC
+
+HTTP/1.1 200 Connection established
+
+HTTP/1.1 307 Temporary Redirect
+Date: Sat, 19 Dec 2026 06:34:38 GMT
+Content-Length: 0
+Connection: keep-alive
+location: https://validator.eeba4a6ca56a0d87af802270217c2a51.r2.cloudflarestorage.com/Rc3/QmU92KUNouPrwuxC7W5nBVAKQN9NLJAddcvrb4WQ36Rc3G?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=79889b5430a0f0386b0853859defc17a%2F20261219%2FENAM%2Fs3%2Faws4_request&X-Amz-Date=20261219T063438Z&X-Amz-Expires=7200&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=1cdba19ade2a557ad42d141fbc96905b965b9436444db5f91757d920d8f148dd
+access-control-allow-headers: *
+access-control-allow-methods: GET, HEAD, PUT, PATCH, POST, DELETE, OPTIONS
+access-control-allow-origin: *
+vary: Origin
+x-signature-debug: {"DataHash":"0xac8f076e3705fb59b4f72726071bd3342e8aec211ec514a61df83592571eae92","Data":{"upload_id":"","cid":"QmU92KUNouPrwuxC7W5nBVAKQN9NLJAddcvrb4WQ36Rc3G","shouldCache":0,"timestamp":1797662077000,"trackId":1375388660,"userId":0},"SignerWallet":"0xc8d0C29B6d540295e8fc8ac72456F2f4D41088c8","SignerPubkey":"A0XUyyhpb39jCgKyQzWDP8opgCqMRtD9SfLzXpeW1vdO"}
+x-took: 64.601344ms
+strict-transport-security: max-age=15724800; includeSubDomains
+cf-cache-status: DYNAMIC
+set-cookie: [REDACTED]
+Server: cloudflare
+CF-RAY: a6c461f83b0eeffe-SJC
+
+HTTP/1.1 200 Connection established
+
+HTTP/1.1 206 Partial Content
+Date: Sat, 19 Dec 2026 06:34:40 GMT
+Content-Type: audio/mpeg
+Content-Length: 1024
+Connection: keep-alive
+Content-Range: bytes 0-1023/9650266
+Accept-Ranges: bytes
+ETag: "44b368cadaacb3832fe36edfb7fd228d-2"
+Last-Modified: Sat, 16 May 2026 14:00:42 GMT
+Vary: Origin
+x-amz-mp-parts-count: 2
+Server: cloudflare
+CF-RAY: a6c462057925cf1e-SJC
+

@@ -1,0 +1,13 @@
+Source: https://developers.google.com/youtube/v3/getting-started
+Fetched: 2026-12-19 (WebFetch extraction; raw HTML fetch failed through local proxy with 502)
+
+Official YouTube Data API v3 page explicitly states:
+- search result resource contains information about YouTube videos, channels or playlists matching search parameters.
+- videos endpoint can return metadata: title, description, publishedAt, channelId, thumbnails, categoryId, duration, statistics, status.
+- API key is used in example requests; OAuth 2.0 is required for methods needing user authorization and for insert/update/delete.
+- Some list methods support unauthorized requests for public data only.
+- Requests cost quota; search query costs 1 unit; default quota includes 100 search.list calls and 10,000 units/day combined for other endpoints.
+- The page does not state that the API provides audio streams, media download, or playback control.
+- This is general YouTube Data API, not a YouTube Music-specific third-party playback API.
+
+Conclusion: usable for discovery/metadata investigation only; no official audio stream or download capability on this page.

@@ -1,0 +1,902 @@
+[
+  {
+    "id": "S001",
+    "category": "经典华语",
+    "artist": "周杰伦",
+    "title": "青花瓷",
+    "era": "2000s",
+    "region": "大陆/港台",
+    "query": "周杰伦 青花瓷"
+  },
+  {
+    "id": "S002",
+    "category": "经典华语",
+    "artist": "周杰伦",
+    "title": "七里香",
+    "era": "2000s",
+    "region": "台湾",
+    "query": "周杰伦 七里香"
+  },
+  {
+    "id": "S003",
+    "category": "经典华语",
+    "artist": "周杰伦",
+    "title": "夜曲",
+    "era": "2000s",
+    "region": "台湾",
+    "query": "周杰伦 夜曲"
+  },
+  {
+    "id": "S004",
+    "category": "经典华语",
+    "artist": "周杰伦",
+    "title": "晴天",
+    "era": "2000s",
+    "region": "台湾",
+    "query": "周杰伦 晴天"
+  },
+  {
+    "id": "S005",
+    "category": "经典华语",
+    "artist": "周杰伦",
+    "title": "双截棍",
+    "era": "2000s",
+    "region": "台湾",
+    "query": "周杰伦 双截棍"
+  },
+  {
+    "id": "S006",
+    "category": "经典华语",
+    "artist": "王菲",
+    "title": "红豆",
+    "era": "1990s",
+    "region": "大陆/香港",
+    "query": "王菲 红豆"
+  },
+  {
+    "id": "S007",
+    "category": "经典华语",
+    "artist": "王菲",
+    "title": "传奇",
+    "era": "2000s",
+    "region": "大陆/香港",
+    "query": "王菲 传奇"
+  },
+  {
+    "id": "S008",
+    "category": "经典华语",
+    "artist": "王菲",
+    "title": "开到荼蘼",
+    "era": "2000s",
+    "region": "香港",
+    "query": "王菲 开到荼蘼"
+  },
+  {
+    "id": "S009",
+    "category": "经典华语",
+    "artist": "张学友",
+    "title": "吻别",
+    "era": "1990s",
+    "region": "香港",
+    "query": "张学友 吻别"
+  },
+  {
+    "id": "S010",
+    "category": "经典华语",
+    "artist": "张学友",
+    "title": "一千个伤心的理由",
+    "era": "1990s",
+    "region": "香港",
+    "query": "张学友 一千个伤心的理由"
+  },
+  {
+    "id": "S011",
+    "category": "经典华语",
+    "artist": "刘德华",
+    "title": "忘情水",
+    "era": "1990s",
+    "region": "香港",
+    "query": "刘德华 忘情水"
+  },
+  {
+    "id": "S012",
+    "category": "经典华语",
+    "artist": "黎明",
+    "title": "今夜你会不会来",
+    "era": "1990s",
+    "region": "香港",
+    "query": "黎明 今夜你会不会来"
+  },
+  {
+    "id": "S013",
+    "category": "经典华语",
+    "artist": "郭富城",
+    "title": "对你爱不完",
+    "era": "1990s",
+    "region": "香港",
+    "query": "郭富城 对你爱不完"
+  },
+  {
+    "id": "S014",
+    "category": "乐队组合",
+    "artist": "Beyond",
+    "title": "海阔天空",
+    "era": "1990s",
+    "region": "香港",
+    "query": "Beyond 海阔天空"
+  },
+  {
+    "id": "S015",
+    "category": "乐队组合",
+    "artist": "Beyond",
+    "title": "光辉岁月",
+    "era": "1990s",
+    "region": "香港",
+    "query": "Beyond 光辉岁月"
+  },
+  {
+    "id": "S016",
+    "category": "乐队组合",
+    "artist": "Beyond",
+    "title": "真的爱你",
+    "era": "1980s",
+    "region": "香港",
+    "query": "Beyond 真的爱你"
+  },
+  {
+    "id": "S017",
+    "category": "粤语",
+    "artist": "陈奕迅",
+    "title": "浮夸",
+    "era": "2000s",
+    "region": "香港",
+    "query": "陈奕迅 浮夸"
+  },
+  {
+    "id": "S018",
+    "category": "粤语",
+    "artist": "陈奕迅",
+    "title": "十年",
+    "era": "2000s",
+    "region": "香港",
+    "query": "陈奕迅 十年"
+  },
+  {
+    "id": "S019",
+    "category": "粤语",
+    "artist": "陈奕迅",
+    "title": "富士山下",
+    "era": "2000s",
+    "region": "香港",
+    "query": "陈奕迅 富士山下"
+  },
+  {
+    "id": "S020",
+    "category": "经典华语",
+    "artist": "张国荣",
+    "title": "风继续吹",
+    "era": "1980s",
+    "region": "香港",
+    "query": "张国荣 风继续吹"
+  },
+  {
+    "id": "S021",
+    "category": "经典华语",
+    "artist": "张国荣",
+    "title": "霸王别姬",
+    "era": "1990s",
+    "region": "香港",
+    "query": "张国荣 霸王别姬"
+  },
+  {
+    "id": "S022",
+    "category": "经典华语",
+    "artist": "梅艳芳",
+    "title": "女人花",
+    "era": "1990s",
+    "region": "香港",
+    "query": "梅艳芳 女人花"
+  },
+  {
+    "id": "S023",
+    "category": "经典华语",
+    "artist": "邓丽君",
+    "title": "月亮代表我的心",
+    "era": "1970s",
+    "region": "台湾",
+    "query": "邓丽君 月亮代表我的心"
+  },
+  {
+    "id": "S024",
+    "category": "经典华语",
+    "artist": "邓丽君",
+    "title": "小城故事",
+    "era": "1970s",
+    "region": "台湾",
+    "query": "邓丽君 小城故事"
+  },
+  {
+    "id": "S025",
+    "category": "经典华语",
+    "artist": "费玉清",
+    "title": "千里之外",
+    "era": "2000s",
+    "region": "台湾",
+    "query": "费玉清 千里之外"
+  },
+  {
+    "id": "S026",
+    "category": "创作歌手",
+    "artist": "李宗盛",
+    "title": "山丘",
+    "era": "2010s",
+    "region": "台湾",
+    "query": "李宗盛 山丘"
+  },
+  {
+    "id": "S027",
+    "category": "创作歌手",
+    "artist": "罗大佑",
+    "title": "童年",
+    "era": "1980s",
+    "region": "台湾",
+    "query": "罗大佑 童年"
+  },
+  {
+    "id": "S028",
+    "category": "创作歌手",
+    "artist": "罗大佑",
+    "title": "恋曲1990",
+    "era": "1990s",
+    "region": "台湾",
+    "query": "罗大佑 恋曲1990"
+  },
+  {
+    "id": "S029",
+    "category": "经典华语",
+    "artist": "张信哲",
+    "title": "爱如潮水",
+    "era": "1990s",
+    "region": "台湾",
+    "query": "张信哲 爱如潮水"
+  },
+  {
+    "id": "S030",
+    "category": "经典华语",
+    "artist": "任贤齐",
+    "title": "心太软",
+    "era": "1990s",
+    "region": "台湾",
+    "query": "任贤齐 心太软"
+  },
+  {
+    "id": "S031",
+    "category": "经典华语",
+    "artist": "任贤齐",
+    "title": "对面的女孩看过来",
+    "era": "1990s",
+    "region": "台湾",
+    "query": "任贤齐 对面的女孩看过来"
+  },
+  {
+    "id": "S032",
+    "category": "经典华语",
+    "artist": "谢霆锋",
+    "title": "谢谢你的爱1999",
+    "era": "1990s",
+    "region": "香港",
+    "query": "谢霆锋 谢谢你的爱1999"
+  },
+  {
+    "id": "S033",
+    "category": "女歌手",
+    "artist": "张惠妹",
+    "title": "听海",
+    "era": "1990s",
+    "region": "台湾",
+    "query": "张惠妹 听海"
+  },
+  {
+    "id": "S034",
+    "category": "女歌手",
+    "artist": "张惠妹",
+    "title": "姐妹",
+    "era": "1990s",
+    "region": "台湾",
+    "query": "张惠妹 姐妹"
+  },
+  {
+    "id": "S035",
+    "category": "女歌手",
+    "artist": "那英",
+    "title": "征服",
+    "era": "1990s",
+    "region": "大陆",
+    "query": "那英 征服"
+  },
+  {
+    "id": "S036",
+    "category": "女歌手",
+    "artist": "那英",
+    "title": "白天不懂夜的黑",
+    "era": "1990s",
+    "region": "大陆",
+    "query": "那英 白天不懂夜的黑"
+  },
+  {
+    "id": "S037",
+    "category": "男歌手",
+    "artist": "孙楠",
+    "title": "你快回来",
+    "era": "1990s",
+    "region": "大陆",
+    "query": "孙楠 你快回来"
+  },
+  {
+    "id": "S038",
+    "category": "女歌手",
+    "artist": "韩红",
+    "title": "天亮了",
+    "era": "2000s",
+    "region": "大陆",
+    "query": "韩红 天亮了"
+  },
+  {
+    "id": "S039",
+    "category": "女歌手",
+    "artist": "田震",
+    "title": "执着",
+    "era": "1990s",
+    "region": "大陆",
+    "query": "田震 执着"
+  },
+  {
+    "id": "S040",
+    "category": "摇滚",
+    "artist": "许巍",
+    "title": "蓝莲花",
+    "era": "2000s",
+    "region": "大陆",
+    "query": "许巍 蓝莲花"
+  },
+  {
+    "id": "S041",
+    "category": "摇滚",
+    "artist": "许巍",
+    "title": "故乡",
+    "era": "2000s",
+    "region": "大陆",
+    "query": "许巍 故乡"
+  },
+  {
+    "id": "S042",
+    "category": "摇滚",
+    "artist": "郑钧",
+    "title": "赤裸裸",
+    "era": "1990s",
+    "region": "大陆",
+    "query": "郑钧 赤裸裸"
+  },
+  {
+    "id": "S043",
+    "category": "摇滚",
+    "artist": "汪峰",
+    "title": "春天里",
+    "era": "2000s",
+    "region": "大陆",
+    "query": "汪峰 春天里"
+  },
+  {
+    "id": "S044",
+    "category": "摇滚",
+    "artist": "汪峰",
+    "title": "存在",
+    "era": "2000s",
+    "region": "大陆",
+    "query": "汪峰 存在"
+  },
+  {
+    "id": "S045",
+    "category": "独立音乐",
+    "artist": "朴树",
+    "title": "平凡之路",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "朴树 平凡之路"
+  },
+  {
+    "id": "S046",
+    "category": "独立音乐",
+    "artist": "朴树",
+    "title": "那些花儿",
+    "era": "1990s",
+    "region": "大陆",
+    "query": "朴树 那些花儿"
+  },
+  {
+    "id": "S047",
+    "category": "民谣",
+    "artist": "老狼",
+    "title": "同桌的你",
+    "era": "1990s",
+    "region": "大陆",
+    "query": "老狼 同桌的你"
+  },
+  {
+    "id": "S048",
+    "category": "民谣",
+    "artist": "水木年华",
+    "title": "一生有你",
+    "era": "2000s",
+    "region": "大陆",
+    "query": "水木年华 一生有你"
+  },
+  {
+    "id": "S049",
+    "category": "独立音乐",
+    "artist": "房东的猫",
+    "title": "云烟成雨",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "房东的猫 云烟成雨"
+  },
+  {
+    "id": "S050",
+    "category": "独立音乐",
+    "artist": "房东的猫",
+    "title": "下一站茶山刘",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "房东的猫 下一站茶山刘"
+  },
+  {
+    "id": "S051",
+    "category": "独立音乐",
+    "artist": "陈鸿宇",
+    "title": "理想三旬",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "陈鸿宇 理想三旬"
+  },
+  {
+    "id": "S052",
+    "category": "独立音乐",
+    "artist": "陈鸿宇",
+    "title": "成熟",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "陈鸿宇 成熟"
+  },
+  {
+    "id": "S053",
+    "category": "民谣",
+    "artist": "马頔",
+    "title": "南山南",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "马頔 南山南"
+  },
+  {
+    "id": "S054",
+    "category": "民谣",
+    "artist": "赵雷",
+    "title": "成都",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "赵雷 成都"
+  },
+  {
+    "id": "S055",
+    "category": "民谣",
+    "artist": "赵雷",
+    "title": "南方姑娘",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "赵雷 南方姑娘"
+  },
+  {
+    "id": "S056",
+    "category": "民谣",
+    "artist": "野孩子",
+    "title": "黄河谣",
+    "era": "1990s",
+    "region": "大陆",
+    "query": "野孩子 黄河谣"
+  },
+  {
+    "id": "S057",
+    "category": "独立音乐",
+    "artist": "万晓利",
+    "title": "这一切没有想象的那么糟",
+    "era": "2000s",
+    "region": "大陆",
+    "query": "万晓利 这一切没有想象的那么糟"
+  },
+  {
+    "id": "S058",
+    "category": "民谣",
+    "artist": "宋冬野",
+    "title": "董小姐",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "宋冬野 董小姐"
+  },
+  {
+    "id": "S059",
+    "category": "男歌手",
+    "artist": "毛不易",
+    "title": "消愁",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "毛不易 消愁"
+  },
+  {
+    "id": "S060",
+    "category": "男歌手",
+    "artist": "毛不易",
+    "title": "像我这样的人",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "毛不易 像我这样的人"
+  },
+  {
+    "id": "S061",
+    "category": "男歌手",
+    "artist": "华晨宇",
+    "title": "烟火里的尘埃",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "华晨宇 烟火里的尘埃"
+  },
+  {
+    "id": "S062",
+    "category": "女歌手",
+    "artist": "张碧晨",
+    "title": "凉凉",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "张碧晨 凉凉"
+  },
+  {
+    "id": "S063",
+    "category": "女歌手",
+    "artist": "邓紫棋",
+    "title": "光年之外",
+    "era": "2010s",
+    "region": "香港",
+    "query": "邓紫棋 光年之外"
+  },
+  {
+    "id": "S064",
+    "category": "女歌手",
+    "artist": "邓紫棋",
+    "title": "倒数",
+    "era": "2010s",
+    "region": "香港",
+    "query": "邓紫棋 倒数"
+  },
+  {
+    "id": "S065",
+    "category": "男歌手",
+    "artist": "薛之谦",
+    "title": "演员",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "薛之谦 演员"
+  },
+  {
+    "id": "S066",
+    "category": "男歌手",
+    "artist": "薛之谦",
+    "title": "认真的雪",
+    "era": "2000s",
+    "region": "大陆",
+    "query": "薛之谦 认真的雪"
+  },
+  {
+    "id": "S067",
+    "category": "男歌手",
+    "artist": "李荣浩",
+    "title": "模特",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "李荣浩 模特"
+  },
+  {
+    "id": "S068",
+    "category": "男歌手",
+    "artist": "李荣浩",
+    "title": "年少有为",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "李荣浩 年少有为"
+  },
+  {
+    "id": "S069",
+    "category": "独立音乐",
+    "artist": "陈粒",
+    "title": "小半",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "陈粒 小半"
+  },
+  {
+    "id": "S070",
+    "category": "独立音乐",
+    "artist": "陈粒",
+    "title": "奇妙能力歌",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "陈粒 奇妙能力歌"
+  },
+  {
+    "id": "S071",
+    "category": "独立音乐",
+    "artist": "花粥",
+    "title": "出山",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "花粥 出山"
+  },
+  {
+    "id": "S072",
+    "category": "独立音乐",
+    "artist": "花粥",
+    "title": "晚山",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "花粥 晚山"
+  },
+  {
+    "id": "S073",
+    "category": "独立音乐",
+    "artist": "郭顶",
+    "title": "水星记",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "郭顶 水星记"
+  },
+  {
+    "id": "S074",
+    "category": "乐队组合",
+    "artist": "草东没有派对",
+    "title": "大风吹",
+    "era": "2010s",
+    "region": "台湾",
+    "query": "草东没有派对 大风吹"
+  },
+  {
+    "id": "S075",
+    "category": "乐队组合",
+    "artist": "草东没有派对",
+    "title": "山海",
+    "era": "2010s",
+    "region": "台湾",
+    "query": "草东没有派对 山海"
+  },
+  {
+    "id": "S076",
+    "category": "乐队组合",
+    "artist": "万能青年旅店",
+    "title": "杀死那个石家庄人",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "万能青年旅店 杀死那个石家庄人"
+  },
+  {
+    "id": "S077",
+    "category": "乐队组合",
+    "artist": "老王乐队",
+    "title": "我还年轻 我还年轻",
+    "era": "2010s",
+    "region": "台湾",
+    "query": "老王乐队 我还年轻 我还年轻"
+  },
+  {
+    "id": "S078",
+    "category": "乐队组合",
+    "artist": "椅子乐团",
+    "title": "建议是看开点",
+    "era": "2010s",
+    "region": "台湾",
+    "query": "椅子乐团 建议是看开点"
+  },
+  {
+    "id": "S079",
+    "category": "说唱",
+    "artist": "GAI",
+    "title": "烈火战马",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "GAI 烈火战马"
+  },
+  {
+    "id": "S080",
+    "category": "说唱",
+    "artist": "GAI",
+    "title": "沧海一声笑",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "GAI 沧海一声笑"
+  },
+  {
+    "id": "S081",
+    "category": "说唱",
+    "artist": "艾热",
+    "title": "星球坠落",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "艾热 星球坠落"
+  },
+  {
+    "id": "S082",
+    "category": "说唱",
+    "artist": "马思唯",
+    "title": "日落大道",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "马思唯 日落大道"
+  },
+  {
+    "id": "S083",
+    "category": "原创音乐",
+    "artist": "王搏",
+    "title": "没出息",
+    "era": "近年",
+    "region": "大陆",
+    "query": "王搏 没出息"
+  },
+  {
+    "id": "S084",
+    "category": "原创音乐",
+    "artist": "王搏",
+    "title": "帽衫",
+    "era": "近年",
+    "region": "大陆",
+    "query": "王搏 帽衫"
+  },
+  {
+    "id": "S085",
+    "category": "原创音乐",
+    "artist": "Bo Peep",
+    "title": "瘾",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "Bo Peep 瘾"
+  },
+  {
+    "id": "S086",
+    "category": "VOCALOID",
+    "artist": "ilem",
+    "title": "普通DISCO",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "ilem 普通DISCO"
+  },
+  {
+    "id": "S087",
+    "category": "VOCALOID",
+    "artist": "ilem",
+    "title": "达拉崩吧",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "ilem 达拉崩吧"
+  },
+  {
+    "id": "S088",
+    "category": "VOCALOID",
+    "artist": "洛天依",
+    "title": "权御天下",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "洛天依 权御天下"
+  },
+  {
+    "id": "S089",
+    "category": "VOCALOID",
+    "artist": "星尘",
+    "title": "达拉崩吧",
+    "era": "2010s",
+    "region": "大陆",
+    "query": "星尘 达拉崩吧"
+  },
+  {
+    "id": "S090",
+    "category": "原创音乐",
+    "artist": "三无Marblue",
+    "title": "大不了就散",
+    "era": "近年",
+    "region": "大陆",
+    "query": "三无Marblue 大不了就散"
+  },
+  {
+    "id": "S091",
+    "category": "独立音乐",
+    "artist": "木小雅",
+    "title": "南京南",
+    "era": "近年",
+    "region": "大陆",
+    "query": "木小雅 南京南"
+  },
+  {
+    "id": "S092",
+    "category": "原创音乐",
+    "artist": "奈美音乐",
+    "title": "时间会回答",
+    "era": "近年",
+    "region": "大陆",
+    "query": "奈美音乐 时间会回答"
+  },
+  {
+    "id": "S093",
+    "category": "原创音乐",
+    "artist": "特别厉害的祁奕翔",
+    "title": "因你而来",
+    "era": "近年",
+    "region": "大陆",
+    "query": "特别厉害的祁奕翔 因你而来"
+  },
+  {
+    "id": "S094",
+    "category": "原创音乐",
+    "artist": "阿时Sylus",
+    "title": "挣扎",
+    "era": "近年",
+    "region": "大陆",
+    "query": "阿时Sylus 挣扎"
+  },
+  {
+    "id": "S095",
+    "category": "VOCALOID",
+    "artist": "一只沉鱼p",
+    "title": "落雪",
+    "era": "近年",
+    "region": "大陆",
+    "query": "一只沉鱼p 落雪"
+  },
+  {
+    "id": "S096",
+    "category": "VOCALOID",
+    "artist": "八万春本春",
+    "title": "譬如我",
+    "era": "近年",
+    "region": "大陆",
+    "query": "八万春本春 譬如我"
+  },
+  {
+    "id": "S097",
+    "category": "粤语",
+    "artist": "陈奕迅",
+    "title": "K歌之王",
+    "era": "2000s",
+    "region": "香港",
+    "query": "陈奕迅 K歌之王"
+  },
+  {
+    "id": "S098",
+    "category": "粤语",
+    "artist": "张国荣",
+    "title": "玻璃之情",
+    "era": "1990s",
+    "region": "香港",
+    "query": "张国荣 玻璃之情"
+  },
+  {
+    "id": "S099",
+    "category": "经典华语",
+    "artist": "周华健",
+    "title": "朋友",
+    "era": "1990s",
+    "region": "台湾",
+    "query": "周华健 朋友"
+  },
+  {
+    "id": "S100",
+    "category": "粤语",
+    "artist": "郑秀文",
+    "title": "终身美丽",
+    "era": "2000s",
+    "region": "香港",
+    "query": "郑秀文 终身美丽"
+  }
+]
