@@ -1,0 +1,21 @@
+{
+    "programs": [
+
+    ],
+    "stream_groups": [
+
+    ],
+    "streams": [
+        {
+            "codec_name": "aac",
+            "sample_rate": "48000",
+            "channels": 2,
+            "bit_rate": "132051"
+        }
+    ],
+    "format": {
+        "duration": "8.256000",
+        "size": "126406",
+        "bit_rate": "122486"
+    }
+}

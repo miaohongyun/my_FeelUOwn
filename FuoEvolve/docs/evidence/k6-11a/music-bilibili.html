@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><!--225648--><script>window._GreyResult = {method:"direct",versionId:"225648"}</script>
+  <meta charset="UTF-8" />
+  <meta name="renderer" content="webkit">
+  <link rel="icon" href="//s1.hdslb.com/bfs/static/jinkela/musician-plat/favicon.ico" />
+  <link rel="shortcut icon" href="//static.hdslb.com/images/favicon.ico">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="renderer" content="webkit">
+  <meta name="description" content="聚光，哔哩哔哩（bilibili）音乐开放平台">
+  <meta name="keywords" content="哔哩哔哩,B站,创作中心,聚光,音乐开放平台,音乐人">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="spm_prefix" content="333.1129">
+  <title>聚光｜哔哩哔哩音乐开放平台 - 哔哩哔哩弹幕视频网 - ( ゜- ゜)つロ 乾杯~</title>
+  <script>
+    !function (global) {
+      if (global.parent !== global) {
+        return
+      }
+      var ua = navigator.userAgent;
+      var isSymbian = /(?:SymbianOS)/.test(ua) || /(?:Windows Phone)/.test(ua);
+      var isAndroid = /(?:Android)/.test(ua);
+      var isTablet = /(?:iPad|PlayBook)/.test(ua) || (isAndroid && !/(?:Mobile)/.test(ua)) || (/(?:Firefox)/.test(ua) && /(?:Tablet)/.test(ua));
+      var isPhone = /(?:iPhone)/.test(ua) && !isTablet;
+
+
+      var isMobile = isPhone || isAndroid || isSymbian;
+      var isPc = !isMobile;
+
+
+      if (isMobile) {
+        global.location.href = `https://music.bilibili.com/h5/musician-mobile?navhide=1`;
+      }
+    }(window);
+  </script>
+  <script>
+    var msource;
+    try {
+      var u = new URL(location.href);
+      var sp = u.searchParams;
+      msource = sp.get('msource') || sp.get('from') || sp.get('source_from') || sp.get('from_module')
+    }
+    catch (e) { console.warn('get page source from query failed', e) }
+    window.reportMsgObj = {};
+    window.reportConfig = {
+      sample: 1,
+      scrollTracker: true,
+      msgObjects: 'reportMsgObj',
+      pvMsg: { msource: msource },
+      errorTracker: true
+    };
+  </script>
+  <script src="//s1.hdslb.com/bfs/seed/log/report/log-reporter.js"></script>
+  <script type="module" crossorigin src="//s1.hdslb.com/bfs/static/jinkela/musician-plat/assets/index.7594cdec.js"></script>
+  <link rel="stylesheet" href="//s1.hdslb.com/bfs/static/jinkela/musician-plat/assets/index.7deaef20.css">
+  <script type="module">try{import.meta.url;import("_").catch(()=>1);}catch(e){}window.__vite_is_modern_browser=true;</script>
+  <script type="module">!function(){if(window.__vite_is_modern_browser)return;console.warn("vite: loading legacy build because dynamic import or import.meta.url is unsupported, syntax error above should be ignored");var e=document.getElementById("vite-legacy-polyfill"),n=document.createElement("script");n.src=e.src,n.onload=function(){System.import(document.getElementById('vite-legacy-entry').getAttribute('data-src'))},document.body.appendChild(n)}();</script>
+</head>
+
+<body>
+  <div id="app"></div>
+  
+  <script nomodule>!function(){var e=document,t=e.createElement("script");if(!("noModule"in t)&&"onbeforeload"in t){var n=!1;e.addEventListener("beforeload",(function(e){if(e.target===t)n=!0;else if(!e.target.hasAttribute("nomodule")||!n)return;e.preventDefault()}),!0),t.type="module",t.src=".",e.head.appendChild(t),t.remove()}}();</script>
+  <script nomodule crossorigin id="vite-legacy-polyfill" src="//s1.hdslb.com/bfs/static/jinkela/musician-plat/assets/polyfills-legacy.b9022978.js"></script>
+  <script nomodule crossorigin id="vite-legacy-entry" data-src="//s1.hdslb.com/bfs/static/jinkela/musician-plat/assets/index-legacy.0c87ded5.js">System.import(document.getElementById('vite-legacy-entry').getAttribute('data-src'))</script>
+</body>
+
+</html>

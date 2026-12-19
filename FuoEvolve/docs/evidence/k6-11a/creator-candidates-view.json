@@ -1,0 +1,482 @@
+[
+  {
+    "id": "C01",
+    "expectedAuthor": "特别厉害的祁奕翔",
+    "bvid": "BV1vKmozHE7E",
+    "url": "https://api.bilibili.com/x/web-interface/view?bvid=BV1vKmozHE7E",
+    "videoUrl": "https://www.bilibili.com/video/BV1vKmozHE7E",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "title": "【原创歌曲】小时候写的歌难听？重新制作之后竟然这么夯！《因你而来2026》“百花盛开，整个春天也因你而来...”",
+    "owner": {
+      "mid": 8299159,
+      "name": "特别厉害的祁奕翔",
+      "face": "https://i1.hdslb.com/bfs/face/23a349f7d165634d9ad807a834ff01e2e8b3c800.jpg"
+    },
+    "cid": 44527717138,
+    "aid": 117801004044519,
+    "duration": 318,
+    "desc": ""
+  },
+  {
+    "id": "C02",
+    "expectedAuthor": "小真111",
+    "bvid": "BV1DmUBzeES5",
+    "url": "https://api.bilibili.com/x/web-interface/view?bvid=BV1DmUBzeES5",
+    "videoUrl": "https://www.bilibili.com/video/BV1DmUBzeES5",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "title": "【原创双单曲】Motorbike/Jägermeister｜电子音乐｜另类音乐",
+    "owner": {
+      "mid": 174688320,
+      "name": "小真111",
+      "face": "https://i0.hdslb.com/bfs/face/a0272439319ae93853d2dcdb5642dbfd9e46fe64.jpg"
+    },
+    "cid": 44573001051,
+    "aid": 117810533499233,
+    "duration": 333,
+    "desc": "motorbike写给我的好朋友们 希望这首歌能够从听感上带来一种洒脱自在的感觉！\nJägermeister写给所有热衷于表达本我的人们 \n感谢收听啊啊啊"
+  },
+  {
+    "id": "C03",
+    "expectedAuthor": "蓝色粉刺",
+    "bvid": "BV1VXUYzdEUR",
+    "url": "https://api.bilibili.com/x/web-interface/view?bvid=BV1VXUYzdEUR",
+    "videoUrl": "https://www.bilibili.com/video/BV1VXUYzdEUR",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "title": "【洛天依原创】忙",
+    "owner": {
+      "mid": 3546757084482037,
+      "name": "蓝色粉刺",
+      "face": "https://i1.hdslb.com/bfs/face/b91de8f93d2ed081032ec4be913b26166ddc6040.jpg"
+    },
+    "cid": 44560417124,
+    "aid": 117807312274388,
+    "duration": 165,
+    "desc": "忙\n\n作词/作曲/编曲/pv/混音/调校：@蓝色粉刺 \n曲绘：@失眠慕斯 \nlive2d动画：@月亮吃夜宵 \ngif小人绘制：@喵酱不吃鱼w \n\n越是忙碌就越是慌张\n忍不住胡思乱想\n路上人群挤得像是在打架\n计划又推到明早\n追赶磕绊着赛跑\n冰冷风扑在单薄衣裳\n\n早上什么没有做好\n像恶魔在脑海回放\n一件未完一件又到\n思绪根本无从停靠\n\n不停赶路不敢歇脚\n所谓前途熙熙攘攘\n就和他人所言一样\n憧憬又怯懦的你啊\n\n越是焦虑就越是迷茫\n忍不住胡思乱想\n亲爱的我能否再撑到天光\n计划又推到明早\n追赶磕绊着赛跑\n扛不起压力临界信号\n\n不如撕成纸屑好不好\n把所有忙碌炸掉\n违心的生活都碎成玻璃渣\n把紧绷神经扯断\n受伤也无视警报\n忐忑又惶恐着的你啊\n\n在到达前一直奔跑\n像一只逃亡的羊羔\n被催促推着向前靠\n悲伤不知从何落脚\n\n对于那未来的承诺\n像理想国空头支票\n就和他人所言一样\n向往又退缩的你啊\n\n越是焦虑就越是迷茫\n忍不住胡思乱想\n亲爱的我能否再撑到天光\n计划又推到明早\n追赶磕绊着赛跑\n扛不起压力临界信号\n\n不如撕成纸屑好不好\n把所有忙碌炸掉\n违心的生活都碎成玻璃渣\n把紧绷神经扯断\n受伤也无视警报\n忐忑又惶恐着的你啊\n\n越是忙碌就越是慌张\n忍不住胡思乱想\n路上人群挤得像是在打架\n计划又推到明早\n追赶磕绊着赛跑\n冰冷风扑在单薄衣裳\n\n不如撕成纸屑好不好\n把所有忙碌炸掉\n违心的生活都碎成玻璃渣\n把紧绷神经扯断\n受伤也无视警报\n忐忑又惶恐着的你啊"
+  },
+  {
+    "id": "C04",
+    "expectedAuthor": "鬼面P",
+    "bvid": "BV1E4UezYEc7",
+    "url": "https://api.bilibili.com/x/web-interface/view?bvid=BV1E4UezYEc7",
+    "videoUrl": "https://www.bilibili.com/video/BV1E4UezYEc7",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "title": "【洛天依原创曲】《围屋》|“记忆被隔绝，却斩不断红线”【原创PV付】",
+    "owner": {
+      "mid": 12355462,
+      "name": "鬼面P",
+      "face": "https://i1.hdslb.com/bfs/face/a6510fef3e4417506ca3d0df9eb0775919cbbfec.jpg"
+    },
+    "cid": 44559108620,
+    "aid": 117807144573192,
+    "duration": 230,
+    "desc": "作词: 云雀\n作曲: 云雀\n演唱：洛天依\n调/视：鬼面P\n混音：鬼面P\n曲绘：山下空"
+  },
+  {
+    "id": "C05",
+    "expectedAuthor": "尘梦社official",
+    "bvid": "BV1hVUhzyECb",
+    "url": "https://api.bilibili.com/x/web-interface/view?bvid=BV1hVUhzyECb",
+    "videoUrl": "https://www.bilibili.com/video/BV1hVUhzyECb",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "title": "【洛天依原创曲】直至黎明 【PV付/尘梦社初投稿】",
+    "owner": {
+      "mid": 3546773333215974,
+      "name": "尘梦社official",
+      "face": "https://i0.hdslb.com/bfs/face/18e195ad91e3cb978433428c67e2f98f65a747f6.jpg"
+    },
+    "cid": 44543052860,
+    "aid": 117805030579515,
+    "duration": 265,
+    "desc": "《直至黎明》\n\n协助作词:塔拉sa\n协助作词:云停海眠\n作词:Evo\n作曲/编曲:可可豆Ryan\n调音:星萤火Starfirefly\n混音:沐言\n曲绘/策划:尘梦\n封面制作:莫愿\n视频制作:阿妍\n出品:尘梦社\n\n\n歌词:\n灰雾攀上喧嚣的岸\n无相独丝去缠绵躯干\n盲从取代独立判断\n看见那内心冷冽尘烟\n\n腹诽发酵四方偏见\n热忱于舆论凋褪枯暗\n望见恶意蔓延繁衍\n却让真心被妄自审判\n\n眺望着虚幻天光\n发掘出天地间乌云如流殇\n看不见情感残阳\n热爱终将被尘埃所流放\n\n若辉夜吞噬瞩目的期盼\n星尘与你孤身踏入幽暗\n腐朽预言悬挂高天\n唯有星火会怀藏着璀璨\n\n恍惚中发现希冀的遥远\n仍然指引同幻梦般相伴\n倘若不灭微光旧岸\n是否能将质疑悉数溃散\n\n\n藤蔓攀上刺耳争端\n擦亮双眼却失去判断\n迷雾那端直至深渊\n何为双手攥紧的信念\n\n漫步在天际荒原\n因不甘合眼而选择一往无前\n她说“一定会凯旋”\n静待星光降临瞬间\n\n谁妄图覆盖炙热的期盼\n光影利刃孤身踏入黑暗\n天穹撷取高挂星繁\n我便以心传颂怀藏璀璨\n\n恍惚透亮看希冀在身边\n坚定指引同心跳般相伴\n不畏迷茫脸庞安盼\n为追逐黎明向昏暗开战\n\n\n在那繁星眉间\n斩断束缚灵魂的丝线\n熔化所有妄言\n挣开过往长夜的羁绊\n\n看云端彼岸晦暗皆消散\n化为灰烬永远封藏不安\n曙光弥漫遍撒尘寰\n初心明亮于此盛放璀璨\n\n晨光透亮航行你我身边\n复苏万物同心随风相伴\n惶恐黑暗反复试探\n明日永驻人间不曾消散\n\n愿世界多一些理解，美好与爱，愿我们能一起携手前行，直至没有黑暗的黎明"
+  },
+  {
+    "id": "C06",
+    "expectedAuthor": "金鼠达不溜W",
+    "bvid": "BV1JaUKzxEmb",
+    "url": "https://api.bilibili.com/x/web-interface/view?bvid=BV1JaUKzxEmb",
+    "videoUrl": "https://www.bilibili.com/video/BV1JaUKzxEmb",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "title": "【洛天依原创曲】心迹【洛天依14周年生贺曲】生日快乐！",
+    "owner": {
+      "mid": 3977112,
+      "name": "金鼠达不溜W",
+      "face": "https://i0.hdslb.com/bfs/face/2c4b9afddb122275a171e2e27617b0eb9adb786e.jpg"
+    },
+    "cid": 44489442709,
+    "aid": 117790518346583,
+    "duration": 259,
+    "desc": "心迹——洛天依14周年【心心相依】同人专辑收录曲\n生日快乐！\n演唱：洛天依\n作曲/编曲：达不溜W\n作词：炽与月\n调音：哈士奇P\n混音：羊子\n曲绘：思思\n视频：七多"
+  },
+  {
+    "id": "C07",
+    "expectedAuthor": "被遗忘者的哀伤",
+    "bvid": "BV1sZ421z7db",
+    "url": "https://api.bilibili.com/x/web-interface/view?bvid=BV1sZ421z7db",
+    "videoUrl": "https://www.bilibili.com/video/BV1sZ421z7db",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "title": "“请予我无垠长夜一束光。”《极星流浪夜》【星尘/永夜原创】【2024虚拟歌手贺岁纪单品】",
+    "owner": {
+      "mid": 12836485,
+      "name": "被遗忘者的哀伤",
+      "face": "https://i1.hdslb.com/bfs/face/18e3d354d25f0dee055eab41dd42cab3046b2b33.jpg"
+    },
+    "cid": 31349999925,
+    "aid": 1150213907,
+    "duration": 226,
+    "desc": "《极星流浪夜》\n——“请予我无垠长夜一束光。”\n\n✡作曲/编曲：被遗忘者的哀伤\n✡作词：北山薇\n✡演唱：星尘Infinity & 永夜Minus\n✡调校：血焰玖蝶 & 苍梧_abilrue\n✡和声编写：蓝欣\n✡吉他：Sepia\n✡贝斯：Aya-亚夜-\n✡混音：橘子\n✡绘画：syknot & 字母球捏\n✡视频：ActDeco\n✡策划：CARDINAL星海\n✡特别鸣谢：糖可QAQ、熊吉KumaJin\n【祖娅纳惜】人声本家：BV1xJ4m1b7o4\n\n献给为了理想奋斗中的各位~"
+  },
+  {
+    "id": "C08",
+    "expectedAuthor": "ilem",
+    "bvid": "BV1zs411S7sz",
+    "url": "https://api.bilibili.com/x/web-interface/view?bvid=BV1zs411S7sz",
+    "videoUrl": "https://www.bilibili.com/video/BV1zs411S7sz",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "title": "洛天依，言和原创《普通DISCO》",
+    "owner": {
+      "mid": 3379951,
+      "name": "ilem",
+      "face": "http://i1.hdslb.com/bfs/face/2e25812e0ba75174c07fe9b61e68e20c66e89499.jpg"
+    },
+    "cid": 3307690,
+    "aid": 2129461,
+    "duration": 206,
+    "desc": "自制 1.是一首很普通的歌。2.歌词里说的那个普通的人，戴上耳机就会发疯的家伙就是我啊。3.普通的音频下载请探索评论区，如果找不到请普通地通知我。4.就不强调这个普通的PV是怎么做的了。5.果然这个普通的disco曲风才是我本命啊。6.然后咱们来普通地动次打次吧。7.普通三老师版本av2130097"
+  },
+  {
+    "id": "C09",
+    "expectedAuthor": "谱凛",
+    "bvid": "BV1gT4y1B7KA",
+    "url": "https://api.bilibili.com/x/web-interface/view?bvid=BV1gT4y1B7KA",
+    "videoUrl": "https://www.bilibili.com/video/BV1gT4y1B7KA",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "title": "【洛天依AI原创】这样这样（Dida Dida)【谱凛】",
+    "owner": {
+      "mid": 480714796,
+      "name": "谱凛",
+      "face": "https://i1.hdslb.com/bfs/face/eb3eaed5fa06a3e3baea17f1a8eb0781d0fdb70f.jpg"
+    },
+    "cid": 730906412,
+    "aid": 939460484,
+    "duration": 230,
+    "desc": "就这样沉溺吧。\n\n这样这样（Dida Dida）\n词曲：谱凛\n编曲：谱凛\n调教：谱凛\n视频：谱凛\n插画：明纱\n混音：豆奶-SoybeanZ\n\n开放授权翻唱\n链接：https://pan.baidu.com/s/1L0JqAJlUUZUlJS2J5Dl9uw?pwd=Dida \n提取码：Dida"
+  },
+  {
+    "id": "C10",
+    "expectedAuthor": "赛亚♂sya",
+    "bvid": "BV1Z3411k7Ac",
+    "url": "https://api.bilibili.com/x/web-interface/view?bvid=BV1Z3411k7Ac",
+    "videoUrl": "https://www.bilibili.com/video/BV1Z3411k7Ac",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "title": "【洛天依原创】DIDADIDA",
+    "owner": {
+      "mid": 157056,
+      "name": "赛亚♂sya",
+      "face": "https://i0.hdslb.com/bfs/face/62bdf1c73a21cb16b508c8192c3a139e97cf7d8b.jpg"
+    },
+    "cid": 436905417,
+    "aid": 421475708,
+    "duration": 205,
+    "desc": "词曲编调绘：Sya\n混音：JUSF周存\n谢存混\n其实是写电信诈骗哒（？）"
+  },
+  {
+    "id": "C11",
+    "expectedAuthor": "光锚阿猫",
+    "bvid": "BV16xnm6pEQq",
+    "url": "https://api.bilibili.com/x/web-interface/view?bvid=BV16xnm6pEQq",
+    "videoUrl": "https://www.bilibili.com/video/BV16xnm6pEQq",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "title": "【原创单曲】双相发作写的歌《疯子》-完整版｜全网发行",
+    "owner": {
+      "mid": 13923484,
+      "name": "光锚阿猫",
+      "face": "https://i1.hdslb.com/bfs/face/64546221ed0aade990f4fb315c36298db37d286b.jpg"
+    },
+    "cid": 42953868148,
+    "aid": 117483931439599,
+    "duration": 200,
+    "desc": "抑郁焦虑精分八年走到现在\n我终于完成了给自己的答卷\n\n这八年里\n我总听别人说\n总说我 天真 敏感 异想天开\n每一个人 每一句话 每一次否定\n都在我的脑海里建立起一座高墙\n\n我在这些墙里一次次撞得头破血流\n但我从来没有 没有想过要停止前进\n\n现在\n这些墙被我一堵一堵拆掉\n每一块带着我血的砖\n都被我铺成脚下的路\n垒成我要站上的更高舞台\n\n我现在不想听别人说了\n我要他们听我说\n\n所有星星来的孩子们\n我知道 你们没有疯\n我也没有\n你们见过的世界\n我也见过\n你们相信的事实\n我也相信\n\n我现在已经站在这里了\n我站在这里\n不是为了向那些人\n证明我没疯\n而是为了你们 为了每一个曾经的我\n\n“我” \n就是你们没有疯的证据"
+  },
+  {
+    "id": "C12",
+    "expectedAuthor": "VeronicaPalafox",
+    "bvid": "BV1ERUzzUEws",
+    "url": "https://api.bilibili.com/x/web-interface/view?bvid=BV1ERUzzUEws",
+    "videoUrl": "https://www.bilibili.com/video/BV1ERUzzUEws",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "title": "【中文原创情歌】《没有你》SIN TI｜跨越国界的西班牙语情歌，中文版震撼来袭！",
+    "owner": {
+      "mid": 3747563538746329,
+      "name": "VeronicaPalafox",
+      "face": "https://i1.hdslb.com/bfs/face/792ac3d13f6c04cb8e66a06431b9693316dc187d.jpg"
+    },
+    "cid": 44571035442,
+    "aid": 117810063738855,
+    "duration": 200,
+    "desc": "❤️ 全新中文版全球首发！\n\n《没有你》SIN TI — 一首跨越语言与文化的原创浪漫情歌。\n\n这是我的西班牙语原创歌曲《Sin Ti》的全新中文版，也是我献给中国朋友们的第一首普通话原创情歌。\n\n大家好！我是 Verónica Palafox，一位墨西哥裔加拿大作家、诗人和词曲创作者。\n\n音乐没有国界，爱也没有语言的限制。\n\n今天，我怀着满满的爱与喜悦，将这首特别的歌曲献给你们。希望我的音乐和诗歌能够走进你们的心里。\n\n感谢中国，感谢哔哩哔哩，感谢每一位支持原创音乐的朋友！\n\n❤️ 来自加拿大的爱。\n\n原创词曲：Verónica Palafox\n\n本歌曲的原始歌词及旋律均由 Verónica Palafox 独立原创。编曲及演唱使用 AI 音乐工具，在作者的创作指导下完成。\n\n© 2026 Verónica Palafox.\nAll rights reserved.\n版权所有，未经授权不得转载或使用。\n\n#"
+  },
+  {
+    "id": "C13",
+    "expectedAuthor": "奈美音乐",
+    "bvid": "BV1nsypzhE2E",
+    "url": "https://api.bilibili.com/x/web-interface/view?bvid=BV1nsypzhE2E",
+    "videoUrl": "https://www.bilibili.com/video/BV1nsypzhE2E",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "title": "奈美《时间会回答》｜治愈原创歌曲 MV【中英双语歌词·4K】",
+    "owner": {
+      "mid": 3747564803328338,
+      "name": "奈美音乐",
+      "face": "https://i2.hdslb.com/bfs/face/47d8cb709ce90631f52923984a046494e2cf6bf7.jpg"
+    },
+    "cid": 43768086847,
+    "aid": 117648566388767,
+    "duration": 202,
+    "desc": "《时间会回答》是一首写给努力生活的你的温柔治愈歌曲。\n\n\n有时你只是太着急，忘了看看沿途的风景。累了就歇一歇，慢慢来，不用急。你走过的每一步，都有它的意义。时间会给你回答。\n\n\n🎵 歌曲信息\n\n歌名：《时间会回答》\n\n词曲：杨林聪 / Yang.Lc\n\n演唱：奈美 / Nami\n\n编曲：乐哥 / Le Ge\n\n制作：NMORIA\n\n\n中英双语歌词 · 4K MV\n\n\n喜欢这首歌欢迎点赞、投币、收藏、关注，支持更多原创音乐与影像作品。\n\n\n#时间会回答 #奈美NAMI #原创音乐 #音乐MV #NMORIA"
+  },
+  {
+    "id": "C14",
+    "expectedAuthor": "唱作人张鸿宇Honry",
+    "bvid": "BV12D4y1p7pT",
+    "url": "https://api.bilibili.com/x/web-interface/view?bvid=BV12D4y1p7pT",
+    "videoUrl": "https://www.bilibili.com/video/BV12D4y1p7pT",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "title": "张鸿宇毕业演唱会原创歌曲《未来的起点在这里》（Feat.仇心诚）",
+    "owner": {
+      "mid": 434689625,
+      "name": "唱作人张鸿宇Honry",
+      "face": "https://i2.hdslb.com/bfs/face/9ff1dce806a1a8bc45ff667748b7e879559ec984.jpg"
+    },
+    "cid": 959912671,
+    "aid": 735091692,
+    "duration": 295,
+    "desc": ""
+  },
+  {
+    "id": "C15",
+    "expectedAuthor": "Kyle开乐",
+    "bvid": "BV1RMUYzdEZx",
+    "url": "https://api.bilibili.com/x/web-interface/view?bvid=BV1RMUYzdEZx",
+    "videoUrl": "https://www.bilibili.com/video/BV1RMUYzdEZx",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "title": "【原创说唱】被断联后，我把自己的恋爱脑写成了一首歌｜MONSTER",
+    "owner": {
+      "mid": 3690975197136945,
+      "name": "Kyle开乐",
+      "face": "https://i0.hdslb.com/bfs/face/8d5bdfb824557a47702b3452559272d78b63a3df.jpg"
+    },
+    "cid": 44548359963,
+    "aid": 117805584285750,
+    "duration": 19,
+    "desc": "有时候喜欢一个人，会不知不觉投入太多\n《MONSTER》写的就是我在感情里容易上头的那一面，以及慢慢学会和这样的自己相处的过程\n希望你们会喜欢这首歌"
+  },
+  {
+    "id": "C16",
+    "expectedAuthor": "木小雅Olivia",
+    "bvid": "BV1SNYMe7EfB",
+    "url": "https://api.bilibili.com/x/web-interface/view?bvid=BV1SNYMe7EfB",
+    "videoUrl": "https://www.bilibili.com/video/BV1SNYMe7EfB",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "title": "【原创音乐】木小雅《南京南》手绘版MV——立秋了，来听首民谣吧",
+    "owner": {
+      "mid": 507161529,
+      "name": "木小雅Olivia",
+      "face": "https://i0.hdslb.com/bfs/face/c3057ffd3d727ad918241aeece27720114351c7e.jpg"
+    },
+    "cid": 500001640085451,
+    "aid": 112913884909468,
+    "duration": 221,
+    "desc": "秋天，是带着淡淡忧愁的季节。\n车站，是见证无数次离别的地点。\n立秋已至，木小雅的全新单曲《南京南》，正是这样一首有着淡淡离愁的民谣。\n全曲质朴感人，作者以“南京南”这一具象的车站名为题，实则用隐喻的方式表达了人生的无常。人生如同一场旅程，我们会在不同的时间节点抵达每一个车站、遇见或告别一些人。这其中难免有遗憾和错过，就像歌词里所写的那样：“人间的梦啊 短短长长/有你共我 总不枉一趟”，无论如何，这些都是我们此生宝贵的回忆。\n前奏里那段车站真实采样的录音以及贯穿全曲的吉他律动，让人仿佛置身于一班行进中的列车。歌曲以“车站的人群 有些拥挤/忽然间我 想起了你/那年我们 拥抱哭泣/说的再见 是一辈子”这几句极具画面感歌词作结，好似一部电影的终章，余韵绵绵。\n\n《南京南》\n作词：木小雅\n作曲：木小雅\n制作人：木小雅\n和声：木小雅\n编曲/吉他：还雨\n录音/混音/母带：郭子翊@Big.G Music Studio\n动画制作：冷萃白日梦\n特别鸣谢：砍树君\n监制：风风@木小雅工作室\n出品：木小雅工作室\n版权所有，未经许可不得翻唱或使用。"
+  },
+  {
+    "id": "C17",
+    "expectedAuthor": "合成云雀official",
+    "bvid": "BV1k3UuziEpr",
+    "url": "https://api.bilibili.com/x/web-interface/view?bvid=BV1k3UuziEpr",
+    "videoUrl": "https://www.bilibili.com/video/BV1k3UuziEpr",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "title": "【洛天依原创/流行摇滚】即使只有一次就好，我也想要和你拥抱——冰晶羽毛",
+    "owner": {
+      "mid": 1940630714,
+      "name": "合成云雀official",
+      "face": "https://i2.hdslb.com/bfs/face/7e5d5bf80ae45d4bdfec73ed6cee7e66c86c3cc6.jpg"
+    },
+    "cid": 44478762777,
+    "aid": 117790652498091,
+    "duration": 215,
+    "desc": "大家好，我是合成云雀。\n\n这是我的第五张专辑《生而天空》中的第二首歌《冰晶羽毛》，由洛天依演唱。\n\n一片冰晶做的羽毛，明知道靠近太阳就会融化，却还是想和太阳拥抱一次。\n\n世界很大，我们很小。\n可是我一样有心跳，\n可是我一样有棱角。\n\n愿我们都能在融化之前，触碰到自己的太阳。\n\n——《冰晶羽毛》——\n\n演唱：洛天依（ace studio）\n词曲/调教：@合成云雀official \n混音：@零仞_ZeroEdge \n实景拍摄：合成云雀\n剪辑特效：GPT（6.3 Astra）\n\n本曲已上线网易云音乐，搜索「合成云雀 冰晶羽毛」即可收听。\n\n感谢零仞老师的混音，感谢各位的聆听。\n\n希望大家喜欢！"
+  },
+  {
+    "id": "C18",
+    "expectedAuthor": "NTHTONE",
+    "bvid": "BV136Uez9EVU",
+    "url": "https://api.bilibili.com/x/web-interface/view?bvid=BV136Uez9EVU",
+    "videoUrl": "https://www.bilibili.com/video/BV136Uez9EVU",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "title": "独步【原创曲歌词】 | 中式摇滚 Chinese Pop Rock | 黎明必先，穿过夜色与焦土",
+    "owner": {
+      "mid": 3747562137849307,
+      "name": "NTHTONE",
+      "face": "https://i1.hdslb.com/bfs/face/bce831b0c0b6bac272b447d16d2b6c48171a7705.jpg"
+    },
+    "cid": 44556159793,
+    "aid": 117806725143878,
+    "duration": 199,
+    "desc": "《独步》不是还原历史，是我从自己的角度看嬴政：开拓，和开拓要付的代价\n这首歌不替他辩护，也不评价他\n但有一句话，我放在歌里，是我的立场：黎明必先，穿过夜色与焦土\n这句话说的是代价。他也在代价里\n他开拓过，路铺得很远。他孤身一人，没有停下来。可这条路，是用代价铺的\n他想要的统一，是自己的野心，还是他真的相信天下该归于一统？\n这个问题没有答案，或者说，只有他自己知道。我把问题留在这里\n-\n曲风：Chinese Pop Rock, Epic Cinematic Rock\n氛围：气势、霸气、力量。以琵琶、二胡、电吉他，弦乐的层次有力的鼓点，撑起孤高的重量\n\n《独步》已在 Spotify / YouTube Music 上线，和各大音乐平台均可收听 \n\n🎵谢谢你听完这首歌\n🔔关注 NTH TONE，我们下一首歌见"
+  },
+  {
+    "id": "C19",
+    "expectedAuthor": "八万春本春",
+    "bvid": "BV1SKsK6fEg5",
+    "url": "https://api.bilibili.com/x/web-interface/view?bvid=BV1SKsK6fEg5",
+    "videoUrl": "https://www.bilibili.com/video/BV1SKsK6fEg5",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "title": "【洛天依原创/初投稿】《譬如我》| 可那些没有天赋的人呢？",
+    "owner": {
+      "mid": 403521281,
+      "name": "八万春本春",
+      "face": "https://i2.hdslb.com/bfs/face/7664d08c708005baf25eb7eab8fd14ac106b6be1.jpg"
+    },
+    "cid": 43658576831,
+    "aid": 117626286117185,
+    "duration": 153,
+    "desc": "词：姜洄\n曲：八万春\n调校：鬼面P\n企划：姜洄\n制作人：宿羽阳\n编曲：田瑞东\n吉他：吴余涛\n混音：王孝天\n视觉：遇见\n曲绘：输菜小饼干\n视频：giuffftu\nA&R：唐棣\n项目总监：代诗琪/陈钰彬\n营销：冯倩玲\n出品人：谭欣/杜阿童/潮汐引力\n音乐发行：华纳音乐中国 Warner Music China\n来自洛天依、姜洄的《譬如我 (枕头下发霉的梦)》\nhttps://m.kugou.com/wc/s/40Nh574G7V2（@酷狗音乐  ）\nhttps://music.163.com/song?id=3460564497&uct2=U2FsdGVkX18zUUPpjHjBk1AjZmDq2Fv8UOXCCvFWT4k="
+  },
+  {
+    "id": "C20",
+    "expectedAuthor": "悠月泠YY0",
+    "bvid": "BV1CcU5zUEnE",
+    "url": "https://api.bilibili.com/x/web-interface/view?bvid=BV1CcU5zUEnE",
+    "videoUrl": "https://www.bilibili.com/video/BV1CcU5zUEnE",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "title": "【洛天依原创】远航灯",
+    "owner": {
+      "mid": 3632307294439536,
+      "name": "悠月泠YY0",
+      "face": "https://i0.hdslb.com/bfs/face/21d60a281c5967144b5ed203493045b694897138.jpg"
+    },
+    "cid": 44576080996,
+    "aid": 117811036885169,
+    "duration": 204,
+    "desc": "不知何时世间失去了光亮，太阳不再升起。\n而年轻的少女们相约一同出发，\n去寻找那记载于缥缈童谣中的——\n《远航灯》\n演唱：洛天依\n曲绘：切时针针刺@切时针针刺  \nPV出演：洛天依 乐正绫\n音乐及视频制作：悠月泠YY0\n————————————————————\n是一个南北组的小故事！\n想了很久该怎么去呈现这个故事...\n希望大家喜欢...\n也要特别感谢针刺儿老师一直和我一起熬夜赶工了这么多天！！\n感恩世界...\n然后接下来会围绕走出黑夜这个主题创造一系列歌曲吧...\n或许能变成像专辑一样的东西...我是这么想的..."
+  },
+  {
+    "id": "C21",
+    "expectedAuthor": "一只沉鱼p",
+    "bvid": "BV1G9Uhz7E5C",
+    "url": "https://api.bilibili.com/x/web-interface/view?bvid=BV1G9Uhz7E5C",
+    "videoUrl": "https://www.bilibili.com/video/BV1G9Uhz7E5C",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "title": "【投稿两周年】落雪（remaster）【洛天依原创】",
+    "owner": {
+      "mid": 358062251,
+      "name": "一只沉鱼p",
+      "face": "https://i2.hdslb.com/bfs/face/0c86287d74a5f3b333eeddeb99748274453c4a1d.jpg"
+    },
+    "cid": 44553930151,
+    "aid": 117806406310069,
+    "duration": 257,
+    "desc": "今年的冬天异常寒冷——\n但有你在身边，我依旧坚信没有过不去的冬天。\n\n作词&作曲&编曲&混音：一只沉鱼p\nhttps://space.bilibili.com/358062251\n \n曲绘：稀粥\nhttps://space.bilibili.com/499460962\n\n好久不见！！！\n本来兴致勃勃觉得最后三个月会进行超级创作，没想到事情是一件接着一件、、、专辑也还没写完，一转眼就到了投稿两周年了。\n一周年的时候就想着整点仪式感，重新编混、自己做pv，结果一周年摆烂了没做完，总不能第二年接着摆。正好上海最近一场冷，每次出去骑车就感觉手不属于自己了。在这样的天气里发冬天的歌，再合适不过。\n想到这儿，于是熬了两个大夜把pv先给肝下来了。虽然还是很烂，但相比初投稿时稚嫩的制作，也算是看到了一些进步。\n感谢稀粥老师，已经和沉鱼合作了整整两年了，这次的曲绘依旧宇宙无敌可爱！\n也感谢两年来一直支持着废物沉鱼的你们！！！\n希望新版的《落雪》可以在冬天给大家带来一丝温暖。希望新的一年我们可以继续一起走下去~\n二创可联系一只鱼领取材料口牙（！"
+  },
+  {
+    "id": "C22",
+    "expectedAuthor": "阿时Sylus",
+    "bvid": "BV15UUhzDEux",
+    "url": "https://api.bilibili.com/x/web-interface/view?bvid=BV15UUhzDEux",
+    "videoUrl": "https://www.bilibili.com/video/BV15UUhzDEux",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "title": "【原创曲】挣扎",
+    "owner": {
+      "mid": 3546908781972276,
+      "name": "阿时Sylus",
+      "face": "https://i0.hdslb.com/bfs/face/0b51f0fe66ea86f2f4a138189c7e753a21c5f284.jpg"
+    },
+    "cid": 44554258656,
+    "aid": 117806456643048,
+    "duration": 197,
+    "desc": "作词：阿时\n作曲：阿时\n两年前失声时写的歌\n想要发出声音但是发不出来，没有办法，很悲伤，很挣扎"
+  },
+  {
+    "id": "C23",
+    "expectedAuthor": "Fr0_Official",
+    "bvid": "BV1qnUuz8EJD",
+    "url": "https://api.bilibili.com/x/web-interface/view?bvid=BV1qnUuz8EJD",
+    "videoUrl": "https://www.bilibili.com/video/BV1qnUuz8EJD",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "title": "『原创曲 #28』『DEATH』黒皇帝 - ᾍδης",
+    "owner": {
+      "mid": 38631128,
+      "name": "Fr0_Official",
+      "face": "https://i2.hdslb.com/bfs/face/39cccc7e9e40d00bb40dd4eaef0eab4a1e273e99.jpg"
+    },
+    "cid": 44479351785,
+    "aid": 117790753164908,
+    "duration": 244,
+    "desc": "乐曲版权均为Immaculée Sekai所有，未经许可严禁将乐曲以及美术资源用于任何 个人/公司/非营利组织 的 非商业/商业盈利 行为，如需使用请私信授权。\n\n原创曲 #28 黒皇帝 - ᾍδης  \nBPM：180\nGenre：Mainstream Hardcore\n\n片头Title call：夕雁Yukari @夕雁Yukari  \n------------------------------------------------------\n画师：Cala_atsushi\nhttps://x.com/cala_atsushi_?s=09\n\n------------------------------------------------------\n曲师：黒皇帝\nhttps://x.com/kurokotei_sub\n\n------------------------------------------------------\n母带：AiSS@_AiSS  \n视频后期：shining @Aystery"
+  },
+  {
+    "id": "C24",
+    "expectedAuthor": "漆柚柚柚",
+    "bvid": "BV19kyszdEJw",
+    "url": "https://api.bilibili.com/x/web-interface/view?bvid=BV19kyszdEJw",
+    "videoUrl": "https://www.bilibili.com/video/BV19kyszdEJw",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "title": "✵上帝造我？不，我造我。✵造我 𝔉𝔬𝔯𝔤𝔢 𝔐𝔶𝔰𝔢𝔩𝔣 | 原创曲",
+    "owner": {
+      "mid": 570735,
+      "name": "漆柚柚柚",
+      "face": "https://i0.hdslb.com/bfs/face/9f15701dd6dbb2226f2c21f6f7c75bd00f32a579.gif"
+    },
+    "cid": 43772874543,
+    "aid": 117649539402939,
+    "duration": 218,
+    "desc": "上帝如何造我？\n我无需上帝造我。\n\n无论岁月如何变幻，请始终怀揣成就自己的勇气吧，过去、现在、未来，你有豪情壮志，更有百折不挠的勇敢。\n唯有自己才可以决定自己成为谁。\n\n造我（Forge Myself）\n\n作词：天觅\n作曲：SutaBlackY\n编曲：施慕珺\n策划/封面制作：天觅\n演唱：漆柚\n和声编写/混音：漆柚\n画师：Aurora，汐萘\nPV：黑眼QQQ"
+  }
+]

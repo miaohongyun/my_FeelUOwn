@@ -1,0 +1,724 @@
+[
+  {
+    "candidateId": "C01",
+    "account": "特别厉害的祁奕翔",
+    "mid": 8299159,
+    "bvid": "BV1vKmozHE7E",
+    "videoUrl": "https://www.bilibili.com/video/BV1vKmozHE7E",
+    "title": "【原创歌曲】小时候写的歌难听？重新制作之后竟然这么夯！《因你而来2026》“百花盛开，整个春天也因你而来...”",
+    "representativeWork": "《因你而来2026》",
+    "type": "原创歌曲",
+    "viewApiCode": 0,
+    "dashAudioIds": [
+      30232,
+      30216,
+      30280
+    ],
+    "dashAudioCodecs": [
+      "mp4a.40.2"
+    ],
+    "flacAudioCount": 0,
+    "originalAudioSource": "无原始音源证据",
+    "hiResEvidence": "未取得；未发现非空 dash.flac.audio，未取得 30250/30251 完整音轨",
+    "authorIdentity": "平台账号已核验（view API owner.mid=8299159）；真实权利人/法律身份未核实",
+    "contactStatus": "未联系",
+    "permissionToStream": false,
+    "permissionToCache": false,
+    "permissionToDownload": false,
+    "attributionRequirement": "未约定",
+    "licenseTerm": "未约定",
+    "notes": "仅为候选，不构成授权；不得据此接入生产 Provider"
+  },
+  {
+    "candidateId": "C02",
+    "account": "小真111",
+    "mid": 174688320,
+    "bvid": "BV1DmUBzeES5",
+    "videoUrl": "https://www.bilibili.com/video/BV1DmUBzeES5",
+    "title": "【原创双单曲】Motorbike/Jägermeister｜电子音乐｜另类音乐",
+    "representativeWork": "Motorbike / Jägermeister",
+    "type": "电子/另类原创双单曲",
+    "viewApiCode": 0,
+    "dashAudioIds": [
+      30232,
+      30280,
+      30216
+    ],
+    "dashAudioCodecs": [
+      "mp4a.40.2"
+    ],
+    "flacAudioCount": 0,
+    "originalAudioSource": "简介说明两首歌的创作意图，未取得原始文件",
+    "hiResEvidence": "未取得；未发现非空 dash.flac.audio，未取得 30250/30251 完整音轨",
+    "authorIdentity": "平台账号已核验（view API owner.mid=174688320）；真实权利人/法律身份未核实",
+    "contactStatus": "未联系",
+    "permissionToStream": false,
+    "permissionToCache": false,
+    "permissionToDownload": false,
+    "attributionRequirement": "未约定",
+    "licenseTerm": "未约定",
+    "notes": "仅为候选，不构成授权；不得据此接入生产 Provider"
+  },
+  {
+    "candidateId": "C03",
+    "account": "蓝色粉刺",
+    "mid": 3546757084482037,
+    "bvid": "BV1VXUYzdEUR",
+    "videoUrl": "https://www.bilibili.com/video/BV1VXUYzdEUR",
+    "title": "【洛天依原创】忙",
+    "representativeWork": "《忙》",
+    "type": "洛天依原创",
+    "viewApiCode": 0,
+    "dashAudioIds": [
+      30232,
+      30280,
+      30216
+    ],
+    "dashAudioCodecs": [
+      "mp4a.40.2"
+    ],
+    "flacAudioCount": 0,
+    "originalAudioSource": "简介列出词曲/编曲/混音/调校署名，未取得原始文件",
+    "hiResEvidence": "未取得；未发现非空 dash.flac.audio，未取得 30250/30251 完整音轨",
+    "authorIdentity": "平台账号已核验（view API owner.mid=3546757084482037）；真实权利人/法律身份未核实",
+    "contactStatus": "未联系",
+    "permissionToStream": false,
+    "permissionToCache": false,
+    "permissionToDownload": false,
+    "attributionRequirement": "未约定",
+    "licenseTerm": "未约定",
+    "notes": "仅为候选，不构成授权；不得据此接入生产 Provider"
+  },
+  {
+    "candidateId": "C04",
+    "account": "鬼面P",
+    "mid": 12355462,
+    "bvid": "BV1E4UezYEc7",
+    "videoUrl": "https://www.bilibili.com/video/BV1E4UezYEc7",
+    "title": "【洛天依原创曲】《围屋》|“记忆被隔绝，却斩不断红线”【原创PV付】",
+    "representativeWork": "《围屋》",
+    "type": "洛天依原创曲",
+    "viewApiCode": 0,
+    "dashAudioIds": [
+      30232,
+      30216,
+      30280
+    ],
+    "dashAudioCodecs": [
+      "mp4a.40.2"
+    ],
+    "flacAudioCount": 0,
+    "originalAudioSource": "简介列出词曲/调/混音署名，未取得原始文件",
+    "hiResEvidence": "未取得；未发现非空 dash.flac.audio，未取得 30250/30251 完整音轨",
+    "authorIdentity": "平台账号已核验（view API owner.mid=12355462）；真实权利人/法律身份未核实",
+    "contactStatus": "未联系",
+    "permissionToStream": false,
+    "permissionToCache": false,
+    "permissionToDownload": false,
+    "attributionRequirement": "未约定",
+    "licenseTerm": "未约定",
+    "notes": "仅为候选，不构成授权；不得据此接入生产 Provider"
+  },
+  {
+    "candidateId": "C05",
+    "account": "尘梦社official",
+    "mid": 3546773333215974,
+    "bvid": "BV1hVUhzyECb",
+    "videoUrl": "https://www.bilibili.com/video/BV1hVUhzyECb",
+    "title": "【洛天依原创曲】直至黎明 【PV付/尘梦社初投稿】",
+    "representativeWork": "《直至黎明》",
+    "type": "洛天依原创曲",
+    "viewApiCode": 0,
+    "dashAudioIds": [
+      30232,
+      30280,
+      30216
+    ],
+    "dashAudioCodecs": [
+      "mp4a.40.2"
+    ],
+    "flacAudioCount": 0,
+    "originalAudioSource": "简介列出出品与制作署名，未取得原始文件",
+    "hiResEvidence": "未取得；未发现非空 dash.flac.audio，未取得 30250/30251 完整音轨",
+    "authorIdentity": "平台账号已核验（view API owner.mid=3546773333215974）；真实权利人/法律身份未核实",
+    "contactStatus": "未联系",
+    "permissionToStream": false,
+    "permissionToCache": false,
+    "permissionToDownload": false,
+    "attributionRequirement": "未约定",
+    "licenseTerm": "未约定",
+    "notes": "仅为候选，不构成授权；不得据此接入生产 Provider"
+  },
+  {
+    "candidateId": "C06",
+    "account": "金鼠达不溜W",
+    "mid": 3977112,
+    "bvid": "BV1JaUKzxEmb",
+    "videoUrl": "https://www.bilibili.com/video/BV1JaUKzxEmb",
+    "title": "【洛天依原创曲】心迹【洛天依14周年生贺曲】生日快乐！",
+    "representativeWork": "《心迹》",
+    "type": "洛天依原创曲",
+    "viewApiCode": 0,
+    "dashAudioIds": [
+      30232,
+      30280,
+      30216
+    ],
+    "dashAudioCodecs": [
+      "mp4a.40.2"
+    ],
+    "flacAudioCount": 0,
+    "originalAudioSource": "简介列出作曲/编曲等署名，未取得原始文件",
+    "hiResEvidence": "未取得；未发现非空 dash.flac.audio，未取得 30250/30251 完整音轨",
+    "authorIdentity": "平台账号已核验（view API owner.mid=3977112）；真实权利人/法律身份未核实",
+    "contactStatus": "未联系",
+    "permissionToStream": false,
+    "permissionToCache": false,
+    "permissionToDownload": false,
+    "attributionRequirement": "未约定",
+    "licenseTerm": "未约定",
+    "notes": "仅为候选，不构成授权；不得据此接入生产 Provider"
+  },
+  {
+    "candidateId": "C07",
+    "account": "被遗忘者的哀伤",
+    "mid": 12836485,
+    "bvid": "BV1sZ421z7db",
+    "videoUrl": "https://www.bilibili.com/video/BV1sZ421z7db",
+    "title": "“请予我无垠长夜一束光。”《极星流浪夜》【星尘/永夜原创】【2024虚拟歌手贺岁纪单品】",
+    "representativeWork": "《极星流浪夜》",
+    "type": "星尘/永夜原创",
+    "viewApiCode": 0,
+    "dashAudioIds": [
+      30232,
+      30280,
+      30216
+    ],
+    "dashAudioCodecs": [
+      "mp4a.40.2"
+    ],
+    "flacAudioCount": 0,
+    "originalAudioSource": "简介列出作曲/编曲等署名，未取得原始文件",
+    "hiResEvidence": "未取得；未发现非空 dash.flac.audio，未取得 30250/30251 完整音轨",
+    "authorIdentity": "平台账号已核验（view API owner.mid=12836485）；真实权利人/法律身份未核实",
+    "contactStatus": "未联系",
+    "permissionToStream": false,
+    "permissionToCache": false,
+    "permissionToDownload": false,
+    "attributionRequirement": "未约定",
+    "licenseTerm": "未约定",
+    "notes": "仅为候选，不构成授权；不得据此接入生产 Provider"
+  },
+  {
+    "candidateId": "C08",
+    "account": "ilem",
+    "mid": 3379951,
+    "bvid": "BV1zs411S7sz",
+    "videoUrl": "https://www.bilibili.com/video/BV1zs411S7sz",
+    "title": "洛天依，言和原创《普通DISCO》",
+    "representativeWork": "《普通DISCO》",
+    "type": "VOCALOID原创",
+    "viewApiCode": 0,
+    "dashAudioIds": [
+      30232,
+      30216,
+      30280
+    ],
+    "dashAudioCodecs": [
+      "mp4a.40.2"
+    ],
+    "flacAudioCount": 0,
+    "originalAudioSource": "简介称评论区有普通音频下载线索，未取得文件且未见明确 App 授权",
+    "hiResEvidence": "未取得；未发现非空 dash.flac.audio，未取得 30250/30251 完整音轨",
+    "authorIdentity": "平台账号已核验（view API owner.mid=3379951）；真实权利人/法律身份未核实",
+    "contactStatus": "未联系",
+    "permissionToStream": false,
+    "permissionToCache": false,
+    "permissionToDownload": false,
+    "attributionRequirement": "未约定",
+    "licenseTerm": "未约定",
+    "notes": "仅为候选，不构成授权；不得据此接入生产 Provider"
+  },
+  {
+    "candidateId": "C09",
+    "account": "谱凛",
+    "mid": 480714796,
+    "bvid": "BV1gT4y1B7KA",
+    "videoUrl": "https://www.bilibili.com/video/BV1gT4y1B7KA",
+    "title": "【洛天依AI原创】这样这样（Dida Dida)【谱凛】",
+    "representativeWork": "《这样这样（Dida Dida）》",
+    "type": "洛天依AI原创",
+    "viewApiCode": 0,
+    "dashAudioIds": [
+      30232,
+      30280,
+      30216
+    ],
+    "dashAudioCodecs": [
+      "mp4a.40.2"
+    ],
+    "flacAudioCount": 0,
+    "originalAudioSource": "简介称开放授权翻唱，非 App 播放/缓存/下载授权",
+    "hiResEvidence": "未取得；未发现非空 dash.flac.audio，未取得 30250/30251 完整音轨",
+    "authorIdentity": "平台账号已核验（view API owner.mid=480714796）；真实权利人/法律身份未核实",
+    "contactStatus": "未联系",
+    "permissionToStream": false,
+    "permissionToCache": false,
+    "permissionToDownload": false,
+    "attributionRequirement": "未约定",
+    "licenseTerm": "未约定",
+    "notes": "仅为候选，不构成授权；不得据此接入生产 Provider"
+  },
+  {
+    "candidateId": "C10",
+    "account": "赛亚♂sya",
+    "mid": 157056,
+    "bvid": "BV1Z3411k7Ac",
+    "videoUrl": "https://www.bilibili.com/video/BV1Z3411k7Ac",
+    "title": "【洛天依原创】DIDADIDA",
+    "representativeWork": "《DIDADIDA》",
+    "type": "洛天依原创",
+    "viewApiCode": 0,
+    "dashAudioIds": [
+      30232,
+      30216,
+      30280
+    ],
+    "dashAudioCodecs": [
+      "mp4a.40.2"
+    ],
+    "flacAudioCount": 0,
+    "originalAudioSource": "简介列出词曲编调绘署名，未取得原始文件",
+    "hiResEvidence": "未取得；未发现非空 dash.flac.audio，未取得 30250/30251 完整音轨",
+    "authorIdentity": "平台账号已核验（view API owner.mid=157056）；真实权利人/法律身份未核实",
+    "contactStatus": "未联系",
+    "permissionToStream": false,
+    "permissionToCache": false,
+    "permissionToDownload": false,
+    "attributionRequirement": "未约定",
+    "licenseTerm": "未约定",
+    "notes": "仅为候选，不构成授权；不得据此接入生产 Provider"
+  },
+  {
+    "candidateId": "C11",
+    "account": "光锚阿猫",
+    "mid": 13923484,
+    "bvid": "BV16xnm6pEQq",
+    "videoUrl": "https://www.bilibili.com/video/BV16xnm6pEQq",
+    "title": "【原创单曲】双相发作写的歌《疯子》-完整版｜全网发行",
+    "representativeWork": "《疯子》",
+    "type": "原创单曲",
+    "viewApiCode": 0,
+    "dashAudioIds": [
+      30232,
+      30216,
+      30280
+    ],
+    "dashAudioCodecs": [
+      "mp4a.40.2"
+    ],
+    "flacAudioCount": 0,
+    "originalAudioSource": "简介为创作自述，未取得原始文件",
+    "hiResEvidence": "未取得；未发现非空 dash.flac.audio，未取得 30250/30251 完整音轨",
+    "authorIdentity": "平台账号已核验（view API owner.mid=13923484）；真实权利人/法律身份未核实",
+    "contactStatus": "未联系",
+    "permissionToStream": false,
+    "permissionToCache": false,
+    "permissionToDownload": false,
+    "attributionRequirement": "未约定",
+    "licenseTerm": "未约定",
+    "notes": "仅为候选，不构成授权；不得据此接入生产 Provider"
+  },
+  {
+    "candidateId": "C12",
+    "account": "VeronicaPalafox",
+    "mid": 3747563538746329,
+    "bvid": "BV1ERUzzUEws",
+    "videoUrl": "https://www.bilibili.com/video/BV1ERUzzUEws",
+    "title": "【中文原创情歌】《没有你》SIN TI｜跨越国界的西班牙语情歌，中文版震撼来袭！",
+    "representativeWork": "《没有你》SIN TI",
+    "type": "中文原创情歌",
+    "viewApiCode": 0,
+    "dashAudioIds": [
+      30232,
+      30216,
+      30280
+    ],
+    "dashAudioCodecs": [
+      "mp4a.40.2"
+    ],
+    "flacAudioCount": 0,
+    "originalAudioSource": "简介称中文原创情歌，未取得原始文件",
+    "hiResEvidence": "未取得；未发现非空 dash.flac.audio，未取得 30250/30251 完整音轨",
+    "authorIdentity": "平台账号已核验（view API owner.mid=3747563538746329）；真实权利人/法律身份未核实",
+    "contactStatus": "未联系",
+    "permissionToStream": false,
+    "permissionToCache": false,
+    "permissionToDownload": false,
+    "attributionRequirement": "未约定",
+    "licenseTerm": "未约定",
+    "notes": "仅为候选，不构成授权；不得据此接入生产 Provider"
+  },
+  {
+    "candidateId": "C13",
+    "account": "奈美音乐",
+    "mid": 3747564803328338,
+    "bvid": "BV1nsypzhE2E",
+    "videoUrl": "https://www.bilibili.com/video/BV1nsypzhE2E",
+    "title": "奈美《时间会回答》｜治愈原创歌曲 MV【中英双语歌词·4K】",
+    "representativeWork": "《时间会回答》",
+    "type": "治愈原创歌曲",
+    "viewApiCode": 0,
+    "dashAudioIds": [
+      30232,
+      30280,
+      30216
+    ],
+    "dashAudioCodecs": [
+      "mp4a.40.2"
+    ],
+    "flacAudioCount": 0,
+    "originalAudioSource": "简介列出歌名与词曲信息，未取得原始文件",
+    "hiResEvidence": "未取得；未发现非空 dash.flac.audio，未取得 30250/30251 完整音轨",
+    "authorIdentity": "平台账号已核验（view API owner.mid=3747564803328338）；真实权利人/法律身份未核实",
+    "contactStatus": "未联系",
+    "permissionToStream": false,
+    "permissionToCache": false,
+    "permissionToDownload": false,
+    "attributionRequirement": "未约定",
+    "licenseTerm": "未约定",
+    "notes": "仅为候选，不构成授权；不得据此接入生产 Provider"
+  },
+  {
+    "candidateId": "C14",
+    "account": "唱作人张鸿宇Honry",
+    "mid": 434689625,
+    "bvid": "BV12D4y1p7pT",
+    "videoUrl": "https://www.bilibili.com/video/BV12D4y1p7pT",
+    "title": "张鸿宇毕业演唱会原创歌曲《未来的起点在这里》（Feat.仇心诚）",
+    "representativeWork": "《未来的起点在这里》",
+    "type": "原创歌曲",
+    "viewApiCode": 0,
+    "dashAudioIds": [
+      30232,
+      30280,
+      30216
+    ],
+    "dashAudioCodecs": [
+      "mp4a.40.2",
+      "mp4a.40.5"
+    ],
+    "flacAudioCount": 0,
+    "originalAudioSource": "未取得原始文件",
+    "hiResEvidence": "未取得；未发现非空 dash.flac.audio，未取得 30250/30251 完整音轨",
+    "authorIdentity": "平台账号已核验（view API owner.mid=434689625）；真实权利人/法律身份未核实",
+    "contactStatus": "未联系",
+    "permissionToStream": false,
+    "permissionToCache": false,
+    "permissionToDownload": false,
+    "attributionRequirement": "未约定",
+    "licenseTerm": "未约定",
+    "notes": "仅为候选，不构成授权；不得据此接入生产 Provider"
+  },
+  {
+    "candidateId": "C15",
+    "account": "Kyle开乐",
+    "mid": 3690975197136945,
+    "bvid": "BV1RMUYzdEZx",
+    "videoUrl": "https://www.bilibili.com/video/BV1RMUYzdEZx",
+    "title": "【原创说唱】被断联后，我把自己的恋爱脑写成了一首歌｜MONSTER",
+    "representativeWork": "《MONSTER》",
+    "type": "原创说唱",
+    "viewApiCode": 0,
+    "dashAudioIds": [
+      30232,
+      30216,
+      30280
+    ],
+    "dashAudioCodecs": [
+      "mp4a.40.2"
+    ],
+    "flacAudioCount": 0,
+    "originalAudioSource": "简介为创作自述，未取得原始文件",
+    "hiResEvidence": "未取得；未发现非空 dash.flac.audio，未取得 30250/30251 完整音轨",
+    "authorIdentity": "平台账号已核验（view API owner.mid=3690975197136945）；真实权利人/法律身份未核实",
+    "contactStatus": "未联系",
+    "permissionToStream": false,
+    "permissionToCache": false,
+    "permissionToDownload": false,
+    "attributionRequirement": "未约定",
+    "licenseTerm": "未约定",
+    "notes": "仅为候选，不构成授权；不得据此接入生产 Provider"
+  },
+  {
+    "candidateId": "C16",
+    "account": "木小雅Olivia",
+    "mid": 507161529,
+    "bvid": "BV1SNYMe7EfB",
+    "videoUrl": "https://www.bilibili.com/video/BV1SNYMe7EfB",
+    "title": "【原创音乐】木小雅《南京南》手绘版MV——立秋了，来听首民谣吧",
+    "representativeWork": "《南京南》",
+    "type": "原创民谣",
+    "viewApiCode": 0,
+    "dashAudioIds": [
+      30232,
+      30280,
+      30216
+    ],
+    "dashAudioCodecs": [
+      "mp4a.40.2",
+      "mp4a.40.5"
+    ],
+    "flacAudioCount": 0,
+    "originalAudioSource": "简介为作品介绍，未取得原始文件",
+    "hiResEvidence": "未取得；未发现非空 dash.flac.audio，未取得 30250/30251 完整音轨",
+    "authorIdentity": "平台账号已核验（view API owner.mid=507161529）；真实权利人/法律身份未核实",
+    "contactStatus": "未联系",
+    "permissionToStream": false,
+    "permissionToCache": false,
+    "permissionToDownload": false,
+    "attributionRequirement": "未约定",
+    "licenseTerm": "未约定",
+    "notes": "仅为候选，不构成授权；不得据此接入生产 Provider"
+  },
+  {
+    "candidateId": "C17",
+    "account": "合成云雀official",
+    "mid": 1940630714,
+    "bvid": "BV1k3UuziEpr",
+    "videoUrl": "https://www.bilibili.com/video/BV1k3UuziEpr",
+    "title": "【洛天依原创/流行摇滚】即使只有一次就好，我也想要和你拥抱——冰晶羽毛",
+    "representativeWork": "《冰晶羽毛》",
+    "type": "洛天依原创/流行摇滚",
+    "viewApiCode": 0,
+    "dashAudioIds": [
+      30232,
+      30280,
+      30216
+    ],
+    "dashAudioCodecs": [
+      "mp4a.40.2"
+    ],
+    "flacAudioCount": 0,
+    "originalAudioSource": "简介称收录于专辑《生而天空》，未取得原始文件",
+    "hiResEvidence": "未取得；未发现非空 dash.flac.audio，未取得 30250/30251 完整音轨",
+    "authorIdentity": "平台账号已核验（view API owner.mid=1940630714）；真实权利人/法律身份未核实",
+    "contactStatus": "未联系",
+    "permissionToStream": false,
+    "permissionToCache": false,
+    "permissionToDownload": false,
+    "attributionRequirement": "未约定",
+    "licenseTerm": "未约定",
+    "notes": "仅为候选，不构成授权；不得据此接入生产 Provider"
+  },
+  {
+    "candidateId": "C18",
+    "account": "NTHTONE",
+    "mid": 3747562137849307,
+    "bvid": "BV136Uez9EVU",
+    "videoUrl": "https://www.bilibili.com/video/BV136Uez9EVU",
+    "title": "独步【原创曲歌词】 | 中式摇滚 Chinese Pop Rock | 黎明必先，穿过夜色与焦土",
+    "representativeWork": "《独步》",
+    "type": "中式摇滚原创曲",
+    "viewApiCode": 0,
+    "dashAudioIds": [
+      30232,
+      30216,
+      30280
+    ],
+    "dashAudioCodecs": [
+      "mp4a.40.2"
+    ],
+    "flacAudioCount": 0,
+    "originalAudioSource": "简介为创作立场说明，未取得原始文件",
+    "hiResEvidence": "未取得；未发现非空 dash.flac.audio，未取得 30250/30251 完整音轨",
+    "authorIdentity": "平台账号已核验（view API owner.mid=3747562137849307）；真实权利人/法律身份未核实",
+    "contactStatus": "未联系",
+    "permissionToStream": false,
+    "permissionToCache": false,
+    "permissionToDownload": false,
+    "attributionRequirement": "未约定",
+    "licenseTerm": "未约定",
+    "notes": "仅为候选，不构成授权；不得据此接入生产 Provider"
+  },
+  {
+    "candidateId": "C19",
+    "account": "八万春本春",
+    "mid": 403521281,
+    "bvid": "BV1SKsK6fEg5",
+    "videoUrl": "https://www.bilibili.com/video/BV1SKsK6fEg5",
+    "title": "【洛天依原创/初投稿】《譬如我》| 可那些没有天赋的人呢？",
+    "representativeWork": "《譬如我》",
+    "type": "洛天依原创",
+    "viewApiCode": 0,
+    "dashAudioIds": [
+      30232,
+      30216,
+      30280
+    ],
+    "dashAudioCodecs": [
+      "mp4a.40.2"
+    ],
+    "flacAudioCount": 0,
+    "originalAudioSource": "简介列出完整制作署名，未取得原始文件",
+    "hiResEvidence": "未取得；未发现非空 dash.flac.audio，未取得 30250/30251 完整音轨",
+    "authorIdentity": "平台账号已核验（view API owner.mid=403521281）；真实权利人/法律身份未核实",
+    "contactStatus": "未联系",
+    "permissionToStream": false,
+    "permissionToCache": false,
+    "permissionToDownload": false,
+    "attributionRequirement": "未约定",
+    "licenseTerm": "未约定",
+    "notes": "仅为候选，不构成授权；不得据此接入生产 Provider"
+  },
+  {
+    "candidateId": "C20",
+    "account": "悠月泠YY0",
+    "mid": 3632307294439536,
+    "bvid": "BV1CcU5zUEnE",
+    "videoUrl": "https://www.bilibili.com/video/BV1CcU5zUEnE",
+    "title": "【洛天依原创】远航灯",
+    "representativeWork": "《远航灯》",
+    "type": "洛天依原创",
+    "viewApiCode": 0,
+    "dashAudioIds": [
+      30232,
+      30216,
+      30280
+    ],
+    "dashAudioCodecs": [
+      "mp4a.40.2"
+    ],
+    "flacAudioCount": 0,
+    "originalAudioSource": "简介列出音乐及视频制作署名，未取得原始文件",
+    "hiResEvidence": "未取得；未发现非空 dash.flac.audio，未取得 30250/30251 完整音轨",
+    "authorIdentity": "平台账号已核验（view API owner.mid=3632307294439536）；真实权利人/法律身份未核实",
+    "contactStatus": "未联系",
+    "permissionToStream": false,
+    "permissionToCache": false,
+    "permissionToDownload": false,
+    "attributionRequirement": "未约定",
+    "licenseTerm": "未约定",
+    "notes": "仅为候选，不构成授权；不得据此接入生产 Provider"
+  },
+  {
+    "candidateId": "C21",
+    "account": "一只沉鱼p",
+    "mid": 358062251,
+    "bvid": "BV1G9Uhz7E5C",
+    "videoUrl": "https://www.bilibili.com/video/BV1G9Uhz7E5C",
+    "title": "【投稿两周年】落雪（remaster）【洛天依原创】",
+    "representativeWork": "《落雪（remaster）》",
+    "type": "洛天依原创",
+    "viewApiCode": 0,
+    "dashAudioIds": [
+      30232,
+      30216,
+      30280
+    ],
+    "dashAudioCodecs": [
+      "mp4a.40.2"
+    ],
+    "flacAudioCount": 0,
+    "originalAudioSource": "简介列出词曲/编曲/混音署名，未取得原始文件",
+    "hiResEvidence": "未取得；未发现非空 dash.flac.audio，未取得 30250/30251 完整音轨",
+    "authorIdentity": "平台账号已核验（view API owner.mid=358062251）；真实权利人/法律身份未核实",
+    "contactStatus": "未联系",
+    "permissionToStream": false,
+    "permissionToCache": false,
+    "permissionToDownload": false,
+    "attributionRequirement": "未约定",
+    "licenseTerm": "未约定",
+    "notes": "仅为候选，不构成授权；不得据此接入生产 Provider"
+  },
+  {
+    "candidateId": "C22",
+    "account": "阿时Sylus",
+    "mid": 3546908781972276,
+    "bvid": "BV15UUhzDEux",
+    "videoUrl": "https://www.bilibili.com/video/BV15UUhzDEux",
+    "title": "【原创曲】挣扎",
+    "representativeWork": "《挣扎》",
+    "type": "原创曲",
+    "viewApiCode": 0,
+    "dashAudioIds": [
+      30232,
+      30280,
+      30216
+    ],
+    "dashAudioCodecs": [
+      "mp4a.40.2"
+    ],
+    "flacAudioCount": 0,
+    "originalAudioSource": "简介列出词曲署名，未取得原始文件",
+    "hiResEvidence": "未取得；未发现非空 dash.flac.audio，未取得 30250/30251 完整音轨",
+    "authorIdentity": "平台账号已核验（view API owner.mid=3546908781972276）；真实权利人/法律身份未核实",
+    "contactStatus": "未联系",
+    "permissionToStream": false,
+    "permissionToCache": false,
+    "permissionToDownload": false,
+    "attributionRequirement": "未约定",
+    "licenseTerm": "未约定",
+    "notes": "仅为候选，不构成授权；不得据此接入生产 Provider"
+  },
+  {
+    "candidateId": "C23",
+    "account": "Fr0_Official",
+    "mid": 38631128,
+    "bvid": "BV1qnUuz8EJD",
+    "videoUrl": "https://www.bilibili.com/video/BV1qnUuz8EJD",
+    "title": "『原创曲 #28』『DEATH』黒皇帝 - ᾍδης",
+    "representativeWork": "《DEATH》黒皇帝 - ᾍδης",
+    "type": "原创曲",
+    "viewApiCode": 0,
+    "dashAudioIds": [
+      30232,
+      30216,
+      30280
+    ],
+    "dashAudioCodecs": [
+      "mp4a.40.2"
+    ],
+    "flacAudioCount": 0,
+    "originalAudioSource": "简介明确乐曲版权归 Immaculée Sekai 所有，未经许可严禁使用",
+    "hiResEvidence": "未取得；未发现非空 dash.flac.audio，未取得 30250/30251 完整音轨",
+    "authorIdentity": "平台账号已核验（view API owner.mid=38631128）；真实权利人/法律身份未核实",
+    "contactStatus": "未联系",
+    "permissionToStream": false,
+    "permissionToCache": false,
+    "permissionToDownload": false,
+    "attributionRequirement": "未约定",
+    "licenseTerm": "未约定",
+    "notes": "仅为候选，不构成授权；不得据此接入生产 Provider"
+  },
+  {
+    "candidateId": "C24",
+    "account": "漆柚柚柚",
+    "mid": 570735,
+    "bvid": "BV19kyszdEJw",
+    "videoUrl": "https://www.bilibili.com/video/BV19kyszdEJw",
+    "title": "✵上帝造我？不，我造我。✵造我 𝔉𝔬𝔯𝔤𝔢 𝔐𝔶𝔰𝔢𝔩𝔣 | 原创曲",
+    "representativeWork": "《造我（Forge Myself）》",
+    "type": "原创曲",
+    "viewApiCode": 0,
+    "dashAudioIds": [
+      30232,
+      30280,
+      30216
+    ],
+    "dashAudioCodecs": [
+      "mp4a.40.2"
+    ],
+    "flacAudioCount": 0,
+    "originalAudioSource": "简介列出作词/作曲署名，未取得原始文件",
+    "hiResEvidence": "未取得；未发现非空 dash.flac.audio，未取得 30250/30251 完整音轨",
+    "authorIdentity": "平台账号已核验（view API owner.mid=570735）；真实权利人/法律身份未核实",
+    "contactStatus": "未联系",
+    "permissionToStream": false,
+    "permissionToCache": false,
+    "permissionToDownload": false,
+    "attributionRequirement": "未约定",
+    "licenseTerm": "未约定",
+    "notes": "仅为候选，不构成授权；不得据此接入生产 Provider"
+  }
+]

@@ -1,0 +1,10 @@
+HTTP/1.1 200 Connection established
+
+HTTP/1.1 412 Precondition Failed
+Date: Sat, 19 Dec 2026 06:09:10 GMT
+Content-Type: text/html
+Transfer-Encoding: chunked
+Connection: keep-alive
+Server: openresty
+x-sec-request-id: 7766fb0a-8bdd-43c0-0000-0000f47653c0
+

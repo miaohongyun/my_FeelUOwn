@@ -1,0 +1,21 @@
+{
+  "queries_total": 30,
+  "queries_ok": 29,
+  "queries_blocked": 1,
+  "result_records": 540,
+  "unique_bvids": 523,
+  "duplicate_records": 13,
+  "source_duplicate_rate": 0.0243,
+  "author_mid_complete_unique": 523,
+  "author_mid_complete_rate": 1.0,
+  "explicit_original_records": 136,
+  "explicit_original_unique": 121,
+  "platform_identity_verifiable_candidates": 24,
+  "authorized_tracks": 0,
+  "app_playable_tracks": 0,
+  "lossless_tracks": 0,
+  "authorized_catalog_playback_success_rate": 0,
+  "blocked_queries": [
+    "Q07"
+  ]
+}

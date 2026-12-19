@@ -1,0 +1,746 @@
+[
+  {
+    "id": "C01",
+    "bvid": "BV1vKmozHE7E",
+    "owner": "特别厉害的祁奕翔",
+    "title": "【原创歌曲】小时候写的歌难听？重新制作之后竟然这么夯！《因你而来2026》“百花盛开，整个春天也因你而来...”",
+    "url": "https://api.bilibili.com/x/player/playurl?bvid=BV1vKmozHE7E&cid=44527717138&qn=127&fnval=4048&fourk=1",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "dashAudio": [
+      {
+        "id": 30232,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 103280
+      },
+      {
+        "id": 30216,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 65710
+      },
+      {
+        "id": 30280,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 201323
+      }
+    ],
+    "dolbyAudio": [],
+    "flacDisplay": null,
+    "flacAudioCount": 0,
+    "durlCount": 0
+  },
+  {
+    "id": "C02",
+    "bvid": "BV1DmUBzeES5",
+    "owner": "小真111",
+    "title": "【原创双单曲】Motorbike/Jägermeister｜电子音乐｜另类音乐",
+    "url": "https://api.bilibili.com/x/player/playurl?bvid=BV1DmUBzeES5&cid=44573001051&qn=127&fnval=4048&fourk=1",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "dashAudio": [
+      {
+        "id": 30232,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 87625
+      },
+      {
+        "id": 30280,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 87625
+      },
+      {
+        "id": 30216,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 65572
+      }
+    ],
+    "dolbyAudio": [],
+    "flacDisplay": null,
+    "flacAudioCount": 0,
+    "durlCount": 0
+  },
+  {
+    "id": "C03",
+    "bvid": "BV1VXUYzdEUR",
+    "owner": "蓝色粉刺",
+    "title": "【洛天依原创】忙",
+    "url": "https://api.bilibili.com/x/player/playurl?bvid=BV1VXUYzdEUR&cid=44560417124&qn=127&fnval=4048&fourk=1",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "dashAudio": [
+      {
+        "id": 30232,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 92198
+      },
+      {
+        "id": 30280,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 92198
+      },
+      {
+        "id": 30216,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 65626
+      }
+    ],
+    "dolbyAudio": [],
+    "flacDisplay": null,
+    "flacAudioCount": 0,
+    "durlCount": 0
+  },
+  {
+    "id": "C04",
+    "bvid": "BV1E4UezYEc7",
+    "owner": "鬼面P",
+    "title": "【洛天依原创曲】《围屋》|“记忆被隔绝，却斩不断红线”【原创PV付】",
+    "url": "https://api.bilibili.com/x/player/playurl?bvid=BV1E4UezYEc7&cid=44559108620&qn=127&fnval=4048&fourk=1",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "dashAudio": [
+      {
+        "id": 30232,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 110854
+      },
+      {
+        "id": 30216,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 65702
+      },
+      {
+        "id": 30280,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 144200
+      }
+    ],
+    "dolbyAudio": [],
+    "flacDisplay": null,
+    "flacAudioCount": 0,
+    "durlCount": 0
+  },
+  {
+    "id": "C05",
+    "bvid": "BV1hVUhzyECb",
+    "owner": "尘梦社official",
+    "title": "【洛天依原创曲】直至黎明 【PV付/尘梦社初投稿】",
+    "url": "https://api.bilibili.com/x/player/playurl?bvid=BV1hVUhzyECb&cid=44543052860&qn=127&fnval=4048&fourk=1",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "dashAudio": [
+      {
+        "id": 30232,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 93036
+      },
+      {
+        "id": 30280,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 168432
+      },
+      {
+        "id": 30216,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 65727
+      }
+    ],
+    "dolbyAudio": [],
+    "flacDisplay": null,
+    "flacAudioCount": 0,
+    "durlCount": 0
+  },
+  {
+    "id": "C06",
+    "bvid": "BV1JaUKzxEmb",
+    "owner": "金鼠达不溜W",
+    "title": "【洛天依原创曲】心迹【洛天依14周年生贺曲】生日快乐！",
+    "url": "https://api.bilibili.com/x/player/playurl?bvid=BV1JaUKzxEmb&cid=44489442709&qn=127&fnval=4048&fourk=1",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "dashAudio": [
+      {
+        "id": 30232,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 111585
+      },
+      {
+        "id": 30280,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 111585
+      },
+      {
+        "id": 30216,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 65699
+      }
+    ],
+    "dolbyAudio": [],
+    "flacDisplay": null,
+    "flacAudioCount": 0,
+    "durlCount": 0
+  },
+  {
+    "id": "C07",
+    "bvid": "BV1sZ421z7db",
+    "owner": "被遗忘者的哀伤",
+    "title": "“请予我无垠长夜一束光。”《极星流浪夜》【星尘/永夜原创】【2024虚拟歌手贺岁纪单品】",
+    "url": "https://api.bilibili.com/x/player/playurl?bvid=BV1sZ421z7db&cid=31349999925&qn=127&fnval=4048&fourk=1",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "dashAudio": [
+      {
+        "id": 30232,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 99164
+      },
+      {
+        "id": 30280,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 196751
+      },
+      {
+        "id": 30216,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 65682
+      }
+    ],
+    "dolbyAudio": [],
+    "flacDisplay": true,
+    "flacAudioCount": 0,
+    "durlCount": 0
+  },
+  {
+    "id": "C08",
+    "bvid": "BV1zs411S7sz",
+    "owner": "ilem",
+    "title": "洛天依，言和原创《普通DISCO》",
+    "url": "https://api.bilibili.com/x/player/playurl?bvid=BV1zs411S7sz&cid=3307690&qn=127&fnval=4048&fourk=1",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "dashAudio": [
+      {
+        "id": 30232,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 132842
+      },
+      {
+        "id": 30216,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 67323
+      },
+      {
+        "id": 30280,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 319160
+      }
+    ],
+    "dolbyAudio": [],
+    "flacDisplay": null,
+    "flacAudioCount": 0,
+    "durlCount": 0
+  },
+  {
+    "id": "C09",
+    "bvid": "BV1gT4y1B7KA",
+    "owner": "谱凛",
+    "title": "【洛天依AI原创】这样这样（Dida Dida)【谱凛】",
+    "url": "https://api.bilibili.com/x/player/playurl?bvid=BV1gT4y1B7KA&cid=730906412&qn=127&fnval=4048&fourk=1",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "dashAudio": [
+      {
+        "id": 30232,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 132674
+      },
+      {
+        "id": 30280,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 318223
+      },
+      {
+        "id": 30216,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 67184
+      }
+    ],
+    "dolbyAudio": [],
+    "flacDisplay": null,
+    "flacAudioCount": 0,
+    "durlCount": 0
+  },
+  {
+    "id": "C10",
+    "bvid": "BV1Z3411k7Ac",
+    "owner": "赛亚♂sya",
+    "title": "【洛天依原创】DIDADIDA",
+    "url": "https://api.bilibili.com/x/player/playurl?bvid=BV1Z3411k7Ac&cid=436905417&qn=127&fnval=4048&fourk=1",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "dashAudio": [
+      {
+        "id": 30232,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 132807
+      },
+      {
+        "id": 30216,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 67342
+      },
+      {
+        "id": 30280,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 327437
+      }
+    ],
+    "dolbyAudio": [],
+    "flacDisplay": null,
+    "flacAudioCount": 0,
+    "durlCount": 0
+  },
+  {
+    "id": "C11",
+    "bvid": "BV16xnm6pEQq",
+    "owner": "光锚阿猫",
+    "title": "【原创单曲】双相发作写的歌《疯子》-完整版｜全网发行",
+    "url": "https://api.bilibili.com/x/player/playurl?bvid=BV16xnm6pEQq&cid=42953868148&qn=127&fnval=4048&fourk=1",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "dashAudio": [
+      {
+        "id": 30232,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 102865
+      },
+      {
+        "id": 30216,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 65612
+      },
+      {
+        "id": 30280,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 102865
+      }
+    ],
+    "dolbyAudio": [],
+    "flacDisplay": null,
+    "flacAudioCount": 0,
+    "durlCount": 0
+  },
+  {
+    "id": "C12",
+    "bvid": "BV1ERUzzUEws",
+    "owner": "VeronicaPalafox",
+    "title": "【中文原创情歌】《没有你》SIN TI｜跨越国界的西班牙语情歌，中文版震撼来袭！",
+    "url": "https://api.bilibili.com/x/player/playurl?bvid=BV1ERUzzUEws&cid=44571035442&qn=127&fnval=4048&fourk=1",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "dashAudio": [
+      {
+        "id": 30232,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 98126
+      },
+      {
+        "id": 30216,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 66196
+      },
+      {
+        "id": 30280,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 202566
+      }
+    ],
+    "dolbyAudio": [],
+    "flacDisplay": null,
+    "flacAudioCount": 0,
+    "durlCount": 0
+  },
+  {
+    "id": "C13",
+    "bvid": "BV1nsypzhE2E",
+    "owner": "奈美音乐",
+    "title": "奈美《时间会回答》｜治愈原创歌曲 MV【中英双语歌词·4K】",
+    "url": "https://api.bilibili.com/x/player/playurl?bvid=BV1nsypzhE2E&cid=43768086847&qn=127&fnval=4048&fourk=1",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "dashAudio": [
+      {
+        "id": 30232,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 101953
+      },
+      {
+        "id": 30280,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 185787
+      },
+      {
+        "id": 30216,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 65708
+      }
+    ],
+    "dolbyAudio": [],
+    "flacDisplay": null,
+    "flacAudioCount": 0,
+    "durlCount": 0
+  },
+  {
+    "id": "C14",
+    "bvid": "BV12D4y1p7pT",
+    "owner": "唱作人张鸿宇Honry",
+    "title": "张鸿宇毕业演唱会原创歌曲《未来的起点在这里》（Feat.仇心诚）",
+    "url": "https://api.bilibili.com/x/player/playurl?bvid=BV12D4y1p7pT&cid=959912671&qn=127&fnval=4048&fourk=1",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "dashAudio": [
+      {
+        "id": 30232,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 73686
+      },
+      {
+        "id": 30280,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 89817
+      },
+      {
+        "id": 30216,
+        "codecs": "mp4a.40.5",
+        "bandwidth": 36423
+      }
+    ],
+    "dolbyAudio": [],
+    "flacDisplay": null,
+    "flacAudioCount": 0,
+    "durlCount": 0
+  },
+  {
+    "id": "C15",
+    "bvid": "BV1RMUYzdEZx",
+    "owner": "Kyle开乐",
+    "title": "【原创说唱】被断联后，我把自己的恋爱脑写成了一首歌｜MONSTER",
+    "url": "https://api.bilibili.com/x/player/playurl?bvid=BV1RMUYzdEZx&cid=44548359963&qn=127&fnval=4048&fourk=1",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "dashAudio": [
+      {
+        "id": 30232,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 101105
+      },
+      {
+        "id": 30216,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 66282
+      },
+      {
+        "id": 30280,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 186588
+      }
+    ],
+    "dolbyAudio": [],
+    "flacDisplay": null,
+    "flacAudioCount": 0,
+    "durlCount": 0
+  },
+  {
+    "id": "C16",
+    "bvid": "BV1SNYMe7EfB",
+    "owner": "木小雅Olivia",
+    "title": "【原创音乐】木小雅《南京南》手绘版MV——立秋了，来听首民谣吧",
+    "url": "https://api.bilibili.com/x/player/playurl?bvid=BV1SNYMe7EfB&cid=500001640085451&qn=127&fnval=4048&fourk=1",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "dashAudio": [
+      {
+        "id": 30232,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 111163
+      },
+      {
+        "id": 30280,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 111163
+      },
+      {
+        "id": 30216,
+        "codecs": "mp4a.40.5",
+        "bandwidth": 47427
+      }
+    ],
+    "dolbyAudio": [],
+    "flacDisplay": null,
+    "flacAudioCount": 0,
+    "durlCount": 0
+  },
+  {
+    "id": "C17",
+    "bvid": "BV1k3UuziEpr",
+    "owner": "合成云雀official",
+    "title": "【洛天依原创/流行摇滚】即使只有一次就好，我也想要和你拥抱——冰晶羽毛",
+    "url": "https://api.bilibili.com/x/player/playurl?bvid=BV1k3UuziEpr&cid=44478762777&qn=127&fnval=4048&fourk=1",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "dashAudio": [
+      {
+        "id": 30232,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 96314
+      },
+      {
+        "id": 30280,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 194382
+      },
+      {
+        "id": 30216,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 65738
+      }
+    ],
+    "dolbyAudio": [],
+    "flacDisplay": null,
+    "flacAudioCount": 0,
+    "durlCount": 0
+  },
+  {
+    "id": "C18",
+    "bvid": "BV136Uez9EVU",
+    "owner": "NTHTONE",
+    "title": "独步【原创曲歌词】 | 中式摇滚 Chinese Pop Rock | 黎明必先，穿过夜色与焦土",
+    "url": "https://api.bilibili.com/x/player/playurl?bvid=BV136Uez9EVU&cid=44556159793&qn=127&fnval=4048&fourk=1",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "dashAudio": [
+      {
+        "id": 30232,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 92743
+      },
+      {
+        "id": 30216,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 66203
+      },
+      {
+        "id": 30280,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 189626
+      }
+    ],
+    "dolbyAudio": [],
+    "flacDisplay": null,
+    "flacAudioCount": 0,
+    "durlCount": 0
+  },
+  {
+    "id": "C19",
+    "bvid": "BV1SKsK6fEg5",
+    "owner": "八万春本春",
+    "title": "【洛天依原创/初投稿】《譬如我》| 可那些没有天赋的人呢？",
+    "url": "https://api.bilibili.com/x/player/playurl?bvid=BV1SKsK6fEg5&cid=43658576831&qn=127&fnval=4048&fourk=1",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "dashAudio": [
+      {
+        "id": 30232,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 99208
+      },
+      {
+        "id": 30216,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 67275
+      },
+      {
+        "id": 30280,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 210399
+      }
+    ],
+    "dolbyAudio": [],
+    "flacDisplay": null,
+    "flacAudioCount": 0,
+    "durlCount": 0
+  },
+  {
+    "id": "C20",
+    "bvid": "BV1CcU5zUEnE",
+    "owner": "悠月泠YY0",
+    "title": "【洛天依原创】远航灯",
+    "url": "https://api.bilibili.com/x/player/playurl?bvid=BV1CcU5zUEnE&cid=44576080996&qn=127&fnval=4048&fourk=1",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "dashAudio": [
+      {
+        "id": 30232,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 93496
+      },
+      {
+        "id": 30216,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 65584
+      },
+      {
+        "id": 30280,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 195341
+      }
+    ],
+    "dolbyAudio": [],
+    "flacDisplay": null,
+    "flacAudioCount": 0,
+    "durlCount": 0
+  },
+  {
+    "id": "C21",
+    "bvid": "BV1G9Uhz7E5C",
+    "owner": "一只沉鱼p",
+    "title": "【投稿两周年】落雪（remaster）【洛天依原创】",
+    "url": "https://api.bilibili.com/x/player/playurl?bvid=BV1G9Uhz7E5C&cid=44553930151&qn=127&fnval=4048&fourk=1",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "dashAudio": [
+      {
+        "id": 30232,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 97782
+      },
+      {
+        "id": 30216,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 65701
+      },
+      {
+        "id": 30280,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 197098
+      }
+    ],
+    "dolbyAudio": [],
+    "flacDisplay": null,
+    "flacAudioCount": 0,
+    "durlCount": 0
+  },
+  {
+    "id": "C22",
+    "bvid": "BV15UUhzDEux",
+    "owner": "阿时Sylus",
+    "title": "【原创曲】挣扎",
+    "url": "https://api.bilibili.com/x/player/playurl?bvid=BV15UUhzDEux&cid=44554258656&qn=127&fnval=4048&fourk=1",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "dashAudio": [
+      {
+        "id": 30232,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 123741
+      },
+      {
+        "id": 30280,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 198465
+      },
+      {
+        "id": 30216,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 65728
+      }
+    ],
+    "dolbyAudio": [],
+    "flacDisplay": null,
+    "flacAudioCount": 0,
+    "durlCount": 0
+  },
+  {
+    "id": "C23",
+    "bvid": "BV1qnUuz8EJD",
+    "owner": "Fr0_Official",
+    "title": "『原创曲 #28』『DEATH』黒皇帝 - ᾍδης",
+    "url": "https://api.bilibili.com/x/player/playurl?bvid=BV1qnUuz8EJD&cid=44479351785&qn=127&fnval=4048&fourk=1",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "dashAudio": [
+      {
+        "id": 30232,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 99100
+      },
+      {
+        "id": 30216,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 65732
+      },
+      {
+        "id": 30280,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 194265
+      }
+    ],
+    "dolbyAudio": [],
+    "flacDisplay": null,
+    "flacAudioCount": 0,
+    "durlCount": 0
+  },
+  {
+    "id": "C24",
+    "bvid": "BV19kyszdEJw",
+    "owner": "漆柚柚柚",
+    "title": "✵上帝造我？不，我造我。✵造我 𝔉𝔬𝔯𝔤𝔢 𝔐𝔶𝔰𝔢𝔩𝔣 | 原创曲",
+    "url": "https://api.bilibili.com/x/player/playurl?bvid=BV19kyszdEJw&cid=43772874543&qn=127&fnval=4048&fourk=1",
+    "httpStatus": 200,
+    "apiCode": 0,
+    "message": "OK",
+    "dashAudio": [
+      {
+        "id": 30232,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 102324
+      },
+      {
+        "id": 30280,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 197202
+      },
+      {
+        "id": 30216,
+        "codecs": "mp4a.40.2",
+        "bandwidth": 65729
+      }
+    ],
+    "dolbyAudio": [],
+    "flacDisplay": true,
+    "flacAudioCount": 0,
+    "durlCount": 0
+  }
+]

@@ -1,0 +1,25 @@
+HTTP/1.1 200 Connection established
+
+HTTP/1.1 206 Partial Content
+Date: Sat, 19 Dec 2026 06:10:40 GMT
+Content-Type: video/mp4
+Content-Length: 16
+Connection: keep-alive
+X-Upsig-Version: 20261118
+Server: openresty
+CloudServiceDiscount: CDN
+Content-MD5: G3gpunl3bz6jOump3n0HPw==
+ETag: "1b7829ba79776f3ea33ae9a9de7d073f"
+Last-Modified: Sun, 29 Nov 2026 13:42:21 GMT
+x-amz-meta-md5: 1b7829ba79776f3ea33ae9a9de7d073f
+x-amz-tagging-count: 0
+via: CHN-HAzhengzhou-CMCCZJ8-CACHE56[158],CHN-HAzhengzhou-CMCCZJ8-CACHE44[152,TCP_MISS,156],CHN-HAzhengzhou-GLOBALZJ4-CACHE69[151],CHN-HAzhengzhou-GLOBALZJ4-CACHE59[0,TCP_HIT,140],CHN-BJ-GLOBALZJ7-CACHE63[126],CHN-BJ-GLOBALZJ7-CACHE60[112,TCP_MISS,124],CHN-BJ-GLOBAL1-CACHE105[99],CHN-BJ-GLOBAL1-CACHE175[66,TCP_MISS,94],CHN-JSyangzhou-GLOBAL1-CACHE113[42],CHN-JSyangzhou-GLOBAL1-CACHE95[30,TCP_MISS,37]
+x-hcs-proxy-type: 1
+X-CCDN-CacheTTL: 2592000
+X-CCDN-REQ-ID-46B1: 4d2675ba714c71a43229da43636f772b
+X-CCDN-Expires: 973107
+Age: 1
+Content-Range: bytes 0-15/208416
+Access-Control-Expose-Headers: Content-Length,Content-Range,x-service-module
+x-service-module: hw-h1-server
+
