@@ -18,8 +18,8 @@
 | 项目 | 值 |
 |---|---|
 | K6.10 代码/测试/脚本/证据/报告提交 | `2a3d26d4c2ab9897a8568ad7d327ae3b58b3cef7`（87 文件，+11,035/-322） |
-| K6.10 SHA 回填提交 | `5a83de3ee67b72a60f1550ffcbf9e1527ec637fe` |
-| 远端 `work/android-community-discovery` | `5a83de3ee67b72a60f1550ffcbf9e1527ec637fe`（与本地 HEAD 一致，只推送工作分支） |
+| K6.10 SHA 回填提交 | 见 `git log -1`（本文及后续状态同步提交） |
+| 远端 `work/android-community-discovery` | 已推送，与本地 HEAD 一致（最终 SHA 以 `git ls-remote` 为准；只推送工作分支） |
 | 远端 `master` | `fc05530c09966dedacb413168a1dc6fda0d3afe1`（未推送、未合并、未修改） |
 | 工作区 | 最终提交后 `git status --short` 为空 |
 
