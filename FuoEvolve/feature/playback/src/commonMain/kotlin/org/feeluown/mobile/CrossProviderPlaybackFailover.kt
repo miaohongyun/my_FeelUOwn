@@ -92,6 +92,8 @@ class CrossProviderPlaybackFailover(
         minScore: Double,
         allowProviderSearch: Boolean = true,
         preferPreferredTracks: Boolean = false,
+        /** K6.14：统一路由已规划好的搜索候选；非空时不再重复搜索。 */
+        preRankedCandidates: List<PlaybackCandidate> = emptyList(),
     ): PlaybackFailoverResult {
         val attempts = mutableListOf<PlaybackFailoverAttempt>()
         val seen = HashSet<String>()
@@ -149,12 +151,20 @@ class CrossProviderPlaybackFailover(
 
         val remaining = maxCandidates.coerceAtLeast(1) - primary.size
         if (remaining <= 0) throw CrossProviderPlaybackFailure(attempts, lastFailure)
-        val searched = buildSearchCandidates(
-            original = original,
-            providerIds = health.usableProviderIds(providerIds),
-            minScore = minScore,
-            attempts = attempts,
-        ).take(remaining)
+        val searched = if (preRankedCandidates.isNotEmpty()) {
+            preRankedCandidates
+                .filter { candidate ->
+                    candidate.track.id != original.id && isReplacementCompatible(original, candidate.track)
+                }
+                .take(remaining)
+        } else {
+            buildSearchCandidates(
+                original = original,
+                providerIds = health.usableProviderIds(providerIds),
+                minScore = minScore,
+                attempts = attempts,
+            ).take(remaining)
+        }
         tryCandidates(searched)?.let { return it }
         throw CrossProviderPlaybackFailure(attempts, lastFailure)
     }

@@ -13,6 +13,10 @@ fun createPlaybackProviderPort(
     source: PlaybackProviderSourcePort,
     failureMessage: (Throwable, String, String?) -> String,
     health: ProviderHealthTracker = ProviderHealthTracker(),
+    /** K6.14：统一路由使用的来源能力声明；未注册来源保持保守。 */
+    sourceCapabilities: SourceCapabilityRegistry = SourceCapabilityRegistry(),
+    enabledProviderIds: () -> Set<String>? = { null },
+    providerOrder: () -> List<String> = { emptyList() },
 ): PlaybackProviderPort = DefaultPlaybackProviderPort(
     registry = registry,
     search = search,
@@ -20,6 +24,9 @@ fun createPlaybackProviderPort(
     source = source,
     failureMessage = failureMessage,
     providerHealth = health,
+    sourceCapabilities = sourceCapabilities,
+    enabledProviderIds = enabledProviderIds,
+    providerOrder = providerOrder,
 )
 
 private class DefaultPlaybackProviderPort(
@@ -29,8 +36,12 @@ private class DefaultPlaybackProviderPort(
     private val source: PlaybackProviderSourcePort,
     private val failureMessage: (Throwable, String, String?) -> String,
     override val providerHealth: ProviderHealthTracker,
+    private val sourceCapabilities: SourceCapabilityRegistry,
+    private val enabledProviderIds: () -> Set<String>?,
+    private val providerOrder: () -> List<String>,
 ) : PlaybackProviderPort,
     PlaybackProviderHealthPort,
+    PlaybackUnifiedRouteDiagnosticPort,
     ProviderRegistryRepository by registry,
     ProviderSearchRepository by search,
     ProviderCatalogRepository by catalog {
@@ -40,6 +51,32 @@ private class DefaultPlaybackProviderPort(
         resolve = { track -> source.resolveTrack(track) },
         search = { keyword, providerId -> search.search(keyword, providerId) },
     )
+
+    private val routePlanner = UnifiedPlaybackRoutePlanner(
+        capabilities = sourceCapabilities,
+        enabledProviderIds = enabledProviderIds,
+        providerOrder = providerOrder,
+    )
+
+    private val routeDiagnostics = MutablePlaybackUnifiedRouteDiagnostic()
+    override val unifiedRouteSnapshot = routeDiagnostics.unifiedRouteSnapshot
+
+    private fun recordRoute(
+        original: MusicTrack,
+        candidates: List<MusicTrack>,
+        preferredTracks: List<MusicTrack>,
+    ): UnifiedPlaybackRoutePlanner.Result {
+        val planned = routePlanner.plan(original, candidates, preferredTracks)
+        routeDiagnostics.update(
+            PlaybackUnifiedRouteSnapshot(
+                targetTrackId = original.id,
+                plannedProviderIds = planned.orderedTracks.map { it.playbackProviderId() },
+                exclusions = planned.exclusions,
+                selectedProviderId = null,
+            ),
+        )
+        return planned
+    }
 
 
     override suspend fun replacementCandidates(
@@ -60,7 +97,7 @@ private class DefaultPlaybackProviderPort(
                 addAll(search.search("${original.title} ${original.artists}", providerId))
             }
         }.filter { candidate -> isReplacementCompatible(original, candidate) }
-        return sortReplacementScoreTies(
+        val ranked = sortReplacementScoreTies(
             origin = original,
             ranked = rankReplacementCandidates(
                 candidates = candidates,
@@ -68,6 +105,9 @@ private class DefaultPlaybackProviderPort(
                 scoreOf = { candidate -> replacementScore(original, candidate) },
             ),
         )
+        val planned = recordRoute(original, ranked.map { it.track }, emptyList())
+        val plannedOrder = planned.orderedTracks.mapIndexed { index, track -> track.id to index }.toMap()
+        return ranked.sortedBy { plannedOrder[it.track.id] ?: Int.MAX_VALUE }
     }
 
     override suspend fun resolve(
@@ -85,14 +125,43 @@ private class DefaultPlaybackProviderPort(
         } else {
             smartReplacementProviderIds
         }
+        val allowSearch = unavailablePolicy == UnavailablePlaybackPolicy.SmartReplace
+        val preRankedCandidates = if (allowSearch) {
+            val searched = buildList {
+                for (providerId in providerIds) {
+                    if (providerId == original.providerSourceId()) continue
+                    addAll(search.search("${original.title} ${original.artists}", providerId))
+                }
+            }
+            val ranked = sortReplacementScoreTies(
+                origin = original,
+                ranked = rankReplacementCandidates(
+                    candidates = searched,
+                    minScore = smartReplacementMinScore,
+                    scoreOf = { candidate -> replacementScore(original, candidate) },
+                ),
+            )
+            val planned = recordRoute(original, ranked.map { it.track }, listOfNotNull(replacementTrack))
+            planned.orderedTracks
+                .filter { track -> track.id != original.id && track.id != replacementTrack?.id }
+                .map { track -> PlaybackCandidate(track, PlaybackCandidateOrigin.PROVIDER_SEARCH, replacementScore(original, track)) }
+        } else {
+            val planned = recordRoute(original, emptyList(), listOfNotNull(replacementTrack))
+            planned.orderedTracks
+                .filter { track -> track.id != original.id && track.id != replacementTrack?.id }
+                .map { track -> PlaybackCandidate(track, PlaybackCandidateOrigin.PROVIDER_SEARCH, replacementScore(original, track)) }
+        }
         val result = try {
             failover.resolveWithCandidates(
                 original = original,
                 preferredTracks = listOfNotNull(replacementTrack),
                 providerIds = providerIds,
                 minScore = smartReplacementMinScore,
-                allowProviderSearch = unavailablePolicy == UnavailablePlaybackPolicy.SmartReplace,
+                // 统一路由已预排序时仍允许“搜索候选阶段”，但 failover 会直接使用 preRankedCandidates，
+                // 不会再次调用搜索；这里不能因为预排序非空而关闭整个候选阶段。
+                allowProviderSearch = allowSearch,
                 preferPreferredTracks = replacementTrack != null,
+                preRankedCandidates = preRankedCandidates,
             )
         } catch (failure: CrossProviderPlaybackFailure) {
             // 用户选择“跳过”时保持原有错误文案，让上层继续走跳过队列逻辑，不伪造替换结果。
@@ -102,6 +171,9 @@ private class DefaultPlaybackProviderPort(
             throw failure
         }
         val candidate = result.candidate
+        routeDiagnostics.unifiedRouteSnapshot.value?.let { snapshot ->
+            routeDiagnostics.update(snapshot.copy(selectedProviderId = candidate.providerId))
+        }
         if (candidate.origin == PlaybackCandidateOrigin.ORIGINAL) return result.payload
         val score = when {
             candidate.origin == PlaybackCandidateOrigin.USER_SELECTED_REPLACEMENT ->

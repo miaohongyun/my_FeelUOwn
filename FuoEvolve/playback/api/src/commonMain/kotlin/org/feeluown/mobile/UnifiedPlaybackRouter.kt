@@ -82,6 +82,20 @@ data class PlaybackRouteResult(
     val failureMessage: String? = null,
 )
 
+/**
+ * 生产接入策略。
+ *
+ * K6.13 原型默认启用全部门禁，适合离线样本验证；生产播放链路由现有 Provider resolver 与
+ * TrackLicense 负责最终授权/解码判定，统一路由器只负责身份、完整曲目、来源启用、健康与音质
+ * 排序。把这些门禁显式关闭，避免用搜索展示层的保守 rights 推断误伤已在生产解析链中的来源。
+ */
+data class PlaybackRoutePolicy(
+    val enforceRights: Boolean = true,
+    val enforceCapabilities: Boolean = true,
+    val enforceHealth: Boolean = true,
+    val enforceRegion: Boolean = true,
+)
+
 interface PlaybackRouteHealth {
     fun isHealthy(providerId: String): Boolean
     fun recordSuccess(providerId: String)
@@ -122,6 +136,7 @@ class UnifiedPlaybackRouter(
     private val health: PlaybackRouteHealth = InMemoryPlaybackRouteHealth(),
     private val maxAttemptsPerCandidate: Int = 2,
     private val maxCandidates: Int = 8,
+    private val policy: PlaybackRoutePolicy = PlaybackRoutePolicy(),
 ) {
     fun plan(request: PlaybackRouteRequest): PlaybackRoutePlan {
         val exclusions = mutableListOf<PlaybackRouteExclusion>()
@@ -236,8 +251,12 @@ class UnifiedPlaybackRouter(
         if (!candidate.isFullTrack) return PlaybackRouteFailureKind.PREVIEW_NOT_FULL_TRACK
         val isLocal = routeCandidate.isUserSelectedLocal || candidate.trustTier == SourceTrustTier.LOCAL_USER_SELECTED
         if (!isLocal) {
-            if (!candidate.rights.isPlayAllowed) return PlaybackRouteFailureKind.RIGHTS_REJECTED
-            if (!candidate.capability.canResolvePlayback || !candidate.capability.canProvideFullTrack) {
+            if (policy.enforceRights && !candidate.rights.isPlayAllowed) {
+                return PlaybackRouteFailureKind.RIGHTS_REJECTED
+            }
+            if (policy.enforceCapabilities &&
+                (!candidate.capability.canResolvePlayback || !candidate.capability.canProvideFullTrack)
+            ) {
                 return PlaybackRouteFailureKind.CAPABILITY_MISSING
             }
             if (candidate.capability.requiresLogin && !routeCandidate.loginSatisfied) {
@@ -246,12 +265,16 @@ class UnifiedPlaybackRouter(
             if (candidate.capability.requiresMembership && !routeCandidate.membershipSatisfied) {
                 return PlaybackRouteFailureKind.MEMBERSHIP_REQUIRED
             }
-            if (!routeCandidate.regionAllowed || !regionSupported(candidate.capability.regionAvailability)) {
+            if (policy.enforceRegion &&
+                (!routeCandidate.regionAllowed || !regionSupported(candidate.capability.regionAvailability))
+            ) {
                 return PlaybackRouteFailureKind.REGION_UNSUPPORTED
             }
         }
         if (!routeCandidate.addressValid || routeCandidate.isAddressExpired) return PlaybackRouteFailureKind.ADDRESS_EXPIRED
-        if (candidate.capability.healthStatus == SourceHealthStatus.UNAVAILABLE || !health.isHealthy(candidate.providerId)) {
+        if (policy.enforceHealth &&
+            (candidate.capability.healthStatus == SourceHealthStatus.UNAVAILABLE || !health.isHealthy(candidate.providerId))
+        ) {
             return PlaybackRouteFailureKind.SOURCE_UNHEALTHY
         }
         return null

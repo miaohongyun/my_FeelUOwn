@@ -283,6 +283,35 @@ class CrossProviderPlaybackFailoverTest {
         assertEquals(0, searchCalls)
     }
 
+    @Test
+    fun preRankedCandidatesAreUsedWithoutAnotherSearch() = runTest {
+        val original = track("netease", "Open Road", "The Phillip Traum Group", durationMs = 214_000)
+        val replacement = track(
+            provider = "changqing-independent",
+            title = "Open Road",
+            artists = "The Phillip Traum Group",
+            durationMs = 212_000,
+        )
+        var searchCalls = 0
+        val failover = failover(
+            resolve = { candidate -> if (candidate.id == original.id) null else candidate.payload() },
+            search = { _, _ -> searchCalls += 1; emptyList() },
+        )
+
+        val result = failover.resolveWithCandidates(
+            original = original,
+            providerIds = listOf("netease", "changqing-independent"),
+            minScore = 0.5,
+            preRankedCandidates = listOf(
+                PlaybackCandidate(replacement, PlaybackCandidateOrigin.PROVIDER_SEARCH, 0.95),
+            ),
+        )
+
+        assertEquals(0, searchCalls)
+        assertEquals(replacement.id, result.candidate.track.id)
+        assertEquals(PlaybackCandidateOrigin.PROVIDER_SEARCH, result.candidate.origin)
+    }
+
     private fun failover(
         health: ProviderHealthTracker = ProviderHealthTracker(),
         resolve: suspend (MusicTrack) -> PlaybackPayload?,

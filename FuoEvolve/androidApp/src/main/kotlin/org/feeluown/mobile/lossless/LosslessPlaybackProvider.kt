@@ -5,8 +5,11 @@ import org.feeluown.mobile.DownloadQualityResolver
 import org.feeluown.mobile.MusicTrack
 import org.feeluown.mobile.PlaybackPayload
 import org.feeluown.mobile.PlaybackProviderPort
+import org.feeluown.mobile.PlaybackUnifiedRouteDiagnosticPort
+import org.feeluown.mobile.PlaybackUnifiedRouteSnapshot
 import org.feeluown.mobile.UnavailablePlaybackPolicy
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
  * 播放链路装饰器：先走原音源解析，再尝试用开放曲库中匹配的 FLAC 候选替换。
@@ -19,7 +22,11 @@ import kotlinx.coroutines.CancellationException
 class LosslessPlaybackProvider(
     private val delegate: PlaybackProviderPort,
     private val enhancer: LosslessEnhancer,
-) : PlaybackProviderPort by delegate {
+) : PlaybackProviderPort by delegate,
+    PlaybackUnifiedRouteDiagnosticPort {
+    override val unifiedRouteSnapshot =
+        (delegate as? PlaybackUnifiedRouteDiagnosticPort)?.unifiedRouteSnapshot
+            ?: MutableStateFlow<PlaybackUnifiedRouteSnapshot?>(null)
 
     override suspend fun resolve(
         track: MusicTrack,

@@ -10,10 +10,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.feeluown.mobile.AppSettingsRepository
 import org.feeluown.mobile.MusicTrack
 import org.feeluown.mobile.PlaybackPayload
 import org.feeluown.mobile.PlaybackProviderPort
+import org.feeluown.mobile.PlaybackUnifiedRouteDiagnosticPort
+import org.feeluown.mobile.PlaybackUnifiedRouteSnapshot
 import org.feeluown.mobile.UnavailablePlaybackPolicy
 
 /**
@@ -26,7 +29,12 @@ class DesktopLosslessPlaybackProvider(
     private val delegate: PlaybackProviderPort,
     private val settings: AppSettingsRepository,
     private val cacheDirectory: Path,
-) : PlaybackProviderPort by delegate {
+) : PlaybackProviderPort by delegate,
+    PlaybackUnifiedRouteDiagnosticPort {
+    override val unifiedRouteSnapshot =
+        (delegate as? PlaybackUnifiedRouteDiagnosticPort)?.unifiedRouteSnapshot
+            ?: MutableStateFlow<PlaybackUnifiedRouteSnapshot?>(null)
+
     private val archive = InternetArchiveClient()
     private val jamendo = JamendoClient(clientIdProvider = { currentSettings().jamendoClientId })
     private val subsonic = SubsonicClient(configProvider = {

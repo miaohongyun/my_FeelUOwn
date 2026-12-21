@@ -282,6 +282,15 @@ internal class PlaybackStartCoordinator(
                 playbackDiagnostic(
                     "resolved source=${payload.source} urlKind=${playbackUrlKind(payload.url)} headers=${payload.headers.size}",
                 )
+                val routeSnapshot = (playbackRepository as? PlaybackUnifiedRouteDiagnosticPort)
+                    ?.unifiedRouteSnapshot?.value
+                if (routeSnapshot != null && routeSnapshot.hasPlan) {
+                    playbackDiagnostic(
+                        "unified-route planned=${routeSnapshot.plannedProviderIds.joinToString(",")} " +
+                            "selected=${routeSnapshot.selectedProviderId.orEmpty()} " +
+                            "excluded=${routeSnapshot.exclusions.size}",
+                    )
+                }
                 if (serial != currentRequestSerial()) return@playRequest
                 if (queue.activePlaybackTransaction()?.id != transaction.id) return@playRequest
                 // The legacy direct-resolution path cleared recovery suppression once

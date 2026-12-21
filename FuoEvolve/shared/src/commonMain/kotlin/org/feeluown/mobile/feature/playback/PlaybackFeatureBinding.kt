@@ -17,6 +17,9 @@ fun createAppPlaybackProviderPort(
     providerCatalog: ProviderCatalogRepository,
     providerPlaybackSource: PlaybackProviderSourcePort,
     providerHealth: ProviderHealthTracker = ProviderHealthTracker(),
+    sourceCapabilities: SourceCapabilityRegistry = SourceCapabilityRegistry(),
+    enabledProviderIds: () -> Set<String>? = { null },
+    providerOrder: () -> List<String> = { emptyList() },
 ): PlaybackProviderPort {
     val delegate = createPlaybackProviderPort(
         registry = providerRegistry,
@@ -24,6 +27,9 @@ fun createAppPlaybackProviderPort(
         catalog = providerCatalog,
         source = providerPlaybackSource,
         health = providerHealth,
+        sourceCapabilities = sourceCapabilities,
+        enabledProviderIds = enabledProviderIds,
+        providerOrder = providerOrder,
         failureMessage = { throwable, fallback, providerId ->
             throwable.providerFailureOrNull(providerId)?.userMessage
                 ?: throwable.message
@@ -33,8 +39,12 @@ fun createAppPlaybackProviderPort(
     val reporting = providerRegistry as? ProviderPlaybackReportingRepository
     return object : PlaybackProviderPort by delegate,
         ProviderPlaybackReportingRepository,
-        PlaybackProviderHealthPort {
+        PlaybackProviderHealthPort,
+        PlaybackUnifiedRouteDiagnosticPort {
         override val providerHealth: ProviderHealthTracker = providerHealth
+        override val unifiedRouteSnapshot =
+            (delegate as? PlaybackUnifiedRouteDiagnosticPort)?.unifiedRouteSnapshot
+                ?: MutableStateFlow<PlaybackUnifiedRouteSnapshot?>(null)
 
         override suspend fun reportPlayback(providerId: String, report: ProviderPlaybackReport) {
             reporting?.reportPlayback(providerId, report)
