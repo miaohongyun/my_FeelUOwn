@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.feeluown.mobile.K615PerformanceEvidenceTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-21T06:48:49.011Z" hostname="小苗" time="4.561">
+  <properties/>
+  <testcase name="largeCatalogPresentationAndMergeAreMeasured" classname="org.feeluown.mobile.K615PerformanceEvidenceTest" time="2.879"/>
+  <testcase name="largeId3PrependStreamsWithoutLoadingWholeFile" classname="org.feeluown.mobile.K615PerformanceEvidenceTest" time="1.512"/>
+  <testcase name="largeRecordingIdentityComparisonAndPlaylistCodecAreMeasured" classname="org.feeluown.mobile.K615PerformanceEvidenceTest" time="0.169"/>
+  <system-out><![CDATA[K615_PERF merge_candidates=600 elapsed_ms=2679
+K615_PERF presentation_cards=600 elapsed_ms=46
+K615_PERF id3_prepend_bytes=33554432 elapsed_ms=1466
+K615_PERF recording_identity_comparisons=500 elapsed_ms=53 matched=3
+K615_PERF playlist_encode_tracks=1000 elapsed_ms=24 bytes=43805
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

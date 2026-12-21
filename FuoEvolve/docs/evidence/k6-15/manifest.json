@@ -1,0 +1,128 @@
+{
+  "stage": "K6.15",
+  "generatedAt": "2026-12-21T14:51:20+08:00",
+  "gitHead": "e2955681ecc9c29e204615c95c80e6b759b6ec9f",
+  "note": "SHA-256 覆盖 K6.15 报告与证据文件；日志和 XML 为本机真实执行结果。",
+  "files": [
+    {
+      "path": "docs/evidence/k6-15/all-tests.log",
+      "sizeBytes": 141076,
+      "sha256": "0c7bb97414a02d1dbee9a3cc1f88690bc2365e73179397d3d42e5da53ce2eddf"
+    },
+    {
+      "path": "docs/evidence/k6-15/android-debug-build.log",
+      "sizeBytes": 36454,
+      "sha256": "f498741fc1cd004da257c1ac67dc5f681bd9f0e8a364a03ccaf711571754bb2d"
+    },
+    {
+      "path": "docs/evidence/k6-15/android-unit-tests.log",
+      "sizeBytes": 27036,
+      "sha256": "bb6edaba046151c2c7acfb003bec00af8ee341bbe514f504764071bc634ba9d9"
+    },
+    {
+      "path": "docs/evidence/k6-15/app-feature-port-adapters.xml",
+      "sizeBytes": 1438,
+      "sha256": "a0ba75c0a3c30aedd3f10653b4e4cf873db376b81e5be432ddd9b1422c58f605"
+    },
+    {
+      "path": "docs/evidence/k6-15/cross-provider-failover.xml",
+      "sizeBytes": 2358,
+      "sha256": "7c86171b50e65bb950d2412563ca6b24c2fdd287b5d106684266f3d3b8771975"
+    },
+    {
+      "path": "docs/evidence/k6-15/defect-fixes.md",
+      "sizeBytes": 2700,
+      "sha256": "14b9c8778e6c86990ed4b887d69589e1c0c23f0cb48df7ce5fbc9536bf07a503"
+    },
+    {
+      "path": "docs/evidence/k6-15/download-file-support.xml",
+      "sizeBytes": 875,
+      "sha256": "3e2ca85e4706717368c10aea546523a6bbfcf9973c0aadabd65b5786ac698110"
+    },
+    {
+      "path": "docs/evidence/k6-15/file-backed-local-playlist.xml",
+      "sizeBytes": 831,
+      "sha256": "fa1fd5e22809ecb636a94f66b8a205a385aef4727c485e616407faf4e1c0f27d"
+    },
+    {
+      "path": "docs/evidence/k6-15/ios-shared-compile.log",
+      "sizeBytes": 17804,
+      "sha256": "c0864462841c4642922d39556104297d65529705bb7e846e49dd2b40c1ab245b"
+    },
+    {
+      "path": "docs/evidence/k6-15/local-playlist-codec.xml",
+      "sizeBytes": 1233,
+      "sha256": "96b2840ce0a2bf3a301ee968ffb0c819de08f169f79b25f67c2885b4d12be164"
+    },
+    {
+      "path": "docs/evidence/k6-15/performance-measurements.md",
+      "sizeBytes": 797,
+      "sha256": "ab341f0b214ddfc5e9257879f730c2f03af6de724c69dea3a437da3c308d6613"
+    },
+    {
+      "path": "docs/evidence/k6-15/performance-measurements.xml",
+      "sizeBytes": 1055,
+      "sha256": "e6335b6f6ec3e2730320e7eb7470d467f6caeacde07068d5e490481320303328"
+    },
+    {
+      "path": "docs/evidence/k6-15/unified-catalog-search.xml",
+      "sizeBytes": 2908,
+      "sha256": "713da09ce4491ffe34e0c5ed3e90ecfc1c2cc64e4247b492228948888c7eccea"
+    },
+    {
+      "path": "docs/evidence/k6-15/user-facing-error-messages.xml",
+      "sizeBytes": 927,
+      "sha256": "c3437e19da273c633f81c6191edfb5033cf82c4368b6c14e1fe4707cbeaa6cc8"
+    },
+    {
+      "path": "docs/k6-15-android-playback-experience.zh-CN.md",
+      "sizeBytes": 2937,
+      "sha256": "9f080f7e5942c0e7fecc58714ef9ca8eb7f4d157ab2e95ab1f7192e1573a1c2f"
+    },
+    {
+      "path": "docs/k6-15-download-and-offline.zh-CN.md",
+      "sizeBytes": 2428,
+      "sha256": "754c7a17c78ca6128d3ff7fe041f9775211b85750d6a77e9aa02910f3029e4dc"
+    },
+    {
+      "path": "docs/k6-15-final-acceptance.zh-CN.md",
+      "sizeBytes": 3418,
+      "sha256": "fd48cc81702ace20497d336590ad0fa5c1b2fa491c4172028bd2aa4adb1ff6bf"
+    },
+    {
+      "path": "docs/k6-15-local-library-and-playlist.zh-CN.md",
+      "sizeBytes": 2463,
+      "sha256": "96f4482a3bf62e8c094f50760facb09212b9f806cb59ed85daccf6db78cd1a76"
+    },
+    {
+      "path": "docs/k6-15-performance-and-resources.zh-CN.md",
+      "sizeBytes": 2226,
+      "sha256": "53394450bb675975a7c0e435fbde13272222fe801ed375e3a027ee6be879937d"
+    },
+    {
+      "path": "docs/k6-15-persistence-and-recovery.zh-CN.md",
+      "sizeBytes": 2040,
+      "sha256": "4f6aeb45b709697119e61bdb73cb7f114a8e262b88938779578171fd2e74a072"
+    },
+    {
+      "path": "docs/k6-15-production-audit.zh-CN.md",
+      "sizeBytes": 5865,
+      "sha256": "3152dae906ad328cff363031fe99ab37a99ca9972d6379444f0f3480d7992a35"
+    },
+    {
+      "path": "docs/k6-15-search-and-playback.zh-CN.md",
+      "sizeBytes": 3873,
+      "sha256": "a75675d5a60718c09883bc03b09335f5a213f037f2bba397cdcde8ce3c61907c"
+    },
+    {
+      "path": "docs/k6-15-test-and-build.zh-CN.md",
+      "sizeBytes": 2531,
+      "sha256": "bf576188d95928aea70a83d37c86b36150b07942babdcde7f5236b810034e623"
+    },
+    {
+      "path": "docs/k6-15-user-experience.zh-CN.md",
+      "sizeBytes": 2431,
+      "sha256": "f3d378a372dfc71e50dd614d876005a31393247f521d8f2e7432888de3606e56"
+    }
+  ]
+}

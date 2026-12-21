@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="AppFeaturePortAdaptersTest[desktop]" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-21T06:37:29.281Z" hostname="小苗" time="0.597">
+  <properties/>
+  <testcase name="searchPortIgnoresUnifiedQueueWhenIndexOutOfRange[desktop]" classname="org.feeluown.mobile.AppFeaturePortAdaptersTest" time="0.047"/>
+  <testcase name="recognitionPortLoadsCanonicalNeteaseTrackBeforeTypedNavigation[desktop]" classname="org.feeluown.mobile.AppFeaturePortAdaptersTest" time="0.51"/>
+  <testcase name="searchPortBuildsUnifiedQueueWithQueryContext[desktop]" classname="org.feeluown.mobile.AppFeaturePortAdaptersTest" time="0.004"/>
+  <testcase name="recognitionPortDoesNotLoadDetailWhenProviderIsDisabled[desktop]" classname="org.feeluown.mobile.AppFeaturePortAdaptersTest" time="0.003"/>
+  <testcase name="searchPortUsesFeatureOwnersAndClosesSearchAfterPlaybackSelection[desktop]" classname="org.feeluown.mobile.AppFeaturePortAdaptersTest" time="0.016"/>
+  <testcase name="searchPortUsesTypedProviderNavigationWithoutControllerState[desktop]" classname="org.feeluown.mobile.AppFeaturePortAdaptersTest" time="0.002"/>
+  <testcase name="recognitionPortSurfacesDetailLoadFailureWithoutNavigating[desktop]" classname="org.feeluown.mobile.AppFeaturePortAdaptersTest" time="0.015"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

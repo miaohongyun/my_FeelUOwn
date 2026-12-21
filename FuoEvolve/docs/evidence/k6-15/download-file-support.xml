@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.feeluown.mobile.DownloadFileSupportTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-21T06:48:48.850Z" hostname="小苗" time="0.157">
+  <properties/>
+  <testcase name="writesTextAtomicallyAndLeavesNoTemporaryFile" classname="org.feeluown.mobile.DownloadFileSupportTest" time="0.079"/>
+  <testcase name="backsUpCorruptIndexInsteadOfDeletingIt" classname="org.feeluown.mobile.DownloadFileSupportTest" time="0.009"/>
+  <testcase name="prependId3TagReplacesExistingTagWithoutLoadingWholeFile" classname="org.feeluown.mobile.DownloadFileSupportTest" time="0.058"/>
+  <testcase name="id3LengthIsZeroForNonTaggedOrShortFiles" classname="org.feeluown.mobile.DownloadFileSupportTest" time="0.011"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

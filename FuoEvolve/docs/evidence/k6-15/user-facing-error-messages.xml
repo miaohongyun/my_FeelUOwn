@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="UserFacingErrorMessagesTest[desktop]" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-21T06:37:37.893Z" hostname="小苗" time="0.0">
+  <properties/>
+  <testcase name="mapsTimeoutAndNetworkFailuresToActionableChineseText[desktop]" classname="org.feeluown.mobile.UserFacingErrorMessagesTest" time="0.0"/>
+  <testcase name="businessChineseMessageIsNotMistakenForTechnicalLeak[desktop]" classname="org.feeluown.mobile.UserFacingErrorMessagesTest" time="0.0"/>
+  <testcase name="followsCauseChainAndKeepsFallbackForUnknownFailures[desktop]" classname="org.feeluown.mobile.UserFacingErrorMessagesTest" time="0.0"/>
+  <testcase name="mapsHttpStatusWithoutExposingUrlOrToken[desktop]" classname="org.feeluown.mobile.UserFacingErrorMessagesTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

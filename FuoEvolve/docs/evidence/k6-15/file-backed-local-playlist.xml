@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="FileBackedLocalPlaylistRepositoryTest[desktop]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-21T06:37:34.107Z" hostname="小苗" time="0.044">
+  <properties/>
+  <testcase name="importUsesUniqueNamesAndExportReadsDurableContent[desktop]" classname="org.feeluown.mobile.FileBackedLocalPlaylistRepositoryTest" time="0.029"/>
+  <testcase name="persistsCreateAndTrackMutationAcrossRepositoryInstances[desktop]" classname="org.feeluown.mobile.FileBackedLocalPlaylistRepositoryTest" time="0.007"/>
+  <testcase name="renameReorderFavoriteAndLocalTracksSurviveReload[desktop]" classname="org.feeluown.mobile.FileBackedLocalPlaylistRepositoryTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

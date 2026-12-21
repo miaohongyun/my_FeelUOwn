@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="CrossProviderPlaybackFailoverTest[desktop]" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-21T06:40:01.949Z" hostname="小苗" time="1.232">
+  <properties/>
+  <testcase name="allFailedCandidatesKeepRealFailureAndNeverReturnFakePayload[desktop]" classname="org.feeluown.mobile.CrossProviderPlaybackFailoverTest" time="0.857"/>
+  <testcase name="originalTrackWinsWithoutSearchOrFailover[desktop]" classname="org.feeluown.mobile.CrossProviderPlaybackFailoverTest" time="0.01"/>
+  <testcase name="searchErrorsAreReportedInsteadOfFabricatingCandidates[desktop]" classname="org.feeluown.mobile.CrossProviderPlaybackFailoverTest" time="0.005"/>
+  <testcase name="duplicatesAreNotResolvedTwice[desktop]" classname="org.feeluown.mobile.CrossProviderPlaybackFailoverTest" time="0.007"/>
+  <testcase name="cancellationIsNeverSwallowedByFailover[desktop]" classname="org.feeluown.mobile.CrossProviderPlaybackFailoverTest" time="0.003"/>
+  <testcase name="cooldownProviderIsSkippedBeforeResolve[desktop]" classname="org.feeluown.mobile.CrossProviderPlaybackFailoverTest" time="0.004"/>
+  <testcase name="skipPolicyDoesNotSearchOtherProviders[desktop]" classname="org.feeluown.mobile.CrossProviderPlaybackFailoverTest" time="0.242"/>
+  <testcase name="candidateGateUsesTitleArtistDurationNotTitleOnly[desktop]" classname="org.feeluown.mobile.CrossProviderPlaybackFailoverTest" time="0.002"/>
+  <testcase name="maxCandidateBoundStopsUnlimitedSwitching[desktop]" classname="org.feeluown.mobile.CrossProviderPlaybackFailoverTest" time="0.057"/>
+  <testcase name="failedOriginalSwitchesToMatchingCandidateFromAnotherProvider[desktop]" classname="org.feeluown.mobile.CrossProviderPlaybackFailoverTest" time="0.006"/>
+  <testcase name="preRankedCandidatesAreUsedWithoutAnotherSearch[desktop]" classname="org.feeluown.mobile.CrossProviderPlaybackFailoverTest" time="0.005"/>
+  <testcase name="defaultCandidateBoundMatchesUnifiedRouterConstant[desktop]" classname="org.feeluown.mobile.CrossProviderPlaybackFailoverTest" time="0.024"/>
+  <testcase name="healthMovesThroughCooldownDegradedAndUnavailable[desktop]" classname="org.feeluown.mobile.CrossProviderPlaybackFailoverTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

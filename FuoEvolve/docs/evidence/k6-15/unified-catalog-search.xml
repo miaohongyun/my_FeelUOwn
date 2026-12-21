@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="UnifiedCatalogSearchAdapterTest[desktop]" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-21T06:37:37.768Z" hostname="小苗" time="0.123">
+  <properties/>
+  <testcase name="emptyQueryReturnsPrompt[desktop]" classname="org.feeluown.mobile.UnifiedCatalogSearchAdapterTest" time="0.012"/>
+  <testcase name="mergesSameRecordingAcrossProvidersAndPrefersVerifiedQuality[desktop]" classname="org.feeluown.mobile.UnifiedCatalogSearchAdapterTest" time="0.053"/>
+  <testcase name="disabledProviderIsExcludedFromUnifiedResults[desktop]" classname="org.feeluown.mobile.UnifiedCatalogSearchAdapterTest" time="0.003"/>
+  <testcase name="externalOnlyCandidateIsNotTreatedAsInAppPlayback[desktop]" classname="org.feeluown.mobile.UnifiedCatalogSearchAdapterTest" time="0.001"/>
+  <testcase name="localTrackMergesWithOnlineAndNeverAutoSwitches[desktop]" classname="org.feeluown.mobile.UnifiedCatalogSearchAdapterTest" time="0.012"/>
+  <testcase name="providerScopeOnlySearchesSelectedProvider[desktop]" classname="org.feeluown.mobile.UnifiedCatalogSearchAdapterTest" time="0.003"/>
+  <testcase name="previewSourceIsNotShownAsFullTrack[desktop]" classname="org.feeluown.mobile.UnifiedCatalogSearchAdapterTest" time="0.002"/>
+  <testcase name="coverVersionIsNotMergedWithOriginal[desktop]" classname="org.feeluown.mobile.UnifiedCatalogSearchAdapterTest" time="0.007"/>
+  <testcase name="unifiedCardResolvesToRealPlayableSourceTrack[desktop]" classname="org.feeluown.mobile.UnifiedCatalogSearchAdapterTest" time="0.005"/>
+  <testcase name="providerFailureIsIsolatedAndReported[desktop]" classname="org.feeluown.mobile.UnifiedCatalogSearchAdapterTest" time="0.003"/>
+  <testcase name="providerDetailsAreOnlyExposedWhenRequested[desktop]" classname="org.feeluown.mobile.UnifiedCatalogSearchAdapterTest" time="0.004"/>
+  <testcase name="disabledProviderIsNotEvenSearched[desktop]" classname="org.feeluown.mobile.UnifiedCatalogSearchAdapterTest" time="0.003"/>
+  <testcase name="localScopeOnlySearchesLocalLibrary[desktop]" classname="org.feeluown.mobile.UnifiedCatalogSearchAdapterTest" time="0.003"/>
+  <testcase name="productionCapabilityRegistryOnlyRegistersDefaultProviders[desktop]" classname="org.feeluown.mobile.UnifiedCatalogSearchAdapterTest" time="0.001"/>
+  <testcase name="allProvidersDisabledOnlySearchesLocalLibrary[desktop]" classname="org.feeluown.mobile.UnifiedCatalogSearchAdapterTest" time="0.003"/>
+  <testcase name="unregisteredProviderIsConservativelyNotPlayable[desktop]" classname="org.feeluown.mobile.UnifiedCatalogSearchAdapterTest" time="0.002"/>
+  <testcase name="unifiedPlayableQueueIncludesOnlyPlayableCardsInDisplayOrder[desktop]" classname="org.feeluown.mobile.UnifiedCatalogSearchAdapterTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
