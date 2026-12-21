@@ -1,0 +1,156 @@
+{
+  "generatedAt": "2026-12-21",
+  "stage": "K6.13",
+  "source": "docs/evidence/k6-12/creators-30.json",
+  "boundary": "以下为优先联系候选，全部未联系、未授权；平台账号一致不等于法律权利人已核实；不得写入生产曲库。",
+  "selectionCriteria": [
+    "作品为原创歌曲",
+    "账号主体为个人或明确创作团队，非虚拟歌姬多方权利作品",
+    "有持续创作记录",
+    "可通过 B 站空间私信直接联系",
+    "无公开禁止未许可使用声明"
+  ],
+  "candidates": [
+    {
+      "rank": 1,
+      "candidateId": "C01",
+      "account": "特别厉害的祁奕翔",
+      "work": "因你而来2026",
+      "type": "原创歌曲",
+      "bvid": "BV1vKmozHE7E",
+      "contactChannel": "https://space.bilibili.com/（需通过该账号空间私信入口）",
+      "status": "NOT_CONTACTED",
+      "authorized": false,
+      "rightsHolderVerified": false,
+      "reason": "个人原创歌曲账号，有明确代表作品"
+    },
+    {
+      "rank": 2,
+      "candidateId": "C11",
+      "account": "光锚阿猫",
+      "work": "疯子",
+      "type": "原创单曲",
+      "bvid": "BV16xnm6pEQq",
+      "contactChannel": "B 站空间私信",
+      "status": "NOT_CONTACTED",
+      "authorized": false,
+      "rightsHolderVerified": false,
+      "reason": "个人原创单曲"
+    },
+    {
+      "rank": 3,
+      "candidateId": "C12",
+      "account": "VeronicaPalafox",
+      "work": "没有你 SIN TI",
+      "type": "中文原创情歌",
+      "bvid": "BV1ERUzzUEws",
+      "contactChannel": "B 站空间私信",
+      "status": "NOT_CONTACTED",
+      "authorized": false,
+      "rightsHolderVerified": false,
+      "reason": "个人中文原创歌曲"
+    },
+    {
+      "rank": 4,
+      "candidateId": "C13",
+      "account": "奈美音乐",
+      "work": "时间会回答",
+      "type": "治愈原创歌曲",
+      "bvid": "BV1nsypzhE2E",
+      "contactChannel": "B 站空间私信",
+      "status": "NOT_CONTACTED",
+      "authorized": false,
+      "rightsHolderVerified": false,
+      "reason": "个人原创歌曲，内容方向适合家庭用户"
+    },
+    {
+      "rank": 5,
+      "candidateId": "C14",
+      "account": "唱作人张鸿宇Honry",
+      "work": "未来的起点在这里",
+      "type": "原创歌曲",
+      "bvid": "BV12D4y1p7pT",
+      "contactChannel": "B 站空间私信",
+      "status": "NOT_CONTACTED",
+      "authorized": false,
+      "rightsHolderVerified": false,
+      "reason": "唱作人账号，原创歌曲"
+    },
+    {
+      "rank": 6,
+      "candidateId": "C15",
+      "account": "Kyle开乐",
+      "work": "MONSTER",
+      "type": "原创说唱",
+      "bvid": "BV1RMUYzdEZx",
+      "contactChannel": "B 站空间私信",
+      "status": "NOT_CONTACTED",
+      "authorized": false,
+      "rightsHolderVerified": false,
+      "reason": "个人原创说唱"
+    },
+    {
+      "rank": 7,
+      "candidateId": "C16",
+      "account": "木小雅Olivia",
+      "work": "南京南",
+      "type": "原创民谣",
+      "bvid": "BV1SNYMe7EfB",
+      "contactChannel": "B 站空间私信",
+      "status": "NOT_CONTACTED",
+      "authorized": false,
+      "rightsHolderVerified": false,
+      "reason": "个人原创民谣；需先核实是否已签署独家/厂牌协议"
+    },
+    {
+      "rank": 8,
+      "candidateId": "C25",
+      "account": "罗一四Noise",
+      "work": "因你而来",
+      "type": "原创歌曲",
+      "bvid": "BV1BV4y1Z7dQ",
+      "contactChannel": "B 站空间私信",
+      "status": "NOT_CONTACTED",
+      "authorized": false,
+      "rightsHolderVerified": false,
+      "reason": "个人原创歌曲"
+    },
+    {
+      "rank": 9,
+      "candidateId": "C26",
+      "account": "心之洛Sir",
+      "work": "我要去东莞",
+      "type": "粤语原创歌",
+      "bvid": "BV1fUPszhEG2",
+      "contactChannel": "B 站空间私信",
+      "status": "NOT_CONTACTED",
+      "authorized": false,
+      "rightsHolderVerified": false,
+      "reason": "粤语原创，补充方言曲库"
+    },
+    {
+      "rank": 10,
+      "candidateId": "C27",
+      "account": "企鹅少女Cathy",
+      "work": "Express Train",
+      "type": "Indie R&B 原创 MV",
+      "bvid": "BV1ARyTzREUL",
+      "contactChannel": "B 站空间私信",
+      "status": "NOT_CONTACTED",
+      "authorized": false,
+      "rightsHolderVerified": false,
+      "reason": "独立 R&B 原创"
+    }
+  ],
+  "excludedExamples": [
+    {
+      "candidateId": "C23",
+      "reason": "简介明确声明未经许可禁止使用，不优先联系"
+    },
+    {
+      "candidateId": "C03/C04/C05/C06/C08/C09/C10/C17/C19/C20/C21",
+      "reason": "虚拟歌姬作品涉及词曲/编曲/调校/声库/形象/出品方多方权利，权利人核实成本高，本轮不列入前 10"
+    }
+  ],
+  "authorizedSampleCount": 0
+}

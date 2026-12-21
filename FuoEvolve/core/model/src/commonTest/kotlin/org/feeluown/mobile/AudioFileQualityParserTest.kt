@@ -1,0 +1,314 @@
+package org.feeluown.mobile
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class AudioFileQualityParserTest {
+    @Test
+    fun parsesWavPcmHeader() {
+        val detected = AudioFileQualityParser.detect(wavHeader())
+        assertNotNull(detected)
+        assertEquals("PCM", detected.codec)
+        assertEquals("WAV", detected.container)
+        assertEquals(44_100, detected.sampleRateHz)
+        assertEquals(16, detected.bitDepth)
+        assertEquals(2, detected.channels)
+        assertEquals(1_000L, detected.durationMs)
+        assertTrue(detected.isLossless)
+    }
+
+    @Test
+    fun parsesFlacStreamInfo() {
+        val detected = AudioFileQualityParser.detect(flacHeader())
+        assertNotNull(detected)
+        assertEquals("FLAC", detected.codec)
+        assertEquals("FLAC", detected.container)
+        assertEquals(44_100, detected.sampleRateHz)
+        assertEquals(24, detected.bitDepth)
+        assertEquals(2, detected.channels)
+        assertEquals(10_000L, detected.durationMs)
+        assertTrue(detected.isLossless)
+    }
+
+    @Test
+    fun parsesMp3FrameHeaderAndId3Skip() {
+        val detected = AudioFileQualityParser.detect(mp3Header())
+        assertNotNull(detected)
+        assertEquals("MP3", detected.codec)
+        assertEquals(128, detected.bitrateKbps)
+        assertEquals(44_100, detected.sampleRateHz)
+        assertEquals(2, detected.channels)
+    }
+
+    @Test
+    fun parsesAdtsAacHeader() {
+        val detected = AudioFileQualityParser.detect(adtsHeader())
+        assertNotNull(detected)
+        assertEquals("AAC", detected.codec)
+        assertEquals("ADTS", detected.container)
+        assertEquals(44_100, detected.sampleRateHz)
+        assertEquals(2, detected.channels)
+    }
+
+    @Test
+    fun parsesM4aAacSampleEntry() {
+        val detected = AudioFileQualityParser.detect(m4aHeader("mp4a"))
+        assertNotNull(detected)
+        assertEquals("AAC", detected.codec)
+        assertEquals("M4A", detected.container)
+        assertEquals(44_100, detected.sampleRateHz)
+        assertEquals(2, detected.channels)
+        assertEquals(12_345L, detected.durationMs)
+    }
+
+    @Test
+    fun parsesM4aAlacSampleEntry() {
+        val detected = AudioFileQualityParser.detect(m4aHeader("alac"))
+        assertNotNull(detected)
+        assertEquals("ALAC", detected.codec)
+        assertTrue(detected.isLossless)
+        assertEquals(24, detected.bitDepth)
+    }
+
+    @Test
+    fun parsesOggVorbisAndOpus() {
+        val vorbis = AudioFileQualityParser.detect(oggHeader(vorbis = true))
+        assertNotNull(vorbis)
+        assertEquals("VORBIS", vorbis.codec)
+        assertEquals(44_100, vorbis.sampleRateHz)
+        assertEquals(192, vorbis.bitrateKbps)
+
+        val opus = AudioFileQualityParser.detect(oggHeader(vorbis = false))
+        assertNotNull(opus)
+        assertEquals("OPUS", opus.codec)
+        assertEquals(48_000, opus.sampleRateHz)
+    }
+
+    @Test
+    fun rejectsUnknownOrTruncatedBytes() {
+        assertNull(AudioFileQualityParser.detect(ByteArray(8)))
+        assertNull(AudioFileQualityParser.detect("not audio at all".encodeToByteArray()))
+        assertNull(AudioFileQualityParser.detect(flacHeader().copyOf(12)))
+    }
+
+    @Test
+    fun losslessExtensionAloneIsOnlyFormatEvidence() {
+        val detected = AudioFileQualityParser.detect(flacHeader())!!
+        val evidence = AudioFileQualityParser.toQualityEvidence(
+            detected = detected,
+            fileSizeBytes = 1_000_000,
+            sha256 = "abc",
+            masterProvenance = null,
+        )
+        assertEquals(QualityTier.LOSSLESS_FORMAT_ONLY, evidence.qualityTier)
+    }
+
+    @Test
+    fun losslessVerifiedRequiresProvenanceAndNoLossyTranscode() {
+        val detected = AudioFileQualityParser.detect(flacHeader())!!
+        val verified = AudioFileQualityParser.toQualityEvidence(
+            detected = detected,
+            fileSizeBytes = 1_000_000,
+            sha256 = "abc",
+            masterProvenance = "author_supplied_original_master",
+        )
+        assertEquals(QualityTier.LOSSLESS_VERIFIED, verified.qualityTier)
+        val transcoded = verified.copy(transcodeHistory = listOf("mp3 -> flac")).classified()
+        assertEquals(QualityTier.LOSSLESS_FORMAT_ONLY, transcoded.qualityTier)
+    }
+
+    @Test
+    fun bitrateClassificationDoesNotUseExtension() {
+        val mp3 = AudioFileQualityParser.toQualityEvidence(
+            DetectedAudioFormat(codec = "MP3", container = "MPEG_AUDIO", bitrateKbps = 320),
+        )
+        assertEquals(QualityTier.HIGH_BITRATE_LOSSY, mp3.qualityTier)
+        val standard = AudioFileQualityParser.toQualityEvidence(
+            DetectedAudioFormat(codec = "AAC", container = "M4A", bitrateKbps = 128),
+        )
+        assertEquals(QualityTier.STANDARD_AUDIO, standard.qualityTier)
+        val unknown = AudioFileQualityParser.toQualityEvidence(
+            DetectedAudioFormat(codec = "MP3", container = "MPEG_AUDIO", bitrateKbps = null),
+        )
+        assertEquals(QualityTier.UNKNOWN, unknown.qualityTier)
+    }
+
+    @Test
+    fun highBitrateSortsAboveLosslessFormatOnlyOnlyByEvidenceTier() {
+        val formatOnly = QualityEvidence(
+            codec = "FLAC",
+            container = "FLAC",
+            sampleRateHz = 44_100,
+            bitDepth = 16,
+            verificationMethod = QualityVerificationMethod.CONTAINER_HEADER,
+        ).classified()
+        val highLossy = QualityEvidence(
+            codec = "MP3",
+            container = "MPEG_AUDIO",
+            bitrateKbps = 320,
+            verificationMethod = QualityVerificationMethod.CONTAINER_HEADER,
+        ).classified()
+        assertEquals(QualityTier.LOSSLESS_FORMAT_ONLY, formatOnly.qualityTier)
+        assertEquals(QualityTier.HIGH_BITRATE_LOSSY, highLossy.qualityTier)
+        assertTrue(qualitySortScore(formatOnly) > qualitySortScore(highLossy))
+    }
+
+    private fun wavHeader(): ByteArray {
+        val dataSize = 176_400
+        val bytes = ByteArray(44 + dataSize)
+        bytes.putAscii(0, "RIFF")
+        bytes.putU32le(4, (36 + dataSize).toLong())
+        bytes.putAscii(8, "WAVE")
+        bytes.putAscii(12, "fmt ")
+        bytes.putU32le(16, 16)
+        bytes.putU16le(20, 1)
+        bytes.putU16le(22, 2)
+        bytes.putU32le(24, 44_100)
+        bytes.putU32le(28, 176_400)
+        bytes.putU16le(32, 4)
+        bytes.putU16le(34, 16)
+        bytes.putAscii(36, "data")
+        bytes.putU32le(40, dataSize.toLong())
+        return bytes
+    }
+
+    private fun flacHeader(): ByteArray {
+        val bytes = ByteArray(42)
+        bytes.putAscii(0, "fLaC")
+        bytes[4] = 0x80.toByte()
+        bytes[5] = 0
+        bytes[6] = 0
+        bytes[7] = 34
+        val payload = 8
+        val sampleRate = 44_100
+        val channels = 2
+        val bits = 24
+        val totalSamples = 441_000L
+        bytes[payload + 10] = ((sampleRate ushr 12) and 0xFF).toByte()
+        bytes[payload + 11] = ((sampleRate ushr 4) and 0xFF).toByte()
+        bytes[payload + 12] = (((sampleRate and 0x0F) shl 4) or (((channels - 1) and 0x07) shl 1) or (((bits - 1) ushr 4) and 0x01)).toByte()
+        bytes[payload + 13] = ((((bits - 1) and 0x0F) shl 4) or ((totalSamples ushr 32) and 0x0F).toInt()).toByte()
+        bytes[payload + 14] = ((totalSamples ushr 24) and 0xFF).toByte()
+        bytes[payload + 15] = ((totalSamples ushr 16) and 0xFF).toByte()
+        bytes[payload + 16] = ((totalSamples ushr 8) and 0xFF).toByte()
+        bytes[payload + 17] = (totalSamples and 0xFF).toByte()
+        return bytes
+    }
+
+    private fun mp3Header(): ByteArray {
+        val id3 = ByteArray(10 + 100)
+        id3.putAscii(0, "ID3")
+        id3[3] = 4
+        id3[6] = 0
+        id3[7] = 0
+        id3[8] = 0
+        id3[9] = 100
+        val frame = byteArrayOf(0xFF.toByte(), 0xFB.toByte(), 0x90.toByte(), 0x00)
+        return id3 + frame + ByteArray(128)
+    }
+
+    private fun adtsHeader(): ByteArray {
+        val bytes = ByteArray(7 + 32)
+        bytes[0] = 0xFF.toByte()
+        bytes[1] = 0xF1.toByte()
+        bytes[2] = ((1 shl 6) or (4 shl 2)).toByte()
+        bytes[3] = (2 shl 6).toByte()
+        return bytes
+    }
+
+    private fun m4aHeader(sampleEntry: String): ByteArray {
+        val mvhdPayload = ByteArray(100)
+        mvhdPayload[0] = 0
+        mvhdPayload.putU32be(12, 1_000)
+        mvhdPayload.putU32be(16, 12_345)
+        val mvhd = atom("mvhd", mvhdPayload)
+
+        val entry = ByteArray(36)
+        entry.putU32be(0, 36)
+        entry.putAscii(4, sampleEntry)
+        entry.putU16be(14, 1)
+        entry.putU16be(24, 2)
+        entry.putU16be(26, 24)
+        entry.putU32be(32, 44_100L shl 16)
+        val stsdPayload = ByteArray(8) + entry
+        stsdPayload.putU32be(0, 0)
+        stsdPayload.putU32be(4, 1)
+        val stsd = atom("stsd", stsdPayload)
+        val stbl = atom("stbl", stsd)
+        val minf = atom("minf", stbl)
+        val mdia = atom("mdia", minf)
+        val trak = atom("trak", mdia)
+        val moov = atom("moov", mvhd + trak)
+
+        val ftyp = ByteArray(20)
+        ftyp.putU32be(0, 20)
+        ftyp.putAscii(4, "ftyp")
+        ftyp.putAscii(8, "M4A ")
+        ftyp.putU32be(12, 0)
+        ftyp.putAscii(16, "M4A ")
+        return ftyp + moov
+    }
+
+    private fun oggHeader(vorbis: Boolean): ByteArray {
+        val payload = ByteArray(30)
+        if (vorbis) {
+            payload[0] = 1
+            payload.putAscii(1, "vorbis")
+            payload.putU32le(7, 0)
+            payload[11] = 2
+            payload.putU32le(12, 44_100)
+            payload.putU32le(20, 192_000)
+        } else {
+            payload.putAscii(0, "OpusHead")
+            payload[8] = 1
+            payload[9] = 2
+            payload.putU32le(12, 48_000)
+        }
+        val bytes = ByteArray(27 + 1 + payload.size)
+        bytes.putAscii(0, "OggS")
+        bytes[5] = 2
+        bytes[26] = 1
+        bytes[27] = payload.size.toByte()
+        payload.copyInto(bytes, 28)
+        return bytes
+    }
+
+    private fun atom(type: String, payload: ByteArray): ByteArray {
+        val bytes = ByteArray(8 + payload.size)
+        bytes.putU32be(0, (8 + payload.size).toLong())
+        bytes.putAscii(4, type)
+        payload.copyInto(bytes, 8)
+        return bytes
+    }
+
+    private fun ByteArray.putAscii(offset: Int, value: String) {
+        value.forEachIndexed { index, char -> this[offset + index] = char.code.toByte() }
+    }
+
+    private fun ByteArray.putU16be(offset: Int, value: Int) {
+        this[offset] = ((value ushr 8) and 0xFF).toByte()
+        this[offset + 1] = (value and 0xFF).toByte()
+    }
+
+    private fun ByteArray.putU16le(offset: Int, value: Int) {
+        this[offset] = (value and 0xFF).toByte()
+        this[offset + 1] = ((value ushr 8) and 0xFF).toByte()
+    }
+
+    private fun ByteArray.putU32be(offset: Int, value: Long) {
+        this[offset] = ((value ushr 24) and 0xFF).toByte()
+        this[offset + 1] = ((value ushr 16) and 0xFF).toByte()
+        this[offset + 2] = ((value ushr 8) and 0xFF).toByte()
+        this[offset + 3] = (value and 0xFF).toByte()
+    }
+
+    private fun ByteArray.putU32le(offset: Int, value: Long) {
+        this[offset] = (value and 0xFF).toByte()
+        this[offset + 1] = ((value ushr 8) and 0xFF).toByte()
+        this[offset + 2] = ((value ushr 16) and 0xFF).toByte()
+        this[offset + 3] = ((value ushr 24) and 0xFF).toByte()
+    }
+}

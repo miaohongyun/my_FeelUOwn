@@ -61,6 +61,32 @@ fun SearchFeatureController.searchRecognizedSong(song: RecognizedSong) {
     searchRecognitionResult(song.title, song.artists)
 }
 
+/**
+ * K6.13 组合根入口：创建统一曲库搜索服务。
+ *
+ * 复用现有 ProviderSearchRepository / LocalMusicRepository；能力声明由调用方显式注册，
+ * 未注册来源保持保守不可播放。该服务不修改既有 SearchFeature 的全关语义与偏好设置。
+ */
+fun createUnifiedCatalogSearchService(
+    providerRepository: ProviderSearchRepository,
+    localRepository: LocalMusicRepository,
+    capabilities: SourceCapabilityRegistry,
+    scope: CoroutineScope,
+    providerIdsForSearch: () -> List<String>,
+    enabledProviderIds: () -> Set<String>? = { null },
+    timeoutMillis: Long = 12_000L,
+    qualityResolver: (MusicTrack) -> QualityEvidence = { QualityEvidence() },
+): UnifiedCatalogSearchService = UnifiedCatalogSearchService(
+    providerRepository = providerRepository,
+    localRepository = localRepository,
+    capabilities = capabilities,
+    providerIdsForSearch = providerIdsForSearch,
+    enabledProviderIds = enabledProviderIds,
+    scope = scope,
+    timeoutMillis = timeoutMillis,
+    qualityResolver = qualityResolver,
+)
+
 private object AppSearchResultOperations : SearchResultOperations<MusicTrack, ProviderSearchResults> {
     override fun empty(errorMessage: String?): ProviderSearchResults = ProviderSearchResults(errorMessage = errorMessage)
 

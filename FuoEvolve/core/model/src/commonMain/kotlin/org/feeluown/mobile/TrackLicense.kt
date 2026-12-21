@@ -1,5 +1,7 @@
 package org.feeluown.mobile
 
+import kotlinx.serialization.Serializable
+
 /**
  * K2 结构化曲目许可模型。
  *
@@ -26,6 +28,7 @@ package org.feeluown.mobile
  * - [UNKNOWN]：许可未知、缺失、无法解析，或来源下载接口/平台条款未核实。默认拒绝。
  * - [DENIED]：来源或许可明确禁止下载，或存在平台技术/条款限制。拒绝且不尝试绕开。
  */
+@Serializable
 enum class DownloadPermissionStatus {
     ALLOWED_PERSONAL,
     CONDITIONAL_NONCOMMERCIAL,
@@ -33,6 +36,7 @@ enum class DownloadPermissionStatus {
     DENIED,
 }
 
+@Serializable
 data class TrackLicense(
     /** 许可类型及版本，例如 "CC BY-NC-ND 3.0"；未知时为 "UNKNOWN"。 */
     val licenseType: String = "UNKNOWN",

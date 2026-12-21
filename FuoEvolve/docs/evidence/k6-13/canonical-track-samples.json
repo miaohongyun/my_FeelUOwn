@@ -1,0 +1,98 @@
+{
+  "note": "K6.13 统一曲库模型样本（代表性样例，字段与 core:model CatalogModels.kt 一致）",
+  "samples": [
+    {
+      "canonicalTrackId": "ct-demo-qingtian-studio",
+      "title": "晴天",
+      "artists": [
+        {
+          "artistId": null,
+          "name": "周杰伦",
+          "role": "primary"
+        }
+      ],
+      "album": "叶惠美",
+      "releaseDate": "2003-07-31",
+      "language": "zh",
+      "durationMs": 269000,
+      "version": {
+        "kinds": [],
+        "editionLabel": null
+      },
+      "sourceTrackIds": [
+        {
+          "providerId": "provider-a",
+          "trackId": "a1",
+          "isFullTrack": true,
+          "isPreview": false,
+          "durationMs": 269000
+        },
+        {
+          "providerId": "provider-b",
+          "trackId": "b1",
+          "isFullTrack": true,
+          "isPreview": false,
+          "durationMs": 269000
+        }
+      ]
+    },
+    {
+      "canonicalTrackId": "ct-demo-qingtian-live",
+      "title": "晴天（Live）",
+      "artists": [
+        {
+          "artistId": null,
+          "name": "周杰伦",
+          "role": "primary"
+        }
+      ],
+      "version": {
+        "kinds": [
+          "LIVE"
+        ],
+        "editionLabel": null
+      },
+      "sourceTrackIds": [
+        {
+          "providerId": "provider-a",
+          "trackId": "a2",
+          "isFullTrack": true,
+          "isPreview": false,
+          "durationMs": 289000
+        }
+      ]
+    }
+  ],
+  "rightsBindingExample": {
+    "playPermission": "ALLOWED",
+    "cachePermission": "UNKNOWN",
+    "downloadPermission": "UNKNOWN",
+    "license": {
+      "licenseType": "CC0",
+      "playLicense": true,
+      "downloadLicense": false,
+      "licenseSource": "test-fixture"
+    },
+    "rule": "未知授权不自动升级；下载仍以 TrackLicense / evaluateDownloadPermission 为唯一门禁"
+  },
+  "capabilityExample": {
+    "providerId": "provider-a",
+    "canSearch": true,
+    "canProvideMetadata": true,
+    "canResolvePlayback": true,
+    "canProvideFullTrack": true,
+    "canProvideHighQuality": true,
+    "requiresLogin": false,
+    "requiresMembership": false,
+    "supportedPlatforms": [
+      "ANDROID",
+      "IOS",
+      "DESKTOP"
+    ],
+    "regionAvailability": [
+      "GLOBAL"
+    ],
+    "loginMode": "NONE",
+    "healthStatus": "HEALTHY"
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "generatedAt": "2026-12-21",
+  "stage": "K6.13",
+  "boundary": "本阶段仅准备统一申请材料与调研结论；未向任何平台实际提交申请，未取得任何官方 SDK、沙盒、合作或授权。执行 AI 不代签合同、不付款、不承诺商业条款。",
+  "statusVocabulary": [
+    "NOT_CONTACTED",
+    "APPLICATION_PREPARED",
+    "APPLICATION_SUBMITTED",
+    "UNDER_REVIEW",
+    "SANDBOX_GRANTED",
+    "CONTRACT_PENDING",
+    "APPROVED",
+    "REJECTED",
+    "NO_RESPONSE"
+  ],
+  "platforms": [
+    {
+      "platformId": "qqmusic",
+      "displayName": "QQ 音乐（TME）",
+      "officialEntry": "https://open.y.qq.com/",
+      "status": "APPLICATION_PREPARED",
+      "submitted": false,
+      "contacted": false,
+      "receipt": null,
+      "materials": [
+        "docs/evidence/k6-13/platform-applications/project-intro.zh-CN.md",
+        "docs/evidence/k6-13/platform-applications/qqmusic-application.zh-CN.md"
+      ],
+      "officialCapabilityFromK612": "官方页面列出登录授权、OpenAPI、TME Connect；授权后合作产品可获取音乐流并控制，覆盖移动应用、网站/小程序、智能硬件、车载、公播。",
+      "openQuestions": [
+        "第三方独立音乐 App 的申请资格与审核标准",
+        "Android/iOS/Desktop 支持范围",
+        "搜索/元数据/播放/缓存/下载具体权限",
+        "用户账号授权机制与会员权益边界",
+        "音质档位与播放地址有效期",
+        "商业化要求、收费方式、授权地域"
+      ],
+      "evidence": [
+        "docs/evidence/k6-12/qqmusic-open.html",
+        "docs/evidence/k6-12/qqmusic-open.headers",
+        "docs/evidence/k6-12/qqmusic-mobile-web.html"
+      ]
+    },
+    {
+      "platformId": "kugou",
+      "displayName": "酷狗音乐",
+      "officialEntry": "https://open.kugou.com/",
+      "status": "APPLICATION_PREPARED",
+      "submitted": false,
+      "contacted": false,
+      "receipt": null,
+      "materials": [
+        "docs/evidence/k6-13/platform-applications/project-intro.zh-CN.md",
+        "docs/evidence/k6-13/platform-applications/kugou-application.zh-CN.md"
+      ],
+      "officialCapabilityFromK612": "曲库开放计划页面：Android/iOS SDK 播放组件、按调用次数计费、接入应用需注明酷狗提供；公开页面未见下载或离线缓存授权。",
+      "openQuestions": [
+        "最新官方 SDK 文档与版本",
+        "是否允许第三方独立音乐应用集成",
+        "曲库规模与版权覆盖",
+        "按量计费标准与免费额度",
+        "商业使用限制",
+        "播放缓存与下载限制",
+        "用户会员权益处理",
+        "后台播放与音质选择支持"
+      ],
+      "evidence": [
+        "docs/evidence/k6-12/kugou-musiclibrary.html",
+        "docs/evidence/k6-12/kugou-open.html"
+      ]
+    },
+    {
+      "platformId": "netease",
+      "displayName": "网易云音乐",
+      "officialEntry": "https://music.163.com/st/developer/",
+      "status": "APPLICATION_PREPARED",
+      "submitted": false,
+      "contacted": false,
+      "receipt": null,
+      "materials": [
+        "docs/evidence/k6-13/platform-applications/project-intro.zh-CN.md",
+        "docs/evidence/k6-13/platform-applications/netease-application.zh-CN.md"
+      ],
+      "officialCapabilityFromK612": "开放平台首页列出移动应用、IOT、云音认证、游戏联运、网页应用、活动接入，强调内容/营销/推荐接口；首页未明确给出第三方 App 完整曲目播放地址 API。",
+      "openQuestions": [
+        "是否提供完整歌曲播放能力",
+        "是否提供第三方 App SDK",
+        "是否允许跨平台应用集成",
+        "是否允许普通用户使用",
+        "是否需要账号登录/会员",
+        "是否有商业授权费用",
+        "是否有开发者测试沙盒"
+      ],
+      "evidence": [
+        "docs/evidence/k6-12/netease-open.html"
+      ]
+    },
+    {
+      "platformId": "migu",
+      "displayName": "咪咕音乐",
+      "officialEntry": "https://open.migu.cn/",
+      "status": "APPLICATION_PREPARED",
+      "submitted": false,
+      "contacted": false,
+      "receipt": null,
+      "materials": [
+        "docs/evidence/k6-13/platform-applications/project-intro.zh-CN.md",
+        "docs/evidence/k6-13/platform-applications/migu-application.zh-CN.md"
+      ],
+      "officialCapabilityFromK612": "开放合作平台给出注册、审核、开发、测试、签约上线流程；业务合作含智能硬件、车载音乐、可穿戴、儿童设备、数字音乐推广、直播互动、智能语音、试听下载；首页“试听下载”位于 IVR/语音内容语境，不能推定为音乐文件下载许可。",
+      "openQuestions": [
+        "是否提供完整歌曲播放能力",
+        "第三方 App SDK 与跨平台集成",
+        "普通用户使用与登录/会员要求",
+        "商业授权费用",
+        "开发者测试沙盒",
+        "车载/智能硬件之外的手机 App 合作范围"
+      ],
+      "evidence": [
+        "docs/evidence/k6-12/migu-open.html"
+      ]
+    }
+  ]
+}

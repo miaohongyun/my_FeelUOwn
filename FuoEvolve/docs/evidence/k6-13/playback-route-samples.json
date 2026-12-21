@@ -1,0 +1,39 @@
+{
+  "note": "统一播放路由样本（30 个优先级样本 + 30 个失败回退样本，来源 UnifiedPlaybackRouterTest）",
+  "priorityTestSamples": 30,
+  "failoverTestSamples": 30,
+  "priorityOrder": [
+    "用户显式选择的本地版本",
+    "已授权、完整且可播放的在线版本",
+    "用户明确选择的其他替换版本",
+    "官方合作音乐平台",
+    "其他符合能力要求的授权来源"
+  ],
+  "representativeFailover": [
+    {
+      "failure": "ADDRESS_EXPIRED",
+      "behavior": "同一候选最多重试 1 次（maxAttemptsPerCandidate=2），仍失败则切换下一候选"
+    },
+    {
+      "failure": "NETWORK_FAILURE/TIMEOUT/DECODE_FAILURE/UNAVAILABLE",
+      "behavior": "记录失败并切换下一候选，不无限重试"
+    },
+    {
+      "failure": "RIGHTS_REJECTED/LOGIN_REQUIRED/MEMBERSHIP_REQUIRED/REGION_UNSUPPORTED/PREVIEW_NOT_FULL_TRACK",
+      "behavior": "计划阶段即排除，不发起解析"
+    },
+    {
+      "failure": "VERSION_MISMATCH",
+      "behavior": "同名不同录音不进入候选，绝不因失败切换"
+    },
+    {
+      "failure": "全部候选失败",
+      "behavior": "返回用户友好错误，无播放地址"
+    },
+    {
+      "failure": "官方外链",
+      "behavior": "不混入 App 内播放候选"
+    }
+  ],
+  "healthPolicy": "来源连续失败达到阈值后标记不健康并跳过；成功解析后恢复。"
+}

@@ -1,0 +1,283 @@
+package org.feeluown.mobile
+
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class UnifiedCatalogSearchAdapterTest {
+    private val flacVerified = QualityEvidence(
+        codec = "FLAC",
+        container = "FLAC",
+        sampleRateHz = 44_100,
+        bitDepth = 24,
+        masterProvenance = "author_original_master",
+        verificationMethod = QualityVerificationMethod.CONTAINER_HEADER,
+    ).classified()
+
+    private val mp3High = QualityEvidence(
+        codec = "MP3",
+        container = "MPEG_AUDIO",
+        bitrateKbps = 320,
+        verificationMethod = QualityVerificationMethod.CONTAINER_HEADER,
+    ).classified()
+
+    private fun license(): TrackLicense = TrackLicense(
+        licenseType = "CC0",
+        playLicense = true,
+        licenseSource = "test-fixture",
+        licenseVerifiedAt = "2026-12-21T10:00:00+08:00",
+    )
+
+    private fun providerTrack(
+        id: String,
+        title: String,
+        artists: String,
+        album: String = "叶惠美",
+        providerId: String = "provider-a",
+        durationMs: Long? = 269_000L,
+    ): MusicTrack = MusicTrack(
+        id = id,
+        title = title,
+        artists = artists,
+        album = album,
+        source = providerId,
+        sourceType = TrackSourceType.Provider,
+        providerId = providerId,
+        providerName = providerId,
+        durationMs = durationMs,
+        license = license(),
+    )
+
+    private fun localTrack(id: String, title: String, artists: String, album: String): MusicTrack = MusicTrack(
+        id = id,
+        title = title,
+        artists = artists,
+        album = album,
+        source = "local",
+        sourceType = TrackSourceType.LocalMediaStore,
+        localUri = "file:///music/$id.mp3",
+        durationMs = 269_000L,
+    )
+
+    private fun capabilities(): SourceCapabilityRegistry = SourceCapabilityRegistry(
+        listOf(
+            SourceCapabilityDeclaration(
+                providerId = "provider-a",
+                canSearch = true,
+                canProvideMetadata = true,
+                canResolvePlayback = true,
+                canProvideFullTrack = true,
+                canProvideHighQuality = true,
+                healthStatus = SourceHealthStatus.HEALTHY,
+            ),
+            SourceCapabilityDeclaration(
+                providerId = "provider-b",
+                canSearch = true,
+                canProvideMetadata = true,
+                canResolvePlayback = true,
+                canProvideFullTrack = true,
+                healthStatus = SourceHealthStatus.HEALTHY,
+            ),
+            SourceCapabilityDeclaration(
+                providerId = "preview-only",
+                canSearch = true,
+                canProvideMetadata = true,
+                canResolvePlayback = true,
+                canProvideFullTrack = false,
+                healthStatus = SourceHealthStatus.HEALTHY,
+            ),
+        ),
+    )
+
+    private fun service(
+        providerResults: Map<String, List<MusicTrack>>,
+        providerIds: List<String> = listOf("provider-a", "provider-b"),
+        localTracks: List<MusicTrack> = emptyList(),
+        enabledProviderIds: Set<String>? = null,
+        failingProviders: Set<String> = emptySet(),
+        qualities: Map<String, QualityEvidence> = emptyMap(),
+    ): UnifiedCatalogSearchService = UnifiedCatalogSearchService(
+        providerRepository = object : ProviderSearchRepository {
+            override suspend fun search(keyword: String, providerId: String?): List<MusicTrack> =
+                providerResults[providerId].orEmpty()
+
+            override suspend fun searchAll(keyword: String, providerId: String?): ProviderSearchResults {
+                if (providerId in failingProviders) throw IllegalStateException("模拟来源失败：$providerId")
+                return ProviderSearchResults(tracks = providerResults[providerId].orEmpty())
+            }
+        },
+        localRepository = object : LocalMusicRepository {
+            override val mediaChangeEvents: Flow<Unit> = emptyFlow()
+            override suspend fun updateScanSettings(settings: LocalMusicScanSettings) = Unit
+            override suspend fun directories(): List<LocalMusicDirectory> = emptyList()
+            override suspend fun tracks(): List<MusicTrack> = localTracks
+            override suspend fun refreshDatabase(): List<MusicTrack> = localTracks
+            override suspend fun search(keyword: String): List<MusicTrack> = localTracks
+        },
+        capabilities = capabilities(),
+        providerIdsForSearch = { providerIds },
+        enabledProviderIds = { enabledProviderIds },
+        scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined),
+        qualityResolver = { track -> qualities[track.id] ?: QualityEvidence() },
+    )
+
+    @Test
+    fun mergesSameRecordingAcrossProvidersAndPrefersVerifiedQuality() = runTest {
+        val state = service(
+            providerResults = mapOf(
+                "provider-a" to listOf(providerTrack("a1", "晴天", "周杰伦")),
+                "provider-b" to listOf(providerTrack("b1", "晴天", "周杰伦", providerId = "provider-b")),
+            ),
+            qualities = mapOf("a1" to flacVerified, "b1" to mp3High),
+        ).execute("晴天")
+
+        val merged = assertNotNull(state.result)
+        assertEquals(1, merged.tracks.size)
+        val track = merged.tracks.first()
+        assertEquals(2, track.sources.size)
+        assertEquals("provider-a", track.bestPlayableSource?.providerId)
+        assertEquals(QualityTier.LOSSLESS_VERIFIED, track.bestQuality?.qualityTier)
+        val card = state.view.cards.single()
+        assertTrue(card.playable)
+        assertEquals("可播放", card.statusText)
+        assertNull(card.providerDetails)
+        assertFalse(card.isLocal)
+        assertTrue(card.availableQualities.contains("无损（已核验）"))
+    }
+
+    @Test
+    fun coverVersionIsNotMergedWithOriginal() = runTest {
+        val state = service(
+            providerResults = mapOf(
+                "provider-a" to listOf(providerTrack("a1", "晴天", "周杰伦")),
+                "provider-b" to listOf(
+                    providerTrack("b1", "晴天（翻唱版）", "翻唱歌手", album = "翻唱合辑", providerId = "provider-b"),
+                ),
+            ),
+        ).execute("晴天")
+        val merged = assertNotNull(state.result)
+        assertEquals(2, merged.tracks.size)
+        assertTrue(merged.tracks.any { it.version.kinds.contains(SongVersionKind.COVER) })
+    }
+
+    @Test
+    fun previewSourceIsNotShownAsFullTrack() = runTest {
+        val state = service(
+            providerResults = mapOf("preview-only" to listOf(providerTrack("p1", "晴天", "周杰伦", providerId = "preview-only"))),
+            providerIds = listOf("preview-only"),
+        ).execute("晴天")
+        val card = state.view.cards.single()
+        assertFalse(card.playable)
+        assertEquals("仅试听，不是完整歌曲", card.statusText)
+    }
+
+    @Test
+    fun unregisteredProviderIsConservativelyNotPlayable() = runTest {
+        val state = service(
+            providerResults = mapOf("unknown-provider" to listOf(providerTrack("u1", "晴天", "周杰伦", providerId = "unknown-provider"))),
+            providerIds = listOf("unknown-provider"),
+        ).execute("晴天")
+        val card = state.view.cards.single()
+        assertFalse(card.playable)
+        assertEquals("暂不可播放", card.statusText)
+    }
+
+    @Test
+    fun disabledProviderIsExcludedFromUnifiedResults() = runTest {
+        val state = service(
+            providerResults = mapOf(
+                "provider-a" to listOf(providerTrack("a1", "晴天", "周杰伦")),
+                "provider-b" to listOf(providerTrack("b1", "七里香", "周杰伦", providerId = "provider-b")),
+            ),
+            enabledProviderIds = setOf("provider-a"),
+        ).execute("周杰伦")
+        val merged = assertNotNull(state.result)
+        assertEquals(1, merged.tracks.size)
+        assertEquals("provider-a", merged.tracks.first().sources.single().providerId)
+    }
+
+    @Test
+    fun localTrackMergesWithOnlineAndNeverAutoSwitches() = runTest {
+        val state = service(
+            providerResults = mapOf(
+                "provider-a" to listOf(providerTrack("a1", "晴天", "周杰伦")),
+                "provider-b" to emptyList(),
+            ),
+            localTracks = listOf(localTrack("local:1", "晴天", "周杰伦", "叶惠美")),
+            qualities = mapOf("a1" to flacVerified, "local:1" to mp3High),
+        ).execute("晴天")
+        val merged = assertNotNull(state.result)
+        assertEquals(1, merged.tracks.size)
+        assertEquals(2, merged.tracks.first().sources.size)
+        val card = state.view.cards.single()
+        assertTrue(card.isLocal)
+        assertTrue(card.playable)
+        assertEquals("可播放（本地）", card.statusText)
+        val match = state.localOnlineMatches.firstOrNull()
+        assertNotNull(match)
+        assertEquals("local:1", match.localTrackId)
+        assertFalse(match.defaultSwitchToOnline)
+    }
+
+    @Test
+    fun providerFailureIsIsolatedAndReported() = runTest {
+        val state = service(
+            providerResults = mapOf(
+                "provider-a" to listOf(providerTrack("a1", "晴天", "周杰伦")),
+                "provider-b" to listOf(providerTrack("b1", "七里香", "周杰伦", providerId = "provider-b")),
+            ),
+            failingProviders = setOf("provider-b"),
+        ).execute("周杰伦")
+        assertEquals(listOf("provider-b"), state.failedProviders)
+        assertTrue(state.view.cards.isNotEmpty())
+        assertTrue(state.view.message?.contains("部分来源暂时不可用") == true)
+    }
+
+    @Test
+    fun emptyQueryReturnsPrompt() = runTest {
+        val state = service(providerResults = emptyMap()).execute("   ")
+        assertTrue(state.view.cards.isEmpty())
+        assertEquals("请输入关键词", state.view.message)
+    }
+
+    @Test
+    fun providerDetailsAreOnlyExposedWhenRequested() = runTest {
+        val state = service(
+            providerResults = mapOf(
+                "provider-a" to listOf(providerTrack("a1", "晴天", "周杰伦")),
+                "provider-b" to emptyList(),
+            ),
+        ).execute("晴天", showProviderDetails = true)
+        val card = state.view.cards.single()
+        assertTrue(card.showProviderDetails)
+        assertTrue(card.providerDetails?.contains("provider-a:a1") == true)
+    }
+
+    @Test
+    fun externalOnlyCandidateIsNotTreatedAsInAppPlayback() {
+        val candidate = CatalogTrackAdapter.fromMusicTrack(
+            track = providerTrack("ext1", "晴天", "周杰伦", providerId = "external"),
+            capability = SourceCapabilityDeclaration(
+                providerId = "external",
+                canSearch = true,
+                canResolvePlayback = false,
+                canProvideFullTrack = false,
+                healthStatus = SourceHealthStatus.HEALTHY,
+            ),
+            officialExternalUrl = "https://music.163.com/song?id=1",
+        )
+        assertTrue(candidate.isExternalOnly)
+        val merged = CatalogSearchMerger.merge("晴天", listOf(candidate)).tracks.single()
+        assertFalse(merged.hasAuthorizedPlayback)
+        val card = CatalogPresentationMapper.toCards(listOf(merged)).single()
+        assertFalse(card.playable)
+        assertTrue(card.externalOnly)
+        assertEquals("仅可查看官方来源", card.statusText)
+    }
+}

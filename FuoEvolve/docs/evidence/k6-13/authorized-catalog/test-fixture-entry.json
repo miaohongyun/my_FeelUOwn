@@ -1,0 +1,87 @@
+{
+  "catalogId": "fixture-orig-0001",
+  "title": "示例原创曲目（测试夹具）",
+  "artists": [
+    {
+      "artistId": null,
+      "name": "示例音乐人",
+      "role": "primary"
+    }
+  ],
+  "album": "示例原创专辑",
+  "language": "zh",
+  "durationMs": 10000,
+  "originalMasterPath": "fixtures/masters/fixture-orig-0001.flac",
+  "distributionPath": null,
+  "sha256": "091e22a0a0848ebe290962dd14cfa70807e559fe6645d10ef3649b53f4796638",
+  "quality": {
+    "codec": "FLAC",
+    "container": "FLAC",
+    "bitrateKbps": null,
+    "sampleRateHz": 44100,
+    "bitDepth": 24,
+    "channels": 2,
+    "durationMs": 10000,
+    "fileSizeBytes": 42,
+    "sha256": "091e22a0a0848ebe290962dd14cfa70807e559fe6645d10ef3649b53f4796638",
+    "masterProvenance": "author_original_master",
+    "transcodeHistory": [],
+    "verificationMethod": "CONTAINER_HEADER",
+    "qualityTier": "LOSSLESS_VERIFIED"
+  },
+  "rights": {
+    "license": {
+      "licenseType": "TEST-FIXTURE-ONLY",
+      "licenseUrl": null,
+      "attribution": "示例音乐人",
+      "playLicense": true,
+      "downloadLicense": false,
+      "commercialUseAllowed": false,
+      "derivativesAllowed": false,
+      "redistributionAllowed": false,
+      "licenseVerifiedAt": "2026-12-21T10:00:00+08:00",
+      "licenseSource": "test-fixture",
+      "personalCopyAllowed": false,
+      "platformDownloadAllowed": false,
+      "downloadPermissionStatus": "UNKNOWN",
+      "downloadPermissionEvidence": null,
+      "downloadPermissionReason": null
+    },
+    "playPermission": "ALLOWED",
+    "cachePermission": "ALLOWED",
+    "downloadPermission": "UNKNOWN",
+    "evidenceSource": "test-fixture",
+    "verifiedAt": "2026-12-21T10:00:00+08:00"
+  },
+  "rightsChain": {
+    "authorIdentity": "测试夹具（非真实作者）",
+    "workCopyrightEvidence": "fixture-only",
+    "recordingCopyrightEvidence": "fixture-only",
+    "performerEvidence": "fixture-only",
+    "thirdPartyVoiceBankEvidence": "无",
+    "permissionToStream": true,
+    "permissionToCache": true,
+    "permissionToDownload": false,
+    "permissionToTranscode": false,
+    "commercialUseAllowed": false,
+    "attributionRequired": true,
+    "territory": [
+      "CN"
+    ],
+    "validFrom": null,
+    "validUntil": null,
+    "withdrawalMechanism": "fixture"
+  },
+  "attributionText": "测试夹具，不进入生产曲库",
+  "licenseDocumentPath": "fixtures/licenses/fixture-license.txt",
+  "licenseDocumentSha256": null,
+  "territory": [
+    "CN"
+  ],
+  "validFrom": null,
+  "validUntil": null,
+  "status": "DRAFT",
+  "isTestFixture": true,
+  "createdAt": "2026-12-21T10:00:00+08:00",
+  "updatedAt": "2026-12-21T10:00:00+08:00"
+}

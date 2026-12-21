@@ -1,0 +1,108 @@
+{
+  "stage": "K6.13",
+  "generatedAt": "2026-12-21",
+  "base": "docs/evidence/k6-13",
+  "fileCount": 20,
+  "files": [
+    {
+      "path": "docs/evidence/k6-13/authorized-catalog/test-fixture-entry.json",
+      "bytes": 2748,
+      "sha256": "f7ba318f3e0f5addf070e3b4a859b61ca9a6182143298b464e658bcc201aeb7c"
+    },
+    {
+      "path": "docs/evidence/k6-13/canonical-track-samples.json",
+      "bytes": 2452,
+      "sha256": "88d6878ef853d3513c8438d2566ed4c2a074e539b21c11abf1115115208a3615"
+    },
+    {
+      "path": "docs/evidence/k6-13/creator-outreach/invitation-template.zh-CN.md",
+      "bytes": 2660,
+      "sha256": "d622094815f7922f681974b041c453e8c8c16621f9cc1453d3dfbf5690463c57"
+    },
+    {
+      "path": "docs/evidence/k6-13/creators-priority-10.json",
+      "bytes": 4980,
+      "sha256": "74dc628bb5e5fd21f43d012267d268b3b657d92de78b4bb6c1ce32b40ce6b710"
+    },
+    {
+      "path": "docs/evidence/k6-13/platform-applications/kugou-application.zh-CN.md",
+      "bytes": 2424,
+      "sha256": "5fdb9ed8b22f500a7cf629d379cfb11c7fc190403710847744a1906aeef83173"
+    },
+    {
+      "path": "docs/evidence/k6-13/platform-applications/migu-application.zh-CN.md",
+      "bytes": 1814,
+      "sha256": "14fb02790a22e5039faf19fd1d78baf9c1253aedfe5c41cf10700d7d1cee18bc"
+    },
+    {
+      "path": "docs/evidence/k6-13/platform-applications/netease-application.zh-CN.md",
+      "bytes": 1764,
+      "sha256": "e98593fa950e2b7f5655f82344341aa8e3639bbe84e25a0d897bb0f5edec18d4"
+    },
+    {
+      "path": "docs/evidence/k6-13/platform-applications/project-intro.zh-CN.md",
+      "bytes": 3661,
+      "sha256": "7a437e578093a56e05260d25f3b4e75ae90026452d5781d300b80e179be3e4a5"
+    },
+    {
+      "path": "docs/evidence/k6-13/platform-applications/qqmusic-application.zh-CN.md",
+      "bytes": 2016,
+      "sha256": "46a15e835f6fccd6046760655c662adfc3cdd6d325d872714c88241f8594731e"
+    },
+    {
+      "path": "docs/evidence/k6-13/platform-partnership-status.json",
+      "bytes": 5258,
+      "sha256": "de3d38b5cd41eb638da58a72fb2b99792c0bae9bac0910ae2c98df3f31759c33"
+    },
+    {
+      "path": "docs/evidence/k6-13/playback-route-samples.json",
+      "bytes": 1455,
+      "sha256": "a6ef9d0f8e62732a590dbbfdafb420773f937c0a97b0534a7e2a0d9df5499361"
+    },
+    {
+      "path": "docs/evidence/k6-13/quality-evidence-samples.json",
+      "bytes": 2378,
+      "sha256": "6fe84bb4091af6644d3d206cf47959a8ad179d38cd034b87ae12e91d156a24eb"
+    },
+    {
+      "path": "docs/evidence/k6-13/recording-identity-samples.json",
+      "bytes": 2024,
+      "sha256": "9ed28e0cf3a8e6f278b8d61651f736cbcfa79519ff3ebc8bb9198a0d0c3d594f"
+    },
+    {
+      "path": "docs/evidence/k6-13/search-merge-samples.json",
+      "bytes": 2162,
+      "sha256": "219271e32f0d3e83806ef815608ee47e05d11dfa9e3f3d005363c363f304de3e"
+    },
+    {
+      "path": "docs/evidence/k6-13/test-logs/all-tests.log",
+      "bytes": 111786,
+      "sha256": "4fc21e591b00e7fda93fbe6815c745255b8beb5c9288c6651fbf08b5834f6d50"
+    },
+    {
+      "path": "docs/evidence/k6-13/test-logs/android-debug-build.log",
+      "bytes": 36651,
+      "sha256": "dda7504b33662cd8212873b4cf8a69595365c569ab66859df1f4a74d013ff63f"
+    },
+    {
+      "path": "docs/evidence/k6-13/test-logs/desktop-runtime-compile.log",
+      "bytes": 1230,
+      "sha256": "04c35b140f5c880b842be04bba2f05087ca8d63df56ec83d29d32795c5f15b14"
+    },
+    {
+      "path": "docs/evidence/k6-13/test-logs/ios-compile.log",
+      "bytes": 22581,
+      "sha256": "171ff4528e50535950be3e7745b7a142020567ab6dd2d4986f7ed243ee1d0dfb"
+    },
+    {
+      "path": "docs/evidence/k6-13/test-logs/ios-desktop-compile.log",
+      "bytes": 1226,
+      "sha256": "db593856c9684cca5dc8ac90e7a848b921330aa0a894712d66ca85fb72f9fe67"
+    },
+    {
+      "path": "docs/evidence/k6-13/test-logs/test-summary.json",
+      "bytes": 1994,
+      "sha256": "968b93b03b650218adb827edc8f935f829814f5dfca4e7b6c55b22820e23e0c6"
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 package org.feeluown.mobile
 
+import kotlinx.serialization.Serializable
+
 enum class MediaRefType {
     Artist,
     Album,
@@ -89,10 +91,17 @@ fun isLocalMusicDirectoryEnabled(directoryId: String, settings: LocalMusicScanSe
     return settings.directoryPolicy.includeUnspecifiedDirectoriesByDefault
 }
 
+@Serializable
 data class LocalTrackMetadata(
     val title: String,
     val artists: String,
     val album: String,
+    /** K6.13 可选本地音质证据；默认 null，旧数据反序列化保持兼容。 */
+    val quality: QualityEvidence? = null,
+    /** K6.13 可选文件 SHA-256；默认 null，不改变旧索引格式。 */
+    val sha256: String? = null,
+    /** K6.13 可选文件大小；默认 null。 */
+    val fileSizeBytes: Long? = null,
 )
 
 data class MusicTrack(

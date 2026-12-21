@@ -1,5 +1,7 @@
 package org.feeluown.mobile
 
+import kotlinx.serialization.Serializable
+
 /**
  * 同一首歌的不同录音/编曲版本。
  *
@@ -7,6 +9,7 @@ package org.feeluown.mobile
  * （专辑《演唱会》、B 站投稿标签「翻唱」）。跨音源匹配必须把这些标记看成
  * 「换了一版录音」，而不是同一首歌的细微差异。
  */
+@Serializable
 enum class SongVersionKind(val label: String) {
     LIVE("现场 / Live"),
     COVER("翻唱 / Cover"),

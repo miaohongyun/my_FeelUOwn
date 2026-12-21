@@ -1,0 +1,60 @@
+{
+  "note": "录音版本识别样本（节选自 core/model RecordingIdentityMatcherTest 的 50 个样本）",
+  "totalTestSamples": 50,
+  "representative": [
+    {
+      "left": "晴天 / 周杰伦 / 叶惠美",
+      "right": "晴天 / 周杰倫 / 葉惠美",
+      "expected": "SAME_RECORDING",
+      "reason": "繁简归一 + 专辑/时长一致"
+    },
+    {
+      "left": "晴天 / 周杰伦",
+      "right": "晴天（翻唱版） / 翻唱歌手",
+      "expected": "DIFFERENT_RECORDING",
+      "reason": "版本标记 COVER 冲突且艺术家不匹配"
+    },
+    {
+      "left": "晴天 / 周杰伦",
+      "right": "晴天 (Live) / 周杰伦",
+      "expected": "DIFFERENT_RECORDING",
+      "reason": "LIVE 与录音室版版本冲突"
+    },
+    {
+      "left": "晴天 / 周杰伦",
+      "right": "晴天 (Remaster) / 周杰伦",
+      "expected": "DIFFERENT_RECORDING",
+      "reason": "REMASTER 标记为独立版本"
+    },
+    {
+      "left": "晴天 / 周杰伦 / isrc=TW-A00-03-00001",
+      "right": "晴天 / 周杰伦 / isrc=TW-A00-03-00001",
+      "expected": "SAME_RECORDING",
+      "reason": "ISRC 相同，置信度 0.99"
+    },
+    {
+      "left": "晴天 / 周杰伦 / isrc=TW-A00-03-00001",
+      "right": "晴天 / 周杰伦 / isrc=TW-A00-03-99999",
+      "expected": "UNCERTAIN",
+      "reason": "ISRC 冲突，不自动合并"
+    },
+    {
+      "left": "晴天 / 周杰伦 / fingerprint=fp-1",
+      "right": "晴天 / 周杰伦 / fingerprint=fp-1",
+      "expected": "SAME_RECORDING",
+      "reason": "音频指纹相同"
+    },
+    {
+      "left": "晴天 / 周杰伦 / duration=269000",
+      "right": "晴天 / 周杰伦 / duration=310000",
+      "expected": "UNCERTAIN",
+      "reason": "时长差超过 20 秒"
+    },
+    {
+      "left": "晴天 / 周杰伦",
+      "right": "晴天 / 翻唱歌手",
+      "expected": "DIFFERENT_RECORDING",
+      "reason": "同名但艺术家不匹配，禁止仅凭同名合并"
+    }
+  ]
+}

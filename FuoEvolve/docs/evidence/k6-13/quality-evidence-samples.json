@@ -1,0 +1,97 @@
+{
+  "note": "音质证据分类样本（20 个样本，来源 QualityEvidenceSamplesTest 与 AudioFileQualityParserTest）",
+  "totalTestSamples": 20,
+  "representative": [
+    {
+      "codec": "FLAC",
+      "container": "FLAC",
+      "masterProvenance": null,
+      "verificationMethod": "CONTAINER_HEADER",
+      "tier": "LOSSLESS_FORMAT_ONLY",
+      "note": "只有容器头，不能宣称母带无损"
+    },
+    {
+      "codec": "FLAC",
+      "container": "FLAC",
+      "masterProvenance": "author_original_master",
+      "verificationMethod": "CONTAINER_HEADER",
+      "tier": "LOSSLESS_VERIFIED"
+    },
+    {
+      "codec": "FLAC",
+      "container": "FLAC",
+      "masterProvenance": "author_original_master",
+      "verificationMethod": "DECLARED",
+      "tier": "LOSSLESS_FORMAT_ONLY",
+      "note": "声明式证据不足"
+    },
+    {
+      "codec": "FLAC",
+      "container": "FLAC",
+      "masterProvenance": "author_original_master",
+      "transcodeHistory": [
+        "mp3 -> flac"
+      ],
+      "tier": "LOSSLESS_FORMAT_ONLY",
+      "note": "存在有损转码链"
+    },
+    {
+      "codec": "ALAC",
+      "container": "M4A",
+      "verificationMethod": "CONTAINER_HEADER",
+      "tier": "LOSSLESS_FORMAT_ONLY"
+    },
+    {
+      "codec": "PCM",
+      "container": "WAV",
+      "verificationMethod": "CONTAINER_HEADER",
+      "tier": "LOSSLESS_FORMAT_ONLY"
+    },
+    {
+      "codec": "MP3",
+      "container": "MPEG_AUDIO",
+      "bitrateKbps": 320,
+      "tier": "HIGH_BITRATE_LOSSY"
+    },
+    {
+      "codec": "MP3",
+      "container": "MPEG_AUDIO",
+      "bitrateKbps": 255,
+      "tier": "STANDARD_AUDIO"
+    },
+    {
+      "codec": "AAC",
+      "container": "M4A",
+      "bitrateKbps": 192,
+      "tier": "STANDARD_AUDIO"
+    },
+    {
+      "codec": "VORBIS",
+      "container": "OGG",
+      "bitrateKbps": 128,
+      "tier": "STANDARD_AUDIO"
+    },
+    {
+      "codec": "OPUS",
+      "container": "OGG",
+      "bitrateKbps": null,
+      "tier": "UNKNOWN"
+    },
+    {
+      "codec": "UNKNOWN",
+      "container": "UNKNOWN",
+      "verificationMethod": "UNKNOWN",
+      "tier": "UNKNOWN"
+    }
+  ],
+  "parserCoverage": [
+    "WAV PCM",
+    "FLAC",
+    "MP3/MPEG Audio",
+    "ADTS AAC",
+    "M4A AAC",
+    "M4A ALAC",
+    "OGG Vorbis",
+    "OGG Opus"
+  ]
+}

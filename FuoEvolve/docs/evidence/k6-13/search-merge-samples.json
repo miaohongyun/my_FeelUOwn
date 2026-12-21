@@ -1,0 +1,73 @@
+{
+  "note": "跨来源搜索合并样本（节选自 core/model CatalogSearchMergerTest 的 100 个样本与 shared UnifiedCatalogSearchAdapterTest）",
+  "totalTestSamples": 100,
+  "representative": [
+    {
+      "case": "同录音双来源不同编码",
+      "sources": [
+        "provider-a FLAC(24bit, 已核验)",
+        "provider-b MP3 320kbps"
+      ],
+      "expected": "合并为 1 张卡片，bestPlayableSource=provider-a，音质显示“无损（已核验）”"
+    },
+    {
+      "case": "原唱与翻唱",
+      "sources": [
+        "provider-a 晴天/周杰伦",
+        "provider-b 晴天（翻唱版）/翻唱歌手"
+      ],
+      "expected": "保留为 2 个版本，不合并"
+    },
+    {
+      "case": "录音室版与现场版",
+      "sources": [
+        "provider-a 晴天",
+        "provider-b 晴天(Live)"
+      ],
+      "expected": "2 个版本，versionOptions 可切换"
+    },
+    {
+      "case": "试听来源",
+      "sources": [
+        "preview-only 30 秒试听"
+      ],
+      "expected": "playable=false，状态文案“仅试听，不是完整歌曲”"
+    },
+    {
+      "case": "未授权来源",
+      "sources": [
+        "license 缺失/playPermission UNKNOWN"
+      ],
+      "expected": "不进入可播放候选"
+    },
+    {
+      "case": "官方外链",
+      "sources": [
+        "仅官方外链、无 App 内播放能力"
+      ],
+      "expected": "externalOnly=true，文案“仅可查看官方来源”，不计入 App 内播放"
+    },
+    {
+      "case": "未注册能力声明",
+      "sources": [
+        "unknown-provider"
+      ],
+      "expected": "保守不可播放，状态“暂不可播放”"
+    },
+    {
+      "case": "用户关闭来源",
+      "sources": [
+        "enabledProviderIds 不含 provider-b"
+      ],
+      "expected": "provider-b 被过滤"
+    },
+    {
+      "case": "本地与在线同录音",
+      "sources": [
+        "local FLAC/MP3",
+        "provider-a 同录音"
+      ],
+      "expected": "合并卡片 isLocal=true，状态“可播放（本地）”，不自动切换在线"
+    }
+  ]
+}

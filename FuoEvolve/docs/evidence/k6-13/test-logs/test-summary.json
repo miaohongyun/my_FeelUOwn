@@ -1,0 +1,71 @@
+{
+  "generatedAt": "2026-12-21",
+  "environment": {
+    "os": "Windows 11",
+    "jdk": "Oracle JDK 17.0.5",
+    "gradle": "9.5.0",
+    "androidSdk": "D:/Android/SDK",
+    "mode": "no-daemon, max-workers=1, kotlin in-process compiler"
+  },
+  "allTests": {
+    "command": "./gradlew allTests --console=plain --no-daemon --max-workers=1",
+    "result": "BUILD SUCCESSFUL",
+    "duration": "12m 49s",
+    "exitCode": 0,
+    "xmlFiles": 585,
+    "testcaseExecutions": 3453,
+    "uniqueTestMethods": 1835,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "log": "test-logs/all-tests.log"
+  },
+  "k613NewTests": {
+    "testClasses": 11,
+    "uniqueTestMethods": 78,
+    "executionsAcrossTwoTargets": 156,
+    "embeddedSamples": {
+      "crossSourceMerge": 100,
+      "recordingIdentity": 50,
+      "routePriority": 30,
+      "failover": 30,
+      "qualityEvidence": 20,
+      "total": 230
+    }
+  },
+  "builds": {
+    "androidDebugApk": {
+      "result": "BUILD SUCCESSFUL",
+      "duration": "3m 42s",
+      "exitCode": 0,
+      "artifact": "androidApp/build/outputs/apk/debug/androidApp-debug.apk",
+      "size": "36M",
+      "log": "test-logs/android-debug-build.log"
+    },
+    "iosKlib": {
+      "result": "BUILD SUCCESSFUL",
+      "duration": "2m 13s",
+      "exitCode": 0,
+      "note": "klib compiled, not linked/signed",
+      "log": "test-logs/ios-compile.log"
+    },
+    "desktopRuntime": {
+      "result": "FAILED (environment)",
+      "reason": "requires Java 25 toolchain, only JDK 17 installed",
+      "log": "test-logs/desktop-runtime-compile.log"
+    },
+    "desktopApp": {
+      "result": "FAILED (environment)",
+      "reason": "requires Java 25 toolchain, only JDK 17 installed",
+      "log": "test-logs/ios-desktop-compile.log"
+    }
+  },
+  "notPerformed": [
+    "真机测试",
+    "模拟器测试",
+    "ADB",
+    "设备抓包",
+    "中国大陆家庭宽带专项",
+    "移动数据专项"
+  ]
+}
