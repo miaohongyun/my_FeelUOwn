@@ -14,6 +14,7 @@ import android.provider.MediaStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -112,7 +113,7 @@ class AndroidLocalMusicRepository(
                     .firstOrNull()
                     ?.let { localCoverUri(it.uri, it.albumId) }
             }
-        val metadataOverrides = metadataOverrides()
+        val metadataOverrides = metadataOverrides().toMutableMap()
         val folderLyrics = queryLyrics()
         val appLyrics = queryAppLyrics()
         val records = rows.map { row ->
@@ -125,24 +126,38 @@ class AndroidLocalMusicRepository(
                 TrackSourceType.LocalMediaStore
             }
             val override = metadataOverrides[row.uri.toString()]
+            val baseTrack = MusicTrack(
+                id = if (sourceType == TrackSourceType.Downloaded) {
+                    "downloaded:${row.uri}"
+                } else {
+                    "local:${row.uri}"
+                },
+                title = override?.title ?: row.title,
+                artists = override?.artists ?: row.artist,
+                album = override?.album ?: row.album,
+                source = "local",
+                sourceType = sourceType,
+                coverUrl = localCoverUri(row.uri, row.albumId),
+                durationMs = row.durationMs.takeIf { it > 0 },
+                localUri = row.uri.toString(),
+                localDirectoryId = directory.id,
+                lyrics = row.lyrics(folderLyrics, appLyrics),
+                quality = override?.quality,
+                sha256 = override?.sha256,
+                fileSizeBytes = override?.fileSizeBytes,
+            )
+            val inspected = AndroidLocalAudioInspector.inspect(
+                context = appContext,
+                uri = row.uri,
+                track = baseTrack,
+                fileName = row.displayName,
+                isActive = { isActive },
+            )
+            if (inspected != null && override != null) {
+                metadataOverrides[row.uri.toString()] = LocalLibraryEnhancer.metadataWithInspection(override, inspected)
+            }
             LocalTrackRecord(
-                track = MusicTrack(
-                    id = if (sourceType == TrackSourceType.Downloaded) {
-                        "downloaded:${row.uri}"
-                    } else {
-                        "local:${row.uri}"
-                    },
-                    title = override?.title ?: row.title,
-                    artists = override?.artists ?: row.artist,
-                    album = override?.album ?: row.album,
-                    source = "local",
-                    sourceType = sourceType,
-                    coverUrl = localCoverUri(row.uri, row.albumId),
-                    durationMs = row.durationMs.takeIf { it > 0 },
-                    localUri = row.uri.toString(),
-                    localDirectoryId = directory.id,
-                    lyrics = row.lyrics(folderLyrics, appLyrics),
-                ),
+                track = LocalLibraryEnhancer.trackWithInspection(baseTrack, inspected),
                 directory = directory,
                 displayName = row.displayName,
                 mediaId = row.mediaId,
@@ -150,6 +165,7 @@ class AndroidLocalMusicRepository(
                 dateModified = row.dateModified,
             )
         }
+        saveMetadataOverrides(metadataOverrides)
         database.writableDatabase.replaceTracks(records, mediaFingerprint(rows))
         database.readableDatabase.readTracks(scanSettings)
     }
@@ -167,10 +183,11 @@ class AndroidLocalMusicRepository(
     override suspend fun updateMetadata(track: MusicTrack, metadata: LocalTrackMetadata) {
         withContext(Dispatchers.IO) {
             val key = track.localUri ?: error("无法定位本地音乐文件")
-            val nextMetadata = LocalTrackMetadata(
+            val nextMetadata = metadata.copy(
                 title = metadata.title.ifBlank { track.title },
-                artists = metadata.artists,
-                album = metadata.album,
+                quality = metadata.quality ?: track.quality,
+                sha256 = metadata.sha256 ?: track.sha256,
+                fileSizeBytes = metadata.fileSizeBytes ?: track.fileSizeBytes,
             )
             val overrides = metadataOverrides().toMutableMap()
             overrides[key] = nextMetadata
@@ -402,6 +419,11 @@ class AndroidLocalMusicRepository(
                         title = item.optString("title"),
                         artists = item.optString("artists"),
                         album = item.optString("album"),
+                        quality = LocalTrackMetadataCodec.decodeQuality(item.optString("quality").takeIf { it.isNotBlank() }),
+                        sha256 = item.optString("sha256").takeIf { it.isNotBlank() },
+                        fileSizeBytes = LocalTrackMetadataCodec.decodeFileSize(
+                            item.optString("fileSizeBytes").takeIf { it.isNotBlank() },
+                        ),
                     )
                 }
             }
@@ -418,9 +440,19 @@ class AndroidLocalMusicRepository(
                     .put("title", metadata.title)
                     .put("artists", metadata.artists)
                     .put("album", metadata.album)
+                    .apply {
+                        LocalTrackMetadataCodec.encodeQuality(metadata.quality)?.let { put("quality", it) }
+                        metadata.sha256?.takeIf { it.isNotBlank() }?.let { put("sha256", it) }
+                        metadata.fileSizeBytes?.takeIf { it > 0 }?.let { put("fileSizeBytes", it) }
+                    },
             )
         }
         metadataOverrideFile().writeText(array.toString())
+    }
+
+    /** 供增量索引在扫描阶段批量落盘音质证据；仍然复用同一份 metadata override 文件。 */
+    internal fun saveMetadataOverridesForScan(overrides: Map<String, LocalTrackMetadata>) {
+        saveMetadataOverrides(overrides)
     }
 
     private fun metadataOverrideFile(): File = File(appContext.filesDir, METADATA_OVERRIDE_FILE)
@@ -500,7 +532,10 @@ private class LocalMusicDatabase(context: Context) : SQLiteOpenHelper(context, D
                 display_name TEXT NOT NULL,
                 media_id INTEGER NOT NULL,
                 date_added INTEGER NOT NULL,
-                date_modified INTEGER NOT NULL
+                date_modified INTEGER NOT NULL,
+                quality_json TEXT,
+                sha256 TEXT,
+                file_size_bytes INTEGER
             )
             """.trimIndent()
         )
@@ -517,7 +552,7 @@ private class LocalMusicDatabase(context: Context) : SQLiteOpenHelper(context, D
 
     private companion object {
         private const val DATABASE_NAME = "local_music.db"
-        private const val DATABASE_VERSION = 2
+        private const val DATABASE_VERSION = 3
     }
 }
 
@@ -574,7 +609,8 @@ private fun SQLiteDatabase.readTracks(settings: LocalMusicScanSettings): List<Mu
     val excludedDirectoryIds = settings.excludedDirectoryIds.normalizedDirectoryIds()
     rawQuery(
         """
-        SELECT id, title, artists, album, source, source_type, cover_url, duration_ms, local_uri, lyrics, directory_id
+        SELECT id, title, artists, album, source, source_type, cover_url, duration_ms, local_uri, lyrics, directory_id,
+               quality_json, sha256, file_size_bytes
         FROM tracks
         ORDER BY date_added DESC, title COLLATE NOCASE ASC
         """.trimIndent(),
@@ -602,6 +638,9 @@ private fun SQLiteDatabase.readTracks(settings: LocalMusicScanSettings): List<Mu
                 localUri = cursor.getString(8).orEmpty(),
                 localDirectoryId = directoryId,
                 lyrics = cursor.getString(9)?.takeIf { it.isNotBlank() },
+                quality = LocalTrackMetadataCodec.decodeQuality(cursor.getString(11)),
+                sha256 = cursor.getString(12)?.takeIf { it.isNotBlank() },
+                fileSizeBytes = LocalTrackMetadataCodec.decodeFileSize(cursor.getString(13)),
             )
         }
     }
@@ -615,6 +654,9 @@ private fun SQLiteDatabase.updateTrackMetadata(localUri: String, metadata: Local
             put("title", metadata.title)
             put("artists", metadata.artists)
             put("album", metadata.album)
+            LocalTrackMetadataCodec.encodeQuality(metadata.quality)?.let { put("quality_json", it) }
+            metadata.sha256?.takeIf { it.isNotBlank() }?.let { put("sha256", it) }
+            metadata.fileSizeBytes?.takeIf { it > 0 }?.let { put("file_size_bytes", it) }
         },
         "local_uri = ?",
         arrayOf(localUri),
@@ -666,13 +708,16 @@ private fun LocalTrackRecord.toContentValues(): ContentValues {
         put("media_id", mediaId)
         put("date_added", dateAdded)
         put("date_modified", dateModified)
+        LocalTrackMetadataCodec.encodeQuality(track.quality)?.let { put("quality_json", it) }
+        track.sha256?.takeIf { it.isNotBlank() }?.let { put("sha256", it) }
+        track.fileSizeBytes?.takeIf { it > 0 }?.let { put("file_size_bytes", it) }
     }
 }
 
 private const val MUSIC_DIRECTORY_NAME = "Music"
 private const val MUSIC_ROOT_DIRECTORY_ID = "Music/"
 private const val FEELUOWN_DIRECTORY_ID = "Music/FeelUOwn/"
-private const val SCAN_LAYOUT_VERSION = "music-first-level-v1"
+private const val SCAN_LAYOUT_VERSION = "music-first-level-v2-audio-inspection"
 
 private fun directoryInfo(relativePath: String, filePath: String): LocalMusicDirectory? {
     val firstLevelName = if (relativePath.isNotBlank()) {

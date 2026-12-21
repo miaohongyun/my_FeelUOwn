@@ -1,12 +1,19 @@
 package org.feeluown.mobile
 
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.usePinned
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
+import platform.Foundation.NSData
 import platform.Foundation.NSUserDefaults
+import platform.posix.memcpy
 
 class IosLocalMusicRepository(
     private val mediaLibrary: IosMediaLibraryOutput,
@@ -48,13 +55,13 @@ class IosLocalMusicRepository(
 
     override suspend fun tracks(): List<MusicTrack> = if (libraryTracks.isEmpty()) refreshDatabase() else cachedTracks
 
-    override suspend fun refreshDatabase(): List<MusicTrack> {
-        if (!hasPermission) return emptyList()
+    override suspend fun refreshDatabase(): List<MusicTrack> = withContext(Dispatchers.Default) {
+        if (!hasPermission) return@withContext emptyList()
         val root = Json.parseToJsonElement(mediaLibrary.tracksJson()).jsonObject
         libraryTracks = root["tracks"]?.jsonArray.orEmpty().map { element ->
             val item = element.jsonObject
             val persistentId = item["id"]?.jsonPrimitive?.contentOrNull.orEmpty()
-            applyOverrides(MusicTrack(
+            val baseTrack = MusicTrack(
                 id = "ios-media:$persistentId",
                 title = item["title"]?.jsonPrimitive?.contentOrNull.orEmpty().ifBlank { "未知歌曲" },
                 artists = item["artists"]?.jsonPrimitive?.contentOrNull.orEmpty().ifBlank { "未知歌手" },
@@ -65,10 +72,12 @@ class IosLocalMusicRepository(
                 durationMs = item["duration_ms"]?.jsonPrimitive?.longOrNull,
                 localUri = item["local_uri"]?.jsonPrimitive?.contentOrNull,
                 localDirectoryId = LIBRARY_DIRECTORY_ID,
-            ))
+            )
+            val withOverrides = applyOverrides(baseTrack)
+            LocalLibraryEnhancer.trackWithInspection(withOverrides, inspectTrack(withOverrides))
         }
         cachedTracks = filterTracks(libraryTracks)
-        return cachedTracks
+        cachedTracks
     }
 
     override suspend fun search(keyword: String): List<MusicTrack> {
@@ -82,14 +91,34 @@ class IosLocalMusicRepository(
     }
 
     override suspend fun updateMetadata(track: MusicTrack, metadata: LocalTrackMetadata) {
+        val next = metadata.copy(
+            title = metadata.title.ifBlank { track.title },
+            quality = metadata.quality ?: track.quality,
+            sha256 = metadata.sha256 ?: track.sha256,
+            fileSizeBytes = metadata.fileSizeBytes ?: track.fileSizeBytes,
+        )
         defaults.setObject(
-            listOf(metadata.title, metadata.artists, metadata.album).joinToString(METADATA_SEPARATOR),
+            listOf(
+                next.title,
+                next.artists,
+                next.album,
+                LocalTrackMetadataCodec.encodeQuality(next.quality).orEmpty(),
+                next.sha256.orEmpty(),
+                next.fileSizeBytes?.toString().orEmpty(),
+            ).joinToString(METADATA_SEPARATOR),
             metadataKey(track.id),
         )
         defaults.synchronize()
         libraryTracks = libraryTracks.map { item ->
             if (item.id == track.id) {
-                item.copy(title = metadata.title, artists = metadata.artists, album = metadata.album)
+                item.copy(
+                    title = next.title,
+                    artists = next.artists,
+                    album = next.album,
+                    quality = next.quality,
+                    sha256 = next.sha256,
+                    fileSizeBytes = next.fileSizeBytes,
+                )
             } else {
                 item
             }
@@ -107,12 +136,34 @@ class IosLocalMusicRepository(
     }
 
     private fun applyOverrides(track: MusicTrack): MusicTrack {
-        val metadata = defaults.stringForKey(metadataKey(track.id))?.split(METADATA_SEPARATOR, limit = 3)
+        val parts = defaults.stringForKey(metadataKey(track.id))?.split(METADATA_SEPARATOR, limit = 6)
         return track.copy(
-            title = metadata?.getOrNull(0)?.takeIf { it.isNotBlank() } ?: track.title,
-            artists = metadata?.getOrNull(1)?.takeIf { it.isNotBlank() } ?: track.artists,
-            album = metadata?.getOrNull(2) ?: track.album,
+            title = parts?.getOrNull(0)?.takeIf { it.isNotBlank() } ?: track.title,
+            artists = parts?.getOrNull(1)?.takeIf { it.isNotBlank() } ?: track.artists,
+            album = parts?.getOrNull(2) ?: track.album,
+            quality = LocalTrackMetadataCodec.decodeQuality(parts?.getOrNull(3)),
+            sha256 = parts?.getOrNull(4)?.takeIf { it.isNotBlank() },
+            fileSizeBytes = LocalTrackMetadataCodec.decodeFileSize(parts?.getOrNull(5)),
             lyrics = defaults.stringForKey(lyricsKey(track.id))?.takeIf { it.isNotBlank() },
+        )
+    }
+
+    /**
+     * 只对原生输出明确可读的 file:// 曲目做真实检查。
+     * ipod-library:// 没有可访问文件路径，保持音质 UNKNOWN，不伪造 SHA-256。
+     */
+    private fun inspectTrack(track: MusicTrack): LocalAudioAsset? {
+        val localUri = track.localUri ?: return null
+        val sha256 = mediaLibrary.audioSha256(localUri) ?: return null
+        val header = mediaLibrary.readAudioHeader(localUri, HEADER_BYTES.toLong())?.toByteArray() ?: return null
+        if (header.isEmpty()) return null
+        val fileSizeBytes = mediaLibrary.audioFileSize(localUri) ?: track.fileSizeBytes ?: 0L
+        return LocalLibraryEnhancer.inspectFromStream(
+            track = track,
+            headerBytes = header,
+            fileSizeBytes = fileSizeBytes,
+            sha256 = sha256,
+            fileName = localUri.substringAfterLast('/'),
         )
     }
 
@@ -129,5 +180,17 @@ class IosLocalMusicRepository(
     private companion object {
         private const val LIBRARY_DIRECTORY_ID = "ios-media-library"
         private const val METADATA_SEPARATOR = "\u001f"
+        private const val HEADER_BYTES = 256 * 1024
     }
+}
+
+@OptIn(ExperimentalForeignApi::class)
+private fun NSData.toByteArray(): ByteArray {
+    val pointer = bytes ?: return ByteArray(0)
+    val result = ByteArray(length.toInt())
+    if (result.isEmpty()) return result
+    result.usePinned { pinned ->
+        memcpy(pinned.addressOf(0), pointer, length)
+    }
+    return result
 }

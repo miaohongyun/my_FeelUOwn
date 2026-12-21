@@ -26,6 +26,8 @@ class DesktopLocalMusicRepositoryTest {
         assertEquals(1, tracks.size)
         assertEquals("Song", tracks.single().title)
         assertEquals("Music/Album/", tracks.single().localDirectoryId)
+        assertEquals(3L, tracks.single().fileSizeBytes)
+        assertTrue(tracks.single().sha256?.isNotBlank() == true)
         assertTrue(repository.isDatabaseReady())
         assertFalse(repository.isDatabaseStale())
 
@@ -43,6 +45,8 @@ class DesktopLocalMusicRepositoryTest {
             metadataReader = { error("persisted index should be used") },
         )
         assertEquals("Song", reloaded.tracks().single().title)
+        assertEquals(tracks.single().sha256, reloaded.tracks().single().sha256)
+        assertEquals(3L, reloaded.tracks().single().fileSizeBytes)
     }
 
     @Test

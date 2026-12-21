@@ -1,6 +1,7 @@
 import AVFoundation
 import AVKit
 import CoreMedia
+import CryptoKit
 import MediaPlayer
 import Network
 import Shared
@@ -430,6 +431,55 @@ final class IOSMediaLibraryOutput: NSObject, IosMediaLibraryOutput {
             return #"{"tracks":[]}"#
         }
         return json
+    }
+
+    func readAudioHeader(localUri: String?, maxBytes: Int64) -> NSData? {
+        guard
+            let localUri,
+            let url = readableFileURL(localUri),
+            let handle = try? FileHandle(forReadingFrom: url)
+        else {
+            return nil
+        }
+        defer { try? handle.close() }
+        guard let data = try? handle.read(upToCount: Int(maxBytes)), !data.isEmpty else { return nil }
+        return data as NSData
+    }
+
+    func audioSha256(localUri: String?) -> String? {
+        guard
+            let localUri,
+            let url = readableFileURL(localUri),
+            let handle = try? FileHandle(forReadingFrom: url)
+        else {
+            return nil
+        }
+        defer { try? handle.close() }
+        var hasher = SHA256()
+        do {
+            while let chunk = try handle.read(upToCount: 64 * 1024), !chunk.isEmpty {
+                hasher.update(data: chunk)
+            }
+            return hasher.finalize().map { String(format: "%02x", $0) }.joined()
+        } catch {
+            return nil
+        }
+    }
+
+    func audioFileSize(localUri: String?) -> Int64? {
+        guard
+            let localUri,
+            let url = readableFileURL(localUri),
+            let size = try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber
+        else {
+            return nil
+        }
+        return size.int64Value
+    }
+
+    private func readableFileURL(_ localUri: String) -> URL? {
+        guard let url = URL(string: localUri), url.isFileURL else { return nil }
+        return url
     }
 
     private func cachedArtworkURL(for item: MPMediaItem) -> URL? {

@@ -11,6 +11,7 @@ import android.os.Environment
 import android.provider.MediaStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import java.io.File
@@ -63,6 +64,7 @@ internal class AndroidIndexedLocalMusicRepository(
             val signature = stored[row.mediaId] ?: return@any true
             signature.localUri != uri ||
                 signature.assetId != assetsByUri[uri]?.id ||
+                signature.sha256.isNullOrBlank() ||
                 signature.lyrics != row.indexedLyrics(folderLyrics, appLyrics)
         }
     }
@@ -98,32 +100,53 @@ internal class AndroidIndexedLocalMusicRepository(
             }
 
         val assetsByUri = assetStore.all().associateBy { it.localUri }
-        val metadataOverrides = metadataOverrides()
+        val metadataOverrides = metadataOverrides().toMutableMap()
         val folderLyrics = queryLyrics()
         val appLyrics = queryAppLyrics()
         val db = database.writableDatabase
         val stored = db.readStoredSignatures()
         val currentIds = rows.mapTo(linkedSetOf()) { it.mediaId }
         val changed = rows.mapNotNull { row ->
-        val uri = row.uri.toString()
-        val asset = assetsByUri[uri]
-        val signature = stored[row.mediaId]
-        val lyrics = row.indexedLyrics(folderLyrics, appLyrics)
-        if (signature != null &&
-            signature.dateModified == row.dateModified &&
-            signature.localUri == uri &&
-            signature.assetId == asset?.id &&
-            signature.lyrics == lyrics
-        ) {
-            return@mapNotNull null
+            val uri = row.uri.toString()
+            val asset = assetsByUri[uri]
+            val signature = stored[row.mediaId]
+            val lyrics = row.indexedLyrics(folderLyrics, appLyrics)
+            if (signature != null &&
+                signature.dateModified == row.dateModified &&
+                signature.localUri == uri &&
+                signature.assetId == asset?.id &&
+                signature.sha256?.isNotBlank() == true &&
+                signature.lyrics == lyrics
+            ) {
+                return@mapNotNull null
+            }
+            val metadataOverride = metadataOverrides[uri]
+            val baseTrack = row.toTrack(
+                asset = asset,
+                metadataOverride = metadataOverride,
+                lyrics = lyrics,
+            )
+            val inspected = AndroidLocalAudioInspector.inspect(
+                context = appContext,
+                uri = row.uri,
+                track = baseTrack,
+                fileName = row.displayName,
+                isActive = { isActive },
+            )
+            if (inspected != null && metadataOverride != null) {
+                metadataOverrides[uri] = LocalLibraryEnhancer.metadataWithInspection(metadataOverride, inspected)
+            }
+            row.toRecord(
+                baseTrack = LocalLibraryEnhancer.trackWithInspection(baseTrack, inspected),
+                directory = row.directory,
+                mediaId = row.mediaId,
+                dateAdded = row.dateAdded,
+                dateModified = row.dateModified,
+                assetId = asset?.id,
+            )
         }
-        row.toRecord(
-            asset = asset,
-            metadataOverride = metadataOverrides[uri],
-            lyrics = lyrics,
-        )
-    }
-            db.syncIndex(
+            legacy.saveMetadataOverridesForScan(metadataOverrides)
+        db.syncIndex(
             changedRecords = changed,
             currentMediaIds = currentIds,
             directories = directories,
@@ -141,13 +164,15 @@ internal class AndroidIndexedLocalMusicRepository(
     override suspend fun updateMetadata(track: MusicTrack, metadata: LocalTrackMetadata) {
         legacy.updateMetadata(track, metadata)
         val localUri = track.localUri ?: return
+        val nextMetadata = metadata.copy(
+            title = metadata.title.ifBlank { track.title },
+            quality = metadata.quality ?: track.quality,
+            sha256 = metadata.sha256 ?: track.sha256,
+            fileSizeBytes = metadata.fileSizeBytes ?: track.fileSizeBytes,
+        )
         database.writableDatabase.updateIndexedMetadata(
             localUri = localUri,
-            metadata = LocalTrackMetadata(
-                title = metadata.title.ifBlank { track.title },
-                artists = metadata.artists,
-                album = metadata.album,
-            ),
+            metadata = nextMetadata,
         )
     }
 
@@ -342,6 +367,13 @@ internal class AndroidIndexedLocalMusicRepository(
                             title = item.optString("title"),
                             artists = item.optString("artists"),
                             album = item.optString("album"),
+                            quality = LocalTrackMetadataCodec.decodeQuality(
+                                item.optString("quality").takeIf { it.isNotBlank() },
+                            ),
+                            sha256 = item.optString("sha256").takeIf { it.isNotBlank() },
+                            fileSizeBytes = LocalTrackMetadataCodec.decodeFileSize(
+                                item.optString("fileSizeBytes").takeIf { it.isNotBlank() },
+                            ),
                         ),
                     )
                 }
@@ -374,7 +406,10 @@ private class IndexedLocalMusicDatabase(context: Context) :
                 media_id INTEGER NOT NULL UNIQUE,
                 date_added INTEGER NOT NULL,
                 date_modified INTEGER NOT NULL,
-                asset_id TEXT
+                asset_id TEXT,
+                quality_json TEXT,
+                sha256 TEXT,
+                file_size_bytes INTEGER
             )
             """.trimIndent(),
         )
@@ -424,47 +459,56 @@ private data class IndexedTrackRecord(
 )
 
 private data class StoredIndexedSignature(
-        val dateModified: Long,
-        val localUri: String,
-        val assetId: String?,
-        val lyrics: String?,
-    )
+    val dateModified: Long,
+    val localUri: String,
+    val assetId: String?,
+    val sha256: String?,
+    val lyrics: String?,
+)
 
-    private fun IndexedAudioRow.toRecord(
-        asset: OfflineAsset?,
-        metadataOverride: LocalTrackMetadata?,
-        lyrics: String?,
-    ): IndexedTrackRecord {
-        val legacyDownloaded = directory.id == INDEX_FEELUOWN_DIRECTORY_ID
-        val sourceType = if (asset != null || legacyDownloaded) TrackSourceType.Downloaded else TrackSourceType.LocalMediaStore
-        val uriString = uri.toString()
-        val title = metadataOverride?.title ?: asset?.title ?: this.title
-        val artists = metadataOverride?.artists ?: asset?.artists ?: artist
-        val album = metadataOverride?.album ?: asset?.album ?: this.album
-        val track = MusicTrack(
-            id = asset?.providerTrackId ?: if (sourceType == TrackSourceType.Downloaded) "downloaded:$uriString" else "local:$uriString",
-            title = title,
-            artists = artists,
-            album = album,
-            source = asset?.source ?: "local",
-            sourceType = sourceType,
-            coverUrl = indexedLocalCoverUri(uri, albumId),
-            durationMs = (asset?.durationMs ?: durationMs).takeIf { it > 0 },
-            localUri = uriString,
-            localDirectoryId = directory.id,
-            lyrics = lyrics,
-            providerId = asset?.providerId,
-            providerName = asset?.providerName,
-        )
-        return IndexedTrackRecord(
-            track = track,
-            directory = directory,
-            mediaId = mediaId,
-            dateAdded = dateAdded,
-            dateModified = dateModified,
-            assetId = asset?.id,
-        )
-    }
+private fun IndexedAudioRow.toTrack(
+    asset: OfflineAsset?,
+    metadataOverride: LocalTrackMetadata?,
+    lyrics: String?,
+): MusicTrack {
+    val legacyDownloaded = directory.id == INDEX_FEELUOWN_DIRECTORY_ID
+    val sourceType = if (asset != null || legacyDownloaded) TrackSourceType.Downloaded else TrackSourceType.LocalMediaStore
+    val uriString = uri.toString()
+    return MusicTrack(
+        id = asset?.providerTrackId ?: if (sourceType == TrackSourceType.Downloaded) "downloaded:$uriString" else "local:$uriString",
+        title = metadataOverride?.title ?: asset?.title ?: this.title,
+        artists = metadataOverride?.artists ?: asset?.artists ?: artist,
+        album = metadataOverride?.album ?: asset?.album ?: this.album,
+        source = asset?.source ?: "local",
+        sourceType = sourceType,
+        coverUrl = indexedLocalCoverUri(uri, albumId),
+        durationMs = (asset?.durationMs ?: durationMs).takeIf { it > 0 },
+        localUri = uriString,
+        localDirectoryId = directory.id,
+        lyrics = lyrics,
+        providerId = asset?.providerId,
+        providerName = asset?.providerName,
+        quality = metadataOverride?.quality,
+        sha256 = metadataOverride?.sha256,
+        fileSizeBytes = metadataOverride?.fileSizeBytes,
+    )
+}
+
+private fun IndexedAudioRow.toRecord(
+    baseTrack: MusicTrack,
+    directory: LocalMusicDirectory,
+    mediaId: Long,
+    dateAdded: Long,
+    dateModified: Long,
+    assetId: String?,
+): IndexedTrackRecord = IndexedTrackRecord(
+    track = baseTrack,
+    directory = directory,
+    mediaId = mediaId,
+    dateAdded = dateAdded,
+    dateModified = dateModified,
+    assetId = assetId,
+)
 
 private fun SQLiteDatabase.syncIndex(
     changedRecords: List<IndexedTrackRecord>,
@@ -505,13 +549,14 @@ private fun SQLiteDatabase.syncIndex(
 
 private fun SQLiteDatabase.readStoredSignatures(): Map<Long, StoredIndexedSignature> {
         val result = linkedMapOf<Long, StoredIndexedSignature>()
-        rawQuery("SELECT media_id, date_modified, local_uri, asset_id, lyrics FROM tracks", null).use { cursor ->
+        rawQuery("SELECT media_id, date_modified, local_uri, asset_id, sha256, lyrics FROM tracks", null).use { cursor ->
             while (cursor.moveToNext()) {
                 result[cursor.getLong(0)] = StoredIndexedSignature(
                     dateModified = cursor.getLong(1),
                     localUri = cursor.getString(2).orEmpty(),
                     assetId = cursor.getString(3)?.takeIf { it.isNotBlank() },
-                    lyrics = cursor.getString(4)?.takeIf { it.isNotBlank() },
+                    sha256 = cursor.getString(4)?.takeIf { it.isNotBlank() },
+                    lyrics = cursor.getString(5)?.takeIf { it.isNotBlank() },
                 )
             }
         }
@@ -558,7 +603,7 @@ private fun SQLiteDatabase.readIndexedTracks(
     rawQuery(
         """
         SELECT id, title, artists, album, source, source_type, provider_id, provider_name,
-               cover_url, duration_ms, local_uri, lyrics, directory_id
+               cover_url, duration_ms, local_uri, lyrics, directory_id, quality_json, sha256, file_size_bytes
         FROM tracks
         $selection
         ORDER BY date_added DESC, title COLLATE NOCASE ASC
@@ -583,6 +628,9 @@ private fun SQLiteDatabase.readIndexedTracks(
                 localUri = cursor.getString(10).orEmpty(),
                 lyrics = cursor.getString(11)?.takeIf { it.isNotBlank() },
                 localDirectoryId = directoryId,
+                quality = LocalTrackMetadataCodec.decodeQuality(cursor.getString(13)),
+                sha256 = cursor.getString(14)?.takeIf { it.isNotBlank() },
+                fileSizeBytes = LocalTrackMetadataCodec.decodeFileSize(cursor.getString(15)),
             )
         }
     }
@@ -609,6 +657,9 @@ private fun IndexedTrackRecord.toContentValues(): ContentValues = ContentValues(
     put("date_added", dateAdded)
     put("date_modified", dateModified)
     put("asset_id", assetId)
+    LocalTrackMetadataCodec.encodeQuality(track.quality)?.let { put("quality_json", it) }
+    track.sha256?.takeIf { it.isNotBlank() }?.let { put("sha256", it) }
+    track.fileSizeBytes?.takeIf { it > 0 }?.let { put("file_size_bytes", it) }
 }
 
 private fun SQLiteDatabase.updateIndexedMetadata(localUri: String, metadata: LocalTrackMetadata) {
@@ -618,6 +669,9 @@ private fun SQLiteDatabase.updateIndexedMetadata(localUri: String, metadata: Loc
             put("title", metadata.title)
             put("artists", metadata.artists)
             put("album", metadata.album)
+            LocalTrackMetadataCodec.encodeQuality(metadata.quality)?.let { put("quality_json", it) }
+            metadata.sha256?.takeIf { it.isNotBlank() }?.let { put("sha256", it) }
+            metadata.fileSizeBytes?.takeIf { it > 0 }?.let { put("file_size_bytes", it) }
         },
         "local_uri = ?",
         arrayOf(localUri),
@@ -742,8 +796,8 @@ private fun indexedLocalCoverUri(audioUri: Uri, albumId: Long): String = Uri.Bui
     .toString()
 
 private const val INDEX_DATABASE_NAME = "local_music_index_v3.db"
-private const val INDEX_DATABASE_VERSION = 2
-private const val INDEX_LAYOUT_VERSION = "all-media-top-level-v4-incremental"
+private const val INDEX_DATABASE_VERSION = 3
+private const val INDEX_LAYOUT_VERSION = "all-media-top-level-v5-audio-inspection"
 private const val INDEX_KEY_INITIALIZED = "initialized"
 private const val INDEX_KEY_LAYOUT_VERSION = "layout_version"
 private const val INDEX_KEY_FINGERPRINT = "media_fingerprint"

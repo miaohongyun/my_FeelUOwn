@@ -25,10 +25,13 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
+import org.feeluown.mobile.LocalAudioAsset
+import org.feeluown.mobile.LocalLibraryEnhancer
 import org.feeluown.mobile.LocalMusicDirectory
 import org.feeluown.mobile.LocalMusicRepository
 import org.feeluown.mobile.LocalMusicScanSettings
 import org.feeluown.mobile.LocalTrackMetadata
+import org.feeluown.mobile.LocalTrackMetadataCodec
 import org.feeluown.mobile.MusicTrack
 import org.feeluown.mobile.TrackSourceType
 import org.feeluown.mobile.canonicalLocalMusicDirectoryId
@@ -47,6 +50,9 @@ internal class DesktopLocalMusicRepository(
     private val roots: List<Path> = defaultDesktopMusicRoots(),
     private val storageRoot: Path = desktopLocalMusicStorageRoot(),
     private val metadataReader: (Path) -> DesktopAudioMetadata = ::readDesktopAudioMetadata,
+    private val audioInspector: (Path, MusicTrack) -> LocalAudioAsset? = { path, track ->
+        DesktopLocalAudioInspector.inspect(path, track)
+    },
 ) : LocalMusicRepository {
     private val mutex = Mutex()
     private val json = Json { ignoreUnknownKeys = true }
@@ -87,13 +93,13 @@ internal class DesktopLocalMusicRepository(
 
     override suspend fun refreshDatabase(): List<MusicTrack> = withContext(Dispatchers.IO) {
         mutex.withLock {
-            val overrides = readMetadataOverrides()
+            val overrides = readMetadataOverrides().toMutableMap()
             val scanned = scanAudioFiles().mapNotNull { file ->
                 val metadata = runCatching { metadataReader(file.path) }.getOrNull() ?: return@mapNotNull null
                 val uri = file.path.toUri().toString()
                 val override = overrides[uri]
                 val lyrics = readLyrics(file.path)
-                MusicTrack(
+                val baseTrack = MusicTrack(
                     id = "local:${stableHash(uri)}",
                     title = override?.title?.ifBlank { metadata.title } ?: metadata.title,
                     artists = override?.artists ?: metadata.artists,
@@ -104,12 +110,22 @@ internal class DesktopLocalMusicRepository(
                     localUri = uri,
                     localDirectoryId = file.directoryId,
                     lyrics = lyrics,
+                    quality = override?.quality,
+                    sha256 = override?.sha256,
+                    fileSizeBytes = override?.fileSizeBytes,
                 )
+                val inspected = audioInspector(file.path, baseTrack)
+                val inspectedTrack = LocalLibraryEnhancer.trackWithInspection(baseTrack, inspected)
+                if (inspected != null && override != null) {
+                    overrides[uri] = LocalLibraryEnhancer.metadataWithInspection(override, inspected)
+                }
+                inspectedTrack
             }.sortedWith(
                 compareBy<MusicTrack> { it.artists.lowercase(Locale.ROOT) }
                     .thenBy { it.album.lowercase(Locale.ROOT) }
                     .thenBy { it.title.lowercase(Locale.ROOT) },
             )
+            writeMetadataOverrides(overrides)
             val fingerprint = computeFingerprint()
             writeIndex(DesktopLocalMusicIndex(fingerprint, scanned))
             cachedTracks = scanned
@@ -130,13 +146,26 @@ internal class DesktopLocalMusicRepository(
     override suspend fun updateMetadata(track: MusicTrack, metadata: LocalTrackMetadata) = withContext(Dispatchers.IO) {
         val uri = track.localUri ?: return@withContext
         mutex.withLock {
-            val next = metadata.copy(title = metadata.title.ifBlank { track.title })
+            val currentTrack = loadTracksLocked().firstOrNull { it.localUri == uri }
+            val next = metadata.copy(
+                title = metadata.title.ifBlank { track.title },
+                quality = metadata.quality ?: currentTrack?.quality ?: track.quality,
+                sha256 = metadata.sha256 ?: currentTrack?.sha256 ?: track.sha256,
+                fileSizeBytes = metadata.fileSizeBytes ?: currentTrack?.fileSizeBytes ?: track.fileSizeBytes,
+            )
             val overrides = readMetadataOverrides().toMutableMap()
             overrides[uri] = next
             writeMetadataOverrides(overrides)
             val updated = loadTracksLocked().map { current ->
                 if (current.localUri == uri) {
-                    current.copy(title = next.title, artists = next.artists, album = next.album)
+                    current.copy(
+                        title = next.title,
+                        artists = next.artists,
+                        album = next.album,
+                        quality = next.quality,
+                        sha256 = next.sha256,
+                        fileSizeBytes = next.fileSizeBytes,
+                    )
                 } else {
                     current
                 }
@@ -267,6 +296,9 @@ internal class DesktopLocalMusicRepository(
                     title = value.string("title"),
                     artists = value.string("artists"),
                     album = value.string("album"),
+                    quality = LocalTrackMetadataCodec.decodeQuality(value.nullableString("quality")),
+                    sha256 = value.nullableString("sha256")?.takeIf { it.isNotBlank() },
+                    fileSizeBytes = LocalTrackMetadataCodec.decodeFileSize(value.nullableString("fileSizeBytes")),
                 )
             }.toMap()
         }.getOrDefault(emptyMap())
@@ -280,6 +312,13 @@ internal class DesktopLocalMusicRepository(
                     put("title", JsonPrimitive(metadata.title))
                     put("artists", JsonPrimitive(metadata.artists))
                     put("album", JsonPrimitive(metadata.album))
+                    LocalTrackMetadataCodec.encodeQuality(metadata.quality)?.let {
+                        put("quality", JsonPrimitive(it))
+                    }
+                    metadata.sha256?.takeIf { it.isNotBlank() }?.let { put("sha256", JsonPrimitive(it)) }
+                    metadata.fileSizeBytes?.takeIf { it > 0 }?.let {
+                        put("fileSizeBytes", JsonPrimitive(it))
+                    }
                 })
             }
         }
@@ -328,6 +367,9 @@ private fun trackToJson(track: MusicTrack): JsonObject = buildJsonObject {
     track.localUri?.let { put("localUri", JsonPrimitive(it)) }
     track.localDirectoryId?.let { put("localDirectoryId", JsonPrimitive(it)) }
     track.lyrics?.let { put("lyrics", JsonPrimitive(it)) }
+    LocalTrackMetadataCodec.encodeQuality(track.quality)?.let { put("quality", JsonPrimitive(it)) }
+    track.sha256?.takeIf { it.isNotBlank() }?.let { put("sha256", JsonPrimitive(it)) }
+    track.fileSizeBytes?.takeIf { it > 0 }?.let { put("fileSizeBytes", JsonPrimitive(it)) }
 }
 
 private fun trackFromJson(element: JsonElement): MusicTrack? = runCatching {
@@ -345,6 +387,9 @@ private fun trackFromJson(element: JsonElement): MusicTrack? = runCatching {
         localUri = value.nullableString("localUri"),
         localDirectoryId = value.nullableString("localDirectoryId"),
         lyrics = value.nullableString("lyrics"),
+        quality = LocalTrackMetadataCodec.decodeQuality(value.nullableString("quality")),
+        sha256 = value.nullableString("sha256")?.takeIf { it.isNotBlank() },
+        fileSizeBytes = LocalTrackMetadataCodec.decodeFileSize(value.nullableString("fileSizeBytes")),
     )
 }.getOrNull()
 

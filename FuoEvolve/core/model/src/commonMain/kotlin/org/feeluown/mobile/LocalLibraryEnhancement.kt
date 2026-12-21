@@ -48,6 +48,48 @@ object LocalLibraryEnhancer {
         masterProvenance = masterProvenance,
     )
 
+    /** 流式检查入口：平台负责分批读取与哈希，公共层只做格式识别和资产组装。 */
+    fun inspectFromStream(
+        track: MusicTrack,
+        headerBytes: ByteArray,
+        fileSizeBytes: Long,
+        sha256: String,
+        fileName: String = "",
+        masterProvenance: String? = null,
+    ): LocalAudioAsset = LocalAudioFileInspector.inspectFromStream(
+        headerBytes = headerBytes,
+        fileSizeBytes = fileSizeBytes,
+        sha256 = sha256,
+        trackId = track.id,
+        uri = track.localUri.orEmpty(),
+        fileName = fileName,
+        title = track.title,
+        artists = track.artists,
+        album = track.album,
+        durationMs = track.durationMs,
+        masterProvenance = masterProvenance,
+    )
+
+    /** 把真实扫描结果写回曲目；检查失败时保持原字段，不把未知音质升级为高音质。 */
+    fun trackWithInspection(track: MusicTrack, asset: LocalAudioAsset?): MusicTrack {
+        if (asset == null) return track
+        return track.copy(
+            quality = asset.quality,
+            sha256 = asset.sha256.takeIf { it.isNotBlank() } ?: track.sha256,
+            fileSizeBytes = asset.fileSizeBytes.takeIf { it > 0 } ?: track.fileSizeBytes,
+        )
+    }
+
+    /** 把真实扫描结果写回元数据覆盖；不覆盖调用方显式传入的标题/歌手/专辑。 */
+    fun metadataWithInspection(metadata: LocalTrackMetadata, asset: LocalAudioAsset?): LocalTrackMetadata {
+        if (asset == null) return metadata
+        return metadata.copy(
+            quality = asset.quality,
+            sha256 = asset.sha256.takeIf { it.isNotBlank() } ?: metadata.sha256,
+            fileSizeBytes = asset.fileSizeBytes.takeIf { it > 0 } ?: metadata.fileSizeBytes,
+        )
+    }
+
     /** 分析本地重复与在线匹配，只产出建议，不执行删除或切换。 */
     fun analyze(
         assets: List<LocalAudioAsset>,
