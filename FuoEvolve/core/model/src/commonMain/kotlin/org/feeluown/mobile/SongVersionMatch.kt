@@ -21,6 +21,7 @@ enum class SongVersionKind(val label: String) {
     SOLO("独唱 / Solo"),
     SPEED_CHANGED("变速版"),
     REMASTER("重制版"),
+    LANGUAGE_VARIANT("语言版本"),
 }
 
 /**
@@ -150,7 +151,8 @@ object SongVersionMatcher {
     private val TRAILING_MARKER_PATTERNS: List<Regex> = listOf(
         "live", "cover", "remix", "instrumental", "off vocal", "off-vocal", "karaoke",
         "acoustic", "unplugged", "demo", "solo", "sped up", "speed up", "slowed",
-        "remaster", "remastered",
+        "remaster", "remastered", "chinese version", "english version",
+        "japanese version", "korean version", "mandarin version", "cantonese version",
     ).map(::trailingLatinMarker) + listOf(
         "现场", "現場", "演唱会", "演唱會", "ライブ",
         "翻唱", "翻自", "歌ってみた", "弾いてみた",
@@ -158,6 +160,7 @@ object SongVersionMatcher {
         "伴奏", "纯音乐", "純音樂", "カラオケ",
         "不插电", "不插電", "小样", "小樣", "独唱", "獨唱",
         "加速版", "慢速版", "降速", "倍速", "重制", "重製",
+        "中文版", "国语版", "國語版", "英语版", "英語版", "日文版", "韩语版", "韓語版", "粤语版", "粵語版",
     ).map(::trailingCjkMarker)
 
     private val LATIN_MARKERS: List<Pair<SongVersionKind, Regex>> = listOf(
@@ -177,6 +180,12 @@ object SongVersionMatcher {
         SongVersionKind.SPEED_CHANGED to latinWord("slowed"),
         SongVersionKind.REMASTER to latinWord("remaster"),
         SongVersionKind.REMASTER to latinWord("remastered"),
+        SongVersionKind.LANGUAGE_VARIANT to latinWord("chinese version"),
+        SongVersionKind.LANGUAGE_VARIANT to latinWord("english version"),
+        SongVersionKind.LANGUAGE_VARIANT to latinWord("japanese version"),
+        SongVersionKind.LANGUAGE_VARIANT to latinWord("korean version"),
+        SongVersionKind.LANGUAGE_VARIANT to latinWord("mandarin version"),
+        SongVersionKind.LANGUAGE_VARIANT to latinWord("cantonese version"),
     )
 
     private val CJK_MARKERS: List<Pair<SongVersionKind, String>> = listOf(
@@ -209,5 +218,15 @@ object SongVersionMatcher {
         SongVersionKind.SPEED_CHANGED to "倍速",
         SongVersionKind.REMASTER to "重制",
         SongVersionKind.REMASTER to "重製",
+        SongVersionKind.LANGUAGE_VARIANT to "中文版",
+        SongVersionKind.LANGUAGE_VARIANT to "国语版",
+        SongVersionKind.LANGUAGE_VARIANT to "國語版",
+        SongVersionKind.LANGUAGE_VARIANT to "英语版",
+        SongVersionKind.LANGUAGE_VARIANT to "英語版",
+        SongVersionKind.LANGUAGE_VARIANT to "日文版",
+        SongVersionKind.LANGUAGE_VARIANT to "韩语版",
+        SongVersionKind.LANGUAGE_VARIANT to "韓語版",
+        SongVersionKind.LANGUAGE_VARIANT to "粤语版",
+        SongVersionKind.LANGUAGE_VARIANT to "粵語版",
     )
 }

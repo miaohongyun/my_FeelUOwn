@@ -1,5 +1,7 @@
 package org.feeluown.mobile
 
+import kotlin.math.abs
+
 /** 跨来源搜索结果合并器。只合并同一录音；不确定的候选保持独立，不冒进合并。 */
 object CatalogSearchMerger {
     fun merge(
@@ -29,8 +31,12 @@ object CatalogSearchMerger {
         )
         val groups = mutableListOf<MutableGroup>()
         ordered.forEach { candidate ->
-            val matches = groups.map { group ->
-                group to RecordingIdentityMatcher.compare(group.anchor, candidate)
+            val matches = groups.mapNotNull { group ->
+                if (candidate.mayBeComparedWith(group)) {
+                    group to RecordingIdentityMatcher.compare(group.anchor, candidate)
+                } else {
+                    null
+                }
             }
             val best = matches
                 .filter { (_, match) ->
@@ -93,11 +99,31 @@ object CatalogSearchMerger {
     private fun MutableGroup.toMerged(queryVersion: Set<SongVersionKind>): MergedCatalogTrack = toMergedInternal(queryVersion)
 }
 
+/**
+ * 性能预筛，不是身份结论。
+ * 只跳过明显不可能同一录音的 group；ISRC/指纹一致、标题缺失或标题归一化后相同的组仍进入完整比对。
+ */
+private fun CatalogTrackCandidate.mayBeComparedWith(group: MutableGroup): Boolean {
+    if (!isrc.isNullOrBlank() && isrc.equals(group.isrc, ignoreCase = true)) return true
+    if (!audioFingerprint.isNullOrBlank() && audioFingerprint.equals(group.audioFingerprint, ignoreCase = true)) {
+        return true
+    }
+    val leftDuration = durationMs ?: quality.durationMs
+    val rightDuration = group.durationMs
+    if (leftDuration != null && rightDuration != null && abs(leftDuration - rightDuration) > 20_000L) return false
+    val titleKey = CatalogTextNormalizer.normalizeTitle(title)
+    return titleKey.isBlank() || group.titleKey.isBlank() || titleKey == group.titleKey
+}
+
 private data class MutableGroup(
     val anchor: CatalogTrackCandidate,
     val candidates: MutableList<CatalogTrackCandidate> = mutableListOf(),
     var matchStatus: RecordingMatchStatus = RecordingMatchStatus.SAME_RECORDING,
     var matchConfidence: Double = 1.0,
+    val titleKey: String = CatalogTextNormalizer.normalizeTitle(anchor.title),
+    val durationMs: Long? = anchor.durationMs ?: anchor.quality.durationMs,
+    val isrc: String? = anchor.isrc?.takeIf { it.isNotBlank() },
+    val audioFingerprint: String? = anchor.audioFingerprint?.takeIf { it.isNotBlank() },
 ) {
     fun add(candidate: CatalogTrackCandidate, match: RecordingMatch) {
         if (candidates.none { it.providerId == candidate.providerId && it.source.trackId == candidate.source.trackId }) {
@@ -128,13 +154,24 @@ private data class MutableGroup(
             .flatMap { it.version.kinds + SongVersionMatcher.kindsOf(it.title, it.album) }
             .toSet()
         val version = RecordingVersion(versionKinds, representative.version.editionLabel)
-        val canonicalId = canonicalId(
-            title = CatalogTextNormalizer.normalizeTitle(representative.title),
-            artists = representative.artists.map { CatalogTextNormalizer.normalizeArtist(it.name) }.sorted(),
-            version = versionKinds.sortedBy { it.name },
+        val stableIdentity = StableCatalogIdentityResolver.resolve(
+            candidates = orderedSources,
+            matchStatus = matchStatus,
+            matchConfidence = matchConfidence,
         )
+        val canonicalId = stableIdentity.id
         return MergedCatalogTrack(
             canonicalTrackId = canonicalId,
+            identityVersion = CatalogModelVersion.V2,
+            identityKind = stableIdentity.kind,
+            identityConfidence = stableIdentity.confidence,
+            identityProvisional = stableIdentity.provisional,
+            legacyCanonicalId = stableIdentity.legacyId,
+            compositionId = StableCatalogIdentityResolver.compositionId(
+                representative.title,
+                representative.artists,
+            ),
+            releaseId = StableCatalogIdentityResolver.releaseId(representative.album, representative.releaseDate, version),
             title = representative.title,
             artists = representative.artists,
             album = orderedSources.firstNotNullOfOrNull { it.album },

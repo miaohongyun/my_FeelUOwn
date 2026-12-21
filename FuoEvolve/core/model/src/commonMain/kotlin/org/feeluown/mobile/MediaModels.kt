@@ -143,6 +143,12 @@ data class MusicTrack(
     val providerTags: List<String> = emptyList(),
     /** K2 结构化许可。默认 null（未知许可），由来源在映射时显式填充。下载门控默认拒绝 null。 */
     val license: TrackLicense? = null,
+    /** K6.14 本地扫描得到的音质证据；默认 null，旧数据与在线曲目保持兼容。 */
+    val quality: QualityEvidence? = null,
+    /** K6.14 本地扫描得到的真实文件 SHA-256；默认 null。 */
+    val sha256: String? = null,
+    /** K6.14 本地扫描得到的真实文件大小；默认 null。 */
+    val fileSizeBytes: Long? = null,
 ) {
     val artistRefs: List<MediaRef>
         get() = artistItems

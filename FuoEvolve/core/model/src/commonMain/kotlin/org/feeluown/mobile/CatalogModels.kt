@@ -46,6 +46,17 @@ data class CanonicalTrack(
     val isrc: String? = null,
     val sourceTrackIds: List<SourceTrackRef> = emptyList(),
     val recordingIdentity: RecordingIdentity? = null,
+    /**
+     * K6.14：身份模型版本与证据。
+     *
+     * 旧数据没有这些字段，反序列化时必须保守标记为 V1/provisional；
+     * 只有经过 [StableCatalogIdentityResolver] 重新解析后才升级为 V2。
+     */
+    val identityVersion: CatalogModelVersion = CatalogModelVersion.V1,
+    val identityKind: CatalogIdentityKind = CatalogIdentityKind.RECORDING,
+    val identityConfidence: Double = 0.0,
+    val identityProvisional: Boolean = true,
+    val legacyCanonicalId: String? = null,
 )
 
 @Serializable
@@ -263,6 +274,18 @@ data class MergedCatalogTrack(
     val hasFullTrack: Boolean = false,
     val hasAuthorizedPlayback: Boolean = false,
     val officialExternalUrl: String? = null,
+    /**
+     * K6.14：稳定身份；provisional 身份不写入用户持久化收藏。
+     *
+     * 默认值代表 K6.13 及更早的标题派生 ID：可读取，但必须重新解析后才可升级为 V2。
+     */
+    val identityVersion: CatalogModelVersion = CatalogModelVersion.V1,
+    val identityKind: CatalogIdentityKind = CatalogIdentityKind.RECORDING,
+    val identityConfidence: Double = 0.0,
+    val identityProvisional: Boolean = true,
+    val legacyCanonicalId: String? = null,
+    val compositionId: String? = null,
+    val releaseId: String? = null,
 ) {
     fun toCanonicalTrack(): CanonicalTrack = CanonicalTrack(
         canonicalTrackId = canonicalTrackId,
@@ -276,6 +299,11 @@ data class MergedCatalogTrack(
         coverUrl = coverUrl,
         isrc = isrc,
         sourceTrackIds = sources.map { it.source },
+        identityVersion = identityVersion,
+        identityKind = identityKind,
+        identityConfidence = identityConfidence,
+        identityProvisional = identityProvisional,
+        legacyCanonicalId = legacyCanonicalId,
     )
 }
 
