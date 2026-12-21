@@ -589,7 +589,11 @@ class AndroidDownloadRepository(
         if (!file.isFile) return null
         return runCatching { JSONArray(file.readText()) }.getOrElse { throwable ->
             val backup = DownloadFileSupport.backupCorrupt(file)
-            AppLogger.w(TAG, "$label corrupted; backup=${backup?.name.orEmpty()}", throwable)
+            when (backup.status) {
+                CorruptBackupStatus.BACKED_UP -> AppLogger.w(TAG, "$label corrupted; backup created", throwable)
+                CorruptBackupStatus.FAILED -> AppLogger.e(TAG, "$label corrupted; backup failed", throwable)
+                CorruptBackupStatus.NO_FILE -> AppLogger.w(TAG, "$label corrupted; original missing", throwable)
+            }
             null
         }
     }
