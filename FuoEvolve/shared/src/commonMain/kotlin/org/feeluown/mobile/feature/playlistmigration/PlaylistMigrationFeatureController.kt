@@ -60,7 +60,7 @@ class PlaylistMigrationFeatureController(
                 ready.cancel()
                 throw cancel
             } catch (failure: Exception) {
-                mutableError.value = failure.message ?: "读取迁移记录失败"
+                mutableError.value = failure.toUserFacingMessage("读取迁移记录失败")
                 ready.completeExceptionally(failure)
             }
         }
@@ -196,7 +196,7 @@ class PlaylistMigrationFeatureController(
             } catch (cancel: CancellationException) {
                 throw cancel
             } catch (failure: Exception) {
-                mutableError.value = failure.message ?: "迁移失败，请重试"
+                mutableError.value = failure.toUserFacingMessage("迁移失败，请重试")
             } finally {
                 jobs.remove(jobKey)
             }
@@ -212,7 +212,7 @@ class PlaylistMigrationFeatureController(
         } catch (cancel: CancellationException) {
             throw cancel
         } catch (failure: Exception) {
-            mutableError.value = failure.message ?: "操作失败，请重试"
+            mutableError.value = failure.toUserFacingMessage("操作失败，请重试")
         } finally {
             mutableBusy.value = false
         }

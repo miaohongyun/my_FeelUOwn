@@ -28,6 +28,7 @@ private class AndroidSearchHistoryStore(context: Context) : SearchHistoryStore {
     override fun save(history: List<String>) {
         preferences.edit()
             .putString(SEARCH_HISTORY_KEY, encodeSearchHistory(history))
-            .apply()
+            // K6.15：搜索历史很小，同步落盘避免进程异常退出后丢失用户最近的查询。
+            .commit()
     }
 }

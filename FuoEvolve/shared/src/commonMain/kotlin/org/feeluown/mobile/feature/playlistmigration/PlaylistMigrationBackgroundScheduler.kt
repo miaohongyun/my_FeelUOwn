@@ -103,7 +103,7 @@ fun runPlaylistMigrationBackgroundSlice(
         } catch (cancel: CancellationException) {
             throw cancel
         } catch (failure: Exception) {
-            completionHandler(false, failure.message ?: "迁移失败")
+            completionHandler(false, failure.toUserFacingMessage("迁移失败"))
         }
     }
 }
@@ -125,7 +125,7 @@ fun pausePlaylistMigrationFromBackground(
         } catch (cancel: CancellationException) {
             throw cancel
         } catch (failure: Exception) {
-            completionHandler(failure.message ?: "暂停迁移失败")
+            completionHandler(failure.toUserFacingMessage("暂停迁移失败"))
         }
     }
 }

@@ -33,11 +33,12 @@ internal class AndroidOfflineAssetStore(context: Context) {
     fun upsert(asset: OfflineAsset) {
         preferences.edit()
             .putString(assetKey(asset.id), asset.toJson().toString())
-            .apply()
+            // K6.15：下载完成后资产清单同步落盘，避免进程退出后出现“文件在、列表里没有”。
+            .commit()
     }
 
     fun remove(assetId: String) {
-        preferences.edit().remove(assetKey(assetId)).apply()
+        preferences.edit().remove(assetKey(assetId)).commit()
     }
 
     fun removeByLocalUri(localUri: String) {
@@ -47,7 +48,7 @@ internal class AndroidOfflineAssetStore(context: Context) {
             editor.remove(assetKey(asset.id))
             changed = true
         }
-        if (changed) editor.apply()
+        if (changed) editor.commit()
     }
 
     private fun read(assetId: String): OfflineAsset? {

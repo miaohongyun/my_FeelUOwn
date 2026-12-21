@@ -196,7 +196,7 @@ private class HomeContentBinding(
     override fun trackKey(track: MusicTrack) = track.id
     override fun playlistKey(playlist: ProviderPlaylist) = "${playlist.providerId}$HOME_PLAYLIST_STATS_KEY_SEPARATOR${playlist.id}"
     override fun errorMessage(throwable: Throwable, providerId: String?) =
-        throwable.providerFailureOrNull(providerId)?.userMessage ?: throwable.message ?: throwable::class.simpleName.orEmpty().ifBlank { "加载失败" }
+        throwable.providerFailureOrNull(providerId)?.userMessage ?: throwable.toUserFacingMessage("加载失败，请稍后重试")
 }
 
 private class HomePlaybackBinding(private val delegate: PlaybackQueueUiPort) : CoreHomePlaybackPort<ProviderFeature, MusicTrack> {

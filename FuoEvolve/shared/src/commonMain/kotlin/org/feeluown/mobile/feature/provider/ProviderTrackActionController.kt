@@ -134,7 +134,7 @@ internal class ProviderTrackActionController(
 
     private fun publishFeedback(message: String) { mutableFeedback.value = message; setMessage(message) }
     private fun publishFailure(throwable: Throwable) {
-        publishFeedback(throwable.message ?: throwable::class.simpleName.orEmpty().ifBlank { "操作失败" })
+        publishFeedback(throwable.providerFailureOrNull()?.userMessage ?: throwable.toUserFacingMessage("操作失败，请稍后重试"))
         onError(throwable)
     }
     private fun MusicTrack.canLoadProviderDetail() = sourceType != TrackSourceType.LocalMediaStore && providerTrackId().isNotBlank()

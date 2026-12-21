@@ -28,6 +28,7 @@ internal fun SearchRoute(
             onPlayResult = appPort::playResult,
             onUnifiedSearch = { keyword -> graph.unifiedCatalog.search(keyword) },
             onPlayUnifiedTrack = appPort::playUnifiedTrack,
+            onPlayUnifiedTracks = appPort::playUnifiedTracks,
             onAddToUpNext = appPort::addToUpNext,
             onDownload = appPort::download,
             onChooseDownloadQuality = appPort::chooseDownloadQuality,

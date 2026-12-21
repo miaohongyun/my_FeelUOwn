@@ -291,7 +291,7 @@ class AndroidDownloadRepository(
             taskMutex.withLock {
                 taskRecords[taskId]?.let { updateTask(it.copy(
                     status = DownloadTaskStatus.Failed,
-                    failureMessage = throwable.message ?: "下载失败",
+                    failureMessage = throwable.toUserFacingMessage("下载失败，请稍后重试"),
                     updatedAt = System.currentTimeMillis(),
                 )) }
             }

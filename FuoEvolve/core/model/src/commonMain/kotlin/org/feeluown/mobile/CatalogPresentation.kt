@@ -70,58 +70,70 @@ object CatalogPresentationMapper {
     fun toCards(
         tracks: List<MergedCatalogTrack>,
         showProviderDetails: Boolean = false,
-    ): List<CatalogTrackCard> = tracks.map { track ->
-        val isLocal = track.sources.any { it.trustTier == SourceTrustTier.LOCAL_USER_SELECTED }
-        val localPlayable = track.sources.any {
-            it.trustTier == SourceTrustTier.LOCAL_USER_SELECTED && it.isFullTrack
+    ): List<CatalogTrackCard> {
+        // K6.15：按规范化标题预分组，避免每个卡片都对全部结果做一次 O(n) 版本扫描。
+        val tracksByNormalizedTitle = tracks.groupBy { CatalogTextNormalizer.normalizeTitle(it.title) }
+        val normalizedArtistsByTrackId = tracks.associate { track ->
+            track.canonicalTrackId to track.artists.map { CatalogTextNormalizer.normalizeArtist(it.name) }.toSet()
         }
-        val playable = track.hasAuthorizedPlayback || localPlayable
-        val externalOnly = !playable && track.officialExternalUrl != null
-        CatalogTrackCard(
-            canonicalTrackId = track.canonicalTrackId,
-            title = track.title,
-            artists = track.artists.map { it.name },
-            album = track.album,
-            coverUrl = track.coverUrl,
-            playable = playable,
-            statusText = when {
-                playable && isLocal -> "可播放（本地）"
-                playable -> "可播放"
-                externalOnly -> "仅可查看官方来源"
-                track.sources.any { it.source.isPreview } -> "仅试听，不是完整歌曲"
-                else -> "暂不可播放"
-            },
-            availableQualities = track.sources
-                .map { qualityLabel(it.quality.classified()) }
-                .filter(String::isNotBlank)
-                .distinct(),
-            versions = versionOptions(track, tracks),
-            officialExternalUrl = track.officialExternalUrl,
-            externalOnly = externalOnly,
-            sourceCount = track.sources.size,
-            providerDetails = if (showProviderDetails) {
-                track.sources.joinToString("；") { source ->
-                    "${source.providerId}:${source.source.trackId}(${source.source.providerName ?: "未知来源"})"
-                }
-            } else {
-                null
-            },
-            showProviderDetails = showProviderDetails,
-            isLocal = isLocal,
-        )
+        return tracks.map { track ->
+            val isLocal = track.sources.any { it.trustTier == SourceTrustTier.LOCAL_USER_SELECTED }
+            val localPlayable = track.sources.any {
+                it.trustTier == SourceTrustTier.LOCAL_USER_SELECTED && it.isFullTrack
+            }
+            val playable = track.hasAuthorizedPlayback || localPlayable
+            val externalOnly = !playable && track.officialExternalUrl != null
+            CatalogTrackCard(
+                canonicalTrackId = track.canonicalTrackId,
+                title = track.title,
+                artists = track.artists.map { it.name },
+                album = track.album,
+                coverUrl = track.coverUrl,
+                playable = playable,
+                statusText = when {
+                    playable && isLocal -> "可播放（本地）"
+                    playable -> "可播放"
+                    externalOnly -> "仅可查看官方来源"
+                    track.sources.any { it.source.isPreview } -> "仅试听，不是完整歌曲"
+                    else -> "暂不可播放"
+                },
+                availableQualities = track.sources
+                    .map { qualityLabel(it.quality.classified()) }
+                    .filter(String::isNotBlank)
+                    .distinct(),
+                versions = versionOptions(
+                    track = track,
+                    sameTitleTracks = tracksByNormalizedTitle[
+                        CatalogTextNormalizer.normalizeTitle(track.title),
+                    ].orEmpty(),
+                    normalizedArtistsByTrackId = normalizedArtistsByTrackId,
+                ),
+                officialExternalUrl = track.officialExternalUrl,
+                externalOnly = externalOnly,
+                sourceCount = track.sources.size,
+                providerDetails = if (showProviderDetails) {
+                    track.sources.joinToString("；") { source ->
+                        "${source.providerId}:${source.source.trackId}(${source.source.providerName ?: "未知来源"})"
+                    }
+                } else {
+                    null
+                },
+                showProviderDetails = showProviderDetails,
+                isLocal = isLocal,
+            )
+        }
     }
 
     private fun versionOptions(
         track: MergedCatalogTrack,
-        allTracks: List<MergedCatalogTrack>,
+        sameTitleTracks: List<MergedCatalogTrack>,
+        normalizedArtistsByTrackId: Map<String, Set<String>>,
     ): List<CatalogVersionOption> {
-        val baseTitle = CatalogTextNormalizer.normalizeTitle(track.title)
-        val artists = track.artists.map { CatalogTextNormalizer.normalizeArtist(it.name) }.toSet()
-        return allTracks
+        val artists = normalizedArtistsByTrackId[track.canonicalTrackId].orEmpty()
+        return sameTitleTracks
             .filter { candidate ->
-                val candidateTitle = CatalogTextNormalizer.normalizeTitle(candidate.title)
-                val candidateArtists = candidate.artists.map { CatalogTextNormalizer.normalizeArtist(it.name) }.toSet()
-                candidateTitle == baseTitle && candidateArtists.intersect(artists).isNotEmpty()
+                val candidateArtists = normalizedArtistsByTrackId[candidate.canonicalTrackId].orEmpty()
+                candidateArtists.intersect(artists).isNotEmpty()
             }
             .map { candidate ->
                 val localPlayable = candidate.sources.any {

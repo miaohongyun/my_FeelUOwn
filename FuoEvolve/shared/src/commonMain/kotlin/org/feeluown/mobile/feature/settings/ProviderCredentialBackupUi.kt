@@ -55,7 +55,7 @@ fun ProviderCredentialBackupDialogs(
             .onFailure {
                 backup.clearPendingImport()
                 importInspection = null
-                importError = it.message ?: "无法读取备份文件"
+                importError = it.toUserFacingMessage("无法读取备份文件")
             }
     }
 
@@ -87,7 +87,7 @@ fun ProviderCredentialBackupDialogs(
                                     "，${result.ignoredProviderIds.size} 个音源已跳过"
                                 onFeedback("已恢复 ${result.restoredProviderIds.size} 个音源$ignored")
                             }
-                            .onFailure { importError = it.message ?: "恢复登录凭证失败" }
+                            .onFailure { importError = it.toUserFacingMessage("恢复登录凭证失败") }
                     }
                 },
             )
@@ -215,7 +215,7 @@ private fun ProviderCredentialExportDialog(
                             onExportFile(file.fileName)
                         }.onFailure {
                             isBusy = false
-                            error = it.message ?: "导出登录凭证失败"
+                            error = it.toUserFacingMessage("导出登录凭证失败")
                         }
                     }
                 },

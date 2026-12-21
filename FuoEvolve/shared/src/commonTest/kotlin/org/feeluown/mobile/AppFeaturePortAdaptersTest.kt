@@ -38,6 +38,52 @@ class AppFeaturePortAdaptersTest {
     }
 
     @Test
+    fun searchPortBuildsUnifiedQueueWithQueryContext() {
+        val first = track("netease:1")
+        val second = track("netease:2")
+        val queue = RecordingPlaybackQueuePort()
+        val navigator = AppNavigator().apply { navigate(AppRoute.Search) }
+        val port = DefaultSearchAppPort(
+            searchController = FakeSearchController(),
+            providerSessions = { ProviderSessionState() },
+            playbackQueue = queue,
+            downloads = FakeDownloadActionPort(),
+            playlists = FakePlaylistActionPort(),
+            providerTrackActions = FakeProviderTrackActionPort(),
+            navigator = navigator,
+        )
+
+        port.playUnifiedTracks(listOf(first, second), 1, "周杰伦")
+
+        assertEquals(listOf(first, second), queue.playedTracks)
+        assertEquals(1, queue.playedIndex)
+        assertEquals("unified-catalog", queue.playedContext?.sourceId)
+        assertEquals("周杰伦", queue.playedContext?.title)
+        assertEquals("统一曲库", queue.playedContext?.subtitle)
+        assertEquals(AppRoute.Home, navigator.currentEntry)
+    }
+
+    @Test
+    fun searchPortIgnoresUnifiedQueueWhenIndexOutOfRange() {
+        val queue = RecordingPlaybackQueuePort()
+        val navigator = AppNavigator().apply { navigate(AppRoute.Search) }
+        val port = DefaultSearchAppPort(
+            searchController = FakeSearchController(),
+            providerSessions = { ProviderSessionState() },
+            playbackQueue = queue,
+            downloads = FakeDownloadActionPort(),
+            playlists = FakePlaylistActionPort(),
+            providerTrackActions = FakeProviderTrackActionPort(),
+            navigator = navigator,
+        )
+
+        port.playUnifiedTracks(emptyList(), 0, "周杰伦")
+
+        assertNull(queue.playedTracks)
+        assertEquals(AppRoute.Search, navigator.currentEntry)
+    }
+
+    @Test
     fun searchPortUsesTypedProviderNavigationWithoutControllerState() {
         val navigator = AppNavigator()
         val port = DefaultSearchAppPort(
@@ -171,6 +217,7 @@ class AppFeaturePortAdaptersTest {
     private class RecordingPlaybackQueuePort : PlaybackQueueUiPort {
         var playedTracks: List<MusicTrack>? = null
         var playedIndex: Int? = null
+        var playedContext: PlaybackContextSnapshot? = null
 
         override val currentQueueTrack: MusicTrack? = null
         override val queue: List<MusicTrack> = emptyList()
@@ -183,6 +230,11 @@ class AppFeaturePortAdaptersTest {
         override fun playTracks(tracks: List<MusicTrack>, index: Int) {
             playedTracks = tracks
             playedIndex = index
+        }
+
+        override fun playTracks(tracks: List<MusicTrack>, index: Int, context: PlaybackContextSnapshot) {
+            playedContext = context
+            playTracks(tracks, index)
         }
 
         override fun toggleShuffle() = Unit

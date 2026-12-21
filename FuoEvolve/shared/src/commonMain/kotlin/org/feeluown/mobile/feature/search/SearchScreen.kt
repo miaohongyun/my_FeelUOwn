@@ -63,6 +63,8 @@ internal data class SearchFeatureActions(
     /** K6.14：搜索提交/范围切换时同步驱动统一曲库服务。 */
     val onUnifiedSearch: (String) -> Unit = {},
     val onPlayUnifiedTrack: (MusicTrack) -> Unit = {},
+    /** K6.15：以统一结果的全部可播放卡片建立队列并从指定下标播放。 */
+    val onPlayUnifiedTracks: (List<MusicTrack>, Int, String) -> Unit = { _, _, _ -> },
     val onAddToUpNext: (MusicTrack) -> Unit,
     val onDownload: (MusicTrack) -> Unit,
     val onChooseDownloadQuality: (MusicTrack) -> Unit,
@@ -809,7 +811,16 @@ private fun CatalogTrackRow(
                     )
                 }
                 if (card.playable && playableTrack != null) {
-                    FilledTonalButton(onClick = { actions.onPlayUnifiedTrack(playableTrack) }) {
+                    val queueIndex = state.playableQueueIndexFor(card)
+                    FilledTonalButton(
+                        onClick = {
+                            if (queueIndex != null) {
+                                actions.onPlayUnifiedTracks(state.playableTracks, queueIndex, state.view.query)
+                            } else {
+                                actions.onPlayUnifiedTrack(playableTrack)
+                            }
+                        },
+                    ) {
                         Text("播放")
                     }
                 }

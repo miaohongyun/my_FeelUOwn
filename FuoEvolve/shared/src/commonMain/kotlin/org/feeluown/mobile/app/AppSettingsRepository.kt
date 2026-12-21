@@ -116,7 +116,7 @@ class PersistentAppSettingsRepository(
                 mutableState.value = SettingsState(
                     isLoaded = true,
                     settings = fallback,
-                    errorMessage = throwable.message ?: throwable::class.simpleName,
+                    errorMessage = throwable.toUserFacingMessage("设置读取失败，已使用默认设置"),
                     recoveryNotice = SETTINGS_RECOVERY_NOTICE_CONSERVATIVE,
                 )
                 ready.complete(fallback)

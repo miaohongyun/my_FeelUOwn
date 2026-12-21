@@ -156,7 +156,7 @@ internal fun ListeningHistoryMineContent(
             topResources = loaded.topResources
             insights = loaded.insights
         }.onFailure { throwable ->
-            errorMessage = throwable.message ?: "读取播放记录失败"
+            errorMessage = throwable.toUserFacingMessage("读取播放记录失败")
         }
         isLoading = false
     }

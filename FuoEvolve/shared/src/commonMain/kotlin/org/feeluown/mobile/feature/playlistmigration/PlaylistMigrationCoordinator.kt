@@ -50,7 +50,7 @@ class PlaylistMigrationCoordinator(
             persist(task.copy(
                 phase = MigrationPhase.Paused,
                 resumePhase = task.phase,
-                error = error.message ?: "请重试",
+                error = error.toUserFacingMessage("导入失败，请重试"),
             ))
         }
     }
@@ -238,7 +238,7 @@ class PlaylistMigrationCoordinator(
             throw cancel
         } catch (error: Exception) {
             changeEntry(inFlight, entry.position) {
-                it.copy(status = MigrationTrackStatus.Uncertain, error = error.message ?: "请重试")
+                it.copy(status = MigrationTrackStatus.Uncertain, error = error.toUserFacingMessage("请重试"))
             }
         }
     }

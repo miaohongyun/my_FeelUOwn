@@ -522,7 +522,7 @@ private fun mergeMediaItems(current: List<ProviderMediaItem>, next: List<Provide
 private fun mergeVideos(current: List<ProviderVideo>, next: List<ProviderVideo>): List<ProviderVideo> { val seen = current.mapTo(mutableSetOf()) { it.id }; return current + next.filter { seen.add(it.id) } }
 private fun ProviderContentSection.contentCountSnapshot() = maxOf(tracks.size, playlists.size, mediaItems.size, videos.size)
 private fun providerDetailError(throwable: Throwable, fallback: String, providerId: String?): String =
-    throwable.providerFailureOrNull(providerId)?.userMessage ?: throwable.message ?: throwable::class.simpleName.orEmpty().ifBlank { fallback }
+    throwable.providerFailureOrNull(providerId)?.userMessage ?: throwable.toUserFacingMessage(fallback)
 private fun ProviderResourceState.toDetailFavoriteState() = ProviderDetailFavoriteState(isFavorite, canFavorite, canUnfavorite)
 private fun ProviderMediaItem.favoriteResourceType(): String = when (type) {
     ProviderMediaItemType.Artist -> "artist"

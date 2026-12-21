@@ -114,29 +114,49 @@ data class UnifiedCatalogSearchState(
     /** K6.14：来源曲目原始对象，仅供 UI 把统一卡片还原成可播放的 MusicTrack。 */
     val sourceTracks: Map<String, MusicTrack> = emptyMap(),
 ) {
-    /** 卡片对应的最佳可播放来源；没有授权完整曲目时返回 null。 */
-    fun playableTrackFor(card: CatalogTrackCard): MusicTrack? {
-        val merged = result?.tracks?.firstOrNull { it.canonicalTrackId == card.canonicalTrackId }
-            ?: return null
-        val candidate = merged.bestPlayableSource ?: merged.sources.firstOrNull { source ->
+    // K6.15：结果列表按 canonicalTrackId 建索引，避免每个卡片重组时线性扫描全部结果。
+    private val mergedByCanonicalId: Map<String, MergedCatalogTrack> by lazy {
+        result?.tracks.orEmpty().associateBy { it.canonicalTrackId }
+    }
+
+    private val playableQueueEntries: List<Pair<String, MusicTrack>> by lazy {
+        view.cards.mapNotNull { card -> playableTrackFor(card)?.let { card.canonicalTrackId to it } }
+    }
+
+    private val playableQueueIndex: Map<String, Int> by lazy {
+        playableQueueEntries.withIndex().associate { (index, entry) -> entry.first to index }
+    }
+
+    /** 统一结果中全部可播放卡片对应的来源曲目，按展示顺序排列，用于建立真实播放队列。 */
+    val playableTracks: List<MusicTrack>
+        get() = playableQueueEntries.map { it.second }
+
+    /** 卡片在 [playableTracks] 中的队列下标；不可播放时为 null。 */
+    fun playableQueueIndexFor(card: CatalogTrackCard): Int? = playableQueueIndex[card.canonicalTrackId]
+
+    private fun playableCandidateFor(canonicalTrackId: String): CatalogTrackCandidate? {
+        val merged = mergedByCanonicalId[canonicalTrackId] ?: return null
+        // 本地文件的 rights 是 NOT_APPLICABLE（不是 ALLOWED），但用户自己的文件本来就可播放；
+        // 必须先选本地来源，避免同一首歌被自动切换到在线来源。
+        return merged.sources.firstOrNull { source ->
+            source.trustTier == SourceTrustTier.LOCAL_USER_SELECTED && source.isFullTrack
+        } ?: merged.bestPlayableSource ?: merged.sources.firstOrNull { source ->
             source.capability.canResolvePlayback &&
                 source.capability.canProvideFullTrack &&
                 source.rights.isPlayAllowed &&
                 source.isFullTrack
-        } ?: return null
+        }
+    }
+
+    /** 卡片对应的最佳可播放来源；没有授权完整曲目时返回 null。 */
+    fun playableTrackFor(card: CatalogTrackCard): MusicTrack? {
+        val candidate = playableCandidateFor(card.canonicalTrackId) ?: return null
         return sourceTracks[candidate.source.playbackKey()]
     }
 
     /** 用户选择某个录音版本时，解析该版本对应的真实来源曲目。 */
     fun trackForVersion(version: CatalogVersionOption): MusicTrack? {
-        val merged = result?.tracks?.firstOrNull { it.canonicalTrackId == version.canonicalTrackId }
-            ?: return null
-        val candidate = merged.bestPlayableSource ?: merged.sources.firstOrNull { source ->
-            source.capability.canResolvePlayback &&
-                source.capability.canProvideFullTrack &&
-                source.rights.isPlayAllowed &&
-                source.isFullTrack
-        } ?: return null
+        val candidate = playableCandidateFor(version.canonicalTrackId) ?: return null
         return sourceTracks[candidate.source.playbackKey()]
     }
 }

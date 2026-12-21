@@ -467,6 +467,7 @@ internal class AndroidAppContainer(
             playlists = playlistActionPort,
             providerTrackActions = providerTrackActionPort,
             navigator = navigator,
+            onSearchClosed = { unifiedCatalogSearchService.clear() },
             settingsState = { settingsRepository.state.value },
         )
     }

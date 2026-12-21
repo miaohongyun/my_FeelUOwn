@@ -448,6 +448,7 @@ private class IosAppContainer(
             playlists = playlistActionPort,
             providerTrackActions = providerTrackActionPort,
             navigator = navigator,
+            onSearchClosed = { unifiedCatalogSearchService.clear() },
             settingsState = { settingsRepository.state.value },
         )
     }

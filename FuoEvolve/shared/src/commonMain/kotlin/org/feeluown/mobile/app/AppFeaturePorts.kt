@@ -32,6 +32,15 @@ interface SearchAppPort {
     /** K6.14：播放统一曲库卡片解析出的真实来源曲目。 */
     fun playUnifiedTrack(track: MusicTrack)
 
+    /**
+     * K6.15：以统一曲库结果中的全部可播放曲目建立播放队列，从 [index] 开始播放。
+     *
+     * 默认实现退化为单曲播放，保证旧调用方与测试端口兼容。
+     */
+    fun playUnifiedTracks(tracks: List<MusicTrack>, index: Int, query: String) {
+        if (index in tracks.indices) playUnifiedTrack(tracks[index])
+    }
+
     fun addToUpNext(track: MusicTrack)
 
     fun download(track: MusicTrack)

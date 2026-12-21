@@ -467,6 +467,7 @@ private class DesktopAppContainer(
             providerTrackActions = providerTrackActionPort,
             navigator = navigator,
             onSearchClosed = {
+                unifiedCatalogSearchService.clear()
                 PlatformCoverImageCache.clearAsync()
                 scope.launch { providerGraph.clearMemoryCache() }
             },

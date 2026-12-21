@@ -80,7 +80,7 @@ internal class ProviderControllerState {
     fun userMessage(throwable: Throwable, fallback: String, providerId: String? = null): String {
         val failure = throwable.providerFailureOrNull(providerId)
         lastFailure = failure
-        return failure?.userMessage ?: throwable.message ?: fallback
+        return failure?.userMessage ?: throwable.toUserFacingMessage(fallback)
     }
 
     private inline fun update(crossinline transform: (ProviderControllerSnapshot) -> ProviderControllerSnapshot) {

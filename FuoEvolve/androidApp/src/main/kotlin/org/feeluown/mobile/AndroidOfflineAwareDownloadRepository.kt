@@ -86,6 +86,7 @@ internal class AndroidOfflineAwareDownloadRepository(
         coverUrl = track.coverUrl,
         durationMs = track.durationMs,
         fileSize = totalBytes ?: downloadedBytes,
+        audioQuality = track.quality?.let(CatalogPresentationMapper::qualityLabel),
         createdAt = updatedAt,
     )
 }

@@ -283,7 +283,7 @@ class AndroidNativeAudioEngine(
                 AppLogger.e(TAG, "restore playback service failed trackId=${session.currentTrack.id}", throwable)
                 mutableState.value = session.toPlaybackState().copy(
                     status = PlayerStatus.Error,
-                    errorMessage = throwable.message ?: "无法恢复播放进度",
+                    errorMessage = throwable.toUserFacingMessage("无法恢复播放进度"),
                 )
                 return false
             }
@@ -443,7 +443,7 @@ class AndroidNativeAudioEngine(
                         AppLogger.e(TAG, "connect media controller failed", throwable)
                         mutableState.value = mutableState.value.copy(
                             status = PlayerStatus.Error,
-                            errorMessage = throwable.message ?: "无法连接播放器服务",
+                            errorMessage = throwable.toUserFacingMessage("无法连接播放器服务"),
                         )
                     }
             },

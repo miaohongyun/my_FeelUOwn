@@ -53,7 +53,7 @@ internal class PlaylistActionController(
                     setMessage(if (it.isEmpty()) "没有可添加的歌单" else "请选择目标歌单")
                 }
                 .onFailure {
-                    state.playlistOperationError = it.message ?: it::class.simpleName.orEmpty()
+                    state.playlistOperationError = it.toUserFacingMessage("歌单操作失败，请稍后重试")
                     onError(it)
                 }
             setLoading(false)

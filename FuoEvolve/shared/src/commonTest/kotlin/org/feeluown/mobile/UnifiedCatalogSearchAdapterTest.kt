@@ -357,6 +357,37 @@ class UnifiedCatalogSearchAdapterTest {
     }
 
     @Test
+    fun unifiedPlayableQueueIncludesOnlyPlayableCardsInDisplayOrder() = runTest {
+        val state = service(
+            providerResults = mapOf(
+                "provider-a" to listOf(
+                    providerTrack("a1", "晴天", "周杰伦"),
+                    providerTrack("a2", "七里香", "周杰伦"),
+                ),
+                "provider-b" to emptyList(),
+            ),
+            localTracks = listOf(localTrack("local:1", "稻香", "周杰伦", "魔杰座")),
+        ).execute("周杰伦")
+        val cards = state.view.cards
+        val localCard = assertNotNull(cards.firstOrNull { it.isLocal })
+        // 本地曲目 rights 为 NOT_APPLICABLE，仍必须能解析到真实本地文件，且不能切到在线来源。
+        assertEquals("local:1", state.playableTrackFor(localCard)?.id)
+        val playableCards = cards.filter { it.playable }
+        assertTrue(playableCards.size >= 2)
+        assertEquals(
+            playableCards.mapNotNull { state.playableTrackFor(it)?.id },
+            state.playableTracks.map { it.id },
+        )
+        playableCards.forEachIndexed { index, card ->
+            assertEquals(index, state.playableQueueIndexFor(card))
+        }
+        val unplayable = cards.firstOrNull { !it.playable }
+        if (unplayable != null) {
+            assertNull(state.playableQueueIndexFor(unplayable))
+        }
+    }
+
+    @Test
     fun externalOnlyCandidateIsNotTreatedAsInAppPlayback() {
         val candidate = CatalogTrackAdapter.fromMusicTrack(
             track = providerTrack("ext1", "晴天", "周杰伦", providerId = "external"),

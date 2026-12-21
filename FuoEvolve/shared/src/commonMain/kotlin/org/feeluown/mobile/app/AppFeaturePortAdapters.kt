@@ -64,14 +64,20 @@ class DefaultSearchAppPort(
     }
 
     override fun playUnifiedTrack(track: MusicTrack) {
+        playUnifiedTracks(listOf(track), 0, track.title)
+    }
+
+    override fun playUnifiedTracks(tracks: List<MusicTrack>, index: Int, query: String) {
+        if (index !in tracks.indices) return
+        val title = query.trim().ifBlank { "统一曲库" }
         playbackQueue.playTracks(
-            tracks = listOf(track),
-            index = 0,
+            tracks = tracks,
+            index = index,
             context = PlaybackContextSnapshot(
                 type = PlaybackContextType.Search,
                 sourceId = "unified-catalog",
-                resourceId = track.id,
-                title = track.title,
+                resourceId = title,
+                title = title,
                 subtitle = "统一曲库",
             ),
         )

@@ -147,7 +147,7 @@ class MainActivity : ComponentActivity() {
                     }.onSuccess {
                         appViewModel.showFeedback("登录凭证备份已导出")
                     }.onFailure {
-                        appViewModel.showFeedback(it.message ?: "导出登录凭证失败")
+                        appViewModel.showFeedback(it.toUserFacingMessage("导出登录凭证失败"))
                     }
                 }
             }
@@ -193,7 +193,7 @@ class MainActivity : ComponentActivity() {
                     runCatching {
                         contentResolver.openOutputStream(uri)?.use { it.write(pending.content.toByteArray(Charsets.UTF_8)) }
                             ?: error("无法打开导出目标")
-                    }.onFailure { appViewModel.showFeedback(it.message ?: "导出本地歌单失败") }
+                    }.onFailure { appViewModel.showFeedback(it.toUserFacingMessage("导出本地歌单失败")) }
                 }
                 pendingLocalPlaylistExport = null
             }
@@ -352,7 +352,7 @@ class MainActivity : ComponentActivity() {
                 .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             startActivity(Intent.createChooser(intent, "分享本地歌单文件"))
         }.onFailure {
-            (application as FuoEvolveApplication).appViewModel.showFeedback(it.message ?: "分享本地歌单失败")
+            (application as FuoEvolveApplication).appViewModel.showFeedback(it.toUserFacingMessage("分享本地歌单失败"))
         }
     }
 
