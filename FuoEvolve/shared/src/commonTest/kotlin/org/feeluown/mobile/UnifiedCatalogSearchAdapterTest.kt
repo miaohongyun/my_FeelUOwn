@@ -260,6 +260,31 @@ class UnifiedCatalogSearchAdapterTest {
     }
 
     @Test
+    fun unifiedCardResolvesToRealPlayableSourceTrack() = runTest {
+        val state = service(
+            providerResults = mapOf(
+                "provider-a" to listOf(providerTrack("a1", "晴天", "周杰伦")),
+                "provider-b" to listOf(providerTrack("b1", "晴天", "周杰伦", providerId = "provider-b")),
+            ),
+            qualities = mapOf("a1" to flacVerified),
+        ).execute("晴天")
+        val card = state.view.cards.single()
+        assertEquals("a1", state.playableTrackFor(card)?.id)
+        val version = assertNotNull(card.versions.firstOrNull { it.playable })
+        assertEquals("a1", state.trackForVersion(version)?.id)
+    }
+
+    @Test
+    fun productionCapabilityRegistryOnlyRegistersDefaultProviders() {
+        val registry = createProductionSourceCapabilityRegistry()
+        assertTrue(DEFAULT_ENABLED_PROVIDER_IDS.all { registry.registered(it) != null })
+        assertFalse(registry.registered("nianxin-preview")!!.canProvideFullTrack)
+        assertFalse(registry.registered("apple-music-preview")!!.canProvideFullTrack)
+        assertNull(registry.registered("fish-music-openverse"))
+        assertTrue(registry.resolve("unknown-provider").canResolvePlayback.not())
+    }
+
+    @Test
     fun externalOnlyCandidateIsNotTreatedAsInAppPlayback() {
         val candidate = CatalogTrackAdapter.fromMusicTrack(
             track = providerTrack("ext1", "晴天", "周杰伦", providerId = "external"),

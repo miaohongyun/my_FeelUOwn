@@ -29,6 +29,8 @@ enum class SearchScope {
 @Serializable
 enum class ProviderSearchTab {
     Comprehensive,
+    /** K6.14：统一曲库结果，按作品/录音合并后展示版本、音质与授权状态。 */
+    Unified,
     Songs,
     Artists,
     Albums,

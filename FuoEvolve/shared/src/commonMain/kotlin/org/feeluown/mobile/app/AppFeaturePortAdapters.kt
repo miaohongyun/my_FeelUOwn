@@ -63,6 +63,21 @@ class DefaultSearchAppPort(
         closeSearch()
     }
 
+    override fun playUnifiedTrack(track: MusicTrack) {
+        playbackQueue.playTracks(
+            tracks = listOf(track),
+            index = 0,
+            context = PlaybackContextSnapshot(
+                type = PlaybackContextType.Search,
+                sourceId = "unified-catalog",
+                resourceId = track.id,
+                title = track.title,
+                subtitle = "统一曲库",
+            ),
+        )
+        closeSearch()
+    }
+
     override fun addToUpNext(track: MusicTrack) = playbackQueue.addToUpNext(track)
 
     override fun download(track: MusicTrack) = downloads.download(track)

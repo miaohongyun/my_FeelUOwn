@@ -62,6 +62,45 @@ fun SearchFeatureController.searchRecognizedSong(song: RecognizedSong) {
 }
 
 /**
+ * K6.14 生产来源能力注册表。
+ *
+ * 只把当前新安装默认启用的来源声明为可解析播放且提供完整曲目；其他来源仍按保守声明处理，
+ * 用户显式开启后如果实际具备能力，可在后续专项按真实证据补充注册。这里不改变默认集合，
+ * 也不把“搜索命中”或“HTTP 200”当作播放能力。
+ */
+fun createProductionSourceCapabilityRegistry(): SourceCapabilityRegistry = SourceCapabilityRegistry(
+    DEFAULT_ENABLED_PROVIDER_IDS.map { providerId ->
+        SourceCapabilityDeclaration(
+            providerId = providerId,
+            canSearch = true,
+            canProvideMetadata = true,
+            canResolvePlayback = true,
+            canProvideFullTrack = true,
+            canProvideLicenseInfo = true,
+            healthStatus = SourceHealthStatus.HEALTHY,
+        )
+    } + listOf(
+        // 已知 30 秒试听来源：可解析但不是完整曲目，统一路由不得把它们当完整播放候选。
+        SourceCapabilityDeclaration(
+            providerId = "nianxin-preview",
+            canSearch = true,
+            canProvideMetadata = true,
+            canResolvePlayback = true,
+            canProvideFullTrack = false,
+            healthStatus = SourceHealthStatus.UNKNOWN,
+        ),
+        SourceCapabilityDeclaration(
+            providerId = "apple-music-preview",
+            canSearch = true,
+            canProvideMetadata = true,
+            canResolvePlayback = true,
+            canProvideFullTrack = false,
+            healthStatus = SourceHealthStatus.UNKNOWN,
+        ),
+    ),
+)
+
+/**
  * K6.13 组合根入口：创建统一曲库搜索服务。
  *
  * 复用现有 ProviderSearchRepository / LocalMusicRepository；能力声明由调用方显式注册，

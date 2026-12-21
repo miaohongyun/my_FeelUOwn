@@ -111,7 +111,37 @@ data class UnifiedCatalogSearchState(
     val result: CatalogSearchResult? = null,
     val localOnlineMatches: List<LocalOnlineMatch> = emptyList(),
     val failedProviders: List<String> = emptyList(),
-)
+    /** K6.14：来源曲目原始对象，仅供 UI 把统一卡片还原成可播放的 MusicTrack。 */
+    val sourceTracks: Map<String, MusicTrack> = emptyMap(),
+) {
+    /** 卡片对应的最佳可播放来源；没有授权完整曲目时返回 null。 */
+    fun playableTrackFor(card: CatalogTrackCard): MusicTrack? {
+        val merged = result?.tracks?.firstOrNull { it.canonicalTrackId == card.canonicalTrackId }
+            ?: return null
+        val candidate = merged.bestPlayableSource ?: merged.sources.firstOrNull { source ->
+            source.capability.canResolvePlayback &&
+                source.capability.canProvideFullTrack &&
+                source.rights.isPlayAllowed &&
+                source.isFullTrack
+        } ?: return null
+        return sourceTracks[candidate.source.playbackKey()]
+    }
+
+    /** 用户选择某个录音版本时，解析该版本对应的真实来源曲目。 */
+    fun trackForVersion(version: CatalogVersionOption): MusicTrack? {
+        val merged = result?.tracks?.firstOrNull { it.canonicalTrackId == version.canonicalTrackId }
+            ?: return null
+        val candidate = merged.bestPlayableSource ?: merged.sources.firstOrNull { source ->
+            source.capability.canResolvePlayback &&
+                source.capability.canProvideFullTrack &&
+                source.rights.isPlayAllowed &&
+                source.isFullTrack
+        } ?: return null
+        return sourceTracks[candidate.source.playbackKey()]
+    }
+}
+
+private fun SourceTrackRef.playbackKey(): String = "$providerId:$trackId"
 
 /**
  * 组合层统一搜索服务：复用现有 [ProviderSearchRepository] / [LocalMusicRepository]，
@@ -248,6 +278,14 @@ class UnifiedCatalogSearchService(
                 }
             }
         }
+        val sourceTracks = buildMap {
+            localTracks.forEach { track ->
+                put("${CatalogTrackAdapter.LOCAL_PROVIDER_ID}:${track.id}", track)
+            }
+            providerTracks.forEach { (providerId, tracks) ->
+                tracks.forEach { track -> put("$providerId:${track.id}", track) }
+            }
+        }
         val enabled = enabledProviderIds()
         val mergeEnabled = enabled?.let { it + CatalogTrackAdapter.LOCAL_PROVIDER_ID }
         val merged = CatalogSearchMerger.merge(
@@ -281,6 +319,7 @@ class UnifiedCatalogSearchService(
             result = merged,
             localOnlineMatches = matches,
             failedProviders = failedProviders.distinct(),
+            sourceTracks = sourceTracks,
         )
     }
 }

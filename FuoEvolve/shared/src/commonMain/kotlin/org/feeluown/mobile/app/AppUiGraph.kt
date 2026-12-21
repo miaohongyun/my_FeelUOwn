@@ -34,6 +34,8 @@ interface AppUiGraph {
 data class SearchRouteGraph(
     val controller: SearchFeatureController,
     val appPort: SearchAppPort,
+    /** K6.14：真实参与搜索页的统一曲库服务；不再是未接入的组合层原型。 */
+    val unifiedCatalog: UnifiedCatalogSearchService,
 )
 
 data class RecognitionRouteGraph(
@@ -65,6 +67,7 @@ fun createAppUiGraph(
     sharedResourceActionPort: SharedResourceActionPort,
     searchController: SearchFeatureController,
     searchAppPort: SearchAppPort,
+    unifiedCatalogSearchService: UnifiedCatalogSearchService,
     recognitionController: RecognitionFeatureController,
     recognitionAppPort: RecognitionAppPort,
     downloadQuality: DownloadQualitySelectionPort = NoOpDownloadQualitySelectionPort,
@@ -103,7 +106,7 @@ fun createAppUiGraph(
         localPlaylist = localPlaylistFeatureController,
         localMusic = localMusicFeatureController,
     ),
-    search = SearchRouteGraph(searchController, searchAppPort),
+    search = SearchRouteGraph(searchController, searchAppPort, unifiedCatalogSearchService),
     recognition = RecognitionRouteGraph(recognitionController, recognitionAppPort),
     debugLogs = debugLogFeatureController,
     providerCatalog = providerCatalogFeatureController,

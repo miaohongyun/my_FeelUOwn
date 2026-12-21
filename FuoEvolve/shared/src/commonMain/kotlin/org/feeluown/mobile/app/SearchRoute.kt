@@ -11,16 +11,23 @@ internal fun SearchRoute(
     onOpenRecognition: () -> Unit,
 ) {
     val uiState by graph.controller.uiState.collectAsStateWithLifecycle()
+    val unifiedState by graph.unifiedCatalog.state.collectAsStateWithLifecycle()
     val appPort = graph.appPort
 
     SearchFeatureScreen(
         uiState = uiState,
+        unifiedState = unifiedState,
         providers = appPort.providers,
         downloadStates = appPort.downloadStates,
         actions = SearchFeatureActions(
             dispatch = graph.controller::dispatch,
-            onBack = appPort::closeSearch,
+            onBack = {
+                graph.unifiedCatalog.clear()
+                appPort.closeSearch()
+            },
             onPlayResult = appPort::playResult,
+            onUnifiedSearch = { keyword -> graph.unifiedCatalog.search(keyword) },
+            onPlayUnifiedTrack = appPort::playUnifiedTrack,
             onAddToUpNext = appPort::addToUpNext,
             onDownload = appPort::download,
             onChooseDownloadQuality = appPort::chooseDownloadQuality,

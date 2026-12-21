@@ -29,6 +29,9 @@ interface SearchAppPort {
 
     fun playResult(index: Int)
 
+    /** K6.14：播放统一曲库卡片解析出的真实来源曲目。 */
+    fun playUnifiedTrack(track: MusicTrack)
+
     fun addToUpNext(track: MusicTrack)
 
     fun download(track: MusicTrack)

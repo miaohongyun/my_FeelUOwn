@@ -118,6 +118,9 @@ internal class AndroidAppContainer(
             providerSearch = providerGraph.search,
             providerCatalog = providerGraph.content,
             providerPlaybackSource = providerGraph.playbackSource,
+            sourceCapabilities = createProductionSourceCapabilityRegistry(),
+            enabledProviderIds = { settingsRepository.state.value.settings.effectiveEnabledProviderIds() },
+            providerOrder = { DEFAULT_PROVIDER_ORDER_IDS },
         )
     }
 
@@ -214,6 +217,20 @@ internal class AndroidAppContainer(
                 searchScope = initialSettings.searchScope,
                 selectedSearchProviderId = initialSettings.selectedSearchProviderId,
             ),
+        )
+    }
+
+    private val unifiedCatalogSearchService: UnifiedCatalogSearchService by lazy {
+        createUnifiedCatalogSearchService(
+            providerRepository = providerGraph.search,
+            localRepository = localRepository,
+            capabilities = createProductionSourceCapabilityRegistry(),
+            scope = appScope,
+            providerIdsForSearch = {
+                val activeProviderIds = providerSessionRepository.state.value.authStates.keys
+                settingsRepository.state.value.settings.searchProviderIdsForFeature().filter(activeProviderIds::contains)
+            },
+            enabledProviderIds = { settingsRepository.state.value.settings.effectiveEnabledProviderIds() },
         )
     }
 
@@ -513,6 +530,7 @@ internal class AndroidAppContainer(
             sharedResourceActionPort = sharedResourceActionPort,
             searchController = searchController,
             searchAppPort = searchAppPort,
+            unifiedCatalogSearchService = unifiedCatalogSearchService,
             recognitionController = recognitionController,
             recognitionAppPort = recognitionAppPort,
             castController = castController,

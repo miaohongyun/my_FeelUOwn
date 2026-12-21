@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 
 private const val MAX_SEARCH_HISTORY_ITEMS = 20
 private const val COMPREHENSIVE_SECTION_LIMIT = 6
+private const val UNIFIED_PREVIEW_LIMIT = 3
 
 /**
  * Search feature UI contract.
@@ -59,6 +60,9 @@ internal data class SearchFeatureActions(
     val dispatch: (SearchAction) -> Unit,
     val onBack: () -> Unit,
     val onPlayResult: (Int) -> Unit,
+    /** K6.14：搜索提交/范围切换时同步驱动统一曲库服务。 */
+    val onUnifiedSearch: (String) -> Unit = {},
+    val onPlayUnifiedTrack: (MusicTrack) -> Unit = {},
     val onAddToUpNext: (MusicTrack) -> Unit,
     val onDownload: (MusicTrack) -> Unit,
     val onChooseDownloadQuality: (MusicTrack) -> Unit,
@@ -77,6 +81,7 @@ internal data class SearchFeatureActions(
 @Composable
 internal fun SearchFeatureScreen(
     uiState: SearchUiState,
+    unifiedState: UnifiedCatalogSearchState = UnifiedCatalogSearchState(),
     providers: List<ProviderInfo>,
     downloadStates: Map<String, DownloadState>,
     actions: SearchFeatureActions,
@@ -118,6 +123,7 @@ internal fun SearchFeatureScreen(
             recordSearch(normalized)
         }
         actions.dispatch(SearchAction.Submit)
+        actions.onUnifiedSearch(normalized)
     }
 
     if (LocalAppLayoutInfo.current.useWideLayout) {
@@ -171,10 +177,10 @@ internal fun SearchFeatureScreen(
                             modifier = Modifier.horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            SearchScopeChip(actions, uiState, SearchScope.All, "全部")
-                            SearchScopeChip(actions, uiState, SearchScope.Local, "本地")
+                            SearchScopeChip(actions, uiState, actions.onUnifiedSearch, SearchScope.All, "全部")
+                            SearchScopeChip(actions, uiState, actions.onUnifiedSearch, SearchScope.Local, "本地")
                             providers.forEach { provider ->
-                                SearchProviderChip(actions, uiState, provider)
+                                SearchProviderChip(actions, uiState, actions.onUnifiedSearch, provider)
                             }
                         }
                         SearchHistoryStrip(
@@ -208,11 +214,12 @@ internal fun SearchFeatureScreen(
                             onOpenProviderSettings = actions.onOpenProviderSettings,
                         )
                     } else {
-                        ProviderSearchTabs(actions, uiState)
+                        ProviderSearchTabs(actions, uiState, unifiedState)
                         SearchResultList(
                             actions = actions,
                             downloadStates = downloadStates,
                             uiState = uiState,
+                            unifiedState = unifiedState,
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxWidth(),
@@ -276,10 +283,10 @@ internal fun SearchFeatureScreen(
                                 .horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            SearchScopeChip(actions, uiState, SearchScope.All, "全部")
-                            SearchScopeChip(actions, uiState, SearchScope.Local, "本地")
+                            SearchScopeChip(actions, uiState, actions.onUnifiedSearch, SearchScope.All, "全部")
+                            SearchScopeChip(actions, uiState, actions.onUnifiedSearch, SearchScope.Local, "本地")
                             providers.forEach { provider ->
-                                SearchProviderChip(actions, uiState, provider)
+                                SearchProviderChip(actions, uiState, actions.onUnifiedSearch, provider)
                             }
                         }
                     }
@@ -303,7 +310,7 @@ internal fun SearchFeatureScreen(
                         onOpenProviderSettings = actions.onOpenProviderSettings,
                     )
                 } else {
-                    ProviderSearchTabs(actions, uiState)
+                    ProviderSearchTabs(actions, uiState, unifiedState)
                     SearchHistoryStrip(
                         history = searchHistory,
                         onSearch = { performSearch(it) },
@@ -315,7 +322,7 @@ internal fun SearchFeatureScreen(
                             .fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(FuoSpacing.xs),
                     ) {
-                        searchResultItems(actions, downloadStates, uiState)
+                        searchResultItems(actions, downloadStates, uiState, unifiedState = unifiedState)
                     }
                 }
             }
@@ -411,13 +418,20 @@ private fun SearchResultList(
     actions: SearchFeatureActions,
     downloadStates: Map<String, DownloadState>,
     uiState: SearchUiState,
+    unifiedState: UnifiedCatalogSearchState,
     modifier: Modifier,
 ) {
     LazyColumn(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(FuoSpacing.xs),
     ) {
-        searchResultItems(actions, downloadStates, uiState, compactTop = true)
+        searchResultItems(
+            actions = actions,
+            downloadStates = downloadStates,
+            uiState = uiState,
+            unifiedState = unifiedState,
+            compactTop = true,
+        )
     }
 }
 
@@ -425,6 +439,7 @@ private fun SearchResultList(
 private fun ProviderSearchTabs(
     actions: SearchFeatureActions,
     uiState: SearchUiState,
+    unifiedState: UnifiedCatalogSearchState,
 ) {
     if (uiState.searchScope == SearchScope.Local) return
     Row(
@@ -438,7 +453,7 @@ private fun ProviderSearchTabs(
             FilterChip(
                 selected = uiState.providerSearchTab == tab,
                 onClick = { actions.dispatch(SearchAction.ProviderTabChanged(tab)) },
-                label = { Text(tab.label(uiState)) },
+                label = { Text(tab.label(uiState, unifiedState)) },
             )
         }
     }
@@ -455,10 +470,18 @@ private fun androidx.compose.foundation.lazy.LazyListScope.searchResultItems(
     actions: SearchFeatureActions,
     downloadStates: Map<String, DownloadState>,
     uiState: SearchUiState,
+    unifiedState: UnifiedCatalogSearchState = UnifiedCatalogSearchState(),
     compactTop: Boolean = false,
 ) {
     when (uiState.providerSearchTab.takeIf { uiState.searchScope != SearchScope.Local } ?: ProviderSearchTab.Songs) {
-        ProviderSearchTab.Comprehensive -> comprehensiveItems(actions, downloadStates, uiState, compactTop)
+        ProviderSearchTab.Comprehensive -> comprehensiveItems(
+            actions = actions,
+            downloadStates = downloadStates,
+            uiState = uiState,
+            unifiedState = unifiedState,
+            compactTop = compactTop,
+        )
+        ProviderSearchTab.Unified -> unifiedSongs(unifiedState, actions, uiState.query, compactTop)
         ProviderSearchTab.Songs -> songs(uiState.searchResults, actions, downloadStates, uiState.query, compactTop)
         ProviderSearchTab.Artists -> mediaItems(
             uiState.providerSearchResults.artists,
@@ -479,17 +502,25 @@ private fun androidx.compose.foundation.lazy.LazyListScope.comprehensiveItems(
     actions: SearchFeatureActions,
     downloadStates: Map<String, DownloadState>,
     uiState: SearchUiState,
+    unifiedState: UnifiedCatalogSearchState,
     compactTop: Boolean,
 ) {
     val providerResults = uiState.providerSearchResults
+    val unifiedCards = unifiedState.view.cards
     val isEmpty = uiState.searchResults.isEmpty() &&
         providerResults.artists.isEmpty() &&
         providerResults.albums.isEmpty() &&
         providerResults.playlists.isEmpty() &&
-        providerResults.videos.isEmpty()
+        providerResults.videos.isEmpty() &&
+        unifiedCards.isEmpty()
     if (isEmpty) {
         item { EmptySearchHint(uiState.query, compactTop = compactTop) }
         return
+    }
+
+    if (unifiedCards.isNotEmpty()) {
+        sectionTitle("统一曲库")
+        unifiedPreviewItems(unifiedState, actions)
     }
 
     val bestCardHits = providerResults.bestMatches.filter { hit ->
@@ -677,6 +708,159 @@ private fun bestMatchKey(hit: ProviderSearchHit): String = when (hit) {
     is ProviderSearchHit.Video -> "video:${hit.value.id}"
 }
 
+private fun androidx.compose.foundation.lazy.LazyListScope.unifiedSongs(
+    state: UnifiedCatalogSearchState,
+    actions: SearchFeatureActions,
+    query: String,
+    compactTop: Boolean,
+) {
+    val cards = state.view.cards
+    if (state.view.isLoading) {
+        item(key = "unified:loading") {
+            Text(
+                text = state.view.message ?: "正在整理统一曲库结果…",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+    if (cards.isEmpty()) {
+        item {
+            EmptySearchHint(
+                query = state.view.emptyStateMessage ?: query,
+                compactTop = compactTop,
+            )
+        }
+        return
+    }
+    itemsIndexed(cards, key = { _, card -> "unified:${card.canonicalTrackId}" }) { _, card ->
+        CatalogTrackRow(card = card, state = state, actions = actions)
+    }
+}
+
+private fun androidx.compose.foundation.lazy.LazyListScope.unifiedPreviewItems(
+    state: UnifiedCatalogSearchState,
+    actions: SearchFeatureActions,
+) {
+    state.view.cards.take(UNIFIED_PREVIEW_LIMIT).forEach { card ->
+        item(key = "unified-preview:${card.canonicalTrackId}") {
+            CatalogTrackRow(card = card, state = state, actions = actions, compact = true)
+        }
+    }
+    item(key = "unified-preview:more") {
+        TextButton(
+            onClick = { actions.dispatch(SearchAction.ProviderTabChanged(ProviderSearchTab.Unified)) },
+        ) {
+            Text("查看全部统一曲库结果")
+        }
+    }
+}
+
+@Composable
+private fun CatalogTrackRow(
+    card: CatalogTrackCard,
+    state: UnifiedCatalogSearchState,
+    actions: SearchFeatureActions,
+    compact: Boolean = false,
+) {
+    val playableTrack = state.playableTrackFor(card)
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = FuoSpacing.md, vertical = FuoSpacing.sm),
+            verticalArrangement = Arrangement.spacedBy(FuoSpacing.xs),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(FuoSpacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = card.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    val subtitle = buildList {
+                        card.artists.joinToString(" / ").takeIf(String::isNotBlank)?.let(::add)
+                        card.album?.takeIf(String::isNotBlank)?.let(::add)
+                    }.joinToString(" · ")
+                    if (subtitle.isNotBlank()) {
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Text(
+                        text = card.statusText,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (card.playable) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                    )
+                }
+                if (card.playable && playableTrack != null) {
+                    FilledTonalButton(onClick = { actions.onPlayUnifiedTrack(playableTrack) }) {
+                        Text("播放")
+                    }
+                }
+            }
+            if (!compact && card.availableQualities.isNotEmpty()) {
+                Text(
+                    text = "音质：${card.availableQualities.joinToString(" · ")}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (!compact && card.versions.size > 1) {
+                Text(
+                    text = "可选版本",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                card.versions.take(4).forEach { version ->
+                    val versionTrack = state.trackForVersion(version)
+                    TextButton(
+                        onClick = { versionTrack?.let(actions.onPlayUnifiedTrack) },
+                        enabled = versionTrack != null,
+                    ) {
+                        Text(
+                            text = if (version.playable) {
+                                version.versionLabel
+                            } else {
+                                "${version.versionLabel}（暂不可播放）"
+                            },
+                        )
+                    }
+                }
+                if (card.versions.size > 4) {
+                    Text(
+                        text = "另有 ${card.versions.size - 4} 个版本",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            if (card.showProviderDetails && !card.providerDetails.isNullOrBlank()) {
+                Text(
+                    text = "来源：${card.providerDetails}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
 private fun androidx.compose.foundation.lazy.LazyListScope.songs(
     tracks: List<MusicTrack>,
     actions: SearchFeatureActions,
@@ -745,8 +929,12 @@ private fun androidx.compose.foundation.lazy.LazyListScope.videos(
     }
 }
 
-private fun ProviderSearchTab.label(uiState: SearchUiState): String = when (this) {
+private fun ProviderSearchTab.label(
+    uiState: SearchUiState,
+    unifiedState: UnifiedCatalogSearchState,
+): String = when (this) {
     ProviderSearchTab.Comprehensive -> "综合"
+    ProviderSearchTab.Unified -> "统一曲库 ${unifiedState.view.cards.size}"
     ProviderSearchTab.Songs -> "歌曲 ${uiState.searchResults.size}"
     ProviderSearchTab.Artists -> "歌手 ${uiState.providerSearchResults.artists.size}"
     ProviderSearchTab.Albums -> "专辑 ${uiState.providerSearchResults.albums.size}"
@@ -784,12 +972,16 @@ private fun EmptySearchHint(query: String, compactTop: Boolean = false) {
 private fun SearchScopeChip(
     actions: SearchFeatureActions,
     uiState: SearchUiState,
+    onUnifiedSearch: (String) -> Unit,
     scope: SearchScope,
     label: String,
 ) {
     FilterChip(
         selected = uiState.searchScope == scope && scope != SearchScope.Provider,
-        onClick = { actions.dispatch(SearchAction.ScopeChanged(scope)) },
+        onClick = {
+            actions.dispatch(SearchAction.ScopeChanged(scope))
+            if (uiState.query.isNotBlank()) onUnifiedSearch(uiState.query)
+        },
         label = { Text(label) },
     )
 }
@@ -798,12 +990,16 @@ private fun SearchScopeChip(
 private fun SearchProviderChip(
     actions: SearchFeatureActions,
     uiState: SearchUiState,
+    onUnifiedSearch: (String) -> Unit,
     provider: ProviderInfo,
 ) {
     FilterChip(
         selected = uiState.searchScope == SearchScope.Provider &&
             uiState.selectedSearchProviderId == provider.providerId,
-        onClick = { actions.dispatch(SearchAction.ProviderChanged(provider.providerId)) },
+        onClick = {
+            actions.dispatch(SearchAction.ProviderChanged(provider.providerId))
+            if (uiState.query.isNotBlank()) onUnifiedSearch(uiState.query)
+        },
         label = { Text(provider.providerName) },
     )
 }

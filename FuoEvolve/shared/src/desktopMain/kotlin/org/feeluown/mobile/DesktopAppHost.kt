@@ -164,6 +164,9 @@ private class DesktopAppContainer(
                 providerSearch = providerGraph.search,
                 providerCatalog = providerGraph.content,
                 providerPlaybackSource = providerGraph.playbackSource,
+                sourceCapabilities = createProductionSourceCapabilityRegistry(),
+                enabledProviderIds = { settingsRepository.state.value.settings.effectiveEnabledProviderIds() },
+                providerOrder = { DEFAULT_PROVIDER_ORDER_IDS },
             ),
             settingsRepository = settingsRepository,
         )
@@ -236,6 +239,20 @@ private class DesktopAppContainer(
                 searchScope = initialSettings.searchScope,
                 selectedSearchProviderId = initialSettings.selectedSearchProviderId,
             ),
+        )
+    }
+
+    private val unifiedCatalogSearchService by lazy {
+        createUnifiedCatalogSearchService(
+            providerRepository = providerGraph.search,
+            localRepository = localRepository,
+            capabilities = createProductionSourceCapabilityRegistry(),
+            scope = scope,
+            providerIdsForSearch = {
+                val active = providerSessionRepository.state.value.authStates.keys
+                settingsRepository.state.value.settings.searchProviderIdsForFeature().filter(active::contains)
+            },
+            enabledProviderIds = { settingsRepository.state.value.settings.effectiveEnabledProviderIds() },
         )
     }
 
@@ -523,7 +540,9 @@ private class DesktopAppContainer(
         )
     }
 
-    private val searchRouteGraph by lazy { SearchRouteGraph(searchController, searchAppPort) }
+    private val searchRouteGraph by lazy {
+        SearchRouteGraph(searchController, searchAppPort, unifiedCatalogSearchService)
+    }
 
     private val recognitionRouteGraph by lazy {
         RecognitionRouteGraph(recognitionController, recognitionAppPort)
