@@ -96,8 +96,7 @@ fun createDownloadActionPort(
         onFeedback = onFeedback,
         failureMessage = { throwable ->
             throwable.providerFailureOrNull()?.userMessage
-                ?: throwable.message
-                ?: throwable::class.simpleName.orEmpty().ifBlank { "下载操作失败" }
+                ?: throwable.toUserFacingMessage("下载操作失败，请稍后重试")
         },
     )
 

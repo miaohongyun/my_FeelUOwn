@@ -110,8 +110,7 @@ fun createLocalMusicFeatureController(
         },
         failureMessage = { throwable, providerId ->
             throwable.providerFailureOrNull(providerId?.substringBefore(":"))?.userMessage
-                ?: throwable.message
-                ?: throwable::class.simpleName.orEmpty().ifBlank { "操作失败" }
+                ?: throwable.toUserFacingMessage("操作失败，请稍后重试")
         },
         onTrackUpdated = onTrackUpdated,
     )

@@ -121,4 +121,46 @@ class LocalPlaylistFileCodecTest {
         assertEquals(playlist.tracks.single().artists, roundTrip.tracks.single().artists)
         assertEquals(playlist.tracks.single().album, roundTrip.tracks.single().album)
     }
+
+    @Test
+    fun encodesFavoriteAndLocalFileTrackRoundTrip() {
+        val localUri = "content://media/external/audio/media/42"
+        val identifier = LocalPlaylistFileCodec.encodeLocalPlaylistIdentifier(localUri)
+        val playlist = LocalPlaylist(
+            id = "local.fuo",
+            fileName = "local.fuo",
+            title = "本地收藏",
+            isFavorite = true,
+            tracks = listOf(
+                LocalPlaylistTrack(
+                    uri = LocalPlaylistFileCodec.normalizeSongUri(LOCAL_PLAYLIST_LOCAL_PROVIDER_ID, identifier),
+                    providerId = LOCAL_PLAYLIST_LOCAL_PROVIDER_ID,
+                    identifier = identifier,
+                    title = "本地歌曲",
+                    localUri = localUri,
+                ),
+            ),
+        )
+
+        val encoded = LocalPlaylistFileCodec.encode(playlist)
+        assertTrue(encoded.contains("favorite = true"))
+        assertTrue(encoded.contains("fuo://local/songs/$identifier"))
+
+        val decoded = LocalPlaylistFileCodec.decode("local.fuo", encoded)
+        assertTrue(decoded.isFavorite)
+        val track = decoded.tracks.single()
+        assertEquals(LOCAL_PLAYLIST_LOCAL_PROVIDER_ID, track.providerId)
+        assertEquals(localUri, track.localUri)
+        assertEquals(0, decoded.skippedLineCount)
+    }
+
+    @Test
+    fun invalidLocalTrackIdentifierIsSkipped() {
+        val decoded = LocalPlaylistFileCodec.decode(
+            "bad.fuo",
+            "+++\ntitle = \"bad\"\n+++\nfuo://local/songs/zz\n",
+        )
+        assertTrue(decoded.tracks.isEmpty())
+        assertEquals(1, decoded.skippedLineCount)
+    }
 }

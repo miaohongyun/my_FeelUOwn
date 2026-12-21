@@ -1,6 +1,8 @@
 package org.feeluown.mobile
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -9,14 +11,19 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -71,6 +78,9 @@ fun LocalPlaylistScreen(
         )
     }
     var showDeleteDialog by remember(displayPlaylist.id) { mutableStateOf(false) }
+    var showRenameDialog by remember(displayPlaylist.id) { mutableStateOf(false) }
+    var renameText by remember(displayPlaylist.id) { mutableStateOf(displayPlaylist.title) }
+    var reorderMode by remember(displayPlaylist.id) { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -85,6 +95,26 @@ fun LocalPlaylistScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = actions::toggleFavoriteSelected) {
+                        Icon(
+                            if (displayPlaylist.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                            contentDescription = if (displayPlaylist.isFavorite) "取消收藏" else "收藏歌单",
+                        )
+                    }
+                    IconButton(
+                        onClick = {
+                            renameText = displayPlaylist.title
+                            showRenameDialog = true
+                        },
+                    ) {
+                        Icon(Icons.Filled.Edit, contentDescription = "重命名歌单")
+                    }
+                    IconButton(onClick = { reorderMode = !reorderMode }) {
+                        Icon(
+                            Icons.Filled.SwapVert,
+                            contentDescription = if (reorderMode) "完成调整顺序" else "调整歌曲顺序",
+                        )
+                    }
                     IconButton(
                         onClick = { showDeleteDialog = true },
                         enabled = actions.canDeleteSelected(),
@@ -166,38 +196,56 @@ fun LocalPlaylistScreen(
                             uiState.selectedTracks,
                             key = { _, track -> track.id },
                         ) { index, track ->
-                            TrackRow(
-                                track = track,
-                                downloadState = downloads.downloadStates[track.id],
-                                onClick = {
-                                    playbackQueue.playPlaylistTracks(
-                                        uiState.selectedTracks,
-                                        index,
-                                        displayPlaylist.id,
-                                        listeningContext,
-                                    )
-                                },
-                                onAddToUpNext = { playbackQueue.addToUpNext(track) },
-                                onDownload = { downloads.download(track) },
-                                onDeleteDownload = { downloads.deleteDownload(track) },
-                                onOpenArtist = { providerTrackActions.openTrackArtist(track) },
-                                onOpenAlbum = { providerTrackActions.openTrackAlbum(track) },
-                                onOpenDetail = if (track.sourceType == TrackSourceType.Provider) {
-                                    { providerTrackActions.openOriginalTrackDetail(track) }
-                                } else {
-                                    null
-                                },
-                                onAddToPlaylist = if (playlistActions.canAddTrackToPlaylist(track)) {
-                                    { playlistActions.openPlaylistTargetPicker(track) }
-                                } else {
-                                    null
-                                },
-                                onRemoveFromProviderPlaylist = if (actions.canRemove(track)) {
-                                    { actions.remove(track) }
-                                } else {
-                                    null
-                                },
-                            )
+                            val isLocalFile = track.sourceType == TrackSourceType.LocalMediaStore
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                TrackRow(
+                                    track = track,
+                                    downloadState = downloads.downloadStates[track.id],
+                                    onClick = {
+                                        playbackQueue.playPlaylistTracks(
+                                            uiState.selectedTracks,
+                                            index,
+                                            displayPlaylist.id,
+                                            listeningContext,
+                                        )
+                                    },
+                                    onAddToUpNext = { playbackQueue.addToUpNext(track) },
+                                    onDownload = { downloads.download(track) },
+                                    onDeleteDownload = { downloads.deleteDownload(track) },
+                                    onOpenArtist = { if (!isLocalFile) providerTrackActions.openTrackArtist(track) },
+                                    onOpenAlbum = { if (!isLocalFile) providerTrackActions.openTrackAlbum(track) },
+                                    onOpenDetail = if (track.sourceType == TrackSourceType.Provider) {
+                                        { providerTrackActions.openOriginalTrackDetail(track) }
+                                    } else {
+                                        null
+                                    },
+                                    onAddToPlaylist = if (playlistActions.canAddTrackToPlaylist(track)) {
+                                        { playlistActions.openPlaylistTargetPicker(track) }
+                                    } else {
+                                        null
+                                    },
+                                    onRemoveFromProviderPlaylist = if (actions.canRemove(track)) {
+                                        { actions.remove(track) }
+                                    } else {
+                                        null
+                                    },
+                                )
+                                if (reorderMode) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.End,
+                                    ) {
+                                        TextButton(
+                                            onClick = { actions.moveTrack(track, -1) },
+                                            enabled = index > 0,
+                                        ) { Text("上移") }
+                                        TextButton(
+                                            onClick = { actions.moveTrack(track, 1) },
+                                            enabled = index < uiState.selectedTracks.lastIndex,
+                                        ) { Text("下移") }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -220,6 +268,34 @@ fun LocalPlaylistScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteDialog = false }) { Text("取消") }
+            },
+        )
+    }
+
+    if (showRenameDialog) {
+        AlertDialog(
+            onDismissRequest = { showRenameDialog = false },
+            title = { Text("重命名歌单") },
+            text = {
+                OutlinedTextField(
+                    value = renameText,
+                    onValueChange = { renameText = it },
+                    singleLine = true,
+                    label = { Text("歌单名称") },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showRenameDialog = false
+                        actions.renameSelected(renameText)
+                    },
+                    enabled = renameText.trim().isNotBlank(),
+                ) { Text("保存") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRenameDialog = false }) { Text("取消") }
             },
         )
     }

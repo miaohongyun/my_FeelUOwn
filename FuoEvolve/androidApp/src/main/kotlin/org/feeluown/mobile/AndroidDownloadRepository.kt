@@ -61,23 +61,30 @@ class AndroidDownloadRepository(
             taskRecords.clear()
             resumeMetadata.clear()
             val file = indexFile()
-            if (file.exists()) {
-                val array = JSONArray(file.readText())
+            readIndexArray(file, "download index")?.let { array ->
                 for (index in 0 until array.length()) {
-                    val record = array.getJSONObject(index).toRecord()
-                    records[record.trackId] = record
+                    runCatching { array.getJSONObject(index).toRecord() }
+                        .onSuccess { record -> records[record.trackId] = record }
+                        .onFailure { throwable ->
+                            AppLogger.w(TAG, "skip invalid download record index=$index", throwable)
+                        }
                 }
             }
             val tasksFile = taskIndexFile()
-            if (tasksFile.exists()) {
-                val array = JSONArray(tasksFile.readText())
-                for (index in 0 until array.length()) {
-                    val task = array.getJSONObject(index).toTask()
-                    taskRecords[task.id] = if (task.status == DownloadTaskStatus.Downloading) {
-                        task.copy(status = DownloadTaskStatus.Paused, updatedAt = System.currentTimeMillis())
-                    } else {
-                        task
-                    }
+            val tasksArray = readIndexArray(tasksFile, "download task index")
+            if (tasksArray != null) {
+                for (index in 0 until tasksArray.length()) {
+                    runCatching { tasksArray.getJSONObject(index).toTask() }
+                        .onSuccess { task ->
+                            taskRecords[task.id] = if (task.status == DownloadTaskStatus.Downloading) {
+                                task.copy(status = DownloadTaskStatus.Paused, updatedAt = System.currentTimeMillis())
+                            } else {
+                                task
+                            }
+                        }
+                        .onFailure { throwable ->
+                            AppLogger.w(TAG, "skip invalid download task index=$index", throwable)
+                        }
                 }
             } else {
                 records.values.forEach { record ->
@@ -157,7 +164,8 @@ class AndroidDownloadRepository(
             deleteTemporaryFiles(task.id)
             resumeMetadata.remove(task.id)
             val record = records.remove(task.id)
-            if (deleteFile) record?.uri?.let(::deleteUri)
+            // deleteFile=false 表示只移除任务/队列项，保留已完成的下载记录与实体文件。
+            if (deleteFile) record?.uri?.let(::deleteUri) else if (record != null) records[task.id] = record
             saveRecords()
             saveTasks()
             saveResumeMetadata()
@@ -259,6 +267,10 @@ class AndroidDownloadRepository(
                 trackId = task.id, title = task.track.title, artists = task.track.artists, album = task.track.album,
                 source = task.track.source, uri = finalUri.toString(), coverUrl = payload.coverUrl,
                 durationMs = payload.durationMs ?: task.track.durationMs, fileSize = bytes, createdAt = System.currentTimeMillis(),
+                providerId = task.track.providerId,
+                providerName = task.track.providerName,
+                license = task.track.license,
+                quality = task.track.quality,
             )
             taskMutex.withLock {
                 records[task.id] = record
@@ -425,6 +437,8 @@ class AndroidDownloadRepository(
                 }
             } ?: error("无法写入下载文件")
         }
+        val expected = sourceFile.length()
+        check(written == expected) { "下载文件写入不完整，请重试" }
         return written
     }
 
@@ -503,7 +517,7 @@ class AndroidDownloadRepository(
     private fun saveRecords() {
         val array = JSONArray()
         records.values.forEach { array.put(it.toJson()) }
-        indexFile().writeText(array.toString())
+        DownloadFileSupport.writeTextAtomically(indexFile(), array.toString())
     }
 
     private fun publishStates() {
@@ -567,7 +581,17 @@ class AndroidDownloadRepository(
     private fun saveTasks() {
         val array = JSONArray()
         taskRecords.values.forEach { array.put(it.toJson()) }
-        taskIndexFile().writeText(array.toString())
+        DownloadFileSupport.writeTextAtomically(taskIndexFile(), array.toString())
+    }
+
+    /** 读取 JSON 索引；文件损坏时保留 `.corrupt` 备份并返回 null，不静默删除也不让整个 App 启动失败。 */
+    private fun readIndexArray(file: File, label: String): JSONArray? {
+        if (!file.isFile) return null
+        return runCatching { JSONArray(file.readText()) }.getOrElse { throwable ->
+            val backup = DownloadFileSupport.backupCorrupt(file)
+            AppLogger.w(TAG, "$label corrupted; backup=${backup?.name.orEmpty()}", throwable)
+            null
+        }
     }
 
     private fun loadResumeMetadata() {
@@ -601,7 +625,7 @@ class AndroidDownloadRepository(
                     .put("lastModified", metadata.lastModified ?: ""),
             )
         }
-        resumeIndexFile().writeText(array.toString())
+        DownloadFileSupport.writeTextAtomically(resumeIndexFile(), array.toString())
     }
 
     private fun reconcileStorage() {
@@ -730,6 +754,10 @@ class AndroidDownloadRepository(
         durationMs = optLong("durationMs").takeIf { it > 0 },
         fileSize = optLong("fileSize"),
         createdAt = optLong("createdAt"),
+        providerId = optString("providerId").takeIf { it.isNotBlank() },
+        providerName = optString("providerName").takeIf { it.isNotBlank() },
+        license = optJSONObject("license")?.jsonToLicense(),
+        quality = LocalTrackMetadataCodec.decodeQuality(optString("quality").takeIf { it.isNotBlank() }),
     )
 
     private fun DownloadRecord.toJson(): JSONObject = JSONObject()
@@ -743,12 +771,17 @@ class AndroidDownloadRepository(
         .put("durationMs", durationMs ?: 0)
         .put("fileSize", fileSize)
         .put("createdAt", createdAt)
+        .put("providerId", providerId ?: "")
+        .put("providerName", providerName ?: "")
+        .put("license", license?.toJson())
+        .put("quality", LocalTrackMetadataCodec.encodeQuality(quality) ?: "")
 
     private fun DownloadRecord.toCompletedTask(): DownloadTask = DownloadTask(
         id = trackId,
         track = MusicTrack(
             id = trackId, title = title, artists = artists, album = album, source = source,
             sourceType = TrackSourceType.Provider, coverUrl = coverUrl, durationMs = durationMs,
+            providerId = providerId, providerName = providerName, license = license, quality = quality,
         ),
         status = DownloadTaskStatus.Completed,
         createdAt = createdAt,
@@ -891,17 +924,14 @@ class AndroidDownloadRepository(
         val coverImage = loadCoverImage(payload.coverUrl ?: track.coverUrl)
         if (title.isBlank() && artists.isBlank() && album.isBlank() && coverImage == null) return
 
-        val audioBytes = file.readBytes().stripId3v2Tag()
         val tagBytes = buildId3v23Tag(
             title = title,
             artists = artists,
             album = album,
             coverImage = coverImage,
         )
-        FileOutputStream(file, false).use { output ->
-            output.write(tagBytes)
-            output.write(audioBytes)
-        }
+        // K6.15-I：流式复制音频内容，避免 readBytes() 把整首大文件读进内存。
+        DownloadFileSupport.prependId3Tag(file, tagBytes)
     }
 
     private fun writeM4aTag(file: File, track: MusicTrack, payload: PlaybackPayload) {
@@ -1259,6 +1289,10 @@ class AndroidDownloadRepository(
         val durationMs: Long?,
         val fileSize: Long,
         val createdAt: Long,
+        val providerId: String? = null,
+        val providerName: String? = null,
+        val license: TrackLicense? = null,
+        val quality: QualityEvidence? = null,
     )
 
     private data class DownloadTarget(

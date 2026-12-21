@@ -132,10 +132,17 @@ class InMemoryPlaybackRouteHealth(
  * - 地址过期允许有限次重新解析，其余失败直接切换到下一候选；
  * - 官方外链不是 App 内播放候选，不混入本路由。
  */
+/**
+ * 统一播放链路的候选上限（K6.15 统一口径）。
+ *
+ * 统一路由器与跨来源回退必须使用同一个实际值，避免文档、测试和生产行为不一致。
+ */
+const val PLAYBACK_MAX_CANDIDATES: Int = 8
+
 class UnifiedPlaybackRouter(
     private val health: PlaybackRouteHealth = InMemoryPlaybackRouteHealth(),
     private val maxAttemptsPerCandidate: Int = 2,
-    private val maxCandidates: Int = 8,
+    private val maxCandidates: Int = PLAYBACK_MAX_CANDIDATES,
     private val policy: PlaybackRoutePolicy = PlaybackRoutePolicy(),
 ) {
     fun plan(request: PlaybackRouteRequest): PlaybackRoutePlan {

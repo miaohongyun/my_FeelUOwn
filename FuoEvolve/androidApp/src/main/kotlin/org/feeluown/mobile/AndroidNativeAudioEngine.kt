@@ -249,7 +249,7 @@ class AndroidNativeAudioEngine(
                 AppLogger.e(TAG, "start playback service failed trackId=${first.track.id}", throwable)
                 mutableState.value = mutableState.value.copy(
                     status = PlayerStatus.Error,
-                    errorMessage = throwable.message ?: "无法启动播放器服务",
+                    errorMessage = "无法启动播放器，请稍后重试",
                 )
                 return
             }

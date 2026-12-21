@@ -231,6 +231,8 @@ internal class AndroidAppContainer(
                 settingsRepository.state.value.settings.searchProviderIdsForFeature().filter(activeProviderIds::contains)
             },
             enabledProviderIds = { settingsRepository.state.value.settings.effectiveEnabledProviderIds() },
+            scopeProvider = { searchController.uiState.value.searchScope },
+            selectedProviderId = { searchController.uiState.value.selectedSearchProviderId },
         )
     }
 

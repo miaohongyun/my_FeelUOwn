@@ -77,7 +77,7 @@ class CrossProviderPlaybackFailover(
     private val health: ProviderHealthTracker,
     private val resolve: suspend (MusicTrack) -> PlaybackPayload?,
     private val search: suspend (keyword: String, providerId: String) -> List<MusicTrack>,
-    private val maxCandidates: Int = 6,
+    private val maxCandidates: Int = PLAYBACK_MAX_CANDIDATES,
 ) {
 
     /**

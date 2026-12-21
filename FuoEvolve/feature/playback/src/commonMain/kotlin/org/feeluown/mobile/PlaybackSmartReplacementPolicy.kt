@@ -79,6 +79,22 @@ private class DefaultPlaybackProviderPort(
     }
 
 
+    /**
+     * 计算本次允许搜索/解析的来源集合。
+     *
+     * 用户显式关闭的来源不得因为智能替换或跨来源搜索被重新启用；`enabledProviderIds`
+     * 返回空集时同样保持空集，不回退默认集。
+     */
+    private suspend fun allowedProviderIds(requested: Set<String>): Set<String> {
+        val base = if (requested.isEmpty()) {
+            registry.providers().mapTo(linkedSetOf()) { it.providerId }
+        } else {
+            requested
+        }
+        val enabled = enabledProviderIds() ?: return base
+        return base.intersect(enabled)
+    }
+
     override suspend fun replacementCandidates(
         track: MusicTrack,
         smartReplacementProviderIds: Set<String>,
@@ -86,11 +102,7 @@ private class DefaultPlaybackProviderPort(
     ): List<ReplacementCandidate> {
         val original = track.asOriginalMediaTrack()
         val originalProviderId = original.providerSourceId()
-        val providerIds = if (smartReplacementProviderIds.isEmpty()) {
-            registry.providers().mapTo(linkedSetOf()) { it.providerId }
-        } else {
-            smartReplacementProviderIds
-        }
+        val providerIds = allowedProviderIds(smartReplacementProviderIds)
         val candidates = buildList {
             for (providerId in providerIds) {
                 if (providerId == originalProviderId) continue
@@ -120,11 +132,7 @@ private class DefaultPlaybackProviderPort(
     ): PlaybackPayload {
         val original = track.asOriginalMediaTrack()
         val replacementTrack = track.asReplacementMediaTrack()
-        val providerIds = if (smartReplacementProviderIds.isEmpty()) {
-            registry.providers().mapTo(linkedSetOf()) { it.providerId }
-        } else {
-            smartReplacementProviderIds
-        }
+        val providerIds = allowedProviderIds(smartReplacementProviderIds)
         val allowSearch = unavailablePolicy == UnavailablePlaybackPolicy.SmartReplace
         val preRankedCandidates = if (allowSearch) {
             val searched = buildList {
@@ -204,12 +212,7 @@ private class DefaultPlaybackProviderPort(
     ): PlaybackPayload {
         val replacementTrack = track.asReplacementMediaTrack()
             ?: error("selected replacement is missing: ${track.id}")
-        val enabledProviderIds = registry.providers().mapTo(linkedSetOf()) { it.providerId }
-        val allowedProviderIds = if (smartReplacementProviderIds.isEmpty()) {
-            enabledProviderIds
-        } else {
-            smartReplacementProviderIds.intersect(enabledProviderIds)
-        }
+        val allowedProviderIds = allowedProviderIds(smartReplacementProviderIds)
         if (replacementTrack.source !in allowedProviderIds) {
             error("selected replacement source is disabled: ${replacementTrack.source}")
         }

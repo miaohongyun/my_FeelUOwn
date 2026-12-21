@@ -27,6 +27,14 @@ interface LocalPlaylistFeatureOperations<Track, Playlist, Preview, Mode, Export,
     suspend fun importPlaylist(preview: Preview, mode: Mode, replacePlaylist: Playlist?): Result
     suspend fun export(playlist: Playlist): Export
 
+    suspend fun rename(playlist: Playlist, newTitle: String): Result = failureResult("当前平台不支持重命名歌单")
+    suspend fun moveTrack(playlist: Playlist, track: Track, offset: Int): Result =
+        failureResult("当前平台不支持调整歌曲顺序")
+    suspend fun setFavorite(playlist: Playlist, favorite: Boolean): Result =
+        failureResult("当前平台不支持收藏歌单")
+    fun isFavorite(playlist: Playlist): Boolean = false
+    fun withFavorite(playlist: Playlist, favorite: Boolean): Playlist = playlist
+
     fun decode(fileName: String, content: String): Preview
     fun tracks(playlist: Playlist): List<Track>
     fun canAddTrack(track: Track): Boolean
@@ -61,6 +69,9 @@ interface LocalPlaylistFeatureOwner<Track, Playlist, Preview, Mode, Export, Resu
     fun cancelImport()
     fun importPlaylist(mode: Mode, replacePlaylistId: String? = null)
     fun exportSelected(onReady: (Export) -> Unit)
+    fun renameSelected(newTitle: String)
+    fun toggleFavoriteSelected()
+    fun moveTrack(track: Track, offset: Int)
 
     fun canAddTrack(track: Track): Boolean
     suspend fun addTrack(playlist: Playlist, track: Track): Result
@@ -188,7 +199,7 @@ private class DefaultLocalPlaylistFeatureOwner<Track, Playlist, Preview, Mode, E
                     }
                 }
                 .onFailure { throwable ->
-                    mutableUiState.value = uiState.value.copy(selectedError = throwable.message ?: "移除失败")
+                    mutableUiState.value = uiState.value.copy(selectedError = userFacingPlaylistError(throwable))
                     publishError(throwable)
                 }
         }
@@ -275,6 +286,68 @@ private class DefaultLocalPlaylistFeatureOwner<Track, Playlist, Preview, Mode, E
         }
     }
 
+    override fun renameSelected(newTitle: String) {
+        val playlist = uiState.value.selectedPlaylist ?: return
+        val normalized = newTitle.trim()
+        if (normalized.isBlank()) {
+            publishMessage("歌单名称不能为空")
+            return
+        }
+        scope.launch {
+            publishLoading("正在重命名歌单")
+            runCatching { operations.rename(playlist, normalized) }
+                .onSuccess { result ->
+                    if (operations.resultSuccess(result)) {
+                        operations.resultPlaylist(result)?.let(::replacePlaylist)
+                        finishLoading(operations.resultMessage(result).ifBlank { "已重命名歌单" })
+                    } else {
+                        finishLoading(operations.resultMessage(result).ifBlank { "重命名失败" })
+                    }
+                }
+                .onFailure(::publishError)
+        }
+    }
+
+    override fun toggleFavoriteSelected() {
+        val playlist = uiState.value.selectedPlaylist ?: return
+        val target = !operations.isFavorite(playlist)
+        scope.launch {
+            runCatching { operations.setFavorite(playlist, target) }
+                .onSuccess { result ->
+                    if (operations.resultSuccess(result)) {
+                        val updated = operations.resultPlaylist(result)
+                            ?: operations.withFavorite(playlist, target)
+                        replacePlaylist(updated)
+                        publishMessage(
+                            operations.resultMessage(result).ifBlank {
+                                if (target) "已收藏歌单" else "已取消收藏"
+                            },
+                        )
+                    } else {
+                        publishMessage(operations.resultMessage(result).ifBlank { "收藏操作失败" })
+                    }
+                }
+                .onFailure(::publishError)
+        }
+    }
+
+    override fun moveTrack(track: Track, offset: Int) {
+        val playlist = uiState.value.selectedPlaylist ?: return
+        if (offset == 0) return
+        scope.launch {
+            runCatching { operations.moveTrack(playlist, track, offset) }
+                .onSuccess { result ->
+                    if (operations.resultSuccess(result)) {
+                        operations.resultPlaylist(result)?.let(::replacePlaylist)
+                        publishMessage(operations.resultMessage(result).ifBlank { "已调整歌曲顺序" })
+                    } else {
+                        publishMessage(operations.resultMessage(result).ifBlank { "调整顺序失败" })
+                    }
+                }
+                .onFailure(::publishError)
+        }
+    }
+
     override fun canAddTrack(track: Track): Boolean = operations.canAddTrack(track)
 
     override suspend fun addTrack(playlist: Playlist, track: Track): Result {
@@ -298,7 +371,7 @@ private class DefaultLocalPlaylistFeatureOwner<Track, Playlist, Preview, Mode, E
                     operations.withResultMessage(result, message)
                 },
                 onFailure = { throwable ->
-                    val message = throwable.message ?: throwable::class.simpleName.orEmpty().ifBlank { "添加失败" }
+                    val message = userFacingPlaylistError(throwable)
                     mutableUiState.value = uiState.value.copy(operationError = message)
                     publishError(throwable)
                     operations.failureResult(message)
@@ -376,12 +449,26 @@ private class DefaultLocalPlaylistFeatureOwner<Track, Playlist, Preview, Mode, E
     }
 
     private fun publishError(throwable: Throwable) {
-        val message = throwable.message ?: throwable::class.simpleName.orEmpty().ifBlank { "操作失败" }
+        val message = userFacingPlaylistError(throwable)
         onError(throwable)
         mutableUiState.value = uiState.value.copy(
             isLoading = false,
             message = message,
             errorMessage = message,
         )
+    }
+}
+
+/** 本地歌单的用户可见错误文案；不暴露异常类名和内部路径。 */
+private fun userFacingPlaylistError(throwable: Throwable): String {
+    val raw = throwable.message.orEmpty()
+    val lower = raw.lowercase()
+    return when {
+        raw.contains("歌单名称") -> raw
+        raw.contains("歌单不存在") -> "歌单不存在或已被删除"
+        lower.contains("permission") || raw.contains("权限") -> "没有访问权限，请在系统设置中开启后再试"
+        lower.contains("no space") || raw.contains("空间不足") -> "存储空间不足，请清理空间后重试"
+        lower.contains("read-only") || raw.contains("只读") -> "存储当前不可写，请检查存储状态"
+        else -> "操作失败，请稍后重试"
     }
 }

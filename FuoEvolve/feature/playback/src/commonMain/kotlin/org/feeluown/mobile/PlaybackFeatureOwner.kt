@@ -347,11 +347,9 @@ private class DefaultPlaybackFeatureOwner(
     private fun selectedSmartReplacementProviderIds(): Set<String> {
         val current = currentSettings()
         val enabled = current.enabledProviderIds
-        return if (enabled.isEmpty()) {
-            current.smartReplacementProviderIds
-        } else {
-            current.smartReplacementProviderIds.intersect(enabled).ifEmpty { enabled }
-        }
+        // K6.5/K6.15：enabled 为空表示用户显式关闭了全部来源，自动替换不得回退默认集或忽略关闭。
+        if (enabled.isEmpty()) return emptySet()
+        return current.smartReplacementProviderIds.intersect(enabled).ifEmpty { enabled }
     }
 
     private fun MusicTrack.preferDownloaded(): MusicTrack {

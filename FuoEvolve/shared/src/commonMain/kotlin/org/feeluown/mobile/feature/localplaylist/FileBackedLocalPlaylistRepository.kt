@@ -92,6 +92,7 @@ class FileBackedLocalPlaylistRepository(
                     title = preview.title,
                     description = preview.description,
                     tracks = preview.tracks,
+                    isFavorite = preview.isFavorite,
                 )
             }
 
@@ -103,6 +104,7 @@ class FileBackedLocalPlaylistRepository(
                     title = preview.title,
                     description = preview.description,
                     tracks = preview.tracks,
+                    isFavorite = preview.isFavorite,
                 )
             }
         }
@@ -118,6 +120,58 @@ class FileBackedLocalPlaylistRepository(
         LocalPlaylistFile(current.fileName, LocalPlaylistFileCodec.encode(current))
     }
 
+    override suspend fun rename(
+        playlist: LocalPlaylist,
+        newTitle: String,
+    ): LocalPlaylistOperationResult = locked {
+        val normalizedTitle = newTitle.trim()
+        if (normalizedTitle.isBlank()) {
+            return@locked LocalPlaylistOperationResult(false, "歌单名称不能为空")
+        }
+        val current = readPlaylist(playlist.fileName)
+            ?: return@locked LocalPlaylistOperationResult(false, "歌单不存在")
+        val updated = current.copy(title = normalizedTitle)
+        writePlaylist(updated)
+        LocalPlaylistOperationResult(true, "已重命名为：$normalizedTitle", updated)
+    }
+
+    override suspend fun moveTrack(
+        playlist: LocalPlaylist,
+        uri: String,
+        toIndex: Int,
+    ): LocalPlaylistOperationResult = locked {
+        val current = readPlaylist(playlist.fileName)
+            ?: return@locked LocalPlaylistOperationResult(false, "歌单不存在")
+        val fromIndex = current.tracks.indexOfFirst { it.uri == uri }
+        if (fromIndex < 0) return@locked LocalPlaylistOperationResult(false, "歌曲不在歌单中", current)
+        val targetIndex = toIndex.coerceIn(0, current.tracks.lastIndex)
+        if (targetIndex == fromIndex) {
+            return@locked LocalPlaylistOperationResult(true, "顺序未变化", current)
+        }
+        val reordered = current.tracks.toMutableList().apply {
+            val item = removeAt(fromIndex)
+            add(targetIndex, item)
+        }
+        val updated = current.copy(tracks = reordered)
+        writePlaylist(updated)
+        LocalPlaylistOperationResult(true, "已调整歌曲顺序", updated)
+    }
+
+    override suspend fun setFavorite(
+        playlist: LocalPlaylist,
+        favorite: Boolean,
+    ): LocalPlaylistOperationResult = locked {
+        val current = readPlaylist(playlist.fileName)
+            ?: return@locked LocalPlaylistOperationResult(false, "歌单不存在")
+        val updated = current.copy(isFavorite = favorite)
+        writePlaylist(updated)
+        LocalPlaylistOperationResult(
+            true,
+            if (favorite) "已收藏：${current.title}" else "已取消收藏：${current.title}",
+            updated,
+        )
+    }
+
     private suspend fun readPlaylist(fileName: String): LocalPlaylist? {
         val raw = storage.readText(fileName) ?: return null
         return runCatching {
@@ -128,6 +182,7 @@ class FileBackedLocalPlaylistRepository(
                 title = preview.title,
                 description = preview.description,
                 tracks = preview.tracks,
+                isFavorite = preview.isFavorite,
             )
         }.getOrNull()
     }

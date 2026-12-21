@@ -62,7 +62,10 @@ internal class AndroidPlaybackResumeStore(context: Context) {
     private val preferences = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     fun load(): AndroidPlaybackResumeSnapshot? {
-        if (preferences.getInt(KEY_VERSION, 0) != CURRENT_VERSION) return null
+        // 兼容旧版本快照：旧版没有 version 或版本较小时仍按当前字段默认值读取；
+        // 只有未来版本（字段语义未知）才直接放弃，避免误读。
+        val version = preferences.getInt(KEY_VERSION, 0)
+        if (version > CURRENT_VERSION) return null
         val planJson = preferences.getString(KEY_PLAN, null) ?: return null
         val trackJson = preferences.getString(KEY_TRACK, null) ?: return null
         return runCatching {

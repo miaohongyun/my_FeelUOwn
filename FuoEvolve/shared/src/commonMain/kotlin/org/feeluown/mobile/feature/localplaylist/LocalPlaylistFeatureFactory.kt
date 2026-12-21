@@ -63,26 +63,66 @@ fun createLocalPlaylistFeatureController(
 
         override suspend fun export(playlist: LocalPlaylist): LocalPlaylistFile = repository.export(playlist)
 
+        override suspend fun rename(playlist: LocalPlaylist, newTitle: String): LocalPlaylistOperationResult =
+            repository.rename(playlist, newTitle)
+
+        override suspend fun moveTrack(
+            playlist: LocalPlaylist,
+            track: MusicTrack,
+            offset: Int,
+        ): LocalPlaylistOperationResult {
+            val localTrack = track.toLocalPlaylistTrackForFeature()
+                ?: return LocalPlaylistOperationResult(false, "当前歌曲无法在本地歌单中排序")
+            val currentIndex = playlist.tracks.indexOfFirst { it.uri == localTrack.uri }
+            if (currentIndex < 0) return LocalPlaylistOperationResult(false, "歌曲不在歌单中")
+            return repository.moveTrack(playlist, localTrack.uri, currentIndex + offset)
+        }
+
+        override suspend fun setFavorite(playlist: LocalPlaylist, favorite: Boolean): LocalPlaylistOperationResult =
+            repository.setFavorite(playlist, favorite)
+
+        override fun isFavorite(playlist: LocalPlaylist): Boolean = playlist.isFavorite
+
+        override fun withFavorite(playlist: LocalPlaylist, favorite: Boolean): LocalPlaylist =
+            playlist.copy(isFavorite = favorite)
+
         override fun decode(fileName: String, content: String): LocalPlaylistImportPreview =
             LocalPlaylistFileCodec.decode(fileName, content)
 
         override fun tracks(playlist: LocalPlaylist): List<MusicTrack> {
             val knownProviders = providers().associateBy(ProviderInfo::providerId)
             return playlist.tracks.map { localTrack ->
-                val provider = knownProviders[localTrack.providerId]
-                val trackId = "${localTrack.providerId}:${localTrack.identifier}"
-                MusicTrack(
-                    id = trackId,
-                    title = localTrack.title.ifBlank { localTrack.identifier },
-                    artists = localTrack.artists,
-                    album = localTrack.album,
-                    source = localTrack.providerId,
-                    sourceType = TrackSourceType.Provider,
-                    durationMs = localTrack.durationMs,
-                    providerId = trackId,
-                    providerName = provider?.providerName ?: localTrack.providerId,
-                    isUnavailable = provider == null,
-                )
+                if (localTrack.providerId == LOCAL_PLAYLIST_LOCAL_PROVIDER_ID) {
+                    val localUri = localTrack.localUri
+                        ?: LocalPlaylistFileCodec.decodeLocalPlaylistIdentifier(localTrack.identifier)
+                        ?: localTrack.identifier
+                    MusicTrack(
+                        id = "local:$localUri",
+                        title = localTrack.title.ifBlank { localUri.substringAfterLast('/') },
+                        artists = localTrack.artists,
+                        album = localTrack.album,
+                        source = LOCAL_PLAYLIST_LOCAL_PROVIDER_ID,
+                        sourceType = TrackSourceType.LocalMediaStore,
+                        durationMs = localTrack.durationMs,
+                        localUri = localUri,
+                        providerName = "本地音乐",
+                    )
+                } else {
+                    val provider = knownProviders[localTrack.providerId]
+                    val trackId = "${localTrack.providerId}:${localTrack.identifier}"
+                    MusicTrack(
+                        id = trackId,
+                        title = localTrack.title.ifBlank { localTrack.identifier },
+                        artists = localTrack.artists,
+                        album = localTrack.album,
+                        source = localTrack.providerId,
+                        sourceType = TrackSourceType.Provider,
+                        durationMs = localTrack.durationMs,
+                        providerId = trackId,
+                        providerName = provider?.providerName ?: localTrack.providerId,
+                        isUnavailable = provider == null,
+                    )
+                }
             }
         }
 
@@ -123,6 +163,20 @@ fun createLocalPlaylistFeatureController(
 }
 
 private fun MusicTrack.toLocalPlaylistTrackForFeature(): LocalPlaylistTrack? {
+    if (sourceType == TrackSourceType.LocalMediaStore) {
+        val localUri = localUri?.takeIf { it.isNotBlank() } ?: return null
+        val identifier = LocalPlaylistFileCodec.encodeLocalPlaylistIdentifier(localUri)
+        return LocalPlaylistTrack(
+            uri = LocalPlaylistFileCodec.normalizeSongUri(LOCAL_PLAYLIST_LOCAL_PROVIDER_ID, identifier),
+            providerId = LOCAL_PLAYLIST_LOCAL_PROVIDER_ID,
+            identifier = identifier,
+            title = title,
+            artists = artists,
+            album = album,
+            durationMs = durationMs,
+            localUri = localUri,
+        )
+    }
     if (sourceType != TrackSourceType.Provider && sourceType != TrackSourceType.Downloaded) return null
     val providerId = source.takeIf { it.isNotBlank() }
         ?: providerId?.substringBefore(":")?.takeIf { it.isNotBlank() }

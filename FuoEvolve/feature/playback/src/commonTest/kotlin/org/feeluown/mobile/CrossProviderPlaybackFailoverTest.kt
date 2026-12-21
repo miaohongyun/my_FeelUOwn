@@ -195,6 +195,32 @@ class CrossProviderPlaybackFailoverTest {
     }
 
     @Test
+    fun defaultCandidateBoundMatchesUnifiedRouterConstant() = runTest {
+        assertEquals(8, PLAYBACK_MAX_CANDIDATES)
+        val original = track("netease", "Open Road", "The Phillip Traum Group")
+        val candidates = (1..12).map { index ->
+            track("provider-$index", "Open Road", "The Phillip Traum Group", id = "candidate-$index")
+        }
+        val failover = failover(
+            resolve = { null },
+            search = { _, _ -> candidates },
+        )
+
+        val failure = assertFailsWith<CrossProviderPlaybackFailure> {
+            failover.resolveWithCandidates(
+                original = original,
+                providerIds = listOf("netease", "changqing-independent"),
+                minScore = 0.0,
+            )
+        }
+
+        assertEquals(PLAYBACK_MAX_CANDIDATES, failure.attempts.count {
+            it.outcome == PlaybackFailoverAttemptOutcome.NO_PAYLOAD ||
+                it.outcome == PlaybackFailoverAttemptOutcome.EXCEPTION
+        })
+    }
+
+    @Test
     fun maxCandidateBoundStopsUnlimitedSwitching() = runTest {
         val original = track("netease", "Open Road", "The Phillip Traum Group")
         val candidates = (1..12).map { index ->
@@ -316,7 +342,7 @@ class CrossProviderPlaybackFailoverTest {
         health: ProviderHealthTracker = ProviderHealthTracker(),
         resolve: suspend (MusicTrack) -> PlaybackPayload?,
         search: suspend (String, String) -> List<MusicTrack> = { _, _ -> emptyList() },
-        maxCandidates: Int = 6,
+        maxCandidates: Int = PLAYBACK_MAX_CANDIDATES,
     ) = CrossProviderPlaybackFailover(
         health = health,
         resolve = resolve,

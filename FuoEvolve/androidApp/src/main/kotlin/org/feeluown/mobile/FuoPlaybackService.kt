@@ -130,6 +130,8 @@ class FuoPlaybackService : MediaSessionService() {
                     }
 
                     override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                        // 系统媒体控件/耳机恢复播放时同步清掉“加载期间暂停”标记，避免状态与真实播放器不一致。
+                        if (playWhenReady) pauseRequestedDuringLoad = false
                         publishPlaybackState()
                     }
 
@@ -239,7 +241,7 @@ class FuoPlaybackService : MediaSessionService() {
                 player?.stop()
                 mutablePlaybackState.value = PlaybackState(
                     status = PlayerStatus.Error,
-                    errorMessage = throwable.message ?: "播放计划无效",
+                    errorMessage = "播放计划无效，请重试",
                 )
             }
             ACTION_PAUSE -> {
@@ -283,10 +285,25 @@ class FuoPlaybackService : MediaSessionService() {
                 pauseRequestedDuringLoad = false
                 stopAfterCurrentTrack = false
                 holdAtCurrentEnd = false
+                pendingPreloadError = null
                 updateColorOsTranslationAvailability(false)
+                loadJob?.cancel()
+                loadJob = null
+                preloadJob?.cancel()
+                preloadJob = null
+                synchronized(pendingLock) {
+                    pendingRequests.clear()
+                    preloadingGeneration = null
+                }
+                preparedItems.clear()
+                activePlayback = null
+                activePlaybackHasReachedReady = false
+                // 让仍在收尾的旧加载协程失效，避免停止后又被异步解析结果重新播放。
+                activeGeneration = Long.MIN_VALUE
                 player?.stop()
                 mutableAudioDecoderInfo.value = null
                 mutableAudioFormatInfo.value = null
+                mutablePlaybackState.value = PlaybackState()
                 stopSelf()
             }
         }
@@ -398,7 +415,7 @@ class FuoPlaybackService : MediaSessionService() {
                     currentTrack = first.track,
                     playbackGeneration = plan.generation,
                     playbackQueueEntryId = first.queueEntryId,
-                    errorMessage = throwable.message ?: "音频资源加载失败",
+                    errorMessage = userFacingPlaybackMessage(throwable),
                 )
             }
         }
@@ -425,7 +442,13 @@ class FuoPlaybackService : MediaSessionService() {
                     preparedItems[prepared.mediaItem.mediaId] = prepared
                     player?.run {
                         addMediaSource(prepared.mediaSource)
-                        if (playbackState == Player.STATE_ENDED && !shouldHoldAtCurrentEnd() && !pauseRequestedDuringLoad) {
+                        // 只有用户仍处于播放意图时才自动续播；系统暂停后预加载完成不能把播放器重新拉起。
+                        if (
+                            playbackState == Player.STATE_ENDED &&
+                            !shouldHoldAtCurrentEnd() &&
+                            !pauseRequestedDuringLoad &&
+                            playWhenReady
+                        ) {
                             seekToNextMediaItem()
                             play()
                         }
@@ -446,7 +469,7 @@ class FuoPlaybackService : MediaSessionService() {
                     ) {
                         retryNext = true
                     } else {
-                        stopMessage = "下一首资源加载失败：${request.track.title}（${throwable.message ?: "未知错误"}）"
+                        stopMessage = "下一首暂时无法播放：${request.track.title}"
                     }
                 }
             } finally {
@@ -803,10 +826,36 @@ class FuoPlaybackService : MediaSessionService() {
     )
 
     private fun playbackErrorMessage(error: PlaybackException): String {
-        return listOf(error.errorCodeName, error.message)
-            .filterNot { it.isNullOrBlank() }
-            .joinToString(": ")
-            .ifBlank { "播放失败" }
+        val code = error.errorCodeName
+        return when {
+            code.contains("TIMEOUT", ignoreCase = true) -> "音频加载超时，请稍后重试"
+            code.contains("NETWORK", ignoreCase = true) || code.contains("IO", ignoreCase = true) ->
+                "网络连接失败，请检查网络后重试"
+            code.contains("HTTP", ignoreCase = true) -> "音频资源暂时无法访问，请稍后重试"
+            code.contains("DECOD", ignoreCase = true) || code.contains("PARSING", ignoreCase = true) ->
+                "音频格式暂时无法播放"
+            else -> "播放失败，请稍后重试"
+        }
+    }
+
+    /** 普通用户可见的播放错误，不暴露异常类名、内部路径或 URL。 */
+    private fun userFacingPlaybackMessage(throwable: Throwable): String {
+        var current: Throwable? = throwable
+        while (current != null) {
+            val message = current.message.orEmpty()
+            if (message.contains("超时", ignoreCase = true) || message.contains("timeout", ignoreCase = true)) {
+                return "音频加载超时，请检查网络后重试"
+            }
+            if (
+                message.contains("media not found", ignoreCase = true) ||
+                message.contains("MediaNotFound", ignoreCase = true) ||
+                message.contains("unavailable", ignoreCase = true)
+            ) {
+                return "当前歌曲暂时无法播放"
+            }
+            current = current.cause
+        }
+        return "音频资源加载失败，请稍后重试"
     }
 
     private fun Throwable.isMediaNotFound(): Boolean {

@@ -102,12 +102,16 @@ class UnifiedCatalogSearchAdapterTest {
         enabledProviderIds: Set<String>? = null,
         failingProviders: Set<String> = emptySet(),
         qualities: Map<String, QualityEvidence> = emptyMap(),
+        searchScope: SearchScope = SearchScope.All,
+        selectedProviderId: String? = null,
+        searchedProviders: MutableList<String>? = null,
     ): UnifiedCatalogSearchService = UnifiedCatalogSearchService(
         providerRepository = object : ProviderSearchRepository {
             override suspend fun search(keyword: String, providerId: String?): List<MusicTrack> =
                 providerResults[providerId].orEmpty()
 
             override suspend fun searchAll(keyword: String, providerId: String?): ProviderSearchResults {
+                providerId?.let { searchedProviders?.add(it) }
                 if (providerId in failingProviders) throw IllegalStateException("模拟来源失败：$providerId")
                 return ProviderSearchResults(tracks = providerResults[providerId].orEmpty())
             }
@@ -123,6 +127,8 @@ class UnifiedCatalogSearchAdapterTest {
         capabilities = capabilities(),
         providerIdsForSearch = { providerIds },
         enabledProviderIds = { enabledProviderIds },
+        scopeProvider = { searchScope },
+        selectedProviderId = { selectedProviderId },
         scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined),
         qualityResolver = { track -> qualities[track.id] ?: QualityEvidence() },
     )
@@ -282,6 +288,72 @@ class UnifiedCatalogSearchAdapterTest {
         assertFalse(registry.registered("apple-music-preview")!!.canProvideFullTrack)
         assertNull(registry.registered("fish-music-openverse"))
         assertTrue(registry.resolve("unknown-provider").canResolvePlayback.not())
+    }
+
+    @Test
+    fun localScopeOnlySearchesLocalLibrary() = runTest {
+        val searched = mutableListOf<String>()
+        val state = service(
+            providerResults = mapOf(
+                "provider-a" to listOf(providerTrack("a1", "晴天", "周杰伦")),
+                "provider-b" to listOf(providerTrack("b1", "晴天", "周杰伦", providerId = "provider-b")),
+            ),
+            localTracks = listOf(localTrack("local:1", "晴天", "周杰伦", "叶惠美")),
+            searchScope = SearchScope.Local,
+            searchedProviders = searched,
+        ).execute("晴天")
+        assertTrue(searched.isEmpty())
+        val merged = assertNotNull(state.result)
+        assertEquals(listOf("local"), merged.tracks.single().sources.map { it.providerId })
+        assertTrue(state.view.cards.single().isLocal)
+    }
+
+    @Test
+    fun providerScopeOnlySearchesSelectedProvider() = runTest {
+        val searched = mutableListOf<String>()
+        val state = service(
+            providerResults = mapOf(
+                "provider-a" to listOf(providerTrack("a1", "晴天", "周杰伦")),
+                "provider-b" to listOf(providerTrack("b1", "七里香", "周杰伦", providerId = "provider-b")),
+            ),
+            localTracks = listOf(localTrack("local:1", "晴天", "周杰伦", "叶惠美")),
+            searchScope = SearchScope.Provider,
+            selectedProviderId = "provider-b",
+            searchedProviders = searched,
+        ).execute("周杰伦")
+        assertEquals(listOf("provider-b"), searched)
+        val merged = assertNotNull(state.result)
+        assertEquals("provider-b", merged.tracks.single().sources.single().providerId)
+    }
+
+    @Test
+    fun disabledProviderIsNotEvenSearched() = runTest {
+        val searched = mutableListOf<String>()
+        val state = service(
+            providerResults = mapOf(
+                "provider-a" to listOf(providerTrack("a1", "晴天", "周杰伦")),
+                "provider-b" to listOf(providerTrack("b1", "晴天", "周杰伦", providerId = "provider-b")),
+            ),
+            enabledProviderIds = setOf("provider-a"),
+            searchedProviders = searched,
+        ).execute("晴天")
+        assertEquals(listOf("provider-a"), searched)
+        assertEquals("provider-a", assertNotNull(state.result).tracks.single().sources.single().providerId)
+    }
+
+    @Test
+    fun allProvidersDisabledOnlySearchesLocalLibrary() = runTest {
+        val searched = mutableListOf<String>()
+        val state = service(
+            providerResults = mapOf(
+                "provider-a" to listOf(providerTrack("a1", "晴天", "周杰伦")),
+            ),
+            localTracks = listOf(localTrack("local:1", "晴天", "周杰伦", "叶惠美")),
+            enabledProviderIds = emptySet(),
+            searchedProviders = searched,
+        ).execute("晴天")
+        assertTrue(searched.isEmpty())
+        assertTrue(assertNotNull(state.result).tracks.all { track -> track.sources.all { it.providerId == "local" } })
     }
 
     @Test

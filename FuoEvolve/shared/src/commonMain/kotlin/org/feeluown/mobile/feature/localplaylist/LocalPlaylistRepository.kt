@@ -4,6 +4,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 
+/** 本地歌单中本地文件曲目的保留 providerId；identifier 为 localUri 的十六进制编码。 */
+const val LOCAL_PLAYLIST_LOCAL_PROVIDER_ID: String = "local"
+
 /** A provider song reference persisted in a local FeelUOwn collection. */
 data class LocalPlaylistTrack(
     val uri: String,
@@ -13,6 +16,8 @@ data class LocalPlaylistTrack(
     val artists: String = "",
     val album: String = "",
     val durationMs: Long? = null,
+    /** 本地文件曲目保存原始 localUri；在线来源为 null。 */
+    val localUri: String? = null,
 )
 
 data class LocalPlaylist(
@@ -21,6 +26,7 @@ data class LocalPlaylist(
     val title: String,
     val description: String = "",
     val tracks: List<LocalPlaylistTrack> = emptyList(),
+    val isFavorite: Boolean = false,
 )
 
 data class LocalPlaylistFile(
@@ -34,6 +40,7 @@ data class LocalPlaylistImportPreview(
     val description: String = "",
     val tracks: List<LocalPlaylistTrack> = emptyList(),
     val skippedLineCount: Int = 0,
+    val isFavorite: Boolean = false,
 ) {
     val hasSkippedLines: Boolean
         get() = skippedLineCount > 0
@@ -68,6 +75,25 @@ interface LocalPlaylistRepository {
         replacePlaylist: LocalPlaylist? = null,
     ): LocalPlaylistOperationResult
     suspend fun export(playlist: LocalPlaylist): LocalPlaylistFile
+
+    /** 重命名歌单，保留歌单 ID/文件名，避免影响队列和收藏引用。 */
+    suspend fun rename(
+        playlist: LocalPlaylist,
+        newTitle: String,
+    ): LocalPlaylistOperationResult = LocalPlaylistOperationResult(false, "当前平台不支持重命名歌单")
+
+    /** 将歌曲移动到目标位置（越界时收敛到首尾）。 */
+    suspend fun moveTrack(
+        playlist: LocalPlaylist,
+        uri: String,
+        toIndex: Int,
+    ): LocalPlaylistOperationResult = LocalPlaylistOperationResult(false, "当前平台不支持调整歌曲顺序")
+
+    /** 设置/取消歌单收藏状态。 */
+    suspend fun setFavorite(
+        playlist: LocalPlaylist,
+        favorite: Boolean,
+    ): LocalPlaylistOperationResult = LocalPlaylistOperationResult(false, "当前平台不支持收藏歌单")
 }
 
 object NoOpLocalPlaylistRepository : LocalPlaylistRepository {
@@ -97,6 +123,22 @@ object NoOpLocalPlaylistRepository : LocalPlaylistRepository {
 
     override suspend fun export(playlist: LocalPlaylist): LocalPlaylistFile =
         LocalPlaylistFile(playlist.fileName, LocalPlaylistFileCodec.encode(playlist))
+
+    override suspend fun rename(
+        playlist: LocalPlaylist,
+        newTitle: String,
+    ): LocalPlaylistOperationResult = LocalPlaylistOperationResult(false, "当前平台不支持重命名歌单")
+
+    override suspend fun moveTrack(
+        playlist: LocalPlaylist,
+        uri: String,
+        toIndex: Int,
+    ): LocalPlaylistOperationResult = LocalPlaylistOperationResult(false, "当前平台不支持调整歌曲顺序")
+
+    override suspend fun setFavorite(
+        playlist: LocalPlaylist,
+        favorite: Boolean,
+    ): LocalPlaylistOperationResult = LocalPlaylistOperationResult(false, "当前平台不支持收藏歌单")
 }
 
 /**
@@ -119,6 +161,7 @@ object LocalPlaylistFileCodec {
             .ifBlank { "未命名歌单" }
         var title: String? = null
         var description = ""
+        var isFavorite = false
         var skippedLineCount = 0
         val tracks = mutableListOf<LocalPlaylistTrack>()
 
@@ -140,6 +183,7 @@ object LocalPlaylistFileCodec {
                         when (key) {
                             "title" -> title = value
                             "description" -> description = value
+                            "favorite" -> isFavorite = value.equals("true", ignoreCase = true)
                         }
                     }
                 bodyStartIndex = closingIndex + 1
@@ -166,6 +210,15 @@ object LocalPlaylistFileCodec {
             }
             val providerId = match.groupValues[1]
             val identifier = match.groupValues[2]
+            val localUri = if (providerId == LOCAL_PLAYLIST_LOCAL_PROVIDER_ID) {
+                decodeLocalPlaylistIdentifier(identifier)
+                    ?: run {
+                        skippedLineCount += 1
+                        return@forEach
+                    }
+            } else {
+                null
+            }
             val fields = if (commentIndex >= 0) {
                 parseSongDescription(line.substring(commentIndex).trim())
             } else {
@@ -179,6 +232,7 @@ object LocalPlaylistFileCodec {
                 artists = fields.getOrNull(1).orEmpty(),
                 album = fields.getOrNull(2).orEmpty(),
                 durationMs = fields.getOrNull(3)?.let(::parseDurationMs),
+                localUri = localUri,
             )
         }
 
@@ -188,6 +242,7 @@ object LocalPlaylistFileCodec {
             description = description,
             tracks = tracks.distinctBy { it.uri },
             skippedLineCount = skippedLineCount,
+            isFavorite = isFavorite,
         )
     }
 
@@ -196,6 +251,9 @@ object LocalPlaylistFileCodec {
         appendLine("title = ${encodeTomlString(playlist.title)}")
         if (playlist.description.isNotBlank()) {
             appendLine("description = ${encodeTomlString(playlist.description)}")
+        }
+        if (playlist.isFavorite) {
+            appendLine("favorite = true")
         }
         appendLine(TOML_DELIMITER)
         playlist.tracks.distinctBy { normalizeSongUri(it.providerId, it.identifier) }.forEach { track ->
@@ -215,6 +273,20 @@ object LocalPlaylistFileCodec {
         val provider = providerId.trim()
         val id = identifier.trim()
         return "$URI_PREFIX$provider/songs/$id"
+    }
+
+    internal fun encodeLocalPlaylistIdentifier(localUri: String): String =
+        localUri.encodeToByteArray().joinToString("") { byte -> (byte.toInt() and 0xFF).toString(16).padStart(2, '0') }
+
+    internal fun decodeLocalPlaylistIdentifier(identifier: String): String? {
+        if (identifier.isEmpty() || identifier.length % 2 != 0) return null
+        if (identifier.any { it !in '0'..'9' && it !in 'a'..'f' && it !in 'A'..'F' }) return null
+        return runCatching {
+            val bytes = ByteArray(identifier.length / 2) { index ->
+                identifier.substring(index * 2, index * 2 + 2).toInt(16).toByte()
+            }
+            bytes.decodeToString().takeIf { it.isNotBlank() }
+        }.getOrNull()
     }
 
     private fun parseSongDescription(value: String): List<String> {
@@ -436,11 +508,14 @@ class InMemoryLocalPlaylistRepository(
                     title = preview.title,
                     description = preview.description,
                     tracks = preview.tracks,
+                    isFavorite = preview.isFavorite,
                 )
             }
             LocalPlaylistImportMode.CreateNew -> {
                 val fileName = uniqueFileName(preview.title)
-                LocalPlaylist(fileName, fileName, preview.title, preview.description, preview.tracks)
+                LocalPlaylist(
+                    fileName, fileName, preview.title, preview.description, preview.tracks, preview.isFavorite,
+                )
             }
         }
         playlists = if (mode == LocalPlaylistImportMode.Replace) {
@@ -453,6 +528,54 @@ class InMemoryLocalPlaylistRepository(
 
     override suspend fun export(playlist: LocalPlaylist): LocalPlaylistFile =
         LocalPlaylistFile(playlist.fileName, LocalPlaylistFileCodec.encode(playlist))
+
+    override suspend fun rename(
+        playlist: LocalPlaylist,
+        newTitle: String,
+    ): LocalPlaylistOperationResult = mutex.withLock {
+        val normalizedTitle = newTitle.trim()
+        if (normalizedTitle.isBlank()) return@withLock LocalPlaylistOperationResult(false, "歌单名称不能为空")
+        val current = playlists.firstOrNull { it.id == playlist.id }
+            ?: return@withLock LocalPlaylistOperationResult(false, "歌单不存在")
+        val updated = current.copy(title = normalizedTitle)
+        playlists = playlists.map { if (it.id == current.id) updated else it }
+        LocalPlaylistOperationResult(true, "已重命名为：$normalizedTitle", updated)
+    }
+
+    override suspend fun moveTrack(
+        playlist: LocalPlaylist,
+        uri: String,
+        toIndex: Int,
+    ): LocalPlaylistOperationResult = mutex.withLock {
+        val current = playlists.firstOrNull { it.id == playlist.id }
+            ?: return@withLock LocalPlaylistOperationResult(false, "歌单不存在")
+        val fromIndex = current.tracks.indexOfFirst { it.uri == uri }
+        if (fromIndex < 0) return@withLock LocalPlaylistOperationResult(false, "歌曲不在歌单中", current)
+        val targetIndex = toIndex.coerceIn(0, current.tracks.lastIndex)
+        if (targetIndex == fromIndex) return@withLock LocalPlaylistOperationResult(true, "顺序未变化", current)
+        val reordered = current.tracks.toMutableList().apply {
+            val item = removeAt(fromIndex)
+            add(targetIndex, item)
+        }
+        val updated = current.copy(tracks = reordered)
+        playlists = playlists.map { if (it.id == current.id) updated else it }
+        LocalPlaylistOperationResult(true, "已调整歌曲顺序", updated)
+    }
+
+    override suspend fun setFavorite(
+        playlist: LocalPlaylist,
+        favorite: Boolean,
+    ): LocalPlaylistOperationResult = mutex.withLock {
+        val current = playlists.firstOrNull { it.id == playlist.id }
+            ?: return@withLock LocalPlaylistOperationResult(false, "歌单不存在")
+        val updated = current.copy(isFavorite = favorite)
+        playlists = playlists.map { if (it.id == current.id) updated else it }
+        LocalPlaylistOperationResult(
+            true,
+            if (favorite) "已收藏：${current.title}" else "已取消收藏：${current.title}",
+            updated,
+        )
+    }
 
     private fun uniqueFileName(title: String): String {
         val base = LocalPlaylistFileCodec.sanitizeFileName(title).ifBlank { "playlist" }

@@ -159,6 +159,9 @@ class UnifiedCatalogSearchService(
     private val capabilities: SourceCapabilityRegistry,
     private val providerIdsForSearch: () -> List<String>,
     private val enabledProviderIds: () -> Set<String>? = { null },
+    /** 当前搜索范围；统一搜索必须与旧搜索范围保持一致，不能忽略本地/单来源选择。 */
+    private val scopeProvider: () -> SearchScope = { SearchScope.All },
+    private val selectedProviderId: () -> String? = { null },
     private val scope: CoroutineScope,
     private val timeoutMillis: Long = UNIFIED_SEARCH_TIMEOUT_MILLIS,
     private val qualityResolver: (MusicTrack) -> QualityEvidence = { QualityEvidence() },
@@ -231,35 +234,56 @@ class UnifiedCatalogSearchService(
                 ),
             )
         }
-        val providerIds = providerIdsForSearch().distinct()
-        val failedProviders = mutableListOf<String>()
-        val localTracks = try {
-            withTimeout(timeoutMillis) { localRepository.search(query) }
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            failedProviders += CatalogTrackAdapter.LOCAL_PROVIDER_ID
+        val searchScope = scopeProvider()
+        val enabled = enabledProviderIds()
+        val providerIds = when (searchScope) {
+            SearchScope.Local -> emptyList()
+            SearchScope.Provider -> listOfNotNull(
+                selectedProviderId()?.takeIf(String::isNotBlank) ?: providerIdsForSearch().firstOrNull(),
+            )
+            SearchScope.All -> providerIdsForSearch()
+        }.filter { providerId -> enabled == null || providerId in enabled }.distinct()
+        val searchLocal = searchScope != SearchScope.Provider
+        var localFailed = false
+        val localTracks = if (!searchLocal) {
             emptyList()
+        } else {
+            try {
+                withTimeout(timeoutMillis) { localRepository.search(query) }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                localFailed = true
+                emptyList()
+            }
         }
-        val providerTracks = coroutineScope {
+        // 并发结果先返回各自成功/失败，再在主协程汇总失败来源，避免多个 async 同时写普通列表。
+        val providerResults = coroutineScope {
             providerIds.map { providerId ->
                 async {
-                    providerId to try {
-                        val results = withTimeout(timeoutMillis) {
+                    val tracks = try {
+                        withTimeout(timeoutMillis) {
                             providerRepository.searchAll(query, providerId)
-                        }
-                        results.tracks
+                        }.tracks
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: TimeoutCancellationException) {
-                        failedProviders += providerId
-                        emptyList()
+                        null
                     } catch (_: Exception) {
-                        failedProviders += providerId
-                        emptyList()
+                        null
                     }
+                    providerId to tracks
                 }
             }.awaitAll()
+        }
+        val failedProviders = buildList {
+            if (localFailed) add(CatalogTrackAdapter.LOCAL_PROVIDER_ID)
+            providerResults.forEach { (providerId, tracks) ->
+                if (tracks == null) add(providerId)
+            }
+        }
+        val providerTracks = providerResults.map { (providerId, tracks) ->
+            providerId to (tracks ?: emptyList())
         }
 
         val candidates = buildList {
@@ -286,7 +310,6 @@ class UnifiedCatalogSearchService(
                 tracks.forEach { track -> put("$providerId:${track.id}", track) }
             }
         }
-        val enabled = enabledProviderIds()
         val mergeEnabled = enabled?.let { it + CatalogTrackAdapter.LOCAL_PROVIDER_ID }
         val merged = CatalogSearchMerger.merge(
             query = query,

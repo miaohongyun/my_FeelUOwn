@@ -50,8 +50,7 @@ fun createSearchFeatureController(
     onPreferencesChanged = onPreferencesChanged,
     failureMessage = { throwable, providerId ->
         throwable.providerFailureOrNull(providerId)?.userMessage
-            ?: throwable.message
-            ?: throwable::class.simpleName.orEmpty()
+            ?: throwable.toUserFacingMessage("搜索失败，请稍后重试")
     },
     initialState = initialState,
 )
@@ -113,6 +112,8 @@ fun createUnifiedCatalogSearchService(
     scope: CoroutineScope,
     providerIdsForSearch: () -> List<String>,
     enabledProviderIds: () -> Set<String>? = { null },
+    scopeProvider: () -> SearchScope = { SearchScope.All },
+    selectedProviderId: () -> String? = { null },
     timeoutMillis: Long = 12_000L,
     qualityResolver: (MusicTrack) -> QualityEvidence = { QualityEvidence() },
 ): UnifiedCatalogSearchService = UnifiedCatalogSearchService(
@@ -121,6 +122,8 @@ fun createUnifiedCatalogSearchService(
     capabilities = capabilities,
     providerIdsForSearch = providerIdsForSearch,
     enabledProviderIds = enabledProviderIds,
+    scopeProvider = scopeProvider,
+    selectedProviderId = selectedProviderId,
     scope = scope,
     timeoutMillis = timeoutMillis,
     qualityResolver = qualityResolver,
