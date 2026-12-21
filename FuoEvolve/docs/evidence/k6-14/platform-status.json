@@ -1,0 +1,48 @@
+{
+  "stage": "K6.14",
+  "source": "core/model/src/commonMain/kotlin/org/feeluown/mobile/OfficialPlatformPartnership.kt",
+  "platforms": [
+    {
+      "platformId": "qqmusic",
+      "displayName": "QQ 音乐（TME）",
+      "status": "APPLICATION_PREPARED",
+      "contacted": false,
+      "submitted": false,
+      "receipt": null,
+      "sdkAdapterReady": false,
+      "canCreateProductionAdapter": false
+    },
+    {
+      "platformId": "kugou",
+      "displayName": "酷狗音乐",
+      "status": "APPLICATION_PREPARED",
+      "contacted": false,
+      "submitted": false,
+      "receipt": null,
+      "sdkAdapterReady": false,
+      "canCreateProductionAdapter": false
+    },
+    {
+      "platformId": "netease",
+      "displayName": "网易云音乐",
+      "status": "APPLICATION_PREPARED",
+      "contacted": false,
+      "submitted": false,
+      "receipt": null,
+      "sdkAdapterReady": false,
+      "canCreateProductionAdapter": false
+    },
+    {
+      "platformId": "migu",
+      "displayName": "咪咕音乐",
+      "status": "APPLICATION_PREPARED",
+      "contacted": false,
+      "submitted": false,
+      "receipt": null,
+      "sdkAdapterReady": false,
+      "canCreateProductionAdapter": false
+    }
+  ],
+  "productionReadyPlatformIds": [],
+  "note": "申请材料准备不等于已提交、已回复或已获得 SDK。"
+}

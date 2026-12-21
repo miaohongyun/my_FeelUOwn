@@ -1,0 +1,27 @@
+{
+  "stage": "K6.14",
+  "productionChain": [
+    "PlaybackSmartReplacementPolicy",
+    "UnifiedPlaybackRoutePlanner",
+    "UnifiedPlaybackRouter",
+    "CrossProviderPlaybackFailover.resolveWithCandidates",
+    "PlaybackStartCoordinator",
+    "FuoPlayerController/平台播放引擎"
+  ],
+  "snapshotExample": {
+    "targetTrackId": "track-original",
+    "plannedProviderIds": ["local", "authorized-original", "provider-b", "provider-c"],
+    "excluded": ["同名不同录音", "试听来源", "用户关闭来源", "重复来源"],
+    "selectedProviderId": null
+  },
+  "failoverRules": [
+    "preRankedCandidates 非空时直接使用统一路由排序，不重复搜索",
+    "allowProviderSearch 仍为 true，确保候选阶段不被意外关闭",
+    "最多尝试 8 个不同候选",
+    "地址过期最多重新解析一次",
+    "不切换到同名不同录音",
+    "用户主动停止后不自动恢复"
+  ],
+  "regressionFixed": "ProviderPlaylistFeatureTest.smartReplacementDoesNotBlockOnOriginalLyricsFetch 在全量测试中通过",
+  "limitation": "自动化验证覆盖生产播放链决策与引擎调用，未做真机音频输出验收。"
+}

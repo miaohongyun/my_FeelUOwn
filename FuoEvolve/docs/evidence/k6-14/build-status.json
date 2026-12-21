@@ -1,0 +1,42 @@
+{
+  "stage": "K6.14",
+  "baselineHead": "4279c093d8aea88da01324f28b702a723a86f5d1",
+  "environment": {
+    "gradleJvm": "D:/Soft/Java/jdk-17.0.5",
+    "androidSdk": "D:/Android/SDK",
+    "desktopToolchain": "C:/Users/alum/.gradle/jdks/jdk-25.0.5.1+2",
+    "toolchainRepositoryChange": false
+  },
+  "results": [
+    {
+      "task": "allTests",
+      "status": "PASS",
+      "duration": "7m54s",
+      "log": "all-tests.log"
+    },
+    {
+      "task": ":androidApp:assembleDebug",
+      "status": "PASS",
+      "duration": "2m11s",
+      "log": "android-debug-build.log"
+    },
+    {
+      "task": ":shared:compileKotlinIosArm64 :shared:compileKotlinIosSimulatorArm64 :shared:compileTestKotlinIosSimulatorArm64",
+      "status": "PASS",
+      "duration": "1m56s",
+      "log": "ios-compile.log"
+    },
+    {
+      "task": ":core:model:compileTestKotlinIosSimulatorArm64",
+      "status": "PASS",
+      "duration": "31s",
+      "log": "ios-test-compile.log"
+    },
+    {
+      "task": ":desktopRuntime:compileKotlin :desktopApp:compileKotlin",
+      "status": "PASS",
+      "duration": "40s",
+      "log": "desktop-compile.log"
+    }
+  ]
+}

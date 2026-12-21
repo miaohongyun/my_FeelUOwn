@@ -1,0 +1,38 @@
+{
+  "stage": "K6.14",
+  "testClass": "org.feeluown.mobile.CatalogIdentityHardeningTest",
+  "samples": [
+    {
+      "case": "isrc_across_providers",
+      "input": "两个来源均提供同一 ISRC",
+      "expected": "同一 rec-isrc-* 稳定 ID，provisional=false"
+    },
+    {
+      "case": "audio_fingerprint",
+      "input": "无 ISRC 但音频指纹一致",
+      "expected": "同一 rec-fp-* 稳定 ID，provisional=false"
+    },
+    {
+      "case": "multi_source_evidence",
+      "input": "标题/歌手/版本一致且有时长或发行日期",
+      "expected": "rec-ev-*，provisional=true，不永久化"
+    },
+    {
+      "case": "source_level_identity",
+      "input": "只有来源曲目 ID",
+      "expected": "src-*，provisional=true"
+    },
+    {
+      "case": "version_conflict",
+      "input": "原唱/翻唱/现场/Remix/伴奏/语言版本冲突",
+      "expected": "DIFFERENT_RECORDING，不共用 ID"
+    },
+    {
+      "case": "legacy_v1_migration",
+      "input": "K6.13 旧 ID 且无来源候选",
+      "expected": "保留旧 ID，identityVersion=V2，identityProvisional=true"
+    }
+  ],
+  "conflictSampleCount": 30,
+  "note": "30 个版本冲突样本与语言版本识别断言在 CatalogIdentityHardeningTest 内。"
+}

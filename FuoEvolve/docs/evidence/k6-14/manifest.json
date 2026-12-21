@@ -1,0 +1,134 @@
+{
+  "stage": "K6.14",
+  "baselineHead": "4279c093d8aea88da01324f28b702a723a86f5d1",
+  "mainCommitSha": "d328d317e029cf92040b01c6d5c462e81c93ee17",
+  "generatedAt": "2026-12-21",
+  "fileCount": 25,
+  "files": [
+    {
+      "path": "docs/evidence/k6-14/all-tests.log",
+      "bytes": 196588,
+      "sha256": "84e984bd2cdc0ab686901c33943172bbb01168aa3275ac566809c57ef1a2d808"
+    },
+    {
+      "path": "docs/evidence/k6-14/android-debug-build.log",
+      "bytes": 36193,
+      "sha256": "b1107c93c19faa5e74561338994b7e75f99273640630b001e2b12bb2926d7a2c"
+    },
+    {
+      "path": "docs/evidence/k6-14/authorized-import-evidence.json",
+      "bytes": 1119,
+      "sha256": "ad39d192cbd38af021bbc70dbe169b97aea3ea79c5db0825369971f312077436"
+    },
+    {
+      "path": "docs/evidence/k6-14/build-status.json",
+      "bytes": 1137,
+      "sha256": "767142091beae3c7d0d3dd10e23d23a3919b84d19c64cf52ad4d17d09b90ea85"
+    },
+    {
+      "path": "docs/evidence/k6-14/desktop-compile.log",
+      "bytes": 18792,
+      "sha256": "7e5c5ce773d376c4bd2f2595ba1f97dbd3c4098a9ad45bd530593de4d4452599"
+    },
+    {
+      "path": "docs/evidence/k6-14/identity-samples.json",
+      "bytes": 1254,
+      "sha256": "0b477a594bcf791808691f8ed4866de96f4e02e6db3e5802f8b0050a1023b9d9"
+    },
+    {
+      "path": "docs/evidence/k6-14/ios-compile.log",
+      "bytes": 24089,
+      "sha256": "751f6db41177628fa9ae32eac50f23d44f958ba5c0a23b69ef71bf41ddfd52d6"
+    },
+    {
+      "path": "docs/evidence/k6-14/ios-test-compile.log",
+      "bytes": 930,
+      "sha256": "340d62d65e00660ead5e3dc527d995dde193d5a08c5f42ef1b617b1562ec6520"
+    },
+    {
+      "path": "docs/evidence/k6-14/local-scanner-samples.json",
+      "bytes": 1933,
+      "sha256": "9b2db8c8a28c461592e241747ad4a1d04b4be3496abbd26aa4e4ede5ff222b4b"
+    },
+    {
+      "path": "docs/evidence/k6-14/performance.json",
+      "bytes": 702,
+      "sha256": "6ceb08592f07f915addda183fbedeb707d93563bedba22999acb4d8db7451bd4"
+    },
+    {
+      "path": "docs/evidence/k6-14/platform-status.json",
+      "bytes": 1344,
+      "sha256": "87ebaa694005704b2ef06d2d0270b8f3a7e0687b02b3374494a8a5e8fc69691d"
+    },
+    {
+      "path": "docs/evidence/k6-14/playback-route-log.json",
+      "bytes": 1161,
+      "sha256": "93e91076dc5e4487a37aa30fbdcec41477dfa5522a50631dbfbec7f9f9a92557"
+    },
+    {
+      "path": "docs/evidence/k6-14/search-merge-samples.json",
+      "bytes": 1183,
+      "sha256": "fcb24e044d8a1abb39acfa2d9182f12feb60d20b02a31202edb15bbb21418965"
+    },
+    {
+      "path": "docs/evidence/k6-14/test-summary.json",
+      "bytes": 1457,
+      "sha256": "9ce45fba67f0ec7eaa3eb61f5991ba7218357bcd39ca1fbf470ed2c8aed936dc"
+    },
+    {
+      "path": "docs/k6-14-authorized-importer-hardening.zh-CN.md",
+      "bytes": 2525,
+      "sha256": "d236de2e185958c89d0af05fe23d316a52a7642d37a522df67e6e9ec25a6b430"
+    },
+    {
+      "path": "docs/k6-14-canonical-identity-hardening.zh-CN.md",
+      "bytes": 3684,
+      "sha256": "e31bb83eb331e5fc2cabb68455fc17e85b8079e930fa642c2411121bbd3b35f8"
+    },
+    {
+      "path": "docs/k6-14-final-acceptance.zh-CN.md",
+      "bytes": 7086,
+      "sha256": "4690e6447ce126b352048e7c301eaf72603540432b9e9f905d57796d34f6628c"
+    },
+    {
+      "path": "docs/k6-14-local-scanner-integration.zh-CN.md",
+      "bytes": 3906,
+      "sha256": "2f82c7db86f15a5ea16bd6bfafd1cced893be9039948165538d99a1d940c5718"
+    },
+    {
+      "path": "docs/k6-14-original-catalog-status.zh-CN.md",
+      "bytes": 1853,
+      "sha256": "e42aa178b18d8d5766c776cdad8aa53a704a5a14a6e8b33c29edba7faa1dde9b"
+    },
+    {
+      "path": "docs/k6-14-performance-report.zh-CN.md",
+      "bytes": 2475,
+      "sha256": "627032f7d4976882135489d9955ccff29186b26cf0776d6be2219398fa074649"
+    },
+    {
+      "path": "docs/k6-14-platform-partnership-status.zh-CN.md",
+      "bytes": 2053,
+      "sha256": "d200e15ad131f598c00088828ea79961cf2faa86ff5cc86e164082169c07212a"
+    },
+    {
+      "path": "docs/k6-14-playback-production-integration.zh-CN.md",
+      "bytes": 2843,
+      "sha256": "e8069245d9233ea4cc6af3b149aebdeb3a03a8d29204f4be64a607e0ceaf7b1a"
+    },
+    {
+      "path": "docs/k6-14-real-playback-failover.zh-CN.md",
+      "bytes": 2778,
+      "sha256": "bfd48902db0b73495ce8be6d03d35ffd4e7a9aa895369637b862d7999742596f"
+    },
+    {
+      "path": "docs/k6-14-test-report.zh-CN.md",
+      "bytes": 3254,
+      "sha256": "c27bb4d04d33ebe747fe7b46a8598df9a2d6dbcb8c58491851c1e3516a4c4aad"
+    },
+    {
+      "path": "docs/k6-14-unified-search-ui.zh-CN.md",
+      "bytes": 2970,
+      "sha256": "7fb4319596cadfb1781714e46396029fa167e29020de9e98c222037076171deb"
+    }
+  ]
+}

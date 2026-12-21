@@ -1,0 +1,303 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.5.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :desktopRuntime:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :shared:checkDesktopMainComposeLibrariesCompatibility
+> Task :shared:kmpPartiallyResolvedDependenciesChecker
+> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :shared:convertXmlValueResourcesForCommonMain NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForCommonMain NO-SOURCE
+> Task :shared:generateResourceAccessorsForCommonMain SKIPPED
+> Task :shared:convertXmlValueResourcesForDesktopMain NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForDesktopMain NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForDesktopMain NO-SOURCE
+> Task :shared:generateResourceAccessorsForDesktopMain SKIPPED
+> Task :shared:generateActualResourceCollectorsForDesktopMain SKIPPED
+> Task :shared:generateComposeResClass SKIPPED
+> Task :shared:generateExpectResourceCollectorsForCommonMain SKIPPED
+> Task :core:model:kmpPartiallyResolvedDependenciesChecker
+> Task :core:model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:model:compileKotlinDesktop UP-TO-DATE
+> Task :core:model:compileDesktopMainJava NO-SOURCE
+> Task :core:model:desktopProcessResources NO-SOURCE
+> Task :core:model:processDesktopMainResources SKIPPED
+> Task :core:model:desktopMainClasses UP-TO-DATE
+> Task :core:model:desktopJar UP-TO-DATE
+> Task :feature:cast:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:cast:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:cast:compileKotlinDesktop UP-TO-DATE
+> Task :feature:cast:compileDesktopMainJava NO-SOURCE
+> Task :feature:cast:desktopProcessResources NO-SOURCE
+> Task :feature:cast:processDesktopMainResources SKIPPED
+> Task :feature:cast:desktopMainClasses UP-TO-DATE
+> Task :feature:cast:desktopJar UP-TO-DATE
+> Task :feature:download:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:download:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:download:compileKotlinDesktop UP-TO-DATE
+> Task :feature:download:compileDesktopMainJava NO-SOURCE
+> Task :feature:download:desktopProcessResources NO-SOURCE
+> Task :feature:download:processDesktopMainResources SKIPPED
+> Task :feature:download:desktopMainClasses UP-TO-DATE
+> Task :feature:download:desktopJar UP-TO-DATE
+> Task :feature:home:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:home:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:home:compileKotlinDesktop UP-TO-DATE
+> Task :feature:home:compileDesktopMainJava NO-SOURCE
+> Task :feature:home:desktopProcessResources NO-SOURCE
+> Task :feature:home:processDesktopMainResources SKIPPED
+> Task :feature:home:desktopMainClasses UP-TO-DATE
+> Task :feature:home:desktopJar UP-TO-DATE
+> Task :feature:localmusic:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:localmusic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:localmusic:compileKotlinDesktop UP-TO-DATE
+> Task :feature:localmusic:compileDesktopMainJava NO-SOURCE
+> Task :feature:localmusic:desktopProcessResources NO-SOURCE
+> Task :feature:localmusic:processDesktopMainResources SKIPPED
+> Task :feature:localmusic:desktopMainClasses UP-TO-DATE
+> Task :feature:localmusic:desktopJar UP-TO-DATE
+> Task :feature:localplaylist:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:localplaylist:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:localplaylist:compileKotlinDesktop UP-TO-DATE
+> Task :feature:localplaylist:compileDesktopMainJava NO-SOURCE
+> Task :feature:localplaylist:desktopProcessResources NO-SOURCE
+> Task :feature:localplaylist:processDesktopMainResources SKIPPED
+> Task :feature:localplaylist:desktopMainClasses UP-TO-DATE
+> Task :feature:localplaylist:desktopJar UP-TO-DATE
+> Task :feature:onboarding:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:onboarding:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:onboarding:compileKotlinDesktop UP-TO-DATE
+> Task :feature:onboarding:compileDesktopMainJava NO-SOURCE
+> Task :feature:onboarding:desktopProcessResources NO-SOURCE
+> Task :feature:onboarding:processDesktopMainResources SKIPPED
+> Task :feature:onboarding:desktopMainClasses UP-TO-DATE
+> Task :feature:onboarding:desktopJar UP-TO-DATE
+> Task :feature:playback:checkDesktopMainComposeLibrariesCompatibility
+> Task :feature:playback:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:playback:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:playback:convertXmlValueResourcesForCommonMain NO-SOURCE
+> Task :feature:playback:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :feature:playback:prepareComposeResourcesTaskForCommonMain NO-SOURCE
+> Task :feature:playback:generateResourceAccessorsForCommonMain SKIPPED
+> Task :feature:playback:convertXmlValueResourcesForDesktopMain NO-SOURCE
+> Task :feature:playback:copyNonXmlValueResourcesForDesktopMain NO-SOURCE
+> Task :feature:playback:prepareComposeResourcesTaskForDesktopMain NO-SOURCE
+> Task :feature:playback:generateResourceAccessorsForDesktopMain SKIPPED
+> Task :feature:playback:generateActualResourceCollectorsForDesktopMain SKIPPED
+> Task :feature:playback:generateComposeResClass SKIPPED
+> Task :feature:playback:generateExpectResourceCollectorsForCommonMain SKIPPED
+> Task :playback:api:kmpPartiallyResolvedDependenciesChecker
+> Task :playback:api:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :playback:api:compileKotlinDesktop UP-TO-DATE
+> Task :playback:api:compileDesktopMainJava NO-SOURCE
+> Task :playback:api:desktopProcessResources NO-SOURCE
+> Task :playback:api:processDesktopMainResources SKIPPED
+> Task :playback:api:desktopMainClasses UP-TO-DATE
+> Task :playback:api:desktopJar UP-TO-DATE
+> Task :provider:api:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:api:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:api:compileKotlinDesktop UP-TO-DATE
+> Task :provider:api:compileDesktopMainJava NO-SOURCE
+> Task :provider:api:desktopProcessResources NO-SOURCE
+> Task :provider:api:processDesktopMainResources SKIPPED
+> Task :provider:api:desktopMainClasses UP-TO-DATE
+> Task :provider:api:desktopJar UP-TO-DATE
+> Task :feature:playback:compileKotlinDesktop UP-TO-DATE
+> Task :feature:playback:compileDesktopMainJava NO-SOURCE
+> Task :feature:playback:assembleDesktopMainResources UP-TO-DATE
+> Task :feature:playback:desktopProcessResources UP-TO-DATE
+> Task :feature:playback:processDesktopMainResources SKIPPED
+> Task :feature:playback:desktopMainClasses UP-TO-DATE
+> Task :feature:playback:desktopJar UP-TO-DATE
+> Task :feature:providerauth:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:providerauth:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:providerauth:compileKotlinDesktop UP-TO-DATE
+> Task :feature:providerauth:compileDesktopMainJava NO-SOURCE
+> Task :feature:providerauth:desktopProcessResources NO-SOURCE
+> Task :feature:providerauth:processDesktopMainResources SKIPPED
+> Task :feature:providerauth:desktopMainClasses UP-TO-DATE
+> Task :feature:providerauth:desktopJar UP-TO-DATE
+> Task :feature:providercatalog:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:providercatalog:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:providercatalog:compileKotlinDesktop UP-TO-DATE
+> Task :feature:providercatalog:compileDesktopMainJava NO-SOURCE
+> Task :feature:providercatalog:desktopProcessResources NO-SOURCE
+> Task :feature:providercatalog:processDesktopMainResources SKIPPED
+> Task :feature:providercatalog:desktopMainClasses UP-TO-DATE
+> Task :feature:providercatalog:desktopJar UP-TO-DATE
+> Task :feature:providerdetail:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:providerdetail:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:providerdetail:compileKotlinDesktop UP-TO-DATE
+> Task :feature:providerdetail:compileDesktopMainJava NO-SOURCE
+> Task :feature:providerdetail:desktopProcessResources NO-SOURCE
+> Task :feature:providerdetail:processDesktopMainResources SKIPPED
+> Task :feature:providerdetail:desktopMainClasses UP-TO-DATE
+> Task :feature:providerdetail:desktopJar UP-TO-DATE
+> Task :feature:recognition:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:recognition:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:recognition:compileKotlinDesktop UP-TO-DATE
+> Task :feature:recognition:compileDesktopMainJava NO-SOURCE
+> Task :feature:recognition:desktopProcessResources NO-SOURCE
+> Task :feature:recognition:processDesktopMainResources SKIPPED
+> Task :feature:recognition:desktopMainClasses UP-TO-DATE
+> Task :feature:recognition:desktopJar UP-TO-DATE
+> Task :feature:search:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:search:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:search:compileKotlinDesktop UP-TO-DATE
+> Task :feature:search:compileDesktopMainJava NO-SOURCE
+> Task :feature:search:desktopProcessResources NO-SOURCE
+> Task :feature:search:processDesktopMainResources SKIPPED
+> Task :feature:search:desktopMainClasses UP-TO-DATE
+> Task :feature:search:desktopJar UP-TO-DATE
+> Task :feature:settings:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:settings:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:settings:compileKotlinDesktop UP-TO-DATE
+> Task :feature:settings:compileDesktopMainJava NO-SOURCE
+> Task :feature:settings:desktopProcessResources NO-SOURCE
+> Task :feature:settings:processDesktopMainResources SKIPPED
+> Task :feature:settings:desktopMainClasses UP-TO-DATE
+> Task :feature:settings:desktopJar UP-TO-DATE
+> Task :persistence:settings:kmpPartiallyResolvedDependenciesChecker
+> Task :persistence:settings:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :persistence:settings:compileKotlinDesktop UP-TO-DATE
+> Task :persistence:settings:compileDesktopMainJava NO-SOURCE
+> Task :persistence:settings:desktopProcessResources NO-SOURCE
+> Task :persistence:settings:processDesktopMainResources SKIPPED
+> Task :persistence:settings:desktopMainClasses UP-TO-DATE
+> Task :persistence:settings:desktopJar UP-TO-DATE
+> Task :playback:runtime:kmpPartiallyResolvedDependenciesChecker
+> Task :playback:runtime:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :playback:runtime:compileKotlinDesktop UP-TO-DATE
+> Task :playback:runtime:compileDesktopMainJava NO-SOURCE
+> Task :playback:runtime:desktopProcessResources NO-SOURCE
+> Task :playback:runtime:processDesktopMainResources SKIPPED
+> Task :playback:runtime:desktopMainClasses UP-TO-DATE
+> Task :playback:runtime:desktopJar UP-TO-DATE
+> Task :provider:bilibili:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:bilibili:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:modeb:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:modeb:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:modeb:compileKotlinDesktop UP-TO-DATE
+> Task :provider:modeb:compileDesktopMainJava NO-SOURCE
+> Task :provider:modeb:desktopProcessResources NO-SOURCE
+> Task :provider:modeb:processDesktopMainResources SKIPPED
+> Task :provider:modeb:desktopMainClasses UP-TO-DATE
+> Task :provider:modeb:desktopJar UP-TO-DATE
+> Task :provider:runtime:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:runtime:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:runtime:compileKotlinDesktop UP-TO-DATE
+> Task :provider:runtime:compileDesktopMainJava NO-SOURCE
+> Task :provider:runtime:desktopProcessResources NO-SOURCE
+> Task :provider:runtime:processDesktopMainResources SKIPPED
+> Task :provider:runtime:desktopMainClasses UP-TO-DATE
+> Task :provider:runtime:desktopJar UP-TO-DATE
+> Task :provider:bilibili:compileKotlinDesktop UP-TO-DATE
+> Task :provider:bilibili:compileDesktopMainJava NO-SOURCE
+> Task :provider:bilibili:desktopProcessResources NO-SOURCE
+> Task :provider:bilibili:processDesktopMainResources SKIPPED
+> Task :provider:bilibili:desktopMainClasses UP-TO-DATE
+> Task :provider:bilibili:desktopJar UP-TO-DATE
+> Task :provider:changqing:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:changqing:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:changqing:compileKotlinDesktop UP-TO-DATE
+> Task :provider:changqing:compileDesktopMainJava NO-SOURCE
+> Task :provider:changqing:desktopProcessResources NO-SOURCE
+> Task :provider:changqing:processDesktopMainResources SKIPPED
+> Task :provider:changqing:desktopMainClasses UP-TO-DATE
+> Task :provider:changqing:desktopJar UP-TO-DATE
+> Task :provider:community:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:community:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:community:compileKotlinDesktop UP-TO-DATE
+> Task :provider:community:compileDesktopMainJava NO-SOURCE
+> Task :provider:community:desktopProcessResources NO-SOURCE
+> Task :provider:community:processDesktopMainResources SKIPPED
+> Task :provider:community:desktopMainClasses UP-TO-DATE
+> Task :provider:community:desktopJar UP-TO-DATE
+> Task :provider:jamendo:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:jamendo:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:jamendo:compileKotlinDesktop UP-TO-DATE
+> Task :provider:jamendo:compileDesktopMainJava NO-SOURCE
+> Task :provider:jamendo:desktopProcessResources NO-SOURCE
+> Task :provider:jamendo:processDesktopMainResources SKIPPED
+> Task :provider:jamendo:desktopMainClasses UP-TO-DATE
+> Task :provider:jamendo:desktopJar UP-TO-DATE
+> Task :provider:lxruntime:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:lxruntime:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:sourceupdate:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:sourceupdate:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:sourceupdate:compileKotlinDesktop UP-TO-DATE
+> Task :provider:sourceupdate:compileDesktopMainJava NO-SOURCE
+> Task :provider:sourceupdate:desktopProcessResources NO-SOURCE
+> Task :provider:sourceupdate:processDesktopMainResources SKIPPED
+> Task :provider:sourceupdate:desktopMainClasses UP-TO-DATE
+> Task :provider:sourceupdate:desktopJar UP-TO-DATE
+> Task :provider:lxruntime:compileKotlinDesktop UP-TO-DATE
+> Task :provider:lxruntime:compileDesktopMainJava NO-SOURCE
+> Task :provider:lxruntime:desktopProcessResources NO-SOURCE
+> Task :provider:lxruntime:processDesktopMainResources SKIPPED
+> Task :provider:lxruntime:desktopMainClasses UP-TO-DATE
+> Task :provider:lxruntime:desktopJar UP-TO-DATE
+> Task :provider:musicfree:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:musicfree:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:musicfree:compileKotlinDesktop UP-TO-DATE
+> Task :provider:musicfree:compileDesktopMainJava NO-SOURCE
+> Task :provider:musicfree:desktopProcessResources NO-SOURCE
+> Task :provider:musicfree:processDesktopMainResources SKIPPED
+> Task :provider:musicfree:desktopMainClasses UP-TO-DATE
+> Task :provider:musicfree:desktopJar UP-TO-DATE
+> Task :provider:netease:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:netease:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:netease:compileKotlinDesktop UP-TO-DATE
+> Task :provider:netease:compileDesktopMainJava NO-SOURCE
+> Task :provider:netease:desktopProcessResources NO-SOURCE
+> Task :provider:netease:processDesktopMainResources SKIPPED
+> Task :provider:netease:desktopMainClasses UP-TO-DATE
+> Task :provider:netease:desktopJar UP-TO-DATE
+> Task :provider:qqmusic:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:qqmusic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:qqmusic:compileKotlinDesktop UP-TO-DATE
+> Task :provider:qqmusic:compileDesktopMainJava NO-SOURCE
+> Task :provider:qqmusic:desktopProcessResources NO-SOURCE
+> Task :provider:qqmusic:processDesktopMainResources SKIPPED
+> Task :provider:qqmusic:desktopMainClasses UP-TO-DATE
+> Task :provider:qqmusic:desktopJar UP-TO-DATE
+> Task :provider:ytmusic:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:ytmusic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:ytmusic:compileKotlinDesktop UP-TO-DATE
+> Task :provider:ytmusic:compileDesktopMainJava NO-SOURCE
+> Task :provider:ytmusic:desktopProcessResources NO-SOURCE
+> Task :provider:ytmusic:processDesktopMainResources SKIPPED
+> Task :provider:ytmusic:desktopMainClasses UP-TO-DATE
+> Task :provider:ytmusic:desktopJar UP-TO-DATE
+> Task :shared:compileKotlinDesktop UP-TO-DATE
+> Task :shared:compileDesktopMainJava NO-SOURCE
+> Task :shared:assembleDesktopMainResources UP-TO-DATE
+> Task :shared:desktopProcessResources UP-TO-DATE
+> Task :shared:processDesktopMainResources SKIPPED
+> Task :shared:desktopMainClasses UP-TO-DATE
+> Task :shared:desktopJar UP-TO-DATE
+> Task :persistence:listening:kmpPartiallyResolvedDependenciesChecker
+> Task :persistence:listening:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :persistence:listening:generateCommonMainListeningHistoryDatabaseInterface UP-TO-DATE
+> Task :persistence:listening:compileKotlinDesktop UP-TO-DATE
+> Task :persistence:listening:compileDesktopMainJava NO-SOURCE
+> Task :persistence:listening:desktopProcessResources NO-SOURCE
+> Task :persistence:listening:processDesktopMainResources SKIPPED
+> Task :persistence:listening:desktopMainClasses UP-TO-DATE
+> Task :persistence:listening:desktopJar UP-TO-DATE
+> Task :desktopRuntime:compileKotlin
+> Task :desktopApp:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :desktopApp:convertXmlValueResourcesForMain NO-SOURCE
+> Task :desktopApp:copyNonXmlValueResourcesForMain NO-SOURCE
+> Task :desktopApp:prepareComposeResourcesTaskForMain NO-SOURCE
+> Task :desktopApp:generateResourceAccessorsForMain SKIPPED
+> Task :desktopApp:generateActualResourceCollectorsForMain SKIPPED
+> Task :desktopApp:generateComposeResClass SKIPPED
+> Task :desktopRuntime:compileJava NO-SOURCE
+> Task :desktopRuntime:processResources
+> Task :desktopRuntime:classes
+> Task :desktopRuntime:jar
+> Task :desktopApp:compileKotlin
+
+BUILD SUCCESSFUL in 40s
+107 actionable tasks: 38 executed, 69 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.5.0/userguide/configuration_cache_enabling.html

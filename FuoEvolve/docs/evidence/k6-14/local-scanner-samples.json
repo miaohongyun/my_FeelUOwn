@@ -1,0 +1,45 @@
+{
+  "stage": "K6.14",
+  "platforms": [
+    {
+      "platform": "Android",
+      "files": [
+        "androidApp/src/main/kotlin/org/feeluown/mobile/AndroidLocalAudioInspector.kt",
+        "androidApp/src/main/kotlin/org/feeluown/mobile/AndroidIndexedLocalMusicRepository.kt",
+        "androidApp/src/main/kotlin/org/feeluown/mobile/AndroidLocalMusicRepository.kt"
+      ],
+      "fields": ["quality_json", "sha256", "file_size_bytes"],
+      "databaseVersions": {"indexed": 3, "legacy": 3},
+      "layoutVersions": {
+        "indexed": "all-media-top-level-v5-audio-inspection",
+        "legacy": "music-first-level-v2-audio-inspection"
+      },
+      "behavior": "ContentResolver 流式读取；缺 SHA 的旧索引触发一次重建；读取失败或取消不中断扫描"
+    },
+    {
+      "platform": "iOS",
+      "files": [
+        "shared/src/iosMain/kotlin/org/feeluown/mobile/IosLocalMusicRepository.kt",
+        "shared/src/iosMain/kotlin/org/feeluown/mobile/IosMediaLibraryOutput.kt",
+        "iosApp/FuoEvolve/IOSNativeAudioEngine.swift"
+      ],
+      "fields": ["quality", "sha256", "fileSizeBytes"],
+      "behavior": "只对原生侧明确可读的 file:// 曲目读取头部并计算 SHA；ipod-library:// 保持 UNKNOWN"
+    },
+    {
+      "platform": "Desktop",
+      "files": [
+        "desktopRuntime/src/main/kotlin/org/feeluown/mobile/desktop/DesktopLocalAudioInspector.kt",
+        "desktopRuntime/src/main/kotlin/org/feeluown/mobile/desktop/DesktopLocalMusicRepository.kt"
+      ],
+      "fields": ["quality", "sha256", "fileSizeBytes"],
+      "behavior": "256KB 头部识别 + 64KB 分块 SHA；索引与 override JSON 持久化；失败返回 null 不中断"
+    }
+  ],
+  "streamingSha256": {
+    "implementation": "core/model/.../StreamingSha256.kt",
+    "chunked": true,
+    "eightMbElapsedMs": 162
+  },
+  "backup": "保留既有语义，不复制原始音频，不自动删除或移动重复文件。"
+}

@@ -1,0 +1,13 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.5.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :core:model:kmpPartiallyResolvedDependenciesChecker
+> Task :core:model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:model:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :core:model:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :core:model:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :core:model:iosSimulatorArm64MainKlibrary UP-TO-DATE
+> Task :core:model:compileTestKotlinIosSimulatorArm64
+
+BUILD SUCCESSFUL in 31s
+4 actionable tasks: 2 executed, 2 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.5.0/userguide/configuration_cache_enabling.html

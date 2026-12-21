@@ -1,0 +1,23 @@
+{
+  "stage": "K6.14",
+  "source": "core/model/build/test-results/desktopTest/TEST-org.feeluown.mobile.K614ProductionIntegrationTest.xml",
+  "measurements": [
+    {
+      "case": "catalogMergeHandlesFiveHundredCrossSourceCandidates",
+      "candidates": 500,
+      "rounds": 3,
+      "elapsedMs": 3322,
+      "limitMs": 20000,
+      "status": "PASS"
+    },
+    {
+      "case": "streamingSha256HandlesEightMegabytesInChunks",
+      "payloadBytes": 8388608,
+      "chunkBytes": 65536,
+      "elapsedMs": 162,
+      "limitMs": 10000,
+      "status": "PASS"
+    }
+  ],
+  "note": "数值来自最终全量测试生成的 JUnit XML system-out，不是文件写入时间；未测真实网络搜索耗时。"
+}

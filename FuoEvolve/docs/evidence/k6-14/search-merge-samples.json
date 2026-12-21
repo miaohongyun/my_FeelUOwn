@@ -1,0 +1,39 @@
+{
+  "stage": "K6.14",
+  "testClasses": [
+    "org.feeluown.mobile.UnifiedCatalogSearchAdapterTest",
+    "org.feeluown.mobile.CatalogSearchMergerTest"
+  ],
+  "samples": [
+    {
+      "case": "same_recording_merge",
+      "expected": "同录音多来源合并为一张统一卡片，按音质证据排序"
+    },
+    {
+      "case": "different_version_separate",
+      "expected": "原唱/现场/翻唱/语言版本分开显示"
+    },
+    {
+      "case": "preview_not_full_track",
+      "expected": "试听来源显示非完整歌曲状态，不能伪装为完整曲目"
+    },
+    {
+      "case": "unknown_capability",
+      "expected": "未注册来源保守不可播放，也不误标为试听"
+    },
+    {
+      "case": "partial_provider_failure",
+      "expected": "部分 Provider 失败不阻断其他来源结果"
+    },
+    {
+      "case": "large_result_set",
+      "expected": "500 候选合并 3 轮耗时 3322ms，低于 20s 上限"
+    }
+  ],
+  "uiIntegration": {
+    "screen": "shared/.../feature/search/SearchScreen.kt",
+    "tab": "ProviderSearchTab.Unified",
+    "comprehensivePreview": true,
+    "playAction": "SearchAction.onPlayUnifiedTrack(playableTrack)"
+  }
+}

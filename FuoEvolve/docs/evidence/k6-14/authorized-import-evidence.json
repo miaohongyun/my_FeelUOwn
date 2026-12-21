@@ -1,0 +1,24 @@
+{
+  "stage": "K6.14",
+  "importer": "core/model/src/commonMain/kotlin/org/feeluown/mobile/AuthorizedCatalogImporter.kt",
+  "hardGates": [
+    "词曲著作权证据",
+    "录音制品权证据",
+    "表演者权证据",
+    "第三方声库情况说明",
+    "撤权/下架机制",
+    "母带文件存在性与 SHA-256 验证，且与导入音频字节一致",
+    "授权文件存在性与 SHA-256 验证，且声明 SHA 与验证 SHA 一致",
+    "作者联系与授权回应证据已验证",
+    "reviewStatus=APPROVED 且审核人/审核时间齐全",
+    "在线播放/缓存/下载/转码/商业使用各自许可证据路径"
+  ],
+  "statusTransitions": ["DRAFT", "EVIDENCE_PENDING", "RIGHTS_REVIEW_REQUIRED", "APPROVED", "ACTIVE", "SUSPENDED", "REVOKED", "TAKEDOWN"],
+  "productionEvidence": {
+    "realAuthorizedSongs": 0,
+    "realLicenseFiles": 0,
+    "authorsContacted": 0,
+    "note": "未取得真实原创授权；测试夹具强制 isTestFixture=true、状态 DRAFT，不进入生产曲库。"
+  },
+  "tests": "core/model/src/commonTest/kotlin/org/feeluown/mobile/AuthorizedCatalogImporterTest.kt"
+}

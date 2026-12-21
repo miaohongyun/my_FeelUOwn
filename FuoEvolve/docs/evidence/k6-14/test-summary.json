@@ -1,0 +1,45 @@
+{
+  "stage": "K6.14",
+  "baselineHead": "4279c093d8aea88da01324f28b702a723a86f5d1",
+  "allTests": {
+    "status": "PASS",
+    "duration": "7m54s",
+    "log": "all-tests.log",
+    "xmlSuites": 591,
+    "tests": 3491,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "builds": {
+    "androidDebug": {
+      "status": "PASS",
+      "duration": "2m11s",
+      "log": "android-debug-build.log",
+      "artifact": "androidApp/build/outputs/apk/debug/androidApp-debug.apk",
+      "artifactSize": "36M"
+    },
+    "iosArm64AndSimulator": {
+      "status": "PASS",
+      "duration": "1m56s",
+      "log": "ios-compile.log",
+      "scope": "Kotlin/Native klib 编译；Swift 原生文件未在本机 Windows 编译"
+    },
+    "desktop": {
+      "status": "PASS",
+      "duration": "40s",
+      "log": "desktop-compile.log",
+      "jdk": "Temurin 25.0.5.1+2，本机 ~/.gradle/jdks，不进入仓库"
+    }
+  },
+  "fixesDuringVerification": [
+    "allTests 首次失败：iOS 测试源使用已废弃 measureNanoTime，改为 kotlin.time.measureTime()",
+    "全量测试首次失败：PlaybackSmartReplacementPolicy 在 preRankedCandidates 非空时关闭候选阶段，恢复 allowProviderSearch = allowSearch"
+  ],
+  "notVerified": [
+    "真机、模拟器运行、ADB 与设备抓包",
+    "设备 Wi-Fi/移动数据切换与中国大陆网络",
+    "Swift 原生层编译与 iOS App 链接",
+    "真实中文授权歌曲的完整播放闭环"
+  ]
+}
