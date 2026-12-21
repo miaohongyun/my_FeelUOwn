@@ -27,7 +27,7 @@ class UserFacingErrorMessagesTest {
 
     @Test
     fun followsCauseChainAndKeepsFallbackForUnknownFailures() {
-        val wrapped = IllegalStateException("wrapper").initCause(IllegalStateException("timeout"))
+        val wrapped = IllegalStateException("wrapper", IllegalStateException("timeout"))
         assertEquals("请求超时，请检查网络后重试", wrapped.toUserFacingMessage("操作失败"))
 
         val text = IllegalArgumentException(

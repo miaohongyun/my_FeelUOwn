@@ -1,0 +1,239 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.5.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :shared:checkIosSimulatorArm64MainComposeLibrariesCompatibility
+> Task :shared:kmpPartiallyResolvedDependenciesChecker
+> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :shared:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :shared:convertXmlValueResourcesForAppleMain NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForAppleMain NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForAppleMain NO-SOURCE
+> Task :shared:generateResourceAccessorsForAppleMain SKIPPED
+> Task :shared:convertXmlValueResourcesForCommonMain NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForCommonMain NO-SOURCE
+> Task :shared:generateResourceAccessorsForCommonMain SKIPPED
+> Task :shared:convertXmlValueResourcesForIosMain NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForIosMain NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForIosMain NO-SOURCE
+> Task :shared:generateResourceAccessorsForIosMain SKIPPED
+> Task :shared:convertXmlValueResourcesForIosSimulatorArm64Main NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForIosSimulatorArm64Main NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForIosSimulatorArm64Main NO-SOURCE
+> Task :shared:generateResourceAccessorsForIosSimulatorArm64Main SKIPPED
+> Task :shared:convertXmlValueResourcesForNativeMain NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForNativeMain NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForNativeMain NO-SOURCE
+> Task :shared:generateResourceAccessorsForNativeMain SKIPPED
+> Task :shared:generateActualResourceCollectorsForIosSimulatorArm64Main SKIPPED
+> Task :shared:generateComposeResClass SKIPPED
+> Task :shared:generateExpectResourceCollectorsForCommonMain SKIPPED
+> Task :core:model:kmpPartiallyResolvedDependenciesChecker
+> Task :core:model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:model:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :core:model:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :core:model:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :feature:cast:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:cast:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:cast:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :feature:cast:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:cast:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :feature:download:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:download:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:download:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :feature:download:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:download:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :feature:home:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:home:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:home:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :feature:home:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:home:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :feature:localmusic:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:localmusic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:localmusic:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :feature:localmusic:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:localmusic:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :feature:localplaylist:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:localplaylist:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:localplaylist:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :feature:localplaylist:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:localplaylist:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :feature:onboarding:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:onboarding:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:onboarding:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :feature:onboarding:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:onboarding:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :feature:playback:checkIosSimulatorArm64MainComposeLibrariesCompatibility
+> Task :feature:playback:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:playback:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:playback:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :feature:playback:convertXmlValueResourcesForAppleMain NO-SOURCE
+> Task :feature:playback:copyNonXmlValueResourcesForAppleMain NO-SOURCE
+> Task :feature:playback:prepareComposeResourcesTaskForAppleMain NO-SOURCE
+> Task :feature:playback:generateResourceAccessorsForAppleMain SKIPPED
+> Task :feature:playback:convertXmlValueResourcesForCommonMain NO-SOURCE
+> Task :feature:playback:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :feature:playback:prepareComposeResourcesTaskForCommonMain NO-SOURCE
+> Task :feature:playback:generateResourceAccessorsForCommonMain SKIPPED
+> Task :feature:playback:convertXmlValueResourcesForIosMain NO-SOURCE
+> Task :feature:playback:copyNonXmlValueResourcesForIosMain NO-SOURCE
+> Task :feature:playback:prepareComposeResourcesTaskForIosMain NO-SOURCE
+> Task :feature:playback:generateResourceAccessorsForIosMain SKIPPED
+> Task :feature:playback:convertXmlValueResourcesForIosSimulatorArm64Main NO-SOURCE
+> Task :feature:playback:copyNonXmlValueResourcesForIosSimulatorArm64Main NO-SOURCE
+> Task :feature:playback:prepareComposeResourcesTaskForIosSimulatorArm64Main NO-SOURCE
+> Task :feature:playback:generateResourceAccessorsForIosSimulatorArm64Main SKIPPED
+> Task :feature:playback:convertXmlValueResourcesForNativeMain NO-SOURCE
+> Task :feature:playback:copyNonXmlValueResourcesForNativeMain NO-SOURCE
+> Task :feature:playback:prepareComposeResourcesTaskForNativeMain NO-SOURCE
+> Task :feature:playback:generateResourceAccessorsForNativeMain SKIPPED
+> Task :feature:playback:generateActualResourceCollectorsForIosSimulatorArm64Main SKIPPED
+> Task :feature:playback:generateComposeResClass SKIPPED
+> Task :feature:playback:generateExpectResourceCollectorsForCommonMain SKIPPED
+> Task :playback:api:kmpPartiallyResolvedDependenciesChecker
+> Task :playback:api:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :playback:api:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :playback:api:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :playback:api:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :provider:api:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:api:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:api:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :provider:api:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :provider:api:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :feature:playback:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:playback:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :feature:providerauth:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:providerauth:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:providerauth:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :feature:providerauth:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:providerauth:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :feature:providercatalog:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:providercatalog:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:providercatalog:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :feature:providercatalog:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:providercatalog:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :feature:providerdetail:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:providerdetail:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:providerdetail:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :feature:providerdetail:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:providerdetail:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :feature:recognition:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:recognition:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:recognition:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :feature:recognition:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:recognition:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :feature:search:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:search:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:search:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :feature:search:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:search:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :feature:settings:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:settings:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:settings:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :feature:settings:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:settings:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :persistence:settings:kmpPartiallyResolvedDependenciesChecker
+> Task :persistence:settings:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :persistence:settings:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :persistence:settings:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :persistence:settings:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :playback:runtime:kmpPartiallyResolvedDependenciesChecker
+> Task :playback:runtime:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :playback:runtime:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :playback:runtime:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :playback:runtime:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :provider:bilibili:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:bilibili:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:bilibili:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :provider:modeb:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:modeb:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:modeb:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :provider:modeb:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :provider:modeb:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :provider:runtime:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:runtime:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:runtime:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :provider:runtime:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :provider:runtime:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :provider:bilibili:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :provider:bilibili:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :provider:changqing:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:changqing:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:changqing:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :provider:changqing:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :provider:changqing:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :provider:community:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:community:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:community:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :provider:community:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :provider:community:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :provider:jamendo:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:jamendo:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:jamendo:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :provider:jamendo:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :provider:jamendo:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :provider:lxruntime:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:lxruntime:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:lxruntime:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :provider:sourceupdate:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:sourceupdate:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:sourceupdate:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :provider:sourceupdate:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :provider:sourceupdate:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :provider:lxruntime:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :provider:lxruntime:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :provider:musicfree:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:musicfree:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:musicfree:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :provider:musicfree:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :provider:musicfree:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :provider:netease:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:netease:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:netease:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :provider:netease:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :provider:netease:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :provider:qqmusic:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:qqmusic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:qqmusic:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :provider:qqmusic:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :provider:qqmusic:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :provider:ytmusic:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:ytmusic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:ytmusic:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :provider:ytmusic:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :provider:ytmusic:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :shared:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :shared:checkIosSimulatorArm64TestComposeLibrariesCompatibility
+> Task :shared:convertXmlValueResourcesForAppleTest NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForAppleTest NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForAppleTest NO-SOURCE
+> Task :shared:generateResourceAccessorsForAppleTest SKIPPED
+> Task :shared:convertXmlValueResourcesForCommonTest NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForCommonTest NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForCommonTest NO-SOURCE
+> Task :shared:generateResourceAccessorsForCommonTest SKIPPED
+> Task :shared:convertXmlValueResourcesForIosSimulatorArm64Test NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForIosSimulatorArm64Test NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForIosSimulatorArm64Test NO-SOURCE
+> Task :shared:generateResourceAccessorsForIosSimulatorArm64Test SKIPPED
+> Task :shared:convertXmlValueResourcesForIosTest NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForIosTest NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForIosTest NO-SOURCE
+> Task :shared:generateResourceAccessorsForIosTest SKIPPED
+> Task :shared:convertXmlValueResourcesForNativeTest NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForNativeTest NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForNativeTest NO-SOURCE
+> Task :shared:generateResourceAccessorsForNativeTest SKIPPED
+> Task :feature:playback:assembleIosSimulatorArm64MainResources UP-TO-DATE
+> Task :feature:playback:iosSimulatorArm64CopyHierarchicalMultiplatformResources UP-TO-DATE
+> Task :feature:playback:iosSimulatorArm64ZipMultiplatformResourcesForPublication UP-TO-DATE
+> Task :shared:iosSimulatorArm64ResolveResourcesFromDependencies UP-TO-DATE
+> Task :shared:assembleIosSimulatorArm64MainResources UP-TO-DATE
+> Task :shared:iosSimulatorArm64ResolveSelfResourcesCopyHierarchicalMultiplatformResources UP-TO-DATE
+> Task :shared:iosSimulatorArm64AggregateResources UP-TO-DATE
+> Task :shared:iosSimulatorArm64ProcessResources UP-TO-DATE
+> Task :shared:iosSimulatorArm64MainKlibrary UP-TO-DATE
+> Task :shared:compileTestKotlinIosSimulatorArm64 UP-TO-DATE
+
+BUILD SUCCESSFUL in 28s
+135 actionable tasks: 34 executed, 101 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.5.0/userguide/configuration_cache_enabling.html

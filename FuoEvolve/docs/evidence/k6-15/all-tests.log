@@ -1,0 +1,1801 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.5.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :shared:checkP4ContractBoundaries
+> Task :shared:checkDesktopMainComposeLibrariesCompatibility
+> Task :shared:kmpPartiallyResolvedDependenciesChecker
+> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :shared:convertXmlValueResourcesForCommonMain NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForCommonMain NO-SOURCE
+> Task :shared:generateResourceAccessorsForCommonMain SKIPPED
+> Task :shared:convertXmlValueResourcesForDesktopMain NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForDesktopMain NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForDesktopMain NO-SOURCE
+> Task :shared:generateResourceAccessorsForDesktopMain SKIPPED
+> Task :shared:generateActualResourceCollectorsForDesktopMain SKIPPED
+> Task :shared:generateComposeResClass SKIPPED
+> Task :shared:generateExpectResourceCollectorsForCommonMain SKIPPED
+> Task :core:model:kmpPartiallyResolvedDependenciesChecker
+> Task :core:model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:model:compileKotlinDesktop UP-TO-DATE
+> Task :core:model:compileDesktopMainJava NO-SOURCE
+> Task :core:model:desktopProcessResources NO-SOURCE
+> Task :core:model:processDesktopMainResources SKIPPED
+> Task :core:model:desktopMainClasses UP-TO-DATE
+> Task :core:model:desktopJar UP-TO-DATE
+> Task :feature:cast:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:cast:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:cast:compileKotlinDesktop UP-TO-DATE
+> Task :feature:cast:compileDesktopMainJava NO-SOURCE
+> Task :feature:cast:desktopProcessResources NO-SOURCE
+> Task :feature:cast:processDesktopMainResources SKIPPED
+> Task :feature:cast:desktopMainClasses UP-TO-DATE
+> Task :feature:cast:desktopJar UP-TO-DATE
+> Task :feature:download:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:download:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:download:compileKotlinDesktop UP-TO-DATE
+> Task :feature:download:compileDesktopMainJava NO-SOURCE
+> Task :feature:download:desktopProcessResources NO-SOURCE
+> Task :feature:download:processDesktopMainResources SKIPPED
+> Task :feature:download:desktopMainClasses UP-TO-DATE
+> Task :feature:download:desktopJar UP-TO-DATE
+> Task :feature:home:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:home:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:home:compileKotlinDesktop UP-TO-DATE
+> Task :feature:home:compileDesktopMainJava NO-SOURCE
+> Task :feature:home:desktopProcessResources NO-SOURCE
+> Task :feature:home:processDesktopMainResources SKIPPED
+> Task :feature:home:desktopMainClasses UP-TO-DATE
+> Task :feature:home:desktopJar UP-TO-DATE
+> Task :feature:localmusic:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:localmusic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:localmusic:compileKotlinDesktop UP-TO-DATE
+> Task :feature:localmusic:compileDesktopMainJava NO-SOURCE
+> Task :feature:localmusic:desktopProcessResources NO-SOURCE
+> Task :feature:localmusic:processDesktopMainResources SKIPPED
+> Task :feature:localmusic:desktopMainClasses UP-TO-DATE
+> Task :feature:localmusic:desktopJar UP-TO-DATE
+> Task :feature:localplaylist:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:localplaylist:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:localplaylist:compileKotlinDesktop UP-TO-DATE
+> Task :feature:localplaylist:compileDesktopMainJava NO-SOURCE
+> Task :feature:localplaylist:desktopProcessResources NO-SOURCE
+> Task :feature:localplaylist:processDesktopMainResources SKIPPED
+> Task :feature:localplaylist:desktopMainClasses UP-TO-DATE
+> Task :feature:localplaylist:desktopJar UP-TO-DATE
+> Task :feature:onboarding:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:onboarding:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:onboarding:compileKotlinDesktop UP-TO-DATE
+> Task :feature:onboarding:compileDesktopMainJava NO-SOURCE
+> Task :feature:onboarding:desktopProcessResources NO-SOURCE
+> Task :feature:onboarding:processDesktopMainResources SKIPPED
+> Task :feature:onboarding:desktopMainClasses UP-TO-DATE
+> Task :feature:onboarding:desktopJar UP-TO-DATE
+> Task :feature:playback:checkDesktopMainComposeLibrariesCompatibility
+> Task :feature:playback:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:playback:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:playback:convertXmlValueResourcesForCommonMain NO-SOURCE
+> Task :feature:playback:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :feature:playback:prepareComposeResourcesTaskForCommonMain NO-SOURCE
+> Task :feature:playback:generateResourceAccessorsForCommonMain SKIPPED
+> Task :feature:playback:convertXmlValueResourcesForDesktopMain NO-SOURCE
+> Task :feature:playback:copyNonXmlValueResourcesForDesktopMain NO-SOURCE
+> Task :feature:playback:prepareComposeResourcesTaskForDesktopMain NO-SOURCE
+> Task :feature:playback:generateResourceAccessorsForDesktopMain SKIPPED
+> Task :feature:playback:generateActualResourceCollectorsForDesktopMain SKIPPED
+> Task :feature:playback:generateComposeResClass SKIPPED
+> Task :feature:playback:generateExpectResourceCollectorsForCommonMain SKIPPED
+> Task :playback:api:kmpPartiallyResolvedDependenciesChecker
+> Task :playback:api:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :playback:api:compileKotlinDesktop UP-TO-DATE
+> Task :playback:api:compileDesktopMainJava NO-SOURCE
+> Task :playback:api:desktopProcessResources NO-SOURCE
+> Task :playback:api:processDesktopMainResources SKIPPED
+> Task :playback:api:desktopMainClasses UP-TO-DATE
+> Task :playback:api:desktopJar UP-TO-DATE
+> Task :provider:api:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:api:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:api:compileKotlinDesktop UP-TO-DATE
+> Task :provider:api:compileDesktopMainJava NO-SOURCE
+> Task :provider:api:desktopProcessResources NO-SOURCE
+> Task :provider:api:processDesktopMainResources SKIPPED
+> Task :provider:api:desktopMainClasses UP-TO-DATE
+> Task :provider:api:desktopJar UP-TO-DATE
+> Task :feature:playback:compileKotlinDesktop UP-TO-DATE
+> Task :feature:playback:compileDesktopMainJava NO-SOURCE
+> Task :feature:playback:assembleDesktopMainResources UP-TO-DATE
+> Task :feature:playback:desktopProcessResources UP-TO-DATE
+> Task :feature:playback:processDesktopMainResources SKIPPED
+> Task :feature:playback:desktopMainClasses UP-TO-DATE
+> Task :feature:playback:desktopJar UP-TO-DATE
+> Task :feature:providerauth:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:providerauth:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:providerauth:compileKotlinDesktop UP-TO-DATE
+> Task :feature:providerauth:compileDesktopMainJava NO-SOURCE
+> Task :feature:providerauth:desktopProcessResources NO-SOURCE
+> Task :feature:providerauth:processDesktopMainResources SKIPPED
+> Task :feature:providerauth:desktopMainClasses UP-TO-DATE
+> Task :feature:providerauth:desktopJar UP-TO-DATE
+> Task :feature:providercatalog:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:providercatalog:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:providercatalog:compileKotlinDesktop UP-TO-DATE
+> Task :feature:providercatalog:compileDesktopMainJava NO-SOURCE
+> Task :feature:providercatalog:desktopProcessResources NO-SOURCE
+> Task :feature:providercatalog:processDesktopMainResources SKIPPED
+> Task :feature:providercatalog:desktopMainClasses UP-TO-DATE
+> Task :feature:providercatalog:desktopJar UP-TO-DATE
+> Task :feature:providerdetail:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:providerdetail:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:providerdetail:compileKotlinDesktop UP-TO-DATE
+> Task :feature:providerdetail:compileDesktopMainJava NO-SOURCE
+> Task :feature:providerdetail:desktopProcessResources NO-SOURCE
+> Task :feature:providerdetail:processDesktopMainResources SKIPPED
+> Task :feature:providerdetail:desktopMainClasses UP-TO-DATE
+> Task :feature:providerdetail:desktopJar UP-TO-DATE
+> Task :feature:recognition:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:recognition:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:recognition:compileKotlinDesktop UP-TO-DATE
+> Task :feature:recognition:compileDesktopMainJava NO-SOURCE
+> Task :feature:recognition:desktopProcessResources NO-SOURCE
+> Task :feature:recognition:processDesktopMainResources SKIPPED
+> Task :feature:recognition:desktopMainClasses UP-TO-DATE
+> Task :feature:recognition:desktopJar UP-TO-DATE
+> Task :feature:search:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:search:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:search:compileKotlinDesktop UP-TO-DATE
+> Task :feature:search:compileDesktopMainJava NO-SOURCE
+> Task :feature:search:desktopProcessResources NO-SOURCE
+> Task :feature:search:processDesktopMainResources SKIPPED
+> Task :feature:search:desktopMainClasses UP-TO-DATE
+> Task :feature:search:desktopJar UP-TO-DATE
+> Task :feature:settings:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:settings:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:settings:compileKotlinDesktop UP-TO-DATE
+> Task :feature:settings:compileDesktopMainJava NO-SOURCE
+> Task :feature:settings:desktopProcessResources NO-SOURCE
+> Task :feature:settings:processDesktopMainResources SKIPPED
+> Task :feature:settings:desktopMainClasses UP-TO-DATE
+> Task :feature:settings:desktopJar UP-TO-DATE
+> Task :persistence:settings:kmpPartiallyResolvedDependenciesChecker
+> Task :persistence:settings:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :persistence:settings:compileKotlinDesktop UP-TO-DATE
+> Task :persistence:settings:compileDesktopMainJava NO-SOURCE
+> Task :persistence:settings:desktopProcessResources NO-SOURCE
+> Task :persistence:settings:processDesktopMainResources SKIPPED
+> Task :persistence:settings:desktopMainClasses UP-TO-DATE
+> Task :persistence:settings:desktopJar UP-TO-DATE
+> Task :playback:runtime:kmpPartiallyResolvedDependenciesChecker
+> Task :playback:runtime:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :playback:runtime:compileKotlinDesktop UP-TO-DATE
+> Task :playback:runtime:compileDesktopMainJava NO-SOURCE
+> Task :playback:runtime:desktopProcessResources NO-SOURCE
+> Task :playback:runtime:processDesktopMainResources SKIPPED
+> Task :playback:runtime:desktopMainClasses UP-TO-DATE
+> Task :playback:runtime:desktopJar UP-TO-DATE
+> Task :provider:bilibili:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:bilibili:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:modeb:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:modeb:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:modeb:compileKotlinDesktop UP-TO-DATE
+> Task :provider:modeb:compileDesktopMainJava NO-SOURCE
+> Task :provider:modeb:desktopProcessResources NO-SOURCE
+> Task :provider:modeb:processDesktopMainResources SKIPPED
+> Task :provider:modeb:desktopMainClasses UP-TO-DATE
+> Task :provider:modeb:desktopJar UP-TO-DATE
+> Task :provider:runtime:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:runtime:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:runtime:compileKotlinDesktop UP-TO-DATE
+> Task :provider:runtime:compileDesktopMainJava NO-SOURCE
+> Task :provider:runtime:desktopProcessResources NO-SOURCE
+> Task :provider:runtime:processDesktopMainResources SKIPPED
+> Task :provider:runtime:desktopMainClasses UP-TO-DATE
+> Task :provider:runtime:desktopJar UP-TO-DATE
+> Task :provider:bilibili:compileKotlinDesktop UP-TO-DATE
+> Task :provider:bilibili:compileDesktopMainJava NO-SOURCE
+> Task :provider:bilibili:desktopProcessResources NO-SOURCE
+> Task :provider:bilibili:processDesktopMainResources SKIPPED
+> Task :provider:bilibili:desktopMainClasses UP-TO-DATE
+> Task :provider:bilibili:desktopJar UP-TO-DATE
+> Task :provider:changqing:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:changqing:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:changqing:compileKotlinDesktop UP-TO-DATE
+> Task :provider:changqing:compileDesktopMainJava NO-SOURCE
+> Task :provider:changqing:desktopProcessResources NO-SOURCE
+> Task :provider:changqing:processDesktopMainResources SKIPPED
+> Task :provider:changqing:desktopMainClasses UP-TO-DATE
+> Task :provider:changqing:desktopJar UP-TO-DATE
+> Task :provider:community:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:community:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:community:compileKotlinDesktop UP-TO-DATE
+> Task :provider:community:compileDesktopMainJava NO-SOURCE
+> Task :provider:community:desktopProcessResources NO-SOURCE
+> Task :provider:community:processDesktopMainResources SKIPPED
+> Task :provider:community:desktopMainClasses UP-TO-DATE
+> Task :provider:community:desktopJar UP-TO-DATE
+> Task :provider:jamendo:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:jamendo:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:jamendo:compileKotlinDesktop UP-TO-DATE
+> Task :provider:jamendo:compileDesktopMainJava NO-SOURCE
+> Task :provider:jamendo:desktopProcessResources NO-SOURCE
+> Task :provider:jamendo:processDesktopMainResources SKIPPED
+> Task :provider:jamendo:desktopMainClasses UP-TO-DATE
+> Task :provider:jamendo:desktopJar UP-TO-DATE
+> Task :provider:lxruntime:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:lxruntime:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:sourceupdate:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:sourceupdate:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:sourceupdate:compileKotlinDesktop UP-TO-DATE
+> Task :provider:sourceupdate:compileDesktopMainJava NO-SOURCE
+> Task :provider:sourceupdate:desktopProcessResources NO-SOURCE
+> Task :provider:sourceupdate:processDesktopMainResources SKIPPED
+> Task :provider:sourceupdate:desktopMainClasses UP-TO-DATE
+> Task :provider:sourceupdate:desktopJar UP-TO-DATE
+> Task :provider:lxruntime:compileKotlinDesktop UP-TO-DATE
+> Task :provider:lxruntime:compileDesktopMainJava NO-SOURCE
+> Task :provider:lxruntime:desktopProcessResources NO-SOURCE
+> Task :provider:lxruntime:processDesktopMainResources SKIPPED
+> Task :provider:lxruntime:desktopMainClasses UP-TO-DATE
+> Task :provider:lxruntime:desktopJar UP-TO-DATE
+> Task :provider:musicfree:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:musicfree:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:musicfree:compileKotlinDesktop UP-TO-DATE
+> Task :provider:musicfree:compileDesktopMainJava NO-SOURCE
+> Task :provider:musicfree:desktopProcessResources NO-SOURCE
+> Task :provider:musicfree:processDesktopMainResources SKIPPED
+> Task :provider:musicfree:desktopMainClasses UP-TO-DATE
+> Task :provider:musicfree:desktopJar UP-TO-DATE
+> Task :provider:netease:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:netease:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:netease:compileKotlinDesktop UP-TO-DATE
+> Task :provider:netease:compileDesktopMainJava NO-SOURCE
+> Task :provider:netease:desktopProcessResources NO-SOURCE
+> Task :provider:netease:processDesktopMainResources SKIPPED
+> Task :provider:netease:desktopMainClasses UP-TO-DATE
+> Task :provider:netease:desktopJar UP-TO-DATE
+> Task :provider:qqmusic:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:qqmusic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:qqmusic:compileKotlinDesktop UP-TO-DATE
+> Task :provider:qqmusic:compileDesktopMainJava NO-SOURCE
+> Task :provider:qqmusic:desktopProcessResources NO-SOURCE
+> Task :provider:qqmusic:processDesktopMainResources SKIPPED
+> Task :provider:qqmusic:desktopMainClasses UP-TO-DATE
+> Task :provider:qqmusic:desktopJar UP-TO-DATE
+> Task :provider:ytmusic:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:ytmusic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:ytmusic:compileKotlinDesktop UP-TO-DATE
+> Task :provider:ytmusic:compileDesktopMainJava NO-SOURCE
+> Task :provider:ytmusic:desktopProcessResources NO-SOURCE
+> Task :provider:ytmusic:processDesktopMainResources SKIPPED
+> Task :provider:ytmusic:desktopMainClasses UP-TO-DATE
+> Task :provider:ytmusic:desktopJar UP-TO-DATE
+> Task :shared:compileKotlinDesktop UP-TO-DATE
+> Task :shared:compileDesktopMainJava NO-SOURCE
+> Task :shared:checkDesktopTestComposeLibrariesCompatibility
+> Task :shared:assembleDesktopMainResources UP-TO-DATE
+> Task :shared:desktopProcessResources UP-TO-DATE
+> Task :shared:processDesktopMainResources SKIPPED
+> Task :shared:desktopMainClasses UP-TO-DATE
+> Task :shared:desktopJar UP-TO-DATE
+> Task :shared:convertXmlValueResourcesForCommonTest NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForCommonTest NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForCommonTest NO-SOURCE
+> Task :shared:generateResourceAccessorsForCommonTest SKIPPED
+> Task :shared:convertXmlValueResourcesForDesktopTest NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForDesktopTest NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForDesktopTest NO-SOURCE
+> Task :shared:generateResourceAccessorsForDesktopTest SKIPPED
+> Task :shared:compileTestKotlinDesktop
+e: Daemon compilation failed
+org.jetbrains.kotlin.gradle.tasks.DaemonCrashedException: Connection to the Kotlin daemon has been unexpectedly lost. This might be caused by the daemon being killed by another process or the operating system, or by JVM crash.
+	at org.jetbrains.kotlin.gradle.tasks.TasksUtilsKt.wrapCompilationExceptionIfNeeded(tasksUtils.kt:51)
+	at org.jetbrains.kotlin.gradle.tasks.TasksUtilsKt.wrapAndRethrowCompilationException(tasksUtils.kt:62)
+	at org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork.performCompilation(BuildToolsApiCompilationWork.kt:187)
+	at org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork.compileInDaemon(BuildToolsApiCompilationWork.kt:261)
+	at org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork.execute(BuildToolsApiCompilationWork.kt:309)
+	at org.gradle.workers.internal.DefaultWorkerServer.execute(DefaultWorkerServer.java:68)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:64)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:61)
+	at org.gradle.internal.classloader.ClassLoaderUtils.executeInClassloader(ClassLoaderUtils.java:102)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.lambda$execute$0(NoIsolationWorkerFactory.java:61)
+	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:44)
+	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:41)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+	at org.gradle.workers.internal.AbstractWorker.executeWrappedInBuildOperation(AbstractWorker.java:41)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.execute(NoIsolationWorkerFactory.java:58)
+	at org.gradle.workers.internal.DefaultWorkerExecutor.lambda$submitWork$0(DefaultWorkerExecutor.java:174)
+	at java.base@17.0.5/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runExecution(DefaultConditionalExecutionQueue.java:191)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.access$500(DefaultConditionalExecutionQueue.java:112)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner$1.run(DefaultConditionalExecutionQueue.java:168)
+	at org.gradle.internal.Factories$1.create(Factories.java:30)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$withLocksAcquired$0(DefaultWorkerLeaseService.java:280)
+	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:43)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocksAcquired(DefaultWorkerLeaseService.java:278)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:270)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:129)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:134)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runBatch(DefaultConditionalExecutionQueue.java:163)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.run(DefaultConditionalExecutionQueue.java:125)
+	at java.base@17.0.5/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:539)
+	at java.base@17.0.5/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+	at java.base@17.0.5/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base@17.0.5/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base@17.0.5/java.lang.Thread.run(Thread.java:833)
+Caused by: java.rmi.UnmarshalException: Error unmarshaling return header; nested exception is: 
+	java.net.SocketException: Connection reset
+	at java.rmi/sun.rmi.transport.StreamRemoteCall.executeCall(StreamRemoteCall.java:255)
+	at java.rmi/sun.rmi.server.UnicastRef.invoke(UnicastRef.java:165)
+	at java.rmi/java.rmi.server.RemoteObjectInvocationHandler.invokeRemoteMethod(RemoteObjectInvocationHandler.java:215)
+	at java.rmi/java.rmi.server.RemoteObjectInvocationHandler.invoke(RemoteObjectInvocationHandler.java:160)
+	at jdk.proxy6/jdk.proxy6.$Proxy168.compile(Unknown Source)
+	at org.jetbrains.kotlin.buildtools.internal.BaseCompilationOperationImpl.compileWithDaemon(BaseCompilationOperationImpl.kt:213)
+	at org.jetbrains.kotlin.buildtools.internal.BaseCompilationOperationImpl.executeCancellableImpl(BaseCompilationOperationImpl.kt:91)
+	at org.jetbrains.kotlin.buildtools.internal.BaseCompilationOperationImpl.executeCancellableImpl(BaseCompilationOperationImpl.kt:55)
+	at org.jetbrains.kotlin.buildtools.internal.CancellableBuildOperationImpl.executeImpl(CancellableBuildOperationImpl.kt:58)
+	at org.jetbrains.kotlin.buildtools.internal.BuildOperationImpl.execute(BuildOperationImpl.kt:33)
+	at org.jetbrains.kotlin.buildtools.internal.KotlinToolchainsImpl$BuildSessionImpl.executeOperation$lambda$1(KotlinToolchainsImpl.kt:74)
+	at org.jetbrains.kotlin.buildtools.internal.KotlinToolchainsImpl$BuildSessionImpl.executeOperation(KotlinToolchainsImpl.kt:78)
+	at org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork.performCompilation(BuildToolsApiCompilationWork.kt:184)
+	... 39 more
+Caused by: java.net.SocketException: Connection reset
+	at java.base/sun.nio.ch.NioSocketImpl.implRead(NioSocketImpl.java:323)
+	at java.base/sun.nio.ch.NioSocketImpl.read(NioSocketImpl.java:350)
+	at java.base/sun.nio.ch.NioSocketImpl$1.read(NioSocketImpl.java:803)
+	at java.base/java.net.Socket$SocketInputStream.read(Socket.java:966)
+	at java.base/java.io.BufferedInputStream.fill(BufferedInputStream.java:244)
+	at java.base/java.io.BufferedInputStream.read(BufferedInputStream.java:263)
+	at java.base/java.io.DataInputStream.readByte(DataInputStream.java:271)
+	at java.rmi/sun.rmi.transport.StreamRemoteCall.executeCall(StreamRemoteCall.java:241)
+	... 51 more
+w: Failed to compile with Kotlin daemon: org.jetbrains.kotlin.gradle.tasks.DaemonCrashedException: Connection to the Kotlin daemon has been unexpectedly lost. This might be caused by the daemon being killed by another process or the operating system, or by JVM crash.
+	at org.jetbrains.kotlin.gradle.tasks.TasksUtilsKt.wrapCompilationExceptionIfNeeded(tasksUtils.kt:51)
+	at org.jetbrains.kotlin.gradle.tasks.TasksUtilsKt.wrapAndRethrowCompilationException(tasksUtils.kt:62)
+	at org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork.performCompilation(BuildToolsApiCompilationWork.kt:187)
+	at org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork.compileInDaemon(BuildToolsApiCompilationWork.kt:261)
+	at org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork.execute(BuildToolsApiCompilationWork.kt:309)
+	at org.gradle.workers.internal.DefaultWorkerServer.execute(DefaultWorkerServer.java:68)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:64)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:61)
+	at org.gradle.internal.classloader.ClassLoaderUtils.executeInClassloader(ClassLoaderUtils.java:102)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.lambda$execute$0(NoIsolationWorkerFactory.java:61)
+	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:44)
+	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:41)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+	at org.gradle.workers.internal.AbstractWorker.executeWrappedInBuildOperation(AbstractWorker.java:41)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.execute(NoIsolationWorkerFactory.java:58)
+	at org.gradle.workers.internal.DefaultWorkerExecutor.lambda$submitWork$0(DefaultWorkerExecutor.java:174)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runExecution(DefaultConditionalExecutionQueue.java:191)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.access$500(DefaultConditionalExecutionQueue.java:112)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner$1.run(DefaultConditionalExecutionQueue.java:168)
+	at org.gradle.internal.Factories$1.create(Factories.java:30)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$withLocksAcquired$0(DefaultWorkerLeaseService.java:280)
+	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:43)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocksAcquired(DefaultWorkerLeaseService.java:278)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:270)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:129)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:134)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runBatch(DefaultConditionalExecutionQueue.java:163)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.run(DefaultConditionalExecutionQueue.java:125)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:539)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:833)
+Caused by: java.rmi.UnmarshalException: Error unmarshaling return header; nested exception is: 
+	java.net.SocketException: Connection reset
+	at java.rmi/sun.rmi.transport.StreamRemoteCall.executeCall(StreamRemoteCall.java:255)
+	at java.rmi/sun.rmi.server.UnicastRef.invoke(UnicastRef.java:165)
+	at java.rmi/java.rmi.server.RemoteObjectInvocationHandler.invokeRemoteMethod(RemoteObjectInvocationHandler.java:215)
+	at java.rmi/java.rmi.server.RemoteObjectInvocationHandler.invoke(RemoteObjectInvocationHandler.java:160)
+	at jdk.proxy6/jdk.proxy6.$Proxy168.compile(Unknown Source)
+	at org.jetbrains.kotlin.buildtools.internal.BaseCompilationOperationImpl.compileWithDaemon(BaseCompilationOperationImpl.kt:213)
+	at org.jetbrains.kotlin.buildtools.internal.BaseCompilationOperationImpl.executeCancellableImpl(BaseCompilationOperationImpl.kt:91)
+	at org.jetbrains.kotlin.buildtools.internal.BaseCompilationOperationImpl.executeCancellableImpl(BaseCompilationOperationImpl.kt:55)
+	at org.jetbrains.kotlin.buildtools.internal.CancellableBuildOperationImpl.executeImpl(CancellableBuildOperationImpl.kt:58)
+	at org.jetbrains.kotlin.buildtools.internal.BuildOperationImpl.execute(BuildOperationImpl.kt:33)
+	at org.jetbrains.kotlin.buildtools.internal.KotlinToolchainsImpl$BuildSessionImpl.executeOperation$lambda$1(KotlinToolchainsImpl.kt:74)
+	at org.jetbrains.kotlin.buildtools.internal.KotlinToolchainsImpl$BuildSessionImpl.executeOperation(KotlinToolchainsImpl.kt:78)
+	at org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork.performCompilation(BuildToolsApiCompilationWork.kt:184)
+	... 39 more
+Caused by: java.net.SocketException: Connection reset
+	at java.base/sun.nio.ch.NioSocketImpl.implRead(NioSocketImpl.java:323)
+	at java.base/sun.nio.ch.NioSocketImpl.read(NioSocketImpl.java:350)
+	at java.base/sun.nio.ch.NioSocketImpl$1.read(NioSocketImpl.java:803)
+	at java.base/java.net.Socket$SocketInputStream.read(Socket.java:966)
+	at java.base/java.io.BufferedInputStream.fill(BufferedInputStream.java:244)
+	at java.base/java.io.BufferedInputStream.read(BufferedInputStream.java:263)
+	at java.base/java.io.DataInputStream.readByte(DataInputStream.java:271)
+	at java.rmi/sun.rmi.transport.StreamRemoteCall.executeCall(StreamRemoteCall.java:241)
+	... 51 more
+Using fallback strategy: Compile without Kotlin daemon
+Try ./gradlew --stop if this issue persists
+If it does not look related to your configuration, please file an issue with logs to https://kotl.in/issue
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/commonTest/kotlin/org/feeluown/mobile/feature/community/PhaseFPresentationTest.kt:60:86 Unnecessary non-null assertion (!!) on a non-null receiver of type 'CandidateAdmission'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/commonTest/kotlin/org/feeluown/mobile/feature/download/DownloadQualitySelectionTest.kt:54:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/commonTest/kotlin/org/feeluown/mobile/feature/download/DownloadQualitySelectionTest.kt:68:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/commonTest/kotlin/org/feeluown/mobile/feature/download/DownloadQualitySelectionTest.kt:82:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/commonTest/kotlin/org/feeluown/mobile/feature/download/DownloadQualitySelectionTest.kt:97:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/commonTest/kotlin/org/feeluown/mobile/feature/download/DownloadQualitySelectionTest.kt:111:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+
+> Task :shared:compileDesktopTestJava NO-SOURCE
+> Task :shared:assembleDesktopTestResources UP-TO-DATE
+> Task :shared:desktopTestProcessResources UP-TO-DATE
+> Task :shared:processDesktopTestResources SKIPPED
+> Task :shared:desktopTestClasses
+> Task :shared:koverFindJar UP-TO-DATE
+> Task :shared:desktopTest
+> Task :shared:checkIosSimulatorArm64MainComposeLibrariesCompatibility
+> Task :shared:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :shared:convertXmlValueResourcesForAppleMain NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForAppleMain NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForAppleMain NO-SOURCE
+> Task :shared:generateResourceAccessorsForAppleMain SKIPPED
+> Task :shared:convertXmlValueResourcesForIosMain NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForIosMain NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForIosMain NO-SOURCE
+> Task :shared:generateResourceAccessorsForIosMain SKIPPED
+> Task :shared:convertXmlValueResourcesForIosSimulatorArm64Main NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForIosSimulatorArm64Main NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForIosSimulatorArm64Main NO-SOURCE
+> Task :shared:generateResourceAccessorsForIosSimulatorArm64Main SKIPPED
+> Task :shared:convertXmlValueResourcesForNativeMain NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForNativeMain NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForNativeMain NO-SOURCE
+> Task :shared:generateResourceAccessorsForNativeMain SKIPPED
+> Task :shared:generateActualResourceCollectorsForIosSimulatorArm64Main SKIPPED
+> Task :core:model:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :core:model:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :core:model:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :feature:cast:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :feature:cast:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:cast:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :feature:download:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :feature:download:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:download:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :feature:home:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :feature:home:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:home:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :feature:localmusic:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :feature:localmusic:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:localmusic:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :feature:localplaylist:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :feature:localplaylist:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:localplaylist:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :feature:onboarding:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :feature:onboarding:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:onboarding:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :feature:playback:checkIosSimulatorArm64MainComposeLibrariesCompatibility
+> Task :feature:playback:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :feature:playback:convertXmlValueResourcesForAppleMain NO-SOURCE
+> Task :feature:playback:copyNonXmlValueResourcesForAppleMain NO-SOURCE
+> Task :feature:playback:prepareComposeResourcesTaskForAppleMain NO-SOURCE
+> Task :feature:playback:generateResourceAccessorsForAppleMain SKIPPED
+> Task :feature:playback:convertXmlValueResourcesForIosMain NO-SOURCE
+> Task :feature:playback:copyNonXmlValueResourcesForIosMain NO-SOURCE
+> Task :feature:playback:prepareComposeResourcesTaskForIosMain NO-SOURCE
+> Task :feature:playback:generateResourceAccessorsForIosMain SKIPPED
+> Task :feature:playback:convertXmlValueResourcesForIosSimulatorArm64Main NO-SOURCE
+> Task :feature:playback:copyNonXmlValueResourcesForIosSimulatorArm64Main NO-SOURCE
+> Task :feature:playback:prepareComposeResourcesTaskForIosSimulatorArm64Main NO-SOURCE
+> Task :feature:playback:generateResourceAccessorsForIosSimulatorArm64Main SKIPPED
+> Task :feature:playback:convertXmlValueResourcesForNativeMain NO-SOURCE
+> Task :feature:playback:copyNonXmlValueResourcesForNativeMain NO-SOURCE
+> Task :feature:playback:prepareComposeResourcesTaskForNativeMain NO-SOURCE
+> Task :feature:playback:generateResourceAccessorsForNativeMain SKIPPED
+> Task :feature:playback:generateActualResourceCollectorsForIosSimulatorArm64Main SKIPPED
+> Task :playback:api:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :playback:api:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :playback:api:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :provider:api:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :provider:api:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :provider:api:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :feature:playback:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:playback:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :feature:providerauth:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :feature:providerauth:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:providerauth:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :feature:providercatalog:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :feature:providercatalog:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:providercatalog:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :feature:providerdetail:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :feature:providerdetail:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:providerdetail:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :feature:recognition:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :feature:recognition:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:recognition:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :feature:search:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :feature:search:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:search:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :feature:settings:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :feature:settings:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:settings:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :persistence:settings:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :persistence:settings:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :persistence:settings:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :playback:runtime:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :playback:runtime:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :playback:runtime:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :provider:bilibili:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :provider:modeb:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :provider:modeb:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :provider:modeb:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :provider:runtime:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :provider:runtime:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :provider:runtime:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :provider:bilibili:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :provider:bilibili:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :provider:changqing:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :provider:changqing:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :provider:changqing:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :provider:community:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :provider:community:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :provider:community:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :provider:jamendo:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :provider:jamendo:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :provider:jamendo:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :provider:lxruntime:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :provider:sourceupdate:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :provider:sourceupdate:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :provider:sourceupdate:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :provider:lxruntime:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :provider:lxruntime:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :provider:musicfree:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :provider:musicfree:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :provider:musicfree:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :provider:netease:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :provider:netease:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :provider:netease:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :provider:qqmusic:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :provider:qqmusic:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :provider:qqmusic:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :provider:ytmusic:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :provider:ytmusic:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :provider:ytmusic:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :shared:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :shared:checkIosSimulatorArm64TestComposeLibrariesCompatibility
+> Task :shared:convertXmlValueResourcesForAppleTest NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForAppleTest NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForAppleTest NO-SOURCE
+> Task :shared:generateResourceAccessorsForAppleTest SKIPPED
+> Task :shared:convertXmlValueResourcesForIosSimulatorArm64Test NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForIosSimulatorArm64Test NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForIosSimulatorArm64Test NO-SOURCE
+> Task :shared:generateResourceAccessorsForIosSimulatorArm64Test SKIPPED
+> Task :shared:convertXmlValueResourcesForIosTest NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForIosTest NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForIosTest NO-SOURCE
+> Task :shared:generateResourceAccessorsForIosTest SKIPPED
+> Task :shared:convertXmlValueResourcesForNativeTest NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForNativeTest NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForNativeTest NO-SOURCE
+> Task :shared:generateResourceAccessorsForNativeTest SKIPPED
+> Task :feature:playback:assembleIosSimulatorArm64MainResources UP-TO-DATE
+> Task :feature:playback:iosSimulatorArm64CopyHierarchicalMultiplatformResources UP-TO-DATE
+> Task :feature:playback:iosSimulatorArm64ZipMultiplatformResourcesForPublication UP-TO-DATE
+> Task :shared:iosSimulatorArm64ResolveResourcesFromDependencies UP-TO-DATE
+> Task :shared:assembleIosSimulatorArm64MainResources UP-TO-DATE
+> Task :shared:iosSimulatorArm64ResolveSelfResourcesCopyHierarchicalMultiplatformResources UP-TO-DATE
+> Task :shared:iosSimulatorArm64AggregateResources UP-TO-DATE
+> Task :shared:iosSimulatorArm64ProcessResources UP-TO-DATE
+> Task :shared:iosSimulatorArm64MainKlibrary UP-TO-DATE
+
+> Task :shared:compileTestKotlinIosSimulatorArm64
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/commonTest/kotlin/org/feeluown/mobile/feature/community/PhaseFPresentationTest.kt:60:86 Unnecessary non-null assertion (!!) on a non-null receiver of type 'CandidateAdmission'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/commonTest/kotlin/org/feeluown/mobile/feature/download/DownloadQualitySelectionTest.kt:54:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/commonTest/kotlin/org/feeluown/mobile/feature/download/DownloadQualitySelectionTest.kt:68:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/commonTest/kotlin/org/feeluown/mobile/feature/download/DownloadQualitySelectionTest.kt:82:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/commonTest/kotlin/org/feeluown/mobile/feature/download/DownloadQualitySelectionTest.kt:97:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/commonTest/kotlin/org/feeluown/mobile/feature/download/DownloadQualitySelectionTest.kt:111:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+
+> Task :shared:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :shared:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :shared:generateUmbrellaPackageIdentifierBasedResolutionForDefault SKIPPED
+> Task :shared:fetchUmbrellaPackageIdentifierForDefault SKIPPED
+> Task :shared:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :shared:fetchSyntheticImportProjectPackages SKIPPED
+> Task :shared:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :shared:assembleIosSimulatorArm64TestResources UP-TO-DATE
+> Task :shared:copyTestComposeResourcesForIosSimulatorArm64 UP-TO-DATE
+> Task :shared:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :shared:iosSimulatorArm64Test SKIPPED
+> Task :shared:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :shared:generateResourceAccessorsForAndroidMain SKIPPED
+> Task :shared:generateActualResourceCollectorsForAndroidMain SKIPPED
+> Task :core:model:compileAndroidMain UP-TO-DATE
+> Task :core:model:androidPreBuild UP-TO-DATE
+> Task :core:model:preAndroidMainBuild UP-TO-DATE
+> Task :core:model:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :feature:cast:compileAndroidMain UP-TO-DATE
+> Task :feature:cast:androidPreBuild UP-TO-DATE
+> Task :feature:cast:preAndroidMainBuild UP-TO-DATE
+> Task :feature:cast:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :feature:download:compileAndroidMain UP-TO-DATE
+> Task :feature:download:androidPreBuild UP-TO-DATE
+> Task :feature:download:preAndroidMainBuild UP-TO-DATE
+> Task :feature:download:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :feature:home:compileAndroidMain UP-TO-DATE
+> Task :feature:home:androidPreBuild UP-TO-DATE
+> Task :feature:home:preAndroidMainBuild UP-TO-DATE
+> Task :feature:home:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :feature:localmusic:compileAndroidMain UP-TO-DATE
+> Task :feature:localmusic:androidPreBuild UP-TO-DATE
+> Task :feature:localmusic:preAndroidMainBuild UP-TO-DATE
+> Task :feature:localmusic:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :feature:localplaylist:compileAndroidMain UP-TO-DATE
+> Task :feature:localplaylist:androidPreBuild UP-TO-DATE
+> Task :feature:localplaylist:preAndroidMainBuild UP-TO-DATE
+> Task :feature:localplaylist:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :feature:onboarding:compileAndroidMain UP-TO-DATE
+> Task :feature:onboarding:androidPreBuild UP-TO-DATE
+> Task :feature:onboarding:preAndroidMainBuild UP-TO-DATE
+> Task :feature:onboarding:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :feature:playback:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :feature:playback:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :feature:playback:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :feature:playback:generateResourceAccessorsForAndroidMain SKIPPED
+> Task :feature:playback:generateActualResourceCollectorsForAndroidMain SKIPPED
+> Task :playback:api:compileAndroidMain UP-TO-DATE
+> Task :playback:api:androidPreBuild UP-TO-DATE
+> Task :playback:api:preAndroidMainBuild UP-TO-DATE
+> Task :playback:api:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :provider:api:compileAndroidMain UP-TO-DATE
+> Task :provider:api:androidPreBuild UP-TO-DATE
+> Task :provider:api:preAndroidMainBuild UP-TO-DATE
+> Task :provider:api:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :feature:playback:compileAndroidMain UP-TO-DATE
+> Task :feature:playback:androidPreBuild UP-TO-DATE
+> Task :feature:playback:preAndroidMainBuild UP-TO-DATE
+> Task :feature:playback:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :feature:providerauth:compileAndroidMain UP-TO-DATE
+> Task :feature:providerauth:androidPreBuild UP-TO-DATE
+> Task :feature:providerauth:preAndroidMainBuild UP-TO-DATE
+> Task :feature:providerauth:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :feature:providercatalog:compileAndroidMain UP-TO-DATE
+> Task :feature:providercatalog:androidPreBuild UP-TO-DATE
+> Task :feature:providercatalog:preAndroidMainBuild UP-TO-DATE
+> Task :feature:providercatalog:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :feature:providerdetail:compileAndroidMain UP-TO-DATE
+> Task :feature:providerdetail:androidPreBuild UP-TO-DATE
+> Task :feature:providerdetail:preAndroidMainBuild UP-TO-DATE
+> Task :feature:providerdetail:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :feature:recognition:compileAndroidMain UP-TO-DATE
+> Task :feature:recognition:androidPreBuild UP-TO-DATE
+> Task :feature:recognition:preAndroidMainBuild UP-TO-DATE
+> Task :feature:recognition:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :feature:search:compileAndroidMain UP-TO-DATE
+> Task :feature:search:androidPreBuild UP-TO-DATE
+> Task :feature:search:preAndroidMainBuild UP-TO-DATE
+> Task :feature:search:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :feature:settings:compileAndroidMain UP-TO-DATE
+> Task :feature:settings:androidPreBuild UP-TO-DATE
+> Task :feature:settings:preAndroidMainBuild UP-TO-DATE
+> Task :feature:settings:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :persistence:settings:compileAndroidMain UP-TO-DATE
+> Task :persistence:settings:androidPreBuild UP-TO-DATE
+> Task :persistence:settings:preAndroidMainBuild UP-TO-DATE
+> Task :persistence:settings:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :playback:runtime:compileAndroidMain UP-TO-DATE
+> Task :playback:runtime:androidPreBuild UP-TO-DATE
+> Task :playback:runtime:preAndroidMainBuild UP-TO-DATE
+> Task :playback:runtime:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :provider:modeb:compileAndroidMain UP-TO-DATE
+> Task :provider:modeb:androidPreBuild UP-TO-DATE
+> Task :provider:modeb:preAndroidMainBuild UP-TO-DATE
+> Task :provider:modeb:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :provider:runtime:compileAndroidMain UP-TO-DATE
+> Task :provider:runtime:androidPreBuild UP-TO-DATE
+> Task :provider:runtime:preAndroidMainBuild UP-TO-DATE
+> Task :provider:runtime:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :provider:bilibili:compileAndroidMain UP-TO-DATE
+> Task :provider:bilibili:androidPreBuild UP-TO-DATE
+> Task :provider:bilibili:preAndroidMainBuild UP-TO-DATE
+> Task :provider:bilibili:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :provider:changqing:compileAndroidMain UP-TO-DATE
+> Task :provider:changqing:androidPreBuild UP-TO-DATE
+> Task :provider:changqing:preAndroidMainBuild UP-TO-DATE
+> Task :provider:changqing:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :provider:community:compileAndroidMain UP-TO-DATE
+> Task :provider:community:androidPreBuild UP-TO-DATE
+> Task :provider:community:preAndroidMainBuild UP-TO-DATE
+> Task :provider:community:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :provider:jamendo:compileAndroidMain UP-TO-DATE
+> Task :provider:jamendo:androidPreBuild UP-TO-DATE
+> Task :provider:jamendo:preAndroidMainBuild UP-TO-DATE
+> Task :provider:jamendo:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :provider:sourceupdate:compileAndroidMain UP-TO-DATE
+> Task :provider:sourceupdate:androidPreBuild UP-TO-DATE
+> Task :provider:sourceupdate:preAndroidMainBuild UP-TO-DATE
+> Task :provider:sourceupdate:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :provider:lxruntime:compileAndroidMain UP-TO-DATE
+> Task :provider:lxruntime:androidPreBuild UP-TO-DATE
+> Task :provider:lxruntime:preAndroidMainBuild UP-TO-DATE
+> Task :provider:lxruntime:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :provider:musicfree:compileAndroidMain UP-TO-DATE
+> Task :provider:musicfree:androidPreBuild UP-TO-DATE
+> Task :provider:musicfree:preAndroidMainBuild UP-TO-DATE
+> Task :provider:musicfree:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :provider:netease:compileAndroidMain UP-TO-DATE
+> Task :provider:netease:androidPreBuild UP-TO-DATE
+> Task :provider:netease:preAndroidMainBuild UP-TO-DATE
+> Task :provider:netease:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :provider:qqmusic:compileAndroidMain UP-TO-DATE
+> Task :provider:qqmusic:androidPreBuild UP-TO-DATE
+> Task :provider:qqmusic:preAndroidMainBuild UP-TO-DATE
+> Task :provider:qqmusic:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :provider:ytmusic:compileAndroidMain UP-TO-DATE
+> Task :provider:ytmusic:androidPreBuild UP-TO-DATE
+> Task :provider:ytmusic:preAndroidMainBuild UP-TO-DATE
+> Task :provider:ytmusic:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :shared:compileAndroidMain UP-TO-DATE
+> Task :shared:androidPreBuild UP-TO-DATE
+> Task :shared:preAndroidMainBuild UP-TO-DATE
+> Task :shared:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :shared:androidJar UP-TO-DATE
+> Task :shared:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :shared:convertXmlValueResourcesForAndroidHostTest NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForAndroidHostTest NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForAndroidHostTest NO-SOURCE
+> Task :shared:generateResourceAccessorsForAndroidHostTest SKIPPED
+
+> Task :shared:compileAndroidHostTest
+e: Daemon compilation failed
+org.jetbrains.kotlin.gradle.tasks.DaemonCrashedException: Connection to the Kotlin daemon has been unexpectedly lost. This might be caused by the daemon being killed by another process or the operating system, or by JVM crash.
+	at org.jetbrains.kotlin.gradle.tasks.TasksUtilsKt.wrapCompilationExceptionIfNeeded(tasksUtils.kt:51)
+	at org.jetbrains.kotlin.gradle.tasks.TasksUtilsKt.wrapAndRethrowCompilationException(tasksUtils.kt:62)
+	at org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork.performCompilation(BuildToolsApiCompilationWork.kt:187)
+	at org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork.compileInDaemon(BuildToolsApiCompilationWork.kt:261)
+	at org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork.execute(BuildToolsApiCompilationWork.kt:309)
+	at org.gradle.workers.internal.DefaultWorkerServer.execute(DefaultWorkerServer.java:68)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:64)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:61)
+	at org.gradle.internal.classloader.ClassLoaderUtils.executeInClassloader(ClassLoaderUtils.java:102)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.lambda$execute$0(NoIsolationWorkerFactory.java:61)
+	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:44)
+	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:41)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+	at org.gradle.workers.internal.AbstractWorker.executeWrappedInBuildOperation(AbstractWorker.java:41)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.execute(NoIsolationWorkerFactory.java:58)
+	at org.gradle.workers.internal.DefaultWorkerExecutor.lambda$submitWork$0(DefaultWorkerExecutor.java:174)
+	at java.base@17.0.5/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runExecution(DefaultConditionalExecutionQueue.java:191)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.access$500(DefaultConditionalExecutionQueue.java:112)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner$1.run(DefaultConditionalExecutionQueue.java:168)
+	at org.gradle.internal.Factories$1.create(Factories.java:30)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$withLocksAcquired$0(DefaultWorkerLeaseService.java:280)
+	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:43)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocksAcquired(DefaultWorkerLeaseService.java:278)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:270)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:129)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:134)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runBatch(DefaultConditionalExecutionQueue.java:163)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.run(DefaultConditionalExecutionQueue.java:125)
+	at java.base@17.0.5/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:539)
+	at java.base@17.0.5/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+	at java.base@17.0.5/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base@17.0.5/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base@17.0.5/java.lang.Thread.run(Thread.java:833)
+Caused by: java.rmi.UnmarshalException: Error unmarshaling return header; nested exception is: 
+	java.net.SocketException: Connection reset
+	at java.rmi/sun.rmi.transport.StreamRemoteCall.executeCall(StreamRemoteCall.java:255)
+	at java.rmi/sun.rmi.server.UnicastRef.invoke(UnicastRef.java:165)
+	at java.rmi/java.rmi.server.RemoteObjectInvocationHandler.invokeRemoteMethod(RemoteObjectInvocationHandler.java:215)
+	at java.rmi/java.rmi.server.RemoteObjectInvocationHandler.invoke(RemoteObjectInvocationHandler.java:160)
+	at jdk.proxy6/jdk.proxy6.$Proxy168.compile(Unknown Source)
+	at org.jetbrains.kotlin.buildtools.internal.BaseCompilationOperationImpl.compileWithDaemon(BaseCompilationOperationImpl.kt:213)
+	at org.jetbrains.kotlin.buildtools.internal.BaseCompilationOperationImpl.executeCancellableImpl(BaseCompilationOperationImpl.kt:91)
+	at org.jetbrains.kotlin.buildtools.internal.BaseCompilationOperationImpl.executeCancellableImpl(BaseCompilationOperationImpl.kt:55)
+	at org.jetbrains.kotlin.buildtools.internal.CancellableBuildOperationImpl.executeImpl(CancellableBuildOperationImpl.kt:58)
+	at org.jetbrains.kotlin.buildtools.internal.BuildOperationImpl.execute(BuildOperationImpl.kt:33)
+	at org.jetbrains.kotlin.buildtools.internal.KotlinToolchainsImpl$BuildSessionImpl.executeOperation$lambda$1(KotlinToolchainsImpl.kt:74)
+	at org.jetbrains.kotlin.buildtools.internal.KotlinToolchainsImpl$BuildSessionImpl.executeOperation(KotlinToolchainsImpl.kt:78)
+	at org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork.performCompilation(BuildToolsApiCompilationWork.kt:184)
+	... 39 more
+Caused by: java.net.SocketException: Connection reset
+	at java.base/sun.nio.ch.NioSocketImpl.implRead(NioSocketImpl.java:323)
+	at java.base/sun.nio.ch.NioSocketImpl.read(NioSocketImpl.java:350)
+	at java.base/sun.nio.ch.NioSocketImpl$1.read(NioSocketImpl.java:803)
+	at java.base/java.net.Socket$SocketInputStream.read(Socket.java:966)
+	at java.base/java.io.BufferedInputStream.fill(BufferedInputStream.java:244)
+	at java.base/java.io.BufferedInputStream.read(BufferedInputStream.java:263)
+	at java.base/java.io.DataInputStream.readByte(DataInputStream.java:271)
+	at java.rmi/sun.rmi.transport.StreamRemoteCall.executeCall(StreamRemoteCall.java:241)
+	... 51 more
+w: Failed to compile with Kotlin daemon: org.jetbrains.kotlin.gradle.tasks.DaemonCrashedException: Connection to the Kotlin daemon has been unexpectedly lost. This might be caused by the daemon being killed by another process or the operating system, or by JVM crash.
+	at org.jetbrains.kotlin.gradle.tasks.TasksUtilsKt.wrapCompilationExceptionIfNeeded(tasksUtils.kt:51)
+	at org.jetbrains.kotlin.gradle.tasks.TasksUtilsKt.wrapAndRethrowCompilationException(tasksUtils.kt:62)
+	at org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork.performCompilation(BuildToolsApiCompilationWork.kt:187)
+	at org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork.compileInDaemon(BuildToolsApiCompilationWork.kt:261)
+	at org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork.execute(BuildToolsApiCompilationWork.kt:309)
+	at org.gradle.workers.internal.DefaultWorkerServer.execute(DefaultWorkerServer.java:68)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:64)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:61)
+	at org.gradle.internal.classloader.ClassLoaderUtils.executeInClassloader(ClassLoaderUtils.java:102)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.lambda$execute$0(NoIsolationWorkerFactory.java:61)
+	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:44)
+	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:41)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+	at org.gradle.workers.internal.AbstractWorker.executeWrappedInBuildOperation(AbstractWorker.java:41)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.execute(NoIsolationWorkerFactory.java:58)
+	at org.gradle.workers.internal.DefaultWorkerExecutor.lambda$submitWork$0(DefaultWorkerExecutor.java:174)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runExecution(DefaultConditionalExecutionQueue.java:191)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.access$500(DefaultConditionalExecutionQueue.java:112)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner$1.run(DefaultConditionalExecutionQueue.java:168)
+	at org.gradle.internal.Factories$1.create(Factories.java:30)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$withLocksAcquired$0(DefaultWorkerLeaseService.java:280)
+	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:43)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocksAcquired(DefaultWorkerLeaseService.java:278)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:270)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:129)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:134)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runBatch(DefaultConditionalExecutionQueue.java:163)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.run(DefaultConditionalExecutionQueue.java:125)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:539)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:833)
+Caused by: java.rmi.UnmarshalException: Error unmarshaling return header; nested exception is: 
+	java.net.SocketException: Connection reset
+	at java.rmi/sun.rmi.transport.StreamRemoteCall.executeCall(StreamRemoteCall.java:255)
+	at java.rmi/sun.rmi.server.UnicastRef.invoke(UnicastRef.java:165)
+	at java.rmi/java.rmi.server.RemoteObjectInvocationHandler.invokeRemoteMethod(RemoteObjectInvocationHandler.java:215)
+	at java.rmi/java.rmi.server.RemoteObjectInvocationHandler.invoke(RemoteObjectInvocationHandler.java:160)
+	at jdk.proxy6/jdk.proxy6.$Proxy168.compile(Unknown Source)
+	at org.jetbrains.kotlin.buildtools.internal.BaseCompilationOperationImpl.compileWithDaemon(BaseCompilationOperationImpl.kt:213)
+	at org.jetbrains.kotlin.buildtools.internal.BaseCompilationOperationImpl.executeCancellableImpl(BaseCompilationOperationImpl.kt:91)
+	at org.jetbrains.kotlin.buildtools.internal.BaseCompilationOperationImpl.executeCancellableImpl(BaseCompilationOperationImpl.kt:55)
+	at org.jetbrains.kotlin.buildtools.internal.CancellableBuildOperationImpl.executeImpl(CancellableBuildOperationImpl.kt:58)
+	at org.jetbrains.kotlin.buildtools.internal.BuildOperationImpl.execute(BuildOperationImpl.kt:33)
+	at org.jetbrains.kotlin.buildtools.internal.KotlinToolchainsImpl$BuildSessionImpl.executeOperation$lambda$1(KotlinToolchainsImpl.kt:74)
+	at org.jetbrains.kotlin.buildtools.internal.KotlinToolchainsImpl$BuildSessionImpl.executeOperation(KotlinToolchainsImpl.kt:78)
+	at org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork.performCompilation(BuildToolsApiCompilationWork.kt:184)
+	... 39 more
+Caused by: java.net.SocketException: Connection reset
+	at java.base/sun.nio.ch.NioSocketImpl.implRead(NioSocketImpl.java:323)
+	at java.base/sun.nio.ch.NioSocketImpl.read(NioSocketImpl.java:350)
+	at java.base/sun.nio.ch.NioSocketImpl$1.read(NioSocketImpl.java:803)
+	at java.base/java.net.Socket$SocketInputStream.read(Socket.java:966)
+	at java.base/java.io.BufferedInputStream.fill(BufferedInputStream.java:244)
+	at java.base/java.io.BufferedInputStream.read(BufferedInputStream.java:263)
+	at java.base/java.io.DataInputStream.readByte(DataInputStream.java:271)
+	at java.rmi/sun.rmi.transport.StreamRemoteCall.executeCall(StreamRemoteCall.java:241)
+	... 51 more
+Using fallback strategy: Compile without Kotlin daemon
+Try ./gradlew --stop if this issue persists
+If it does not look related to your configuration, please file an issue with logs to https://kotl.in/issue
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/commonTest/kotlin/org/feeluown/mobile/feature/community/PhaseFPresentationTest.kt:60:86 Unnecessary non-null assertion (!!) on a non-null receiver of type 'CandidateAdmission'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/commonTest/kotlin/org/feeluown/mobile/feature/download/DownloadQualitySelectionTest.kt:54:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/commonTest/kotlin/org/feeluown/mobile/feature/download/DownloadQualitySelectionTest.kt:68:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/commonTest/kotlin/org/feeluown/mobile/feature/download/DownloadQualitySelectionTest.kt:82:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/commonTest/kotlin/org/feeluown/mobile/feature/download/DownloadQualitySelectionTest.kt:97:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/commonTest/kotlin/org/feeluown/mobile/feature/download/DownloadQualitySelectionTest.kt:111:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+
+> Task :shared:preAndroidHostTestBuild UP-TO-DATE
+> Task :shared:processAndroidHostTestJavaRes NO-SOURCE
+> Task :shared:processAndroidMainJavaRes UP-TO-DATE
+> Task :core:model:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :core:model:processAndroidMainJavaRes UP-TO-DATE
+> Task :feature:cast:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :feature:cast:processAndroidMainJavaRes UP-TO-DATE
+> Task :feature:download:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :feature:download:processAndroidMainJavaRes UP-TO-DATE
+> Task :feature:home:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :feature:home:processAndroidMainJavaRes UP-TO-DATE
+> Task :feature:localmusic:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :feature:localmusic:processAndroidMainJavaRes UP-TO-DATE
+> Task :feature:localplaylist:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :feature:localplaylist:processAndroidMainJavaRes UP-TO-DATE
+> Task :feature:onboarding:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :feature:onboarding:processAndroidMainJavaRes UP-TO-DATE
+> Task :feature:playback:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :feature:playback:processAndroidMainJavaRes UP-TO-DATE
+> Task :feature:providerauth:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :feature:providerauth:processAndroidMainJavaRes UP-TO-DATE
+> Task :feature:providercatalog:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :feature:providercatalog:processAndroidMainJavaRes UP-TO-DATE
+> Task :feature:providerdetail:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :feature:providerdetail:processAndroidMainJavaRes UP-TO-DATE
+> Task :feature:recognition:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :feature:recognition:processAndroidMainJavaRes UP-TO-DATE
+> Task :feature:search:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :feature:search:processAndroidMainJavaRes UP-TO-DATE
+> Task :feature:settings:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :feature:settings:processAndroidMainJavaRes UP-TO-DATE
+> Task :persistence:settings:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :persistence:settings:processAndroidMainJavaRes UP-TO-DATE
+> Task :playback:api:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :playback:api:processAndroidMainJavaRes UP-TO-DATE
+> Task :playback:runtime:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :playback:runtime:processAndroidMainJavaRes UP-TO-DATE
+> Task :provider:api:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :provider:api:processAndroidMainJavaRes UP-TO-DATE
+> Task :provider:bilibili:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :provider:bilibili:processAndroidMainJavaRes UP-TO-DATE
+> Task :provider:changqing:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :provider:changqing:processAndroidMainJavaRes UP-TO-DATE
+> Task :provider:community:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :provider:community:processAndroidMainJavaRes UP-TO-DATE
+> Task :provider:jamendo:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :provider:jamendo:processAndroidMainJavaRes UP-TO-DATE
+> Task :provider:lxruntime:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :provider:lxruntime:processAndroidMainJavaRes UP-TO-DATE
+> Task :provider:modeb:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :provider:modeb:processAndroidMainJavaRes UP-TO-DATE
+> Task :provider:musicfree:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :provider:musicfree:processAndroidMainJavaRes UP-TO-DATE
+> Task :provider:netease:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :provider:netease:processAndroidMainJavaRes UP-TO-DATE
+> Task :provider:qqmusic:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :provider:qqmusic:processAndroidMainJavaRes UP-TO-DATE
+> Task :provider:runtime:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :provider:runtime:processAndroidMainJavaRes UP-TO-DATE
+> Task :provider:sourceupdate:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :provider:sourceupdate:processAndroidMainJavaRes UP-TO-DATE
+> Task :provider:ytmusic:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :provider:ytmusic:processAndroidMainJavaRes UP-TO-DATE
+> Task :shared:testAndroidHostTest
+> Task :feature:playback:checkPlaybackFeatureBoundaries
+> Task :feature:playback:checkDesktopTestComposeLibrariesCompatibility
+> Task :feature:playback:convertXmlValueResourcesForCommonTest NO-SOURCE
+> Task :feature:playback:copyNonXmlValueResourcesForCommonTest NO-SOURCE
+> Task :feature:playback:prepareComposeResourcesTaskForCommonTest NO-SOURCE
+> Task :feature:playback:generateResourceAccessorsForCommonTest SKIPPED
+> Task :feature:playback:convertXmlValueResourcesForDesktopTest NO-SOURCE
+> Task :feature:playback:copyNonXmlValueResourcesForDesktopTest NO-SOURCE
+> Task :feature:playback:prepareComposeResourcesTaskForDesktopTest NO-SOURCE
+> Task :feature:playback:generateResourceAccessorsForDesktopTest SKIPPED
+> Task :feature:playback:compileTestKotlinDesktop
+> Task :feature:playback:compileDesktopTestJava NO-SOURCE
+> Task :feature:playback:assembleDesktopTestResources UP-TO-DATE
+> Task :feature:playback:desktopTestProcessResources UP-TO-DATE
+> Task :feature:playback:processDesktopTestResources SKIPPED
+> Task :feature:playback:desktopTestClasses
+> Task :feature:playback:koverFindJar UP-TO-DATE
+> Task :feature:playback:desktopTest
+> Task :feature:playback:checkIosSimulatorArm64TestComposeLibrariesCompatibility
+> Task :feature:playback:convertXmlValueResourcesForAppleTest NO-SOURCE
+> Task :feature:playback:copyNonXmlValueResourcesForAppleTest NO-SOURCE
+> Task :feature:playback:prepareComposeResourcesTaskForAppleTest NO-SOURCE
+> Task :feature:playback:generateResourceAccessorsForAppleTest SKIPPED
+> Task :feature:playback:convertXmlValueResourcesForIosSimulatorArm64Test NO-SOURCE
+> Task :feature:playback:copyNonXmlValueResourcesForIosSimulatorArm64Test NO-SOURCE
+> Task :feature:playback:prepareComposeResourcesTaskForIosSimulatorArm64Test NO-SOURCE
+> Task :feature:playback:generateResourceAccessorsForIosSimulatorArm64Test SKIPPED
+> Task :feature:playback:convertXmlValueResourcesForIosTest NO-SOURCE
+> Task :feature:playback:copyNonXmlValueResourcesForIosTest NO-SOURCE
+> Task :feature:playback:prepareComposeResourcesTaskForIosTest NO-SOURCE
+> Task :feature:playback:generateResourceAccessorsForIosTest SKIPPED
+> Task :feature:playback:convertXmlValueResourcesForNativeTest NO-SOURCE
+> Task :feature:playback:copyNonXmlValueResourcesForNativeTest NO-SOURCE
+> Task :feature:playback:prepareComposeResourcesTaskForNativeTest NO-SOURCE
+> Task :feature:playback:generateResourceAccessorsForNativeTest SKIPPED
+> Task :feature:playback:iosSimulatorArm64ResolveResourcesFromDependencies UP-TO-DATE
+> Task :feature:playback:iosSimulatorArm64ResolveSelfResourcesCopyHierarchicalMultiplatformResources UP-TO-DATE
+> Task :feature:playback:iosSimulatorArm64AggregateResources UP-TO-DATE
+> Task :feature:playback:iosSimulatorArm64ProcessResources UP-TO-DATE
+> Task :feature:playback:iosSimulatorArm64MainKlibrary UP-TO-DATE
+> Task :feature:playback:compileTestKotlinIosSimulatorArm64
+> Task :feature:playback:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :feature:playback:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :feature:playback:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :feature:playback:fetchSyntheticImportProjectPackages SKIPPED
+> Task :feature:playback:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :feature:playback:assembleIosSimulatorArm64TestResources UP-TO-DATE
+> Task :feature:playback:copyTestComposeResourcesForIosSimulatorArm64 UP-TO-DATE
+> Task :feature:playback:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :feature:playback:iosSimulatorArm64Test SKIPPED
+> Task :feature:playback:androidJar UP-TO-DATE
+> Task :feature:playback:convertXmlValueResourcesForAndroidHostTest NO-SOURCE
+> Task :feature:playback:copyNonXmlValueResourcesForAndroidHostTest NO-SOURCE
+> Task :feature:playback:prepareComposeResourcesTaskForAndroidHostTest NO-SOURCE
+> Task :feature:playback:generateResourceAccessorsForAndroidHostTest SKIPPED
+> Task :feature:playback:compileAndroidHostTest
+> Task :feature:playback:preAndroidHostTestBuild UP-TO-DATE
+> Task :feature:playback:processAndroidHostTestJavaRes NO-SOURCE
+> Task :feature:playback:testAndroidHostTest
+> Task :feature:playback:allTests
+> Task :persistence:settings:checkP4CloseoutBoundaries
+> Task :persistence:settings:compileTestKotlinDesktop UP-TO-DATE
+> Task :persistence:settings:compileDesktopTestJava NO-SOURCE
+> Task :persistence:settings:desktopTestProcessResources NO-SOURCE
+> Task :persistence:settings:processDesktopTestResources SKIPPED
+> Task :persistence:settings:desktopTestClasses UP-TO-DATE
+> Task :persistence:settings:koverFindJar UP-TO-DATE
+> Task :persistence:settings:desktopTest UP-TO-DATE
+> Task :persistence:settings:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :persistence:settings:iosSimulatorArm64MainKlibrary UP-TO-DATE
+> Task :persistence:settings:compileTestKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :persistence:settings:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :persistence:settings:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :persistence:settings:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :persistence:settings:fetchSyntheticImportProjectPackages SKIPPED
+> Task :persistence:settings:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :persistence:settings:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :persistence:settings:iosSimulatorArm64Test SKIPPED
+> Task :persistence:settings:androidJar UP-TO-DATE
+> Task :persistence:settings:compileAndroidHostTest UP-TO-DATE
+> Task :persistence:settings:preAndroidHostTestBuild UP-TO-DATE
+> Task :persistence:settings:processAndroidHostTestJavaRes NO-SOURCE
+> Task :persistence:settings:testAndroidHostTest UP-TO-DATE
+> Task :persistence:settings:allTests UP-TO-DATE
+> Task :provider:bilibili:checkP5BilibiliBoundaries
+> Task :provider:bilibili:compileTestKotlinDesktop
+> Task :provider:bilibili:compileDesktopTestJava NO-SOURCE
+> Task :provider:bilibili:desktopTestProcessResources NO-SOURCE
+> Task :provider:bilibili:processDesktopTestResources SKIPPED
+> Task :provider:bilibili:desktopTestClasses
+> Task :provider:bilibili:koverFindJar UP-TO-DATE
+> Task :provider:bilibili:desktopTest
+> Task :provider:bilibili:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :provider:bilibili:iosSimulatorArm64MainKlibrary UP-TO-DATE
+> Task :provider:bilibili:compileTestKotlinIosSimulatorArm64
+> Task :provider:bilibili:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :provider:bilibili:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :provider:bilibili:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :provider:bilibili:fetchSyntheticImportProjectPackages SKIPPED
+> Task :provider:bilibili:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :provider:bilibili:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :provider:bilibili:iosSimulatorArm64Test SKIPPED
+> Task :provider:bilibili:androidJar UP-TO-DATE
+> Task :provider:bilibili:compileAndroidHostTest
+> Task :provider:bilibili:preAndroidHostTestBuild UP-TO-DATE
+> Task :provider:bilibili:processAndroidHostTestJavaRes NO-SOURCE
+> Task :provider:bilibili:testAndroidHostTest
+> Task :provider:bilibili:allTests
+> Task :provider:netease:checkConcreteProviderBoundaries
+> Task :provider:netease:compileTestKotlinDesktop
+> Task :provider:netease:compileDesktopTestJava NO-SOURCE
+> Task :provider:netease:desktopTestProcessResources NO-SOURCE
+> Task :provider:netease:processDesktopTestResources SKIPPED
+> Task :provider:netease:desktopTestClasses
+> Task :provider:netease:koverFindJar UP-TO-DATE
+> Task :provider:netease:desktopTest
+> Task :provider:netease:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :provider:netease:iosSimulatorArm64MainKlibrary UP-TO-DATE
+> Task :provider:netease:compileTestKotlinIosSimulatorArm64
+> Task :provider:netease:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :provider:netease:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :provider:netease:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :provider:netease:fetchSyntheticImportProjectPackages SKIPPED
+> Task :provider:netease:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :provider:netease:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :provider:netease:iosSimulatorArm64Test SKIPPED
+> Task :provider:netease:androidJar UP-TO-DATE
+> Task :provider:netease:compileAndroidHostTest
+> Task :provider:netease:preAndroidHostTestBuild UP-TO-DATE
+> Task :provider:netease:processAndroidHostTestJavaRes NO-SOURCE
+> Task :provider:netease:testAndroidHostTest
+> Task :provider:netease:allTests
+> Task :provider:qqmusic:checkConcreteProviderBoundaries
+> Task :provider:qqmusic:compileTestKotlinDesktop
+> Task :provider:qqmusic:compileDesktopTestJava NO-SOURCE
+> Task :provider:qqmusic:desktopTestProcessResources NO-SOURCE
+> Task :provider:qqmusic:processDesktopTestResources SKIPPED
+> Task :provider:qqmusic:desktopTestClasses
+> Task :provider:qqmusic:koverFindJar UP-TO-DATE
+> Task :provider:qqmusic:desktopTest
+> Task :provider:qqmusic:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :provider:qqmusic:iosSimulatorArm64MainKlibrary UP-TO-DATE
+> Task :provider:qqmusic:compileTestKotlinIosSimulatorArm64
+> Task :provider:qqmusic:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :provider:qqmusic:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :provider:qqmusic:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :provider:qqmusic:fetchSyntheticImportProjectPackages SKIPPED
+> Task :provider:qqmusic:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :provider:qqmusic:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :provider:qqmusic:iosSimulatorArm64Test SKIPPED
+> Task :provider:qqmusic:androidJar UP-TO-DATE
+> Task :provider:qqmusic:compileAndroidHostTest
+> Task :provider:qqmusic:preAndroidHostTestBuild UP-TO-DATE
+> Task :provider:qqmusic:processAndroidHostTestJavaRes NO-SOURCE
+> Task :provider:qqmusic:testAndroidHostTest
+> Task :provider:qqmusic:allTests
+> Task :provider:ytmusic:checkConcreteProviderBoundaries
+> Task :provider:ytmusic:compileTestKotlinDesktop
+> Task :provider:ytmusic:compileDesktopTestJava NO-SOURCE
+> Task :provider:ytmusic:desktopTestProcessResources NO-SOURCE
+> Task :provider:ytmusic:processDesktopTestResources SKIPPED
+> Task :provider:ytmusic:desktopTestClasses
+> Task :provider:ytmusic:koverFindJar UP-TO-DATE
+> Task :provider:ytmusic:desktopTest
+> Task :provider:ytmusic:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :provider:ytmusic:iosSimulatorArm64MainKlibrary UP-TO-DATE
+> Task :provider:ytmusic:compileTestKotlinIosSimulatorArm64
+> Task :provider:ytmusic:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :provider:ytmusic:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :provider:ytmusic:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :provider:ytmusic:fetchSyntheticImportProjectPackages SKIPPED
+> Task :provider:ytmusic:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :provider:ytmusic:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :provider:ytmusic:iosSimulatorArm64Test SKIPPED
+> Task :provider:ytmusic:androidJar UP-TO-DATE
+> Task :provider:ytmusic:compileAndroidHostTest
+> Task :provider:ytmusic:preAndroidHostTestBuild UP-TO-DATE
+> Task :provider:ytmusic:processAndroidHostTestJavaRes NO-SOURCE
+> Task :provider:ytmusic:testAndroidHostTest
+> Task :provider:ytmusic:allTests
+> Task :shared:allTests
+> Task :core:model:compileTestKotlinDesktop
+> Task :core:model:compileDesktopTestJava NO-SOURCE
+> Task :core:model:desktopTestProcessResources NO-SOURCE
+> Task :core:model:processDesktopTestResources SKIPPED
+> Task :core:model:desktopTestClasses
+> Task :core:model:koverFindJar UP-TO-DATE
+> Task :core:model:desktopTest
+> Task :core:model:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :core:model:iosSimulatorArm64MainKlibrary UP-TO-DATE
+> Task :core:model:compileTestKotlinIosSimulatorArm64
+> Task :core:model:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :core:model:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :core:model:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :core:model:fetchSyntheticImportProjectPackages SKIPPED
+> Task :core:model:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :core:model:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :core:model:iosSimulatorArm64Test SKIPPED
+> Task :core:model:allTests
+> Task :feature:cast:checkCastFeatureBoundaries
+> Task :feature:cast:compileTestKotlinDesktop
+> Task :feature:cast:compileDesktopTestJava NO-SOURCE
+> Task :feature:cast:desktopTestProcessResources NO-SOURCE
+> Task :feature:cast:processDesktopTestResources SKIPPED
+> Task :feature:cast:desktopTestClasses
+> Task :feature:cast:koverFindJar UP-TO-DATE
+> Task :feature:cast:desktopTest
+> Task :feature:cast:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :feature:cast:iosSimulatorArm64MainKlibrary UP-TO-DATE
+
+> Task :feature:cast:compileTestKotlinIosSimulatorArm64
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:26:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:47:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:66:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:83:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:115:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:138:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:159:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:182:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:184:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:207:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:211:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:216:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:237:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:239:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:262:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:264:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:282:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:284:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:288:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:296:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:311:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:313:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:318:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:324:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:340:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:343:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:349:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:364:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:366:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:372:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:379:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:401:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:403:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:407:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:413:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:429:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:431:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:435:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:455:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:457:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:461:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:467:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:487:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:489:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:494:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+
+> Task :feature:cast:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :feature:cast:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :feature:cast:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :feature:cast:fetchSyntheticImportProjectPackages SKIPPED
+> Task :feature:cast:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :feature:cast:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :feature:cast:iosSimulatorArm64Test SKIPPED
+> Task :feature:cast:androidJar UP-TO-DATE
+> Task :feature:cast:compileAndroidHostTest
+> Task :feature:cast:preAndroidHostTestBuild UP-TO-DATE
+> Task :feature:cast:processAndroidHostTestJavaRes NO-SOURCE
+> Task :feature:cast:testAndroidHostTest
+> Task :feature:cast:allTests
+> Task :feature:download:checkOfflineFeatureBoundaries
+> Task :feature:download:compileTestKotlinDesktop UP-TO-DATE
+> Task :feature:download:compileDesktopTestJava NO-SOURCE
+> Task :feature:download:desktopTestProcessResources NO-SOURCE
+> Task :feature:download:processDesktopTestResources SKIPPED
+> Task :feature:download:desktopTestClasses UP-TO-DATE
+> Task :feature:download:koverFindJar UP-TO-DATE
+> Task :feature:download:desktopTest UP-TO-DATE
+> Task :feature:download:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :feature:download:iosSimulatorArm64MainKlibrary UP-TO-DATE
+> Task :feature:download:compileTestKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:download:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :feature:download:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :feature:download:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :feature:download:fetchSyntheticImportProjectPackages SKIPPED
+> Task :feature:download:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :feature:download:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :feature:download:iosSimulatorArm64Test SKIPPED
+> Task :feature:download:androidJar UP-TO-DATE
+> Task :feature:download:compileAndroidHostTest UP-TO-DATE
+> Task :feature:download:preAndroidHostTestBuild UP-TO-DATE
+> Task :feature:download:processAndroidHostTestJavaRes NO-SOURCE
+> Task :feature:download:testAndroidHostTest UP-TO-DATE
+> Task :feature:download:allTests UP-TO-DATE
+> Task :feature:home:checkHomeFeatureBoundaries
+> Task :feature:home:compileTestKotlinDesktop UP-TO-DATE
+> Task :feature:home:compileDesktopTestJava NO-SOURCE
+> Task :feature:home:desktopTestProcessResources NO-SOURCE
+> Task :feature:home:processDesktopTestResources SKIPPED
+> Task :feature:home:desktopTestClasses UP-TO-DATE
+> Task :feature:home:koverFindJar UP-TO-DATE
+> Task :feature:home:desktopTest UP-TO-DATE
+> Task :feature:home:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :feature:home:iosSimulatorArm64MainKlibrary UP-TO-DATE
+> Task :feature:home:compileTestKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:home:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :feature:home:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :feature:home:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :feature:home:fetchSyntheticImportProjectPackages SKIPPED
+> Task :feature:home:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :feature:home:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :feature:home:iosSimulatorArm64Test SKIPPED
+> Task :feature:home:androidJar UP-TO-DATE
+> Task :feature:home:compileAndroidHostTest UP-TO-DATE
+> Task :feature:home:preAndroidHostTestBuild UP-TO-DATE
+> Task :feature:home:processAndroidHostTestJavaRes NO-SOURCE
+> Task :feature:home:testAndroidHostTest UP-TO-DATE
+> Task :feature:home:allTests UP-TO-DATE
+> Task :feature:localmusic:compileTestKotlinDesktop UP-TO-DATE
+> Task :feature:localmusic:compileDesktopTestJava NO-SOURCE
+> Task :feature:localmusic:desktopTestProcessResources NO-SOURCE
+> Task :feature:localmusic:processDesktopTestResources SKIPPED
+> Task :feature:localmusic:desktopTestClasses UP-TO-DATE
+> Task :feature:localmusic:koverFindJar UP-TO-DATE
+> Task :feature:localmusic:desktopTest UP-TO-DATE
+> Task :feature:localmusic:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :feature:localmusic:iosSimulatorArm64MainKlibrary UP-TO-DATE
+> Task :feature:localmusic:compileTestKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:localmusic:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :feature:localmusic:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :feature:localmusic:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :feature:localmusic:fetchSyntheticImportProjectPackages SKIPPED
+> Task :feature:localmusic:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :feature:localmusic:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :feature:localmusic:iosSimulatorArm64Test SKIPPED
+> Task :feature:localmusic:androidJar UP-TO-DATE
+> Task :feature:localmusic:compileAndroidHostTest UP-TO-DATE
+> Task :feature:localmusic:preAndroidHostTestBuild UP-TO-DATE
+> Task :feature:localmusic:processAndroidHostTestJavaRes NO-SOURCE
+> Task :feature:localmusic:testAndroidHostTest UP-TO-DATE
+> Task :feature:localmusic:allTests UP-TO-DATE
+> Task :feature:localplaylist:compileTestKotlinDesktop
+> Task :feature:localplaylist:compileDesktopTestJava NO-SOURCE
+> Task :feature:localplaylist:desktopTestProcessResources NO-SOURCE
+> Task :feature:localplaylist:processDesktopTestResources SKIPPED
+> Task :feature:localplaylist:desktopTestClasses
+> Task :feature:localplaylist:koverFindJar UP-TO-DATE
+> Task :feature:localplaylist:desktopTest
+> Task :feature:localplaylist:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :feature:localplaylist:iosSimulatorArm64MainKlibrary UP-TO-DATE
+> Task :feature:localplaylist:compileTestKotlinIosSimulatorArm64
+> Task :feature:localplaylist:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :feature:localplaylist:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :feature:localplaylist:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :feature:localplaylist:fetchSyntheticImportProjectPackages SKIPPED
+> Task :feature:localplaylist:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :feature:localplaylist:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :feature:localplaylist:iosSimulatorArm64Test SKIPPED
+> Task :feature:localplaylist:androidJar UP-TO-DATE
+> Task :feature:localplaylist:compileAndroidHostTest
+> Task :feature:localplaylist:preAndroidHostTestBuild UP-TO-DATE
+> Task :feature:localplaylist:processAndroidHostTestJavaRes NO-SOURCE
+> Task :feature:localplaylist:testAndroidHostTest
+> Task :feature:localplaylist:allTests
+> Task :feature:onboarding:checkOnboardingFeatureBoundaries
+> Task :feature:onboarding:compileTestKotlinDesktop UP-TO-DATE
+> Task :feature:onboarding:compileDesktopTestJava NO-SOURCE
+> Task :feature:onboarding:desktopTestProcessResources NO-SOURCE
+> Task :feature:onboarding:processDesktopTestResources SKIPPED
+> Task :feature:onboarding:desktopTestClasses UP-TO-DATE
+> Task :feature:onboarding:koverFindJar UP-TO-DATE
+> Task :feature:onboarding:desktopTest UP-TO-DATE
+> Task :feature:onboarding:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :feature:onboarding:iosSimulatorArm64MainKlibrary UP-TO-DATE
+> Task :feature:onboarding:compileTestKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:onboarding:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :feature:onboarding:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :feature:onboarding:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :feature:onboarding:fetchSyntheticImportProjectPackages SKIPPED
+> Task :feature:onboarding:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :feature:onboarding:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :feature:onboarding:iosSimulatorArm64Test SKIPPED
+> Task :feature:onboarding:androidJar UP-TO-DATE
+> Task :feature:onboarding:compileAndroidHostTest UP-TO-DATE
+> Task :feature:onboarding:preAndroidHostTestBuild UP-TO-DATE
+> Task :feature:onboarding:processAndroidHostTestJavaRes NO-SOURCE
+> Task :feature:onboarding:testAndroidHostTest UP-TO-DATE
+> Task :feature:onboarding:allTests UP-TO-DATE
+> Task :feature:providerauth:checkProviderFeatureBoundaries
+> Task :feature:providerauth:compileTestKotlinDesktop UP-TO-DATE
+> Task :feature:providerauth:compileDesktopTestJava NO-SOURCE
+> Task :feature:providerauth:desktopTestProcessResources NO-SOURCE
+> Task :feature:providerauth:processDesktopTestResources SKIPPED
+> Task :feature:providerauth:desktopTestClasses UP-TO-DATE
+> Task :feature:providerauth:koverFindJar UP-TO-DATE
+> Task :feature:providerauth:desktopTest UP-TO-DATE
+> Task :feature:providerauth:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :feature:providerauth:iosSimulatorArm64MainKlibrary UP-TO-DATE
+> Task :feature:providerauth:compileTestKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:providerauth:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :feature:providerauth:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :feature:providerauth:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :feature:providerauth:fetchSyntheticImportProjectPackages SKIPPED
+> Task :feature:providerauth:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :feature:providerauth:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :feature:providerauth:iosSimulatorArm64Test SKIPPED
+> Task :feature:providerauth:androidJar UP-TO-DATE
+> Task :feature:providerauth:compileAndroidHostTest UP-TO-DATE
+> Task :feature:providerauth:preAndroidHostTestBuild UP-TO-DATE
+> Task :feature:providerauth:processAndroidHostTestJavaRes NO-SOURCE
+> Task :feature:providerauth:testAndroidHostTest UP-TO-DATE
+> Task :feature:providerauth:allTests UP-TO-DATE
+> Task :feature:providercatalog:compileTestKotlinDesktop UP-TO-DATE
+> Task :feature:providercatalog:compileDesktopTestJava NO-SOURCE
+> Task :feature:providercatalog:desktopTestProcessResources NO-SOURCE
+> Task :feature:providercatalog:processDesktopTestResources SKIPPED
+> Task :feature:providercatalog:desktopTestClasses UP-TO-DATE
+> Task :feature:providercatalog:koverFindJar UP-TO-DATE
+> Task :feature:providercatalog:desktopTest UP-TO-DATE
+> Task :feature:providercatalog:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :feature:providercatalog:iosSimulatorArm64MainKlibrary UP-TO-DATE
+> Task :feature:providercatalog:compileTestKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:providercatalog:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :feature:providercatalog:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :feature:providercatalog:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :feature:providercatalog:fetchSyntheticImportProjectPackages SKIPPED
+> Task :feature:providercatalog:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :feature:providercatalog:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :feature:providercatalog:iosSimulatorArm64Test SKIPPED
+> Task :feature:providercatalog:androidJar UP-TO-DATE
+> Task :feature:providercatalog:compileAndroidHostTest UP-TO-DATE
+> Task :feature:providercatalog:preAndroidHostTestBuild UP-TO-DATE
+> Task :feature:providercatalog:processAndroidHostTestJavaRes NO-SOURCE
+> Task :feature:providercatalog:testAndroidHostTest UP-TO-DATE
+> Task :feature:providercatalog:allTests UP-TO-DATE
+> Task :feature:providerdetail:checkProviderDetailFeatureBoundaries
+> Task :feature:providerdetail:compileTestKotlinDesktop UP-TO-DATE
+> Task :feature:providerdetail:compileDesktopTestJava NO-SOURCE
+> Task :feature:providerdetail:desktopTestProcessResources NO-SOURCE
+> Task :feature:providerdetail:processDesktopTestResources SKIPPED
+> Task :feature:providerdetail:desktopTestClasses UP-TO-DATE
+> Task :feature:providerdetail:koverFindJar UP-TO-DATE
+> Task :feature:providerdetail:desktopTest UP-TO-DATE
+> Task :feature:providerdetail:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :feature:providerdetail:iosSimulatorArm64MainKlibrary UP-TO-DATE
+> Task :feature:providerdetail:compileTestKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:providerdetail:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :feature:providerdetail:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :feature:providerdetail:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :feature:providerdetail:fetchSyntheticImportProjectPackages SKIPPED
+> Task :feature:providerdetail:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :feature:providerdetail:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :feature:providerdetail:iosSimulatorArm64Test SKIPPED
+> Task :feature:providerdetail:androidJar UP-TO-DATE
+> Task :feature:providerdetail:compileAndroidHostTest UP-TO-DATE
+> Task :feature:providerdetail:preAndroidHostTestBuild UP-TO-DATE
+> Task :feature:providerdetail:processAndroidHostTestJavaRes NO-SOURCE
+> Task :feature:providerdetail:testAndroidHostTest UP-TO-DATE
+> Task :feature:providerdetail:allTests UP-TO-DATE
+> Task :feature:recognition:compileTestKotlinDesktop UP-TO-DATE
+> Task :feature:recognition:compileDesktopTestJava NO-SOURCE
+> Task :feature:recognition:desktopTestProcessResources NO-SOURCE
+> Task :feature:recognition:processDesktopTestResources SKIPPED
+> Task :feature:recognition:desktopTestClasses UP-TO-DATE
+> Task :feature:recognition:koverFindJar UP-TO-DATE
+> Task :feature:recognition:desktopTest UP-TO-DATE
+> Task :feature:recognition:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :feature:recognition:iosSimulatorArm64MainKlibrary UP-TO-DATE
+> Task :feature:recognition:compileTestKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:recognition:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :feature:recognition:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :feature:recognition:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :feature:recognition:fetchSyntheticImportProjectPackages SKIPPED
+> Task :feature:recognition:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :feature:recognition:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :feature:recognition:iosSimulatorArm64Test SKIPPED
+> Task :feature:recognition:androidJar UP-TO-DATE
+> Task :feature:recognition:compileAndroidHostTest UP-TO-DATE
+> Task :feature:recognition:preAndroidHostTestBuild UP-TO-DATE
+> Task :feature:recognition:processAndroidHostTestJavaRes NO-SOURCE
+> Task :feature:recognition:testAndroidHostTest UP-TO-DATE
+> Task :feature:recognition:allTests UP-TO-DATE
+> Task :feature:search:compileTestKotlinDesktop UP-TO-DATE
+> Task :feature:search:compileDesktopTestJava NO-SOURCE
+> Task :feature:search:desktopTestProcessResources NO-SOURCE
+> Task :feature:search:processDesktopTestResources SKIPPED
+> Task :feature:search:desktopTestClasses UP-TO-DATE
+> Task :feature:search:koverFindJar UP-TO-DATE
+> Task :feature:search:desktopTest UP-TO-DATE
+> Task :feature:search:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :feature:search:iosSimulatorArm64MainKlibrary UP-TO-DATE
+> Task :feature:search:compileTestKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:search:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :feature:search:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :feature:search:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :feature:search:fetchSyntheticImportProjectPackages SKIPPED
+> Task :feature:search:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :feature:search:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :feature:search:iosSimulatorArm64Test SKIPPED
+> Task :feature:search:androidJar UP-TO-DATE
+> Task :feature:search:compileAndroidHostTest UP-TO-DATE
+> Task :feature:search:preAndroidHostTestBuild UP-TO-DATE
+> Task :feature:search:processAndroidHostTestJavaRes NO-SOURCE
+> Task :feature:search:testAndroidHostTest UP-TO-DATE
+> Task :feature:search:allTests UP-TO-DATE
+> Task :feature:settings:checkSettingsFeatureBoundaries
+> Task :feature:settings:compileTestKotlinDesktop UP-TO-DATE
+> Task :feature:settings:compileDesktopTestJava NO-SOURCE
+> Task :feature:settings:desktopTestProcessResources NO-SOURCE
+> Task :feature:settings:processDesktopTestResources SKIPPED
+> Task :feature:settings:desktopTestClasses UP-TO-DATE
+> Task :feature:settings:koverFindJar UP-TO-DATE
+> Task :feature:settings:desktopTest UP-TO-DATE
+> Task :feature:settings:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :feature:settings:iosSimulatorArm64MainKlibrary UP-TO-DATE
+> Task :feature:settings:compileTestKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :feature:settings:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :feature:settings:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :feature:settings:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :feature:settings:fetchSyntheticImportProjectPackages SKIPPED
+> Task :feature:settings:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :feature:settings:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :feature:settings:iosSimulatorArm64Test SKIPPED
+> Task :feature:settings:androidJar UP-TO-DATE
+> Task :feature:settings:compileAndroidHostTest UP-TO-DATE
+> Task :feature:settings:preAndroidHostTestBuild UP-TO-DATE
+> Task :feature:settings:processAndroidHostTestJavaRes NO-SOURCE
+> Task :feature:settings:testAndroidHostTest UP-TO-DATE
+> Task :feature:settings:allTests UP-TO-DATE
+> Task :persistence:listening:kmpPartiallyResolvedDependenciesChecker
+> Task :persistence:listening:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :persistence:listening:generateCommonMainListeningHistoryDatabaseInterface UP-TO-DATE
+> Task :persistence:listening:compileKotlinDesktop
+> Task :persistence:listening:compileDesktopMainJava NO-SOURCE
+> Task :persistence:listening:desktopProcessResources NO-SOURCE
+> Task :persistence:listening:processDesktopMainResources SKIPPED
+> Task :persistence:listening:desktopMainClasses
+> Task :persistence:listening:desktopJar UP-TO-DATE
+> Task :persistence:listening:compileTestKotlinDesktop
+> Task :persistence:listening:compileDesktopTestJava NO-SOURCE
+> Task :persistence:listening:desktopTestProcessResources NO-SOURCE
+> Task :persistence:listening:processDesktopTestResources SKIPPED
+> Task :persistence:listening:desktopTestClasses
+> Task :persistence:listening:koverFindJar UP-TO-DATE
+> Task :persistence:listening:desktopTest
+> Task :persistence:listening:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :persistence:listening:compileKotlinIosSimulatorArm64
+> Task :persistence:listening:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :persistence:listening:iosSimulatorArm64MainKlibrary
+> Task :persistence:listening:compileTestKotlinIosSimulatorArm64 NO-SOURCE
+> Task :persistence:listening:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :persistence:listening:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :persistence:listening:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :persistence:listening:fetchSyntheticImportProjectPackages SKIPPED
+> Task :persistence:listening:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :persistence:listening:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :persistence:listening:iosSimulatorArm64Test SKIPPED
+> Task :persistence:listening:compileAndroidMain UP-TO-DATE
+> Task :persistence:listening:androidPreBuild UP-TO-DATE
+> Task :persistence:listening:preAndroidMainBuild UP-TO-DATE
+> Task :persistence:listening:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :persistence:listening:androidJar UP-TO-DATE
+> Task :persistence:listening:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :persistence:listening:compileAndroidHostTest NO-SOURCE
+> Task :persistence:listening:preAndroidHostTestBuild UP-TO-DATE
+> Task :persistence:listening:processAndroidHostTestJavaRes NO-SOURCE
+> Task :persistence:listening:processAndroidMainJavaRes UP-TO-DATE
+> Task :persistence:listening:testAndroidHostTest NO-SOURCE
+> Task :persistence:listening:allTests
+> Task :playback:api:compileTestKotlinDesktop
+> Task :playback:api:compileDesktopTestJava NO-SOURCE
+> Task :playback:api:desktopTestProcessResources NO-SOURCE
+> Task :playback:api:processDesktopTestResources SKIPPED
+> Task :playback:api:desktopTestClasses
+> Task :playback:api:koverFindJar UP-TO-DATE
+> Task :playback:api:desktopTest
+> Task :playback:api:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :playback:api:iosSimulatorArm64MainKlibrary UP-TO-DATE
+
+> Task :playback:api:compileTestKotlinIosSimulatorArm64
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/playback/api/src/commonTest/kotlin/org/feeluown/mobile/UnifiedPlaybackRouterTest.kt:166:42 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+
+> Task :playback:api:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :playback:api:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :playback:api:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :playback:api:fetchSyntheticImportProjectPackages SKIPPED
+> Task :playback:api:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :playback:api:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :playback:api:iosSimulatorArm64Test SKIPPED
+> Task :playback:api:allTests
+> Task :playback:runtime:compileTestKotlinDesktop
+> Task :playback:runtime:compileDesktopTestJava NO-SOURCE
+> Task :playback:runtime:desktopTestProcessResources NO-SOURCE
+> Task :playback:runtime:processDesktopTestResources SKIPPED
+> Task :playback:runtime:desktopTestClasses
+> Task :playback:runtime:koverFindJar UP-TO-DATE
+> Task :playback:runtime:desktopTest
+> Task :playback:runtime:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :playback:runtime:iosSimulatorArm64MainKlibrary UP-TO-DATE
+> Task :playback:runtime:compileTestKotlinIosSimulatorArm64
+> Task :playback:runtime:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :playback:runtime:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :playback:runtime:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :playback:runtime:fetchSyntheticImportProjectPackages SKIPPED
+> Task :playback:runtime:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :playback:runtime:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :playback:runtime:iosSimulatorArm64Test SKIPPED
+> Task :playback:runtime:androidJar UP-TO-DATE
+> Task :playback:runtime:compileAndroidHostTest
+> Task :playback:runtime:preAndroidHostTestBuild UP-TO-DATE
+> Task :playback:runtime:processAndroidHostTestJavaRes NO-SOURCE
+> Task :playback:runtime:testAndroidHostTest
+> Task :playback:runtime:allTests
+> Task :provider:api:compileTestKotlinDesktop
+> Task :provider:api:compileDesktopTestJava NO-SOURCE
+> Task :provider:api:desktopTestProcessResources NO-SOURCE
+> Task :provider:api:processDesktopTestResources SKIPPED
+> Task :provider:api:desktopTestClasses
+> Task :provider:api:koverFindJar UP-TO-DATE
+> Task :provider:api:desktopTest
+> Task :provider:api:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :provider:api:iosSimulatorArm64MainKlibrary UP-TO-DATE
+> Task :provider:api:compileTestKotlinIosSimulatorArm64
+> Task :provider:api:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :provider:api:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :provider:api:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :provider:api:fetchSyntheticImportProjectPackages SKIPPED
+> Task :provider:api:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :provider:api:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :provider:api:iosSimulatorArm64Test SKIPPED
+> Task :provider:api:androidJar UP-TO-DATE
+> Task :provider:api:compileAndroidHostTest
+> Task :provider:api:preAndroidHostTestBuild UP-TO-DATE
+> Task :provider:api:processAndroidHostTestJavaRes NO-SOURCE
+> Task :provider:api:testAndroidHostTest
+> Task :provider:api:allTests
+> Task :provider:changqing:compileTestKotlinDesktop
+> Task :provider:changqing:compileDesktopTestJava NO-SOURCE
+> Task :provider:changqing:desktopTestProcessResources NO-SOURCE
+> Task :provider:changqing:processDesktopTestResources SKIPPED
+> Task :provider:changqing:desktopTestClasses
+> Task :provider:changqing:koverFindJar UP-TO-DATE
+> Task :provider:changqing:desktopTest
+> Task :provider:changqing:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :provider:changqing:iosSimulatorArm64MainKlibrary UP-TO-DATE
+> Task :provider:changqing:compileTestKotlinIosSimulatorArm64
+> Task :provider:changqing:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :provider:changqing:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :provider:changqing:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :provider:changqing:fetchSyntheticImportProjectPackages SKIPPED
+> Task :provider:changqing:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :provider:changqing:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :provider:changqing:iosSimulatorArm64Test SKIPPED
+> Task :provider:changqing:androidJar UP-TO-DATE
+> Task :provider:changqing:compileAndroidHostTest
+> Task :provider:changqing:preAndroidHostTestBuild UP-TO-DATE
+> Task :provider:changqing:processAndroidHostTestJavaRes NO-SOURCE
+> Task :provider:changqing:testAndroidHostTest
+> Task :provider:changqing:allTests
+> Task :provider:community:compileTestKotlinDesktop
+> Task :provider:community:compileDesktopTestJava NO-SOURCE
+> Task :provider:community:desktopTestProcessResources NO-SOURCE
+> Task :provider:community:processDesktopTestResources SKIPPED
+> Task :provider:community:desktopTestClasses
+> Task :provider:community:koverFindJar UP-TO-DATE
+> Task :provider:community:desktopTest
+> Task :provider:community:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :provider:community:iosSimulatorArm64MainKlibrary UP-TO-DATE
+> Task :provider:community:compileTestKotlinIosSimulatorArm64
+> Task :provider:community:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :provider:community:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :provider:community:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :provider:community:fetchSyntheticImportProjectPackages SKIPPED
+> Task :provider:community:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :provider:community:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :provider:community:iosSimulatorArm64Test SKIPPED
+> Task :provider:community:androidJar UP-TO-DATE
+> Task :provider:community:compileAndroidHostTest
+> Task :provider:community:preAndroidHostTestBuild UP-TO-DATE
+> Task :provider:community:processAndroidHostTestJavaRes NO-SOURCE
+> Task :provider:community:testAndroidHostTest
+> Task :provider:community:allTests
+> Task :provider:jamendo:compileTestKotlinDesktop
+> Task :provider:jamendo:compileDesktopTestJava NO-SOURCE
+> Task :provider:jamendo:desktopTestProcessResources NO-SOURCE
+> Task :provider:jamendo:processDesktopTestResources SKIPPED
+> Task :provider:jamendo:desktopTestClasses
+> Task :provider:jamendo:koverFindJar UP-TO-DATE
+> Task :provider:jamendo:desktopTest
+> Task :provider:jamendo:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :provider:jamendo:iosSimulatorArm64MainKlibrary UP-TO-DATE
+> Task :provider:jamendo:compileTestKotlinIosSimulatorArm64
+> Task :provider:jamendo:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :provider:jamendo:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :provider:jamendo:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :provider:jamendo:fetchSyntheticImportProjectPackages SKIPPED
+> Task :provider:jamendo:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :provider:jamendo:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :provider:jamendo:iosSimulatorArm64Test SKIPPED
+> Task :provider:jamendo:androidJar UP-TO-DATE
+> Task :provider:jamendo:compileAndroidHostTest
+> Task :provider:jamendo:preAndroidHostTestBuild UP-TO-DATE
+> Task :provider:jamendo:processAndroidHostTestJavaRes NO-SOURCE
+> Task :provider:jamendo:testAndroidHostTest
+> Task :provider:jamendo:allTests
+> Task :provider:lxruntime:compileTestKotlinDesktop
+> Task :provider:lxruntime:compileDesktopTestJava NO-SOURCE
+> Task :provider:lxruntime:desktopTestProcessResources UP-TO-DATE
+> Task :provider:lxruntime:processDesktopTestResources SKIPPED
+> Task :provider:lxruntime:desktopTestClasses
+> Task :provider:lxruntime:koverFindJar UP-TO-DATE
+> Task :provider:lxruntime:desktopTest
+> Task :provider:lxruntime:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :provider:lxruntime:iosSimulatorArm64MainKlibrary UP-TO-DATE
+
+> Task :provider:lxruntime:compileTestKotlinIosSimulatorArm64
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/lxruntime/src/commonTest/kotlin/org/feeluown/mobile/provider/lx/LxMultiPlatformProviderTest.kt:43:54 The corresponding parameter in the supertype 'LxSongSearcher' is named 'platform'. This may cause problems when calling this function with named arguments.
+
+> Task :provider:lxruntime:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :provider:lxruntime:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :provider:lxruntime:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :provider:lxruntime:fetchSyntheticImportProjectPackages SKIPPED
+> Task :provider:lxruntime:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :provider:lxruntime:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :provider:lxruntime:iosSimulatorArm64Test SKIPPED
+> Task :provider:lxruntime:androidJar UP-TO-DATE
+> Task :provider:lxruntime:compileAndroidHostTest
+> Task :provider:lxruntime:preAndroidHostTestBuild UP-TO-DATE
+> Task :provider:lxruntime:processAndroidHostTestJavaRes UP-TO-DATE
+> Task :provider:lxruntime:testAndroidHostTest
+> Task :provider:lxruntime:allTests
+> Task :provider:modeb:compileTestKotlinDesktop UP-TO-DATE
+> Task :provider:modeb:compileDesktopTestJava NO-SOURCE
+> Task :provider:modeb:desktopTestProcessResources NO-SOURCE
+> Task :provider:modeb:processDesktopTestResources SKIPPED
+> Task :provider:modeb:desktopTestClasses UP-TO-DATE
+> Task :provider:modeb:koverFindJar UP-TO-DATE
+> Task :provider:modeb:desktopTest UP-TO-DATE
+> Task :provider:modeb:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :provider:modeb:iosSimulatorArm64MainKlibrary UP-TO-DATE
+> Task :provider:modeb:compileTestKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :provider:modeb:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :provider:modeb:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :provider:modeb:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :provider:modeb:fetchSyntheticImportProjectPackages SKIPPED
+> Task :provider:modeb:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :provider:modeb:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :provider:modeb:iosSimulatorArm64Test SKIPPED
+> Task :provider:modeb:androidJar UP-TO-DATE
+> Task :provider:modeb:compileAndroidHostTest UP-TO-DATE
+> Task :provider:modeb:preAndroidHostTestBuild UP-TO-DATE
+> Task :provider:modeb:processAndroidHostTestJavaRes NO-SOURCE
+> Task :provider:modeb:testAndroidHostTest UP-TO-DATE
+> Task :provider:modeb:allTests UP-TO-DATE
+> Task :provider:musicfree:compileTestKotlinDesktop
+> Task :provider:musicfree:compileDesktopTestJava NO-SOURCE
+> Task :provider:musicfree:desktopTestProcessResources UP-TO-DATE
+> Task :provider:musicfree:processDesktopTestResources SKIPPED
+> Task :provider:musicfree:desktopTestClasses
+> Task :provider:musicfree:koverFindJar UP-TO-DATE
+> Task :provider:musicfree:desktopTest
+> Task :provider:musicfree:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :provider:musicfree:iosSimulatorArm64MainKlibrary UP-TO-DATE
+> Task :provider:musicfree:compileTestKotlinIosSimulatorArm64
+> Task :provider:musicfree:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :provider:musicfree:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :provider:musicfree:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :provider:musicfree:fetchSyntheticImportProjectPackages SKIPPED
+> Task :provider:musicfree:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :provider:musicfree:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :provider:musicfree:iosSimulatorArm64Test SKIPPED
+> Task :provider:musicfree:androidJar UP-TO-DATE
+> Task :provider:musicfree:compileAndroidHostTest
+> Task :provider:musicfree:preAndroidHostTestBuild UP-TO-DATE
+> Task :provider:musicfree:processAndroidHostTestJavaRes UP-TO-DATE
+> Task :provider:musicfree:testAndroidHostTest
+> Task :provider:musicfree:allTests
+> Task :provider:runtime:compileTestKotlinDesktop
+> Task :provider:runtime:compileDesktopTestJava NO-SOURCE
+> Task :provider:runtime:desktopTestProcessResources NO-SOURCE
+> Task :provider:runtime:processDesktopTestResources SKIPPED
+> Task :provider:runtime:desktopTestClasses
+> Task :provider:runtime:koverFindJar UP-TO-DATE
+> Task :provider:runtime:desktopTest
+> Task :provider:runtime:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :provider:runtime:iosSimulatorArm64MainKlibrary UP-TO-DATE
+> Task :provider:runtime:compileTestKotlinIosSimulatorArm64
+> Task :provider:runtime:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :provider:runtime:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :provider:runtime:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :provider:runtime:fetchSyntheticImportProjectPackages SKIPPED
+> Task :provider:runtime:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :provider:runtime:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :provider:runtime:iosSimulatorArm64Test SKIPPED
+> Task :provider:runtime:androidJar UP-TO-DATE
+> Task :provider:runtime:compileAndroidHostTest
+> Task :provider:runtime:preAndroidHostTestBuild UP-TO-DATE
+> Task :provider:runtime:processAndroidHostTestJavaRes NO-SOURCE
+> Task :provider:runtime:testAndroidHostTest
+> Task :provider:runtime:allTests
+> Task :provider:sourceupdate:compileTestKotlinDesktop UP-TO-DATE
+> Task :provider:sourceupdate:compileDesktopTestJava NO-SOURCE
+> Task :provider:sourceupdate:desktopTestProcessResources NO-SOURCE
+> Task :provider:sourceupdate:processDesktopTestResources SKIPPED
+> Task :provider:sourceupdate:desktopTestClasses UP-TO-DATE
+> Task :provider:sourceupdate:koverFindJar UP-TO-DATE
+> Task :provider:sourceupdate:desktopTest UP-TO-DATE
+> Task :provider:sourceupdate:iosSimulatorArm64ProcessResources NO-SOURCE
+> Task :provider:sourceupdate:iosSimulatorArm64MainKlibrary UP-TO-DATE
+> Task :provider:sourceupdate:compileTestKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :provider:sourceupdate:computeLocalPackageDependencyInputFiles SKIPPED
+> Task :provider:sourceupdate:generateSyntheticLinkageSwiftPMImportProjectForCinteropsAndLdDump SKIPPED
+> Task :provider:sourceupdate:syncPersistedPackageResolvedToSynthetic SKIPPED
+> Task :provider:sourceupdate:fetchSyntheticImportProjectPackages SKIPPED
+> Task :provider:sourceupdate:convertSyntheticImportProjectIntoDefFileIphonesimulator SKIPPED
+> Task :provider:sourceupdate:linkDebugTestIosSimulatorArm64 SKIPPED
+> Task :provider:sourceupdate:iosSimulatorArm64Test SKIPPED
+> Task :provider:sourceupdate:androidJar UP-TO-DATE
+> Task :provider:sourceupdate:compileAndroidHostTest UP-TO-DATE
+> Task :provider:sourceupdate:preAndroidHostTestBuild UP-TO-DATE
+> Task :provider:sourceupdate:processAndroidHostTestJavaRes NO-SOURCE
+> Task :provider:sourceupdate:testAndroidHostTest UP-TO-DATE
+> Task :provider:sourceupdate:allTests UP-TO-DATE
+
+[Incubating] Problems report is available at: file:///E:/mypro/.wb_d_ws/FuoEvolve/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 12m
+616 actionable tasks: 163 executed, 453 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.5.0/userguide/configuration_cache_enabling.html
