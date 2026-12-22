@@ -2,6 +2,7 @@ package org.feeluown.mobile
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -385,6 +386,40 @@ class UnifiedCatalogSearchAdapterTest {
         if (unplayable != null) {
             assertNull(state.playableQueueIndexFor(unplayable))
         }
+    }
+
+    @Test
+    fun clearCancelsPendingSearchAndDoesNotShowStaleResult() = runTest {
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val searchScope = this
+        val pending = UnifiedCatalogSearchService(
+            providerRepository = object : ProviderSearchRepository {
+                override suspend fun search(keyword: String, providerId: String?): List<MusicTrack> = emptyList()
+                override suspend fun searchAll(keyword: String, providerId: String?): ProviderSearchResults {
+                    gate.await()
+                    return ProviderSearchResults(tracks = listOf(providerTrack("stale1", "晴天", "周杰伦")))
+                }
+            },
+            localRepository = object : LocalMusicRepository {
+                override val mediaChangeEvents: Flow<Unit> = emptyFlow()
+                override suspend fun updateScanSettings(settings: LocalMusicScanSettings) = Unit
+                override suspend fun directories(): List<LocalMusicDirectory> = emptyList()
+                override suspend fun tracks(): List<MusicTrack> = emptyList()
+                override suspend fun refreshDatabase(): List<MusicTrack> = emptyList()
+                override suspend fun search(keyword: String): List<MusicTrack> = emptyList()
+            },
+            capabilities = capabilities(),
+            providerIdsForSearch = { listOf("provider-a") },
+            scope = searchScope,
+        )
+        pending.search("晴天")
+        pending.clear()
+        gate.complete(Unit)
+        advanceUntilIdle()
+        val state = pending.state.value
+        assertNull(state.result)
+        assertTrue(state.view.cards.isEmpty())
+        assertTrue(state.playableTracks.isEmpty())
     }
 
     @Test

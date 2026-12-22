@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -37,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,7 +46,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
-private const val MAX_SEARCH_HISTORY_ITEMS = 20
 private const val COMPREHENSIVE_SECTION_LIMIT = 6
 private const val UNIFIED_PREVIEW_LIMIT = 3
 
@@ -96,7 +97,7 @@ internal fun SearchFeatureScreen(
     val showAllProvidersDisabled = allProvidersDisabled && uiState.searchScope != SearchScope.Local
     val searchHistoryStore = rememberSearchHistoryStore()
     var searchHistory by remember(searchHistoryStore) {
-        mutableStateOf(searchHistoryStore.load().take(MAX_SEARCH_HISTORY_ITEMS))
+        mutableStateOf(SearchHistoryPolicy.normalize(searchHistoryStore.load()))
     }
     var pendingHistoryDeletion by remember { mutableStateOf<String?>(null) }
 
@@ -106,13 +107,7 @@ internal fun SearchFeatureScreen(
     }
 
     fun recordSearch(keyword: String) {
-        val normalized = keyword.trim()
-        if (normalized.isBlank()) return
-        persistSearchHistory(
-            listOf(normalized)
-                .plus(searchHistory.filterNot { it.equals(normalized, ignoreCase = true) })
-                .take(MAX_SEARCH_HISTORY_ITEMS),
-        )
+        persistSearchHistory(SearchHistoryPolicy.record(searchHistory, keyword))
     }
 
     fun performSearch(keyword: String? = null) {
@@ -318,7 +313,9 @@ internal fun SearchFeatureScreen(
                         onSearch = { performSearch(it) },
                         onLongPress = { pendingHistoryDeletion = it },
                     )
+                    val narrowListState = rememberSaveable(saver = LazyListState.Saver) { LazyListState() }
                     LazyColumn(
+                        state = narrowListState,
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxWidth(),
@@ -339,7 +336,7 @@ internal fun SearchFeatureScreen(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        persistSearchHistory(searchHistory.filterNot { it == keyword })
+                        persistSearchHistory(SearchHistoryPolicy.remove(searchHistory, keyword))
                         pendingHistoryDeletion = null
                     },
                 ) {
@@ -423,7 +420,9 @@ private fun SearchResultList(
     unifiedState: UnifiedCatalogSearchState,
     modifier: Modifier,
 ) {
+    val listState = rememberSaveable(saver = LazyListState.Saver) { LazyListState() }
     LazyColumn(
+        state = listState,
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(FuoSpacing.xs),
     ) {
