@@ -59,7 +59,7 @@ class AppFeaturePortAdaptersTest {
         assertEquals(1, queue.playedIndex)
         assertEquals("unified-catalog", queue.playedContext?.sourceId)
         assertEquals("周杰伦", queue.playedContext?.title)
-        assertEquals("统一曲库", queue.playedContext?.subtitle)
+        assertEquals("搜索结果", queue.playedContext?.subtitle)
         assertEquals(AppRoute.Home, navigator.currentEntry)
     }
 

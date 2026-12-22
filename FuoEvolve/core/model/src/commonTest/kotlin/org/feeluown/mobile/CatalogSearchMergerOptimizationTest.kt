@@ -3,6 +3,7 @@ package org.feeluown.mobile
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.measureTime
 
 /** K6.16-G：分桶与排序键优化后，身份识别门禁与大规模合并正确性不下降。 */
 class CatalogSearchMergerOptimizationTest {
@@ -94,11 +95,12 @@ class CatalogSearchMergerOptimizationTest {
         val candidates = (0 until 1000).map { index ->
             candidate("测试歌曲$index", "测试歌手${index % 20}", "专辑${index % 7}", providerId = "provider-a", trackId = "a-$index")
         }
-        val start = kotlin.system.measureTimeMillis {
+        val elapsed = measureTime {
             val result = CatalogSearchMerger.merge("测试", candidates)
             assertEquals(1000, result.tracks.size)
         }
-        println("K616_PERF merge_candidates=1000 elapsed_ms=$start")
-        assertTrue(start < 4_000, "1000 候选合并耗时异常：$start ms")
+        val elapsedMs = elapsed.inWholeMilliseconds
+        println("K616_PERF merge_candidates=1000 elapsed_ms=$elapsedMs")
+        assertTrue(elapsedMs < 4_000, "1000 候选合并耗时异常：$elapsedMs ms")
     }
 }

@@ -69,7 +69,7 @@ class DefaultSearchAppPort(
 
     override fun playUnifiedTracks(tracks: List<MusicTrack>, index: Int, query: String) {
         if (index !in tracks.indices) return
-        val title = query.trim().ifBlank { "统一曲库" }
+        val title = query.trim().ifBlank { "搜索结果" }
         playbackQueue.playTracks(
             tracks = tracks,
             index = index,
@@ -78,7 +78,7 @@ class DefaultSearchAppPort(
                 sourceId = "unified-catalog",
                 resourceId = title,
                 title = title,
-                subtitle = "统一曲库",
+                subtitle = "搜索结果",
             ),
         )
         closeSearch()

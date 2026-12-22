@@ -515,12 +515,14 @@ private fun androidx.compose.foundation.lazy.LazyListScope.comprehensiveItems(
         providerResults.videos.isEmpty() &&
         unifiedCards.isEmpty()
     if (isEmpty) {
-        item { EmptySearchHint(uiState.query, compactTop = compactTop) }
+        if (!uiState.isLoading && !unifiedState.view.isLoading) {
+            item { EmptySearchHint(uiState.query, compactTop = compactTop) }
+        }
         return
     }
 
     if (unifiedCards.isNotEmpty()) {
-        sectionTitle("统一曲库")
+        sectionTitle("为你找到的歌曲")
         unifiedPreviewItems(unifiedState, actions)
     }
 
@@ -719,18 +721,21 @@ private fun androidx.compose.foundation.lazy.LazyListScope.unifiedSongs(
     if (state.view.isLoading) {
         item(key = "unified:loading") {
             Text(
-                text = state.view.message ?: "正在整理统一曲库结果…",
+                text = state.view.message ?: "正在查找歌曲…",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
     if (cards.isEmpty()) {
-        item {
-            EmptySearchHint(
-                query = state.view.emptyStateMessage ?: query,
-                compactTop = compactTop,
-            )
+        // 加载中已有进度提示，不再叠加空状态，避免"正在查找"和"没有结果"同时出现。
+        if (!state.view.isLoading) {
+            item {
+                EmptySearchHint(
+                    query = state.view.emptyStateMessage ?: query,
+                    compactTop = compactTop,
+                )
+            }
         }
         return
     }
@@ -752,7 +757,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.unifiedPreviewItems(
         TextButton(
             onClick = { actions.dispatch(SearchAction.ProviderTabChanged(ProviderSearchTab.Unified)) },
         ) {
-            Text("查看全部统一曲库结果")
+            Text("查看全部歌曲")
         }
     }
 }
@@ -944,7 +949,7 @@ private fun ProviderSearchTab.label(
     unifiedState: UnifiedCatalogSearchState,
 ): String = when (this) {
     ProviderSearchTab.Comprehensive -> "综合"
-    ProviderSearchTab.Unified -> "统一曲库 ${unifiedState.view.cards.size}"
+    ProviderSearchTab.Unified -> "全部歌曲 ${unifiedState.view.cards.size}"
     ProviderSearchTab.Songs -> "歌曲 ${uiState.searchResults.size}"
     ProviderSearchTab.Artists -> "歌手 ${uiState.providerSearchResults.artists.size}"
     ProviderSearchTab.Albums -> "专辑 ${uiState.providerSearchResults.albums.size}"
