@@ -7,7 +7,8 @@ K6.17《Android 发布准备、权限安全修复与最终质量收口》在 K6.
 - 工作分支：`work/android-community-discovery`
 - 基线 HEAD：`364543f74948a3b47054da70d0f0cce60681db21`
 - master 基线：`fc05530c09966dedacb413168a1dc6fda0d3afe1`（未改动、未合并、未推送）
-- 最终提交：见 Git 历史（本报告与证据随交付提交推送至工作分支；不推 master）
+- 交付提交：`ab2cd5b80d03ec9d48116679d57d05ff23436625`（代码、测试、9 份报告与证据；随后一次提交仅回填本 SHA 与刷新 SHA-256 清单）
+- 推送范围：仅 `work/android-community-discovery`，不推送 master
 
 ## 2. 任务完成情况（A–J）
 

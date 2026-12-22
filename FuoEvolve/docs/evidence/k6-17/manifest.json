@@ -1,7 +1,7 @@
 {
   "stage": "K6.17",
-  "generatedAt": "2026-12-22T13:08:14+08:00",
-  "gitHead": "364543f74948a3b47054da70d0f0cce60681db21",
+  "generatedAt": "2026-12-22T13:08:31+08:00",
+  "gitHead": "ab2cd5b80d03ec9d48116679d57d05ff23436625",
   "note": "SHA-256 覆盖 K6.17 报告与证据文件；日志和 XML 为本机真实执行结果；不包含任何 keystore 或密码。",
   "files": [
     {
@@ -101,8 +101,8 @@
     },
     {
       "path": "docs/k6-17-final-acceptance.zh-CN.md",
-      "sizeBytes": 8244,
-      "sha256": "1b52a46ba9d77a93bdc589129db8d8bdd18987aaa04c02fafd4660cceba238ec"
+      "sizeBytes": 8467,
+      "sha256": "10a73a5f03d13d330b60099461f4b9e37980b680adf24c43455f417db0a661c0"
     },
     {
       "path": "docs/k6-17-network-background.zh-CN.md",
