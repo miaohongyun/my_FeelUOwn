@@ -53,7 +53,12 @@ internal class AndroidIndexedLocalMusicRepository(
     override suspend fun isDatabaseStale(): Boolean = withContext(Dispatchers.IO) {
         val db = database.readableDatabase
         if (db.indexMeta(INDEX_KEY_LAYOUT_VERSION) != INDEX_LAYOUT_VERSION) return@withContext true
-        val rows = queryAudioRows()
+        val rows = try {
+            queryAudioRows()
+        } catch (_: MediaStoreAccessDeniedException) {
+            // K6.16-B2：权限撤销时保留既有索引，不判定为过期也不触发清空重扫。
+            return@withContext false
+        }
         if (db.indexMeta(INDEX_KEY_FINGERPRINT) != mediaFingerprint(rows)) return@withContext true
         val stored = db.readStoredSignatures()
         val assetsByUri = assetStore.all().associateBy { it.localUri }
@@ -78,7 +83,13 @@ internal class AndroidIndexedLocalMusicRepository(
     }
 
     override suspend fun refreshDatabase(): List<MusicTrack> = withContext(Dispatchers.IO) {
-        val rows = queryAudioRows()
+        val rows = try {
+            queryAudioRows()
+        } catch (_: MediaStoreAccessDeniedException) {
+            // K6.16-B2：权限撤销后绝不能用空集合调用 syncIndex 清空已有本地歌曲索引。
+            AppLogger.w(TAG, "MediaStore audio permission denied; keep existing index")
+            return@withContext database.readableDatabase.readIndexedTracks(scanSettings)
+        }
         val fingerprint = mediaFingerprint(rows)
         val imageCovers = queryImageCovers()
         val fallbackCovers = rows
@@ -111,12 +122,13 @@ internal class AndroidIndexedLocalMusicRepository(
             val asset = assetsByUri[uri]
             val signature = stored[row.mediaId]
             val lyrics = row.indexedLyrics(folderLyrics, appLyrics)
-            if (signature != null &&
-                signature.dateModified == row.dateModified &&
-                signature.localUri == uri &&
-                signature.assetId == asset?.id &&
-                signature.sha256?.isNotBlank() == true &&
-                signature.lyrics == lyrics
+            if (!LocalMusicIndexSyncPolicy.needsInspection(
+                    signature = signature,
+                    dateModified = row.dateModified,
+                    localUri = uri,
+                    assetId = asset?.id,
+                    lyrics = lyrics,
+                )
             ) {
                 return@mapNotNull null
             }
@@ -146,6 +158,8 @@ internal class AndroidIndexedLocalMusicRepository(
             )
         }
             legacy.saveMetadataOverridesForScan(metadataOverrides)
+        // K6.16-B2：取消中的扫描不得继续写入索引或覆盖已有数据。
+        if (!isActive) return@withContext database.readableDatabase.readIndexedTracks(scanSettings)
         db.syncIndex(
             changedRecords = changed,
             currentMediaIds = currentIds,
@@ -183,7 +197,14 @@ internal class AndroidIndexedLocalMusicRepository(
         database.writableDatabase.updateIndexedLyrics(localUri, text)
     }
 
-    private fun queryAudioRows(): List<IndexedAudioRow> {
+    /** K6.16-B2：把 MediaStore 权限拒绝转成明确信号，避免把空结果当成"用户没有歌曲"。 */
+    private fun queryAudioRows(): List<IndexedAudioRow> = try {
+        queryAudioRowsFromMediaStore()
+    } catch (_: SecurityException) {
+        throw MediaStoreAccessDeniedException()
+    }
+
+    private fun queryAudioRowsFromMediaStore(): List<IndexedAudioRow> {
         val rows = mutableListOf<IndexedAudioRow>()
         val collection = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
         val projection = mutableListOf(
@@ -382,48 +403,22 @@ internal class AndroidIndexedLocalMusicRepository(
     }
 }
 
+/** MediaStore 音频访问权限被系统撤销时抛出，用于阻止用空结果覆盖既有本地索引。 */
+private class MediaStoreAccessDeniedException : IllegalStateException("MediaStore audio access denied")
+
 private class IndexedLocalMusicDatabase(context: Context) :
     SQLiteOpenHelper(context, INDEX_DATABASE_NAME, null, INDEX_DATABASE_VERSION) {
     override fun onCreate(db: SQLiteDatabase) {
-        db.execSQL(
-            """
-            CREATE TABLE tracks (
-                row_id TEXT PRIMARY KEY NOT NULL,
-                id TEXT NOT NULL,
-                local_uri TEXT NOT NULL UNIQUE,
-                title TEXT NOT NULL,
-                artists TEXT NOT NULL,
-                album TEXT NOT NULL,
-                source TEXT NOT NULL,
-                source_type TEXT NOT NULL,
-                provider_id TEXT,
-                provider_name TEXT,
-                cover_url TEXT,
-                duration_ms INTEGER NOT NULL,
-                lyrics TEXT,
-                directory_id TEXT NOT NULL,
-                directory_name TEXT NOT NULL,
-                media_id INTEGER NOT NULL UNIQUE,
-                date_added INTEGER NOT NULL,
-                date_modified INTEGER NOT NULL,
-                asset_id TEXT,
-                quality_json TEXT,
-                sha256 TEXT,
-                file_size_bytes INTEGER
-            )
-            """.trimIndent(),
-        )
-        db.execSQL("CREATE INDEX tracks_directory_idx ON tracks(directory_id)")
-        db.execSQL("CREATE INDEX tracks_title_idx ON tracks(title)")
-        db.execSQL("CREATE TABLE directories (id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, cover_url TEXT)")
-        db.execSQL("CREATE TABLE meta (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL)")
+        LocalMusicMigration.ensureSchema(db.asLocalMusicMigrationPort(), IndexedLocalMusicSchema)
     }
 
+    /**
+     * K6.16-B1：旧版本升级改为逐列安全补齐，禁止 DROP 表或清空用户本地索引。
+     * SQLiteOpenHelper 已把 onUpgrade 包在事务内，任一步失败会整体回滚并保留旧数据。
+     */
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        db.execSQL("DROP TABLE IF EXISTS tracks")
-        db.execSQL("DROP TABLE IF EXISTS directories")
-        db.execSQL("DROP TABLE IF EXISTS meta")
-        onCreate(db)
+        if (newVersion <= oldVersion) return
+        LocalMusicMigration.ensureSchema(db.asLocalMusicMigrationPort(), IndexedLocalMusicSchema)
     }
 }
 
@@ -449,7 +444,7 @@ private data class IndexedImageRow(
     val uri: Uri,
 )
 
-private data class IndexedTrackRecord(
+internal data class IndexedTrackRecord(
     val track: MusicTrack,
     val directory: LocalMusicDirectory,
     val mediaId: Long,
@@ -458,7 +453,7 @@ private data class IndexedTrackRecord(
     val assetId: String?,
 )
 
-private data class StoredIndexedSignature(
+internal data class StoredIndexedSignature(
     val dateModified: Long,
     val localUri: String,
     val assetId: String?,
@@ -522,10 +517,11 @@ private fun SQLiteDatabase.syncIndex(
         rawQuery("SELECT media_id FROM tracks", null).use { cursor ->
             while (cursor.moveToNext()) existingIds += cursor.getLong(0)
         }
-        existingIds.asSequence()
-            .filterNot(currentMediaIds::contains)
-            .forEach { mediaId -> delete("tracks", "media_id = ?", arrayOf(mediaId.toString())) }
-        changedRecords.forEach { record -> replace("tracks", null, record.toContentValues()) }
+        val reconciliation = LocalMusicIndexSyncPolicy.reconcile(currentMediaIds, existingIds, changedRecords)
+        reconciliation.mediaIdsToRemove.forEach { mediaId ->
+            delete("tracks", "media_id = ?", arrayOf(mediaId.toString()))
+        }
+        reconciliation.recordsToUpsert.forEach { record -> replace("tracks", null, record.toContentValues()) }
         delete("directories", null, null)
         directories.forEach { directory ->
             replace(
@@ -795,6 +791,7 @@ private fun indexedLocalCoverUri(audioUri: Uri, albumId: Long): String = Uri.Bui
     .build()
     .toString()
 
+private const val TAG = "IndexedLocalMusic"
 private const val INDEX_DATABASE_NAME = "local_music_index_v3.db"
 private const val INDEX_DATABASE_VERSION = 3
 private const val INDEX_LAYOUT_VERSION = "all-media-top-level-v5-audio-inspection"

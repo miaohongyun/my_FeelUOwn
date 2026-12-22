@@ -513,41 +513,13 @@ class AndroidLocalMusicRepository(
 
 private class LocalMusicDatabase(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, null, DATABASE_VERSION) {
     override fun onCreate(db: SQLiteDatabase) {
-        db.execSQL(
-            """
-            CREATE TABLE tracks (
-                id TEXT PRIMARY KEY NOT NULL,
-                local_uri TEXT NOT NULL UNIQUE,
-                title TEXT NOT NULL,
-                artists TEXT NOT NULL,
-                album TEXT NOT NULL,
-                source TEXT NOT NULL,
-                source_type TEXT NOT NULL,
-                cover_url TEXT,
-                duration_ms INTEGER,
-                lyrics TEXT,
-                directory_id TEXT NOT NULL,
-                directory_name TEXT NOT NULL,
-                directory_cover_url TEXT,
-                display_name TEXT NOT NULL,
-                media_id INTEGER NOT NULL,
-                date_added INTEGER NOT NULL,
-                date_modified INTEGER NOT NULL,
-                quality_json TEXT,
-                sha256 TEXT,
-                file_size_bytes INTEGER
-            )
-            """.trimIndent()
-        )
-        db.execSQL("CREATE INDEX tracks_directory_idx ON tracks(directory_id)")
-        db.execSQL("CREATE INDEX tracks_title_idx ON tracks(title)")
-        db.execSQL("CREATE TABLE meta (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL)")
+        LocalMusicMigration.ensureSchema(db.asLocalMusicMigrationPort(), LegacyLocalMusicSchema)
     }
 
+    /** K6.16-B1：旧库升级保留有效行，仅补齐缺失字段与索引。 */
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        db.execSQL("DROP TABLE IF EXISTS tracks")
-        db.execSQL("DROP TABLE IF EXISTS meta")
-        onCreate(db)
+        if (newVersion <= oldVersion) return
+        LocalMusicMigration.ensureSchema(db.asLocalMusicMigrationPort(), LegacyLocalMusicSchema)
     }
 
     private companion object {

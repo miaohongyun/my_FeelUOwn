@@ -24,8 +24,8 @@ internal object AndroidLocalAudioInspector {
         var headerLength = 0
         var totalBytes = 0L
         context.contentResolver.openInputStream(uri)?.use { input ->
-            headerLength = readFully(input, header)
-            if (headerLength <= 0) return@runCatching null
+            headerLength = readFully(input, header, isActive)
+            if (headerLength <= 0 || !isActive()) return@runCatching null
             digest.update(header, 0, headerLength)
             totalBytes += headerLength.toLong()
             while (isActive()) {
@@ -51,9 +51,9 @@ internal object AndroidLocalAudioInspector {
         )
     }.getOrNull()
 
-    private fun readFully(input: java.io.InputStream, target: ByteArray): Int {
+    private fun readFully(input: java.io.InputStream, target: ByteArray, isActive: () -> Boolean): Int {
         var total = 0
-        while (total < target.size) {
+        while (total < target.size && isActive()) {
             val read = input.read(target, total, target.size - total)
             if (read < 0) break
             total += read

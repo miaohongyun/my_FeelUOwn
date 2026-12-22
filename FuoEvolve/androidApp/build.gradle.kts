@@ -146,4 +146,5 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.lyricon.provider)
     testImplementation(kotlin("test-junit"))
+    testImplementation("org.xerial:sqlite-jdbc:3.51.3.0")
 }
