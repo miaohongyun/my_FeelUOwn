@@ -1,0 +1,24 @@
+# K6.17 Android 单元测试汇总
+
+| 测试类 | 用例数 | 失败 | 错误 | 跳过 |
+| --- | ---: | ---: | ---: | ---: |
+| `AndroidInstallerIntentPolicyTest` | 3 | 0 | 0 | 0 |
+| `AndroidPlaybackResumePolicyTest` | 2 | 0 | 0 | 0 |
+| `AndroidPlaybackRuntimeResumeTest` | 5 | 0 | 0 | 0 |
+| `BluetoothLyricsPublisherTest` | 7 | 0 | 0 | 0 |
+| `ColorOsBridgeContractTest` | 4 | 0 | 0 | 0 |
+| `DataUpgradeSafetyTest` | 3 | 0 | 0 | 0 |
+| `DownloadFileSupportTest` | 19 | 0 | 0 | 0 |
+| `K615PerformanceEvidenceTest` | 3 | 0 | 0 | 0 |
+| `LocalMusicIndexSyncPolicyTest` | 10 | 0 | 0 | 0 |
+| `LocalMusicMigrationTest` | 14 | 0 | 0 | 0 |
+| `MediaStorePermissionAndIndexSyncTest` | 9 | 0 | 0 | 0 |
+| `OfflineAssetReconciliationTest` | 10 | 0 | 0 | 0 |
+| `PermissionRecoveryContractTest` | 1 | 0 | 0 | 0 |
+| `ReleaseConfigurationAuditTest` | 9 | 0 | 0 | 0 |
+| `FlacValidatorTest` | 2 | 0 | 0 | 0 |
+| `LosslessCandidateMatchingTest` | 8 | 0 | 0 | 0 |
+| `LosslessLocationDetectionTest` | 3 | 0 | 0 | 0 |
+| `SensitiveUrlLogTest` | 5 | 0 | 0 | 0 |
+
+合计：18 个测试类，117 个 testcase，0 失败，0 错误，0 跳过。

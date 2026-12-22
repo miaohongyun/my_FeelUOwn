@@ -27,10 +27,34 @@ import java.util.Locale
 internal class AndroidIndexedLocalMusicRepository(
     context: Context,
     private val assetStore: AndroidOfflineAssetStore,
+    private val audioQueryPort: MediaStoreAudioQueryPort = AndroidMediaStoreAudioQueryPort(context.applicationContext),
 ) : LocalMusicRepository {
     private val appContext = context.applicationContext
     private val legacy = AndroidLocalMusicRepository(appContext)
     private val database = IndexedLocalMusicDatabase(appContext)
+    private val store by lazy { database.writableDatabase.asIndexedLocalMusicStore() }
+    private val coordinator = LocalMusicIndexSyncCoordinator(
+        audioQuery = audioQueryPort,
+        store = { store },
+        scanSettings = { scanSettings },
+        coverQuery = { queryImageCovers() },
+        lyricsQuery = { queryLyrics() },
+        appLyricsQuery = { queryAppLyrics() },
+        metadataOverridesQuery = { metadataOverrides() },
+        metadataOverridesSink = { legacy.saveMetadataOverridesForScan(it) },
+        assetsByUri = { assetStore.all().associateBy { asset -> asset.localUri } },
+        inspect = { row, baseTrack, isActive ->
+            AndroidLocalAudioInspector.inspect(
+                context = appContext,
+                uri = Uri.parse(row.uri),
+                track = baseTrack,
+                fileName = row.displayName,
+                isActive = isActive,
+            )
+        },
+        coverUriOf = ::indexedLocalCoverUri,
+        logWarning = { message -> AppLogger.w(TAG, message) },
+    )
 
     @Volatile
     private var scanSettings = LocalMusicScanSettings()
@@ -51,27 +75,7 @@ internal class AndroidIndexedLocalMusicRepository(
     }
 
     override suspend fun isDatabaseStale(): Boolean = withContext(Dispatchers.IO) {
-        val db = database.readableDatabase
-        if (db.indexMeta(INDEX_KEY_LAYOUT_VERSION) != INDEX_LAYOUT_VERSION) return@withContext true
-        val rows = try {
-            queryAudioRows()
-        } catch (_: MediaStoreAccessDeniedException) {
-            // K6.16-B2：权限撤销时保留既有索引，不判定为过期也不触发清空重扫。
-            return@withContext false
-        }
-        if (db.indexMeta(INDEX_KEY_FINGERPRINT) != mediaFingerprint(rows)) return@withContext true
-        val stored = db.readStoredSignatures()
-        val assetsByUri = assetStore.all().associateBy { it.localUri }
-        val folderLyrics = queryLyrics()
-        val appLyrics = queryAppLyrics()
-        rows.any { row ->
-            val uri = row.uri.toString()
-            val signature = stored[row.mediaId] ?: return@any true
-            signature.localUri != uri ||
-                signature.assetId != assetsByUri[uri]?.id ||
-                signature.sha256.isNullOrBlank() ||
-                signature.lyrics != row.indexedLyrics(folderLyrics, appLyrics)
-        }
+        coordinator.isDatabaseStale()
     }
 
     override suspend fun directories(): List<LocalMusicDirectory> = withContext(Dispatchers.IO) {
@@ -83,90 +87,7 @@ internal class AndroidIndexedLocalMusicRepository(
     }
 
     override suspend fun refreshDatabase(): List<MusicTrack> = withContext(Dispatchers.IO) {
-        val rows = try {
-            queryAudioRows()
-        } catch (_: MediaStoreAccessDeniedException) {
-            // K6.16-B2：权限撤销后绝不能用空集合调用 syncIndex 清空已有本地歌曲索引。
-            AppLogger.w(TAG, "MediaStore audio permission denied; keep existing index")
-            return@withContext database.readableDatabase.readIndexedTracks(scanSettings)
-        }
-        val fingerprint = mediaFingerprint(rows)
-        val imageCovers = queryImageCovers()
-        val fallbackCovers = rows
-            .groupBy { it.directory.id }
-            .mapValues { (_, directoryRows) ->
-                directoryRows
-                    .sortedWith(
-                        compareBy<IndexedAudioRow> { it.displayName.lowercase(Locale.ROOT) }
-                            .thenBy { it.mediaId },
-                    )
-                    .firstOrNull()
-                    ?.let { indexedLocalCoverUri(it.uri, it.albumId) }
-            }
-        val directories = rows
-            .map { it.directory }
-            .distinctBy { it.id }
-            .map { directory ->
-                directory.copy(coverUrl = imageCovers[directory.id] ?: fallbackCovers[directory.id])
-            }
-
-        val assetsByUri = assetStore.all().associateBy { it.localUri }
-        val metadataOverrides = metadataOverrides().toMutableMap()
-        val folderLyrics = queryLyrics()
-        val appLyrics = queryAppLyrics()
-        val db = database.writableDatabase
-        val stored = db.readStoredSignatures()
-        val currentIds = rows.mapTo(linkedSetOf()) { it.mediaId }
-        val changed = rows.mapNotNull { row ->
-            val uri = row.uri.toString()
-            val asset = assetsByUri[uri]
-            val signature = stored[row.mediaId]
-            val lyrics = row.indexedLyrics(folderLyrics, appLyrics)
-            if (!LocalMusicIndexSyncPolicy.needsInspection(
-                    signature = signature,
-                    dateModified = row.dateModified,
-                    localUri = uri,
-                    assetId = asset?.id,
-                    lyrics = lyrics,
-                )
-            ) {
-                return@mapNotNull null
-            }
-            val metadataOverride = metadataOverrides[uri]
-            val baseTrack = row.toTrack(
-                asset = asset,
-                metadataOverride = metadataOverride,
-                lyrics = lyrics,
-            )
-            val inspected = AndroidLocalAudioInspector.inspect(
-                context = appContext,
-                uri = row.uri,
-                track = baseTrack,
-                fileName = row.displayName,
-                isActive = { isActive },
-            )
-            if (inspected != null && metadataOverride != null) {
-                metadataOverrides[uri] = LocalLibraryEnhancer.metadataWithInspection(metadataOverride, inspected)
-            }
-            row.toRecord(
-                baseTrack = LocalLibraryEnhancer.trackWithInspection(baseTrack, inspected),
-                directory = row.directory,
-                mediaId = row.mediaId,
-                dateAdded = row.dateAdded,
-                dateModified = row.dateModified,
-                assetId = asset?.id,
-            )
-        }
-            legacy.saveMetadataOverridesForScan(metadataOverrides)
-        // K6.16-B2：取消中的扫描不得继续写入索引或覆盖已有数据。
-        if (!isActive) return@withContext database.readableDatabase.readIndexedTracks(scanSettings)
-        db.syncIndex(
-            changedRecords = changed,
-            currentMediaIds = currentIds,
-            directories = directories,
-            fingerprint = fingerprint,
-        )
-        db.readIndexedTracks(scanSettings)
+        coordinator.refreshDatabase(isActive = { isActive })
     }
 
     override suspend fun search(keyword: String): List<MusicTrack> = withContext(Dispatchers.IO) {
@@ -195,86 +116,6 @@ internal class AndroidIndexedLocalMusicRepository(
         val localUri = track.localUri ?: return
         val text = lyrics.takeIf { it.isNotBlank() } ?: return
         database.writableDatabase.updateIndexedLyrics(localUri, text)
-    }
-
-    /** K6.16-B2：把 MediaStore 权限拒绝转成明确信号，避免把空结果当成"用户没有歌曲"。 */
-    private fun queryAudioRows(): List<IndexedAudioRow> = try {
-        queryAudioRowsFromMediaStore()
-    } catch (_: SecurityException) {
-        throw MediaStoreAccessDeniedException()
-    }
-
-    private fun queryAudioRowsFromMediaStore(): List<IndexedAudioRow> {
-        val rows = mutableListOf<IndexedAudioRow>()
-        val collection = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
-        val projection = mutableListOf(
-            MediaStore.Audio.Media._ID,
-            MediaStore.Audio.Media.TITLE,
-            MediaStore.Audio.Media.ARTIST,
-            MediaStore.Audio.Media.ALBUM,
-            MediaStore.Audio.Media.ALBUM_ID,
-            MediaStore.Audio.Media.DURATION,
-            MediaStore.Audio.Media.DISPLAY_NAME,
-            MediaStore.Audio.Media.DATE_ADDED,
-            MediaStore.Audio.Media.DATE_MODIFIED,
-        ).apply {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                add(MediaStore.Audio.Media.RELATIVE_PATH)
-            } else {
-                @Suppress("DEPRECATION")
-                add(MediaStore.Audio.Media.DATA)
-            }
-        }.toTypedArray()
-        val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
-        val sortOrder = "${MediaStore.Audio.Media.DATE_ADDED} DESC"
-        try {
-            appContext.contentResolver.query(collection, projection, selection, null, sortOrder)
-        } catch (_: SecurityException) {
-            null
-        }?.use { cursor ->
-            val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
-            val titleColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
-            val artistColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
-            val albumColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM)
-            val albumIdColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
-            val durationColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
-            val displayNameColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DISPLAY_NAME)
-            val dateAddedColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
-            val dateModifiedColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_MODIFIED)
-            val relativePathColumn = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                cursor.getColumnIndex(MediaStore.Audio.Media.RELATIVE_PATH)
-            } else {
-                -1
-            }
-            val dataColumn = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-                @Suppress("DEPRECATION")
-                cursor.getColumnIndex(MediaStore.Audio.Media.DATA)
-            } else {
-                -1
-            }
-            while (cursor.moveToNext()) {
-                val relativePath = if (relativePathColumn >= 0) cursor.getString(relativePathColumn).orEmpty() else ""
-                val filePath = if (dataColumn >= 0) cursor.getString(dataColumn).orEmpty() else ""
-                val directory = indexedDirectoryInfo(relativePath, filePath)
-                val mediaId = cursor.getLong(idColumn)
-                rows += IndexedAudioRow(
-                    uri = ContentUris.withAppendedId(collection, mediaId),
-                    title = cursor.getString(titleColumn).orEmpty(),
-                    artist = cursor.getString(artistColumn).orEmpty(),
-                    album = cursor.getString(albumColumn).orEmpty(),
-                    albumId = cursor.getLong(albumIdColumn),
-                    durationMs = cursor.getLong(durationColumn),
-                    displayName = cursor.getString(displayNameColumn).orEmpty(),
-                    relativePath = relativePath,
-                    filePath = filePath,
-                    directory = directory,
-                    mediaId = mediaId,
-                    dateAdded = cursor.getLong(dateAddedColumn),
-                    dateModified = cursor.getLong(dateModifiedColumn),
-                )
-            }
-        }
-        return rows
     }
 
     private fun queryImageCovers(): Map<String, String> {
@@ -403,9 +244,6 @@ internal class AndroidIndexedLocalMusicRepository(
     }
 }
 
-/** MediaStore 音频访问权限被系统撤销时抛出，用于阻止用空结果覆盖既有本地索引。 */
-private class MediaStoreAccessDeniedException : IllegalStateException("MediaStore audio access denied")
-
 private class IndexedLocalMusicDatabase(context: Context) :
     SQLiteOpenHelper(context, INDEX_DATABASE_NAME, null, INDEX_DATABASE_VERSION) {
     override fun onCreate(db: SQLiteDatabase) {
@@ -421,22 +259,6 @@ private class IndexedLocalMusicDatabase(context: Context) :
         LocalMusicMigration.ensureSchema(db.asLocalMusicMigrationPort(), IndexedLocalMusicSchema)
     }
 }
-
-private data class IndexedAudioRow(
-    val uri: Uri,
-    val title: String,
-    val artist: String,
-    val album: String,
-    val albumId: Long,
-    val durationMs: Long,
-    val displayName: String,
-    val relativePath: String,
-    val filePath: String,
-    val directory: LocalMusicDirectory,
-    val mediaId: Long,
-    val dateAdded: Long,
-    val dateModified: Long,
-)
 
 private data class IndexedImageRow(
     val directoryId: String,
@@ -461,14 +283,15 @@ internal data class StoredIndexedSignature(
     val lyrics: String?,
 )
 
-private fun IndexedAudioRow.toTrack(
+internal fun IndexedAudioRow.toTrack(
     asset: OfflineAsset?,
     metadataOverride: LocalTrackMetadata?,
     lyrics: String?,
+    coverUriOf: (String, Long) -> String,
 ): MusicTrack {
     val legacyDownloaded = directory.id == INDEX_FEELUOWN_DIRECTORY_ID
     val sourceType = if (asset != null || legacyDownloaded) TrackSourceType.Downloaded else TrackSourceType.LocalMediaStore
-    val uriString = uri.toString()
+    val uriString = uri
     return MusicTrack(
         id = asset?.providerTrackId ?: if (sourceType == TrackSourceType.Downloaded) "downloaded:$uriString" else "local:$uriString",
         title = metadataOverride?.title ?: asset?.title ?: this.title,
@@ -476,7 +299,7 @@ private fun IndexedAudioRow.toTrack(
         album = metadataOverride?.album ?: asset?.album ?: this.album,
         source = asset?.source ?: "local",
         sourceType = sourceType,
-        coverUrl = indexedLocalCoverUri(uri, albumId),
+        coverUrl = coverUriOf(uri, albumId),
         durationMs = (asset?.durationMs ?: durationMs).takeIf { it > 0 },
         localUri = uriString,
         localDirectoryId = directory.id,
@@ -489,7 +312,7 @@ private fun IndexedAudioRow.toTrack(
     )
 }
 
-private fun IndexedAudioRow.toRecord(
+internal fun IndexedAudioRow.toRecord(
     baseTrack: MusicTrack,
     directory: LocalMusicDirectory,
     mediaId: Long,
@@ -505,45 +328,7 @@ private fun IndexedAudioRow.toRecord(
     assetId = assetId,
 )
 
-private fun SQLiteDatabase.syncIndex(
-    changedRecords: List<IndexedTrackRecord>,
-    currentMediaIds: Set<Long>,
-    directories: List<LocalMusicDirectory>,
-    fingerprint: String,
-) {
-    beginTransaction()
-    try {
-        val existingIds = mutableListOf<Long>()
-        rawQuery("SELECT media_id FROM tracks", null).use { cursor ->
-            while (cursor.moveToNext()) existingIds += cursor.getLong(0)
-        }
-        val reconciliation = LocalMusicIndexSyncPolicy.reconcile(currentMediaIds, existingIds, changedRecords)
-        reconciliation.mediaIdsToRemove.forEach { mediaId ->
-            delete("tracks", "media_id = ?", arrayOf(mediaId.toString()))
-        }
-        reconciliation.recordsToUpsert.forEach { record -> replace("tracks", null, record.toContentValues()) }
-        delete("directories", null, null)
-        directories.forEach { directory ->
-            replace(
-                "directories",
-                null,
-                ContentValues().apply {
-                    put("id", directory.id)
-                    put("name", directory.name)
-                    put("cover_url", directory.coverUrl)
-                },
-            )
-        }
-        putIndexMeta(INDEX_KEY_INITIALIZED, "1")
-        putIndexMeta(INDEX_KEY_LAYOUT_VERSION, INDEX_LAYOUT_VERSION)
-        putIndexMeta(INDEX_KEY_FINGERPRINT, fingerprint)
-        setTransactionSuccessful()
-    } finally {
-        endTransaction()
-    }
-}
-
-private fun SQLiteDatabase.readStoredSignatures(): Map<Long, StoredIndexedSignature> {
+internal fun SQLiteDatabase.readStoredSignatures(): Map<Long, StoredIndexedSignature> {
         val result = linkedMapOf<Long, StoredIndexedSignature>()
         rawQuery("SELECT media_id, date_modified, local_uri, asset_id, sha256, lyrics FROM tracks", null).use { cursor ->
             while (cursor.moveToNext()) {
@@ -579,7 +364,7 @@ private fun SQLiteDatabase.readDirectories(): List<LocalMusicDirectory> {
     return result
 }
 
-private fun SQLiteDatabase.readIndexedTracks(
+internal fun SQLiteDatabase.readIndexedTracks(
     settings: LocalMusicScanSettings,
     keyword: String? = null,
 ): List<MusicTrack> {
@@ -633,7 +418,8 @@ private fun SQLiteDatabase.readIndexedTracks(
     return result
 }
 
-private fun IndexedTrackRecord.toContentValues(): ContentValues = ContentValues().apply {
+/** K6.17-A2：与 Android ContentValues 解耦的纯列映射，供生产 SQLite 与 JVM sqlite-jdbc 共用。 */
+internal fun IndexedTrackRecord.toColumnValues(): Map<String, Any?> = buildMap {
     put("row_id", assetId ?: track.localUri.orEmpty())
     put("id", track.id)
     put("local_uri", track.localUri.orEmpty())
@@ -645,7 +431,7 @@ private fun IndexedTrackRecord.toContentValues(): ContentValues = ContentValues(
     put("provider_id", track.providerId)
     put("provider_name", track.providerName)
     put("cover_url", track.coverUrl)
-    put("duration_ms", track.durationMs ?: 0)
+    put("duration_ms", track.durationMs ?: 0L)
     put("lyrics", track.lyrics)
     put("directory_id", directory.id)
     put("directory_name", directory.name)
@@ -656,6 +442,18 @@ private fun IndexedTrackRecord.toContentValues(): ContentValues = ContentValues(
     LocalTrackMetadataCodec.encodeQuality(track.quality)?.let { put("quality_json", it) }
     track.sha256?.takeIf { it.isNotBlank() }?.let { put("sha256", it) }
     track.fileSizeBytes?.takeIf { it > 0 }?.let { put("file_size_bytes", it) }
+}
+
+internal fun IndexedTrackRecord.toContentValues(): ContentValues = ContentValues().apply {
+    toColumnValues().forEach { (key, value) ->
+        when (value) {
+            null -> putNull(key)
+            is String -> put(key, value)
+            is Long -> put(key, value)
+            is Int -> put(key, value)
+            else -> put(key, value.toString())
+        }
+    }
 }
 
 private fun SQLiteDatabase.updateIndexedMetadata(localUri: String, metadata: LocalTrackMetadata) {
@@ -678,17 +476,17 @@ private fun SQLiteDatabase.updateIndexedLyrics(localUri: String, lyrics: String)
     update("tracks", ContentValues().apply { put("lyrics", lyrics) }, "local_uri = ?", arrayOf(localUri))
 }
 
-private fun SQLiteDatabase.indexMeta(key: String): String? {
+internal fun SQLiteDatabase.indexMeta(key: String): String? {
     query("meta", arrayOf("value"), "key = ?", arrayOf(key), null, null, null).use { cursor ->
         return if (cursor.moveToFirst()) cursor.getString(0) else null
     }
 }
 
-private fun SQLiteDatabase.putIndexMeta(key: String, value: String) {
+internal fun SQLiteDatabase.putIndexMeta(key: String, value: String) {
     replace("meta", null, ContentValues().apply { put("key", key); put("value", value) })
 }
 
-private fun indexedDirectoryInfo(relativePath: String, filePath: String): LocalMusicDirectory {
+internal fun indexedDirectoryInfo(relativePath: String, filePath: String): LocalMusicDirectory {
     val segments = when {
         relativePath.isNotBlank() -> relativePath
             .replace('\\', '/')
@@ -735,7 +533,7 @@ private fun legacyRelativeDirectorySegments(filePath: String): List<String> {
     return relativeDirectoryPath.split('/').filter { it.isNotBlank() }
 }
 
-private fun IndexedAudioRow.indexedLyrics(
+internal fun IndexedAudioRow.indexedLyrics(
     folderLyrics: Map<String, String>,
     appLyrics: Map<String, String>,
 ): String? {
@@ -753,7 +551,7 @@ private fun IndexedAudioRow.indexedLyrics(
     return appLyrics[base]
 }
 
-private fun mediaFingerprint(rows: List<IndexedAudioRow>): String {
+internal fun mediaFingerprint(rows: List<IndexedAudioRow>): String {
     var maxAdded = 0L
     var maxModified = 0L
     var hash = 1125899906842597L
@@ -784,20 +582,20 @@ private fun indexedAlbumArtUri(albumId: Long): String? {
         .toString()
 }
 
-private fun indexedLocalCoverUri(audioUri: Uri, albumId: Long): String = Uri.Builder()
+private fun indexedLocalCoverUri(audioUri: String, albumId: Long): String = Uri.Builder()
     .scheme("fuo-cover")
     .appendQueryParameter("albumArt", indexedAlbumArtUri(albumId).orEmpty())
-    .appendQueryParameter("audio", audioUri.toString())
+    .appendQueryParameter("audio", audioUri)
     .build()
     .toString()
 
 private const val TAG = "IndexedLocalMusic"
 private const val INDEX_DATABASE_NAME = "local_music_index_v3.db"
 private const val INDEX_DATABASE_VERSION = 3
-private const val INDEX_LAYOUT_VERSION = "all-media-top-level-v5-audio-inspection"
-private const val INDEX_KEY_INITIALIZED = "initialized"
-private const val INDEX_KEY_LAYOUT_VERSION = "layout_version"
-private const val INDEX_KEY_FINGERPRINT = "media_fingerprint"
+internal const val INDEX_LAYOUT_VERSION = "all-media-top-level-v5-audio-inspection"
+internal const val INDEX_KEY_INITIALIZED = "initialized"
+internal const val INDEX_KEY_LAYOUT_VERSION = "layout_version"
+internal const val INDEX_KEY_FINGERPRINT = "media_fingerprint"
 private const val INDEX_MUSIC_DIRECTORY_NAME = "Music"
 private const val INDEX_MUSIC_ROOT_DIRECTORY_ID = "Music/"
 private const val INDEX_STORAGE_ROOT_DIRECTORY_ID = "__storage_root__/"

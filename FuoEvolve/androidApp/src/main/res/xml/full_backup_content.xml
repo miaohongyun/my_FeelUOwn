@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  K6.17-D2：Android 11 及以下完整备份规则。
+  排除凭据、Cookie/令牌、播放恢复与网络缓存；保留用户歌单、本地音乐索引与设置。
+-->
+<full-backup-content>
+    <exclude domain="sharedpref" path="provider_credentials_v2.xml" />
+    <exclude domain="file" path="provider_http_cache.json" />
+    <exclude domain="sharedpref" path="fuo_playback_queue.xml" />
+    <exclude domain="sharedpref" path="fuo_playback_resume.xml" />
+    <exclude domain="sharedpref" path="fuo_app_update_state.xml" />
+    <exclude domain="database" path="provider_credentials_v2.db" />
+    <exclude domain="file" path="provider_credentials_v2" />
+</full-backup-content>

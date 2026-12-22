@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.OpenableColumns
+import android.provider.Settings
 import androidx.core.content.FileProvider
 import androidx.activity.compose.BackHandler
 import androidx.activity.ComponentActivity
@@ -57,6 +58,8 @@ class MainActivity : ComponentActivity() {
             var hasAudioPermission by remember { mutableStateOf(hasAudioPermission()) }
             var hasImagePermission by remember { mutableStateOf(hasImagePermission()) }
             var hasMicrophonePermission by remember { mutableStateOf(hasMicrophonePermission()) }
+            // K6.17-G：记录音频权限是否被拒绝过，用于区分「再次弹窗」与「已被永久拒绝，需去系统设置」。
+            var audioPermissionDenied by rememberSaveable { mutableStateOf(false) }
             val appViewModel = fuoApplication.appViewModel
             val appUiGraph = fuoApplication.appUiGraph
             val providerCredentialBackup = fuoApplication.providerCredentialBackup
@@ -66,6 +69,7 @@ class MainActivity : ComponentActivity() {
             ) { result ->
                 hasAudioPermission = hasPermissions(result, audioPermissions())
                 hasImagePermission = hasPermissions(result, imagePermissions())
+                audioPermissionDenied = !hasAudioPermission
                 appUiGraph.localMusic.onPermissionChange(hasAudioPermission)
             }
             val microphonePermissionLauncher = rememberLauncherForActivityResult(
@@ -93,6 +97,7 @@ class MainActivity : ComponentActivity() {
                 val observer = LifecycleEventObserver { _, event ->
                     if (event == Lifecycle.Event.ON_RESUME) {
                         hasAudioPermission = hasAudioPermission()
+                        if (hasAudioPermission) audioPermissionDenied = false
                         hasImagePermission = hasImagePermission()
                         hasMicrophonePermission = hasMicrophonePermission()
                         appUiGraph.localMusic.onPermissionChange(hasAudioPermission)
@@ -216,7 +221,11 @@ class MainActivity : ComponentActivity() {
                         hasAudioPermission = hasAudioPermission,
                         hasImagePermission = hasImagePermission,
                         appVersionInfo = "版本 ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
-                        onRequestAudioPermission = { permissionLauncher.launch(mediaPermissions()) },
+                        onRequestAudioPermission = {
+                            val permanentlyDenied = audioPermissionDenied &&
+                                audioPermissions().none { shouldShowRequestPermissionRationale(it) }
+                            if (permanentlyDenied) openAppSettings() else permissionLauncher.launch(mediaPermissions())
+                        },
                         onRequestImagePermission = { permissionLauncher.launch(imagePermissions()) },
                         audioRecognitionAccess = AudioRecognitionAccess(
                             source = AudioRecognitionSource.Microphone,
@@ -323,6 +332,23 @@ class MainActivity : ComponentActivity() {
     }.getOrDefault("")
 
     private fun hasAudioPermission() = audioPermissions().all { ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED }
+
+    /** K6.17-G：音频权限被永久拒绝后，直接带用户到系统应用详情页恢复授权。 */
+    private fun openAppSettings() {
+        runCatching {
+            startActivity(
+                Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", packageName, null),
+                ),
+            )
+        }.onFailure {
+            (application as FuoEvolveApplication).appViewModel.showFeedback(
+                "无法打开系统设置，请手动在系统设置中为本应用开启音频权限",
+            )
+        }
+    }
+
     private fun hasImagePermission() = imagePermissions().all { ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED }
     private fun mediaPermissions() = (audioPermissions().toList() + imagePermissions()).distinct().toTypedArray()
     private fun imagePermissions() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

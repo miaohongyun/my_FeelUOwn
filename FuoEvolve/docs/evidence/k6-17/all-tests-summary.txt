@@ -1,0 +1,10 @@
+# K6.17 全量测试（allTests）汇总
+
+- 测试结果 XML：590 个测试套件
+- testcase：3534
+- 失败：0
+- 错误：0
+- 跳过：0
+- 执行日志：`all-tests.log`（BUILD SUCCESSFUL）
+- 说明：`allTests` 聚合 32 个模块的 JVM/Android Host 测试任务；Android 单元测试 `:androidApp:testDebugUnitTest` 单独统计为 18 个测试类 117 个 testcase。
+- 合计：608 个套件，3651 个 testcase，0 失败 / 0 错误 / 0 跳过。

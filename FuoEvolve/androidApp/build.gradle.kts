@@ -33,8 +33,12 @@ val ciReleaseVersionName = if (githubRefType == "tag") {
 } else {
     null
 }
-val gitVersionName = ciReleaseVersionName
-    ?: gitOutput("describe", "--tags", "--match", "[0-9]*", "--always", "--dirty")
+// K6.17-C1：versionName 不得依赖本地未提交状态（--dirty 会让同一提交产生不同版本号）。
+// 正式发布用 CI tag；本地构建只用已提交 Git 描述，并可用 FUO_VERSION_NAME 显式覆盖。
+val explicitVersionName = providers.environmentVariable("FUO_VERSION_NAME").orNull?.takeIf { it.isNotBlank() }
+val gitVersionName = explicitVersionName
+    ?: ciReleaseVersionName
+    ?: gitOutput("describe", "--tags", "--match", "[0-9]*", "--always")
     ?: "0.1.0"
 // versionCode tracks master commit count at the branch point so feature-branch
 // commits do not bump it (avoids install conflicts across branches).
@@ -42,10 +46,12 @@ val gitVersionCodeBase = sequenceOf("master", "origin/master")
     .mapNotNull { ref -> gitOutput("merge-base", "HEAD", ref) }
     .firstOrNull()
     ?: "HEAD"
-val gitVersionCode = gitOutput("rev-list", "--count", gitVersionCodeBase)
-    ?.toIntOrNull()
-    ?.takeIf { it > 0 }
-    ?: 1
+val explicitVersionCode = providers.environmentVariable("FUO_VERSION_CODE").orNull?.toIntOrNull()
+val gitVersionCode = explicitVersionCode
+    ?: (gitOutput("rev-list", "--count", gitVersionCodeBase)
+        ?.toIntOrNull()
+        ?.takeIf { it > 0 }
+        ?: 1)
 val fuoSigningStoreFile = signingValue("FUO_SIGNING_STORE_FILE", "fuo.signing.storeFile")
 val fuoSigningStorePassword = signingValue("FUO_SIGNING_STORE_PASSWORD", "fuo.signing.storePassword")
 val fuoSigningKeyAlias = signingValue("FUO_SIGNING_KEY_ALIAS", "fuo.signing.keyAlias")

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  K6.17-D2：Android 12+ 数据提取规则。
+  云备份与设备迁移均排除凭据、Cookie/令牌、播放恢复与网络缓存；
+  本地歌单、本地音乐索引和设置在设备间迁移时可恢复。
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="provider_credentials_v2.xml" />
+        <exclude domain="file" path="provider_http_cache.json" />
+        <exclude domain="sharedpref" path="fuo_playback_queue.xml" />
+        <exclude domain="sharedpref" path="fuo_playback_resume.xml" />
+        <exclude domain="sharedpref" path="fuo_app_update_state.xml" />
+        <exclude domain="database" path="provider_credentials_v2.db" />
+        <exclude domain="file" path="provider_credentials_v2" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="provider_credentials_v2.xml" />
+        <exclude domain="file" path="provider_http_cache.json" />
+        <exclude domain="sharedpref" path="fuo_playback_queue.xml" />
+        <exclude domain="sharedpref" path="fuo_playback_resume.xml" />
+        <exclude domain="sharedpref" path="fuo_app_update_state.xml" />
+        <exclude domain="database" path="provider_credentials_v2.db" />
+        <exclude domain="file" path="provider_credentials_v2" />
+    </device-transfer>
+</data-extraction-rules>

@@ -55,7 +55,7 @@ class FlacHttpTransport {
             throw cancelled
         } catch (throwable: Exception) {
             lastNetworkOperationFailed = true
-            AppLogger.w(TAG, "FLAC 头部探测失败 url=$url", throwable)
+            AppLogger.w(TAG, "FLAC 头部探测失败 url=${SensitiveUrlLog.redact(url)}", throwable)
             null
         } finally {
             connection?.disconnect()
@@ -76,12 +76,12 @@ class FlacHttpTransport {
             val code = connection.responseCode
             lastNetworkOperationFailed = false
             if (code !in 200..299) {
-                AppLogger.w(TAG, "下载失败 HTTP $code url=$url")
+                AppLogger.w(TAG, "下载失败 HTTP $code url=${SensitiveUrlLog.redact(url)}")
                 return@withContext false
             }
             val contentLength = connection.contentLengthLong
             if (contentLength > LOSSLESS_MAX_FILE_BYTES) {
-                AppLogger.w(TAG, "文件过大，跳过 ${contentLength / 1024 / 1024}MB url=$url")
+                AppLogger.w(TAG, "文件过大，跳过 ${contentLength / 1024 / 1024}MB url=${SensitiveUrlLog.redact(url)}")
                 return@withContext false
             }
             var written = 0L
@@ -93,7 +93,7 @@ class FlacHttpTransport {
                         if (read < 0) break
                         written += read
                         if (written > LOSSLESS_MAX_FILE_BYTES) {
-                            AppLogger.w(TAG, "下载超过上限，放弃 url=$url")
+                            AppLogger.w(TAG, "下载超过上限，放弃 url=${SensitiveUrlLog.redact(url)}")
                             return@withContext false
                         }
                         output.write(buffer, 0, read)
@@ -105,7 +105,7 @@ class FlacHttpTransport {
             throw cancelled
         } catch (throwable: Exception) {
             lastNetworkOperationFailed = true
-            AppLogger.w(TAG, "下载异常 url=$url", throwable)
+            AppLogger.w(TAG, "下载异常 url=${SensitiveUrlLog.redact(url)}", throwable)
             false
         } finally {
             connection?.disconnect()

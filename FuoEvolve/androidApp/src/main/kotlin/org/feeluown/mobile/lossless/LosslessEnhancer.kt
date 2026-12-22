@@ -187,7 +187,7 @@ class LosslessEnhancer(
                     val info = source.probeFlacHeader(candidate.remoteUrl)
                     if (info == null) {
                         if (source.lastNetworkOperationFailed) markSourceFailure(source.id)
-                        AppLogger.i(TAG, "候选不是有效 FLAC，跳过：${candidate.remoteUrl}")
+                        AppLogger.i(TAG, "候选不是有效 FLAC，跳过：${SensitiveUrlLog.redact(candidate.remoteUrl)}")
                         continue
                     }
                     if (info.sampleRate < MIN_SAMPLE_RATE || info.bitsPerSample < MIN_BITS_PER_SAMPLE) {
@@ -292,7 +292,7 @@ class LosslessEnhancer(
             if (!source.download(candidate.remoteUrl, temp)) return null
             val validation = validator.validate(temp)
             if (!validation.accepted) {
-                AppLogger.i(TAG, "无损校验未通过（${validation.reason}）：${candidate.remoteUrl}")
+                AppLogger.i(TAG, "无损校验未通过（${validation.reason}）：${SensitiveUrlLog.redact(candidate.remoteUrl)}")
                 return null
             }
             val info = validation.streamInfo ?: return null

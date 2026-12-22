@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.feeluown.mobile.MediaStorePermissionAndIndexSyncTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-22T04:57:37.496Z" hostname="小苗" time="0.729">
+  <properties/>
+  <testcase name="cancelledScanDoesNotWritePartialIndex" classname="org.feeluown.mobile.MediaStorePermissionAndIndexSyncTest" time="0.175"/>
+  <testcase name="queryStageSecurityExceptionPropagatesAsAccessDeniedAndKeepsFullIndex" classname="org.feeluown.mobile.MediaStorePermissionAndIndexSyncTest" time="0.081"/>
+  <testcase name="normalEmptyCursorIsAllowedToSaveEmptyIndex" classname="org.feeluown.mobile.MediaStorePermissionAndIndexSyncTest" time="0.086"/>
+  <testcase name="queryExecutorDistinguishesAllFourMediaStoreOutcomes" classname="org.feeluown.mobile.MediaStorePermissionAndIndexSyncTest" time="0.002"/>
+  <testcase name="queryReturnedNullKeepsIndexInsteadOfClearing" classname="org.feeluown.mobile.MediaStorePermissionAndIndexSyncTest" time="0.065"/>
+  <testcase name="coverQueryFailureDoesNotAffectSongIndex" classname="org.feeluown.mobile.MediaStorePermissionAndIndexSyncTest" time="0.065"/>
+  <testcase name="cursorIterationSecurityExceptionPropagatesAsAccessDeniedAndKeepsIndex" classname="org.feeluown.mobile.MediaStorePermissionAndIndexSyncTest" time="0.072"/>
+  <testcase name="normalSongsAreIndexedAndFingerprintUpdated" classname="org.feeluown.mobile.MediaStorePermissionAndIndexSyncTest" time="0.086"/>
+  <testcase name="revokedThenReauthorizedRescansAndRestoresWithoutUserReimport" classname="org.feeluown.mobile.MediaStorePermissionAndIndexSyncTest" time="0.095"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

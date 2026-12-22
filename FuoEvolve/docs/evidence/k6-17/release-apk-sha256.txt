@@ -1,0 +1,11 @@
+# K6.17 发布包 SHA-256
+
+## Release APK（unsigned）
+file: androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk
+sizeBytes: 10424230
+sha256: 337b3f655bf116d9eed2d28d3d2305c3eeb4f5a61708be8291872735edb33284
+
+## Debug APK
+file: androidApp/build/outputs/apk/debug/androidApp-debug.apk
+sizeBytes: 37667743
+sha256: f4d727ebf8f1aae8e43aaf21e054e3a8dc9c0af350c9f17b7b27e0d7dea18353

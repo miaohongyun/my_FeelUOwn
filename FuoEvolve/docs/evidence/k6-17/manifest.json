@@ -1,0 +1,148 @@
+{
+  "stage": "K6.17",
+  "generatedAt": "2026-12-22T13:08:14+08:00",
+  "gitHead": "364543f74948a3b47054da70d0f0cce60681db21",
+  "note": "SHA-256 覆盖 K6.17 报告与证据文件；日志和 XML 为本机真实执行结果；不包含任何 keystore 或密码。",
+  "files": [
+    {
+      "path": "docs/evidence/k6-17/all-tests-summary.txt",
+      "sizeBytes": 468,
+      "sha256": "847869708cf51736769094fb850a0ff39e44461078403be21c8a076aa7bdcf96"
+    },
+    {
+      "path": "docs/evidence/k6-17/all-tests.log",
+      "sizeBytes": 94596,
+      "sha256": "91a2c7f1b0ca6f042494d3e83b13e9fd2829a4360bdb0115a9eb49b538eba7ea"
+    },
+    {
+      "path": "docs/evidence/k6-17/android-debug-build.log",
+      "sizeBytes": 36457,
+      "sha256": "9275e884be6e7c4a7774a82a6a03db08dc6a1857dab40cde94cff35190de9bff"
+    },
+    {
+      "path": "docs/evidence/k6-17/android-lint-report.txt",
+      "sizeBytes": 19825,
+      "sha256": "03fabe58167925ea4118d743428a0e092620b3772d56afa404aa75bf0089b7c8"
+    },
+    {
+      "path": "docs/evidence/k6-17/android-lint.log",
+      "sizeBytes": 47696,
+      "sha256": "3e2fccd28d2b8e16223b10a2e9264438535c551422c37829e28a64fc4ce44611"
+    },
+    {
+      "path": "docs/evidence/k6-17/android-release-build.log",
+      "sizeBytes": 51612,
+      "sha256": "8a42cdb52ac6b2067b5500299b0f9d4e1ece5c83e07a74182371eded3a86c9e4"
+    },
+    {
+      "path": "docs/evidence/k6-17/android-unit-tests-summary.txt",
+      "sizeBytes": 1138,
+      "sha256": "af33baed69f6b6a8b753759c956d7182205abd3be58c0a5badb93a15a8871d77"
+    },
+    {
+      "path": "docs/evidence/k6-17/android-unit-tests.log",
+      "sizeBytes": 27109,
+      "sha256": "627689dcf0bc8c8e536167746ca4db68f39f8fdd6c339b8de7e2bc27305f33ab"
+    },
+    {
+      "path": "docs/evidence/k6-17/defect-fixes.md",
+      "sizeBytes": 5135,
+      "sha256": "f25d4ecf18784a19c4c72108071426c64840f31b2567de99b28bd54a0a6248be"
+    },
+    {
+      "path": "docs/evidence/k6-17/manifest-audit.txt",
+      "sizeBytes": 5019,
+      "sha256": "44275e0c011d450946e26c789873ebdf4efa5653cc30262246fbce414f05587e"
+    },
+    {
+      "path": "docs/evidence/k6-17/permission-exception-tests.xml",
+      "sizeBytes": 1741,
+      "sha256": "48d0d8e418128e438a9d695b59e730e7204bc2ffe28697491b2b821303ec7910"
+    },
+    {
+      "path": "docs/evidence/k6-17/permission-recovery.xml",
+      "sizeBytes": 494,
+      "sha256": "6307b99f701aebec0cb0c5649f9754df618fd5575c6c8794a4a69b6657551488"
+    },
+    {
+      "path": "docs/evidence/k6-17/r8-check.txt",
+      "sizeBytes": 1584,
+      "sha256": "4a18ec90c2455b3f0d4ebc6a79b105bad91aa88a8d46e4aee76db86a662dd933"
+    },
+    {
+      "path": "docs/evidence/k6-17/release-apk-sha256.txt",
+      "sizeBytes": 393,
+      "sha256": "561d3eba63d295e8c9f196b201b19b0ae0b62ff8c4a46d619a4baef7db47c830"
+    },
+    {
+      "path": "docs/evidence/k6-17/release-config-audit.xml",
+      "sizeBytes": 1696,
+      "sha256": "cfe07388c3fcd7f476807b25a923506487ad81d756a72fcd2acda07d16e9e64e"
+    },
+    {
+      "path": "docs/evidence/k6-17/sensitive-url-log.xml",
+      "sizeBytes": 943,
+      "sha256": "25758331740abcf55c7dc841b9df24053b9857b00a699098b1562a77bda9ce27"
+    },
+    {
+      "path": "docs/evidence/k6-17/static-checks.log",
+      "sizeBytes": 28180,
+      "sha256": "a5628b1dabef324734a7e2563084f4a0ed5142015e02e4c6a856517d8270a272"
+    },
+    {
+      "path": "docs/evidence/k6-17/upgrade-safety.xml",
+      "sizeBytes": 738,
+      "sha256": "f0fff9981420978d92313e96095ee82c89d65437672677621d1e76b0669a8e96"
+    },
+    {
+      "path": "docs/evidence/k6-17/version-signing-check.txt",
+      "sizeBytes": 1372,
+      "sha256": "021af59aab75c3ac0d8b7c84f339b9b3a831b12fa700ee9bdcc3cf8c55e4573e"
+    },
+    {
+      "path": "docs/k6-17-final-acceptance.zh-CN.md",
+      "sizeBytes": 8244,
+      "sha256": "1b52a46ba9d77a93bdc589129db8d8bdd18987aaa04c02fafd4660cceba238ec"
+    },
+    {
+      "path": "docs/k6-17-network-background.zh-CN.md",
+      "sizeBytes": 5643,
+      "sha256": "c27dd5a9a5d44c3e6ba13d10cf8d3167a6347cb03b6d000fe0c3e803fcd1a23f"
+    },
+    {
+      "path": "docs/k6-17-permission-security.zh-CN.md",
+      "sizeBytes": 5200,
+      "sha256": "c8cbd89a57937d47cc30d2436e85fe544069aad3c2a1e8cf54d737baf044536a"
+    },
+    {
+      "path": "docs/k6-17-privacy-permissions.zh-CN.md",
+      "sizeBytes": 6593,
+      "sha256": "1008c0f199b74d0f4ea986d01f6329ed2c5e57c0ba7e3ba254d1a9a6f8822bfa"
+    },
+    {
+      "path": "docs/k6-17-release-build.zh-CN.md",
+      "sizeBytes": 4520,
+      "sha256": "34be7564c56c6b7e16781b16ca6f4ccbcdfca566e2ce414ffca068370ccf0b78"
+    },
+    {
+      "path": "docs/k6-17-release-regression.zh-CN.md",
+      "sizeBytes": 7021,
+      "sha256": "d48987bde7464b7000406d02be112f643be7e2ac554d3b9ded8bebd06a6647e6"
+    },
+    {
+      "path": "docs/k6-17-signing-version.zh-CN.md",
+      "sizeBytes": 4347,
+      "sha256": "cff046ede871e4da1117e9c2c14fbec228507ba7e28f2ae3bae450bea5207068"
+    },
+    {
+      "path": "docs/k6-17-test-build-report.zh-CN.md",
+      "sizeBytes": 6318,
+      "sha256": "3029d1208ca38a864a1f87c36cdebfb5e092fbc8adbfc6737ff6436199385cef"
+    },
+    {
+      "path": "docs/k6-17-upgrade-compatibility.zh-CN.md",
+      "sizeBytes": 4594,
+      "sha256": "2fbbe27c7d3748c6fde193225a2fad896a48fb4abd2d06196fb6fd3b36f203ef"
+    }
+  ]
+}

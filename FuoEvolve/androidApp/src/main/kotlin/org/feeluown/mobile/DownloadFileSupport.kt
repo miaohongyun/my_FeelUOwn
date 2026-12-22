@@ -161,38 +161,67 @@ internal object DownloadFileSupport {
     /**
      * 同目录原子替换优先；不支持原子移动时退化为 REPLACE_EXISTING 覆盖。
      * 最后手段是先把原文件改名为备份、写入成功后再删除备份，失败则恢复备份，绝不先删除唯一原文件。
+     *
+     * Android API 24–25 没有 java.nio.file（API 26 起才可用），因此把 NIO 调用隔离在 [NioFileMover]
+     * 中，仅在类可用时加载；旧系统退化为同目录 renameTo（Linux/Android 上 rename(2) 本身即原子替换），
+     * 失败时仍走备份恢复路径。
      */
+    @android.annotation.SuppressLint("NewApi")
     private fun replaceFile(source: File, target: File): FileReplaceOutcome {
         // 绝不把目录、符号链接等非普通文件当成可覆盖的索引/音频目标。
         if (target.exists() && !target.isFile) {
             throw IOException("替换目标不是普通文件")
         }
-        val sourcePath = source.toPath()
-        val targetPath = target.toPath()
-        try {
-            Files.move(sourcePath, targetPath, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
-            return FileReplaceOutcome.ATOMIC
-        } catch (_: IOException) {
-            // 继续尝试非原子但同样不会先删除目标的覆盖方式。
-        } catch (_: UnsupportedOperationException) {
-            // 某些文件系统不支持 ATOMIC_MOVE。
+        if (nioFileMoveAvailable) {
+            try {
+                return NioFileMover.replace(source, target)
+            } catch (primary: IOException) {
+                return replaceWithBackup(source, target, primary)
+            }
         }
+        if (source.renameTo(target)) return FileReplaceOutcome.NON_ATOMIC_REPLACE
+        return replaceWithBackup(source, target, IOException("无法替换文件"))
+    }
 
-        try {
+    /** 仅当运行时确实存在 java.nio.file（Android 26+ 或 JVM 单测）才走 NIO 路径。 */
+    private val nioFileMoveAvailable: Boolean by lazy {
+        runCatching { Class.forName("java.nio.file.Files") }.isSuccess
+    }
+
+    /**
+     * NIO 文件替换实现。独立成对象，避免 Android 24/25 在加载 DownloadFileSupport 时解析
+     * 不存在的 java.nio.file 类型。
+     */
+    @android.annotation.SuppressLint("NewApi")
+    private object NioFileMover {
+        fun replace(source: File, target: File): FileReplaceOutcome {
+            val sourcePath = source.toPath()
+            val targetPath = target.toPath()
+            try {
+                Files.move(sourcePath, targetPath, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+                return FileReplaceOutcome.ATOMIC
+            } catch (_: IOException) {
+                // 继续尝试非原子但同样不会先删除目标的覆盖方式。
+            } catch (_: UnsupportedOperationException) {
+                // 某些文件系统不支持 ATOMIC_MOVE。
+            }
             Files.move(sourcePath, targetPath, StandardCopyOption.REPLACE_EXISTING)
             return FileReplaceOutcome.NON_ATOMIC_REPLACE
-        } catch (primary: IOException) {
-            if (!target.exists()) throw primary
-            val backup = File(target.parentFile, ".${target.name}.${System.nanoTime()}.replace-bak")
-            if (!target.renameTo(backup)) throw primary
-            try {
-                check(source.renameTo(target)) { "恢复替换失败" }
-                backup.delete()
-                return FileReplaceOutcome.BACKUP_RECOVERED
-            } catch (_: Throwable) {
-                if (!target.exists() && backup.exists()) backup.renameTo(target)
-                throw primary
-            }
+        }
+    }
+
+    /** 覆盖失败时的最后手段：先保留原文件为备份，替换成功再删除备份，失败则恢复。 */
+    private fun replaceWithBackup(source: File, target: File, primary: IOException): FileReplaceOutcome {
+        if (!target.exists()) throw primary
+        val backup = File(target.parentFile, ".${target.name}.${System.nanoTime()}.replace-bak")
+        if (!target.renameTo(backup)) throw primary
+        try {
+            check(source.renameTo(target)) { "恢复替换失败" }
+            backup.delete()
+            return FileReplaceOutcome.BACKUP_RECOVERED
+        } catch (_: Throwable) {
+            if (!target.exists() && backup.exists()) backup.renameTo(target)
+            throw primary
         }
     }
 }

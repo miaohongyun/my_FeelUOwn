@@ -1,0 +1,39 @@
+# K6.17 Release R8 / 资源压缩检查
+
+## 构建配置
+76:        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+117:            isMinifyEnabled = true
+118:            isShrinkResources = true
+119:            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+
+## 产物目录
+total 126592
+drwxr-xr-x 1 alum 197121         0 Dec 22 13:05 .
+drwxr-xr-x 1 alum 197121         0 Dec 22 11:29 ..
+-rw-r--r-- 1 alum 197121     79337 Dec 22 13:05 configuration.txt
+-rw-r--r-- 1 alum 197121  11157014 Dec 22 13:05 mapping.prt
+-rw-r--r-- 1 alum 197121 109283714 Dec 22 13:05 mapping.txt
+-rw-r--r-- 1 alum 197121     80481 Dec 22 13:05 resources.txt
+-rw-r--r-- 1 alum 197121    220414 Dec 22 13:03 seeds.txt
+-rw-r--r-- 1 alum 197121   8794392 Dec 22 13:05 usage.txt
+
+## 关键依赖保留（seeds.txt 命中数）
+androidx.media3.session.MediaSessionService: 2
+androidx.media3.exoplayer.ExoPlayer: 2
+kotlinx.serialization: 225
+androidx.sqlite: 2
+io.github.proify.lyricon: 32
+org.feeluown.mobile.FuoPlaybackService: 2
+org.feeluown.mobile.FuoEvolveApplication: 2
+
+## 关键类在 mapping 中的映射
+androidx.media3.exoplayer.ExoPlayer -> androidx.media3.exoplayer.ExoPlayer:
+androidx.media3.session.MediaSessionService -> androidx.media3.session.MediaSessionService:
+org.feeluown.mobile.FuoEvolveApplication -> org.feeluown.mobile.FuoEvolveApplication:
+org.feeluown.mobile.FuoPlaybackService -> org.feeluown.mobile.FuoPlaybackService:
+
+## 构建日志中的 R8 告警/错误
+
+## APK 内容
+---------                     -------
+ 15242898                     387 files

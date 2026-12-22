@@ -13,9 +13,8 @@ internal data class LanHttpResponse(val status: Int, val rawBody: ByteArray) {
 /**
  * A minimal HTTP client for devices on the local network.
  *
- * The app's network security config only allows cleartext for the provider hosts, while a
- * renderer lives on a private address. Writing the request straight to the socket keeps that
- * policy intact instead of allowing cleartext everywhere.
+ * A cast renderer lives on a private address; writing the request straight to the socket avoids
+ * depending on the platform HTTP stack and keeps the LAN request path self-contained.
  */
 internal object AndroidLanHttp {
     private const val USER_AGENT = "FeelUOwn-Cast/0.1 UPnP/1.0"
@@ -109,7 +108,7 @@ internal object AndroidLanHttp {
             if (byte == '\n'.code) break
             if (byte != '\r'.code) buffer.write(byte)
         }
-        return buffer.toString(Charsets.ISO_8859_1)
+        return String(buffer.toByteArray(), Charsets.ISO_8859_1)
     }
 
     private fun readExactly(input: InputStream, length: Int): ByteArray {

@@ -1,0 +1,41 @@
+# K6.17 版本与签名检查
+generatedAt: 2026-12-22T13:07:01+08:00
+gitHead: 364543f74948a3b47054da70d0f0cce60681db21
+branch: work/android-community-discovery
+masterBase: fc05530c09966dedacb413168a1dc6fda0d3afe1
+gitDescribe: 364543f
+gitVersionCodeBase: HEAD
+gitCommitCountFallback: 98
+
+## FUO_SIGNING_* 环境变量存在性（不打印值）
+FUO_SIGNING_STORE_FILE=UNSET
+FUO_SIGNING_STORE_PASSWORD=UNSET
+FUO_SIGNING_KEY_ALIAS=UNSET
+FUO_SIGNING_KEY_PASSWORD=UNSET
+FUO_VERSION_NAME=UNSET
+FUO_VERSION_CODE=UNSET
+
+## 仓库内签名文件检查（排除 build）
+NO_KEYSTORE_FILES
+
+## .gitignore 签名相关
+8:local.properties
+15:signing/
+16:*.jks
+17:*.keystore
+
+## Release APK
+package: name='org.feeluown.mobile' versionCode='98' versionName='364543f' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+sdkVersion:'24'
+targetSdkVersion:'35'
+sha256: 337b3f655bf116d9eed2d28d3d2305c3eeb4f5a61708be8291872735edb33284
+sizeBytes: 10424230
+
+## apksigner verify
+DOES NOT VERIFY
+ERROR: Missing META-INF/MANIFEST.MF
+
+## Debug APK
+package: name='org.feeluown.mobile' versionCode='98' versionName='364543f' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+sha256: f4d727ebf8f1aae8e43aaf21e054e3a8dc9c0af350c9f17b7b27e0d7dea18353
+sizeBytes: 37667743

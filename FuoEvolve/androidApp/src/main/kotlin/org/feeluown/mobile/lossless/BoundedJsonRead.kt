@@ -1,5 +1,7 @@
 package org.feeluown.mobile.lossless
 
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import java.net.HttpURLConnection
 
 /**
@@ -16,8 +18,25 @@ internal const val MAX_JSON_BYTES = 512 * 1024
 internal fun HttpURLConnection.readBoundedJsonText(): String? {
     val declared = contentLengthLong
     if (declared > MAX_JSON_BYTES) return null
-    val bytes = inputStream.use { it.readNBytes(MAX_JSON_BYTES + 1) }
+    val bytes = inputStream.use { it.readAtMost(MAX_JSON_BYTES + 1) }
     return boundedJsonText(bytes, declared)
+}
+
+/**
+ * 兼容 API 24 的有界读取：最多读取 [limit] 字节，绝不把超大正文整块读入内存。
+ * 替代 API 33 才提供的 InputStream.readNBytes。
+ */
+private fun InputStream.readAtMost(limit: Int): ByteArray {
+    val output = ByteArrayOutputStream()
+    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+    var remaining = limit
+    while (remaining > 0) {
+        val read = read(buffer, 0, minOf(buffer.size, remaining))
+        if (read <= 0) break
+        output.write(buffer, 0, read)
+        remaining -= read
+    }
+    return output.toByteArray()
 }
 
 /** 纯判断：已读取的字节（最多 MAX+1）与声明长度决定是否超限。 */

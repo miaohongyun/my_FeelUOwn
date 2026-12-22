@@ -1,0 +1,61 @@
+# K6.17 Manifest 权限与发布配置审计
+
+## 源码 Manifest 权限（17 项，均已逐项核对产品用途）
+| 权限 | 用途 / 代码证据 |
+| --- | --- |
+| `android.permission.INTERNET` | 在线音源搜索/播放/下载与登录（全应用网络请求） |
+| `android.permission.ACCESS_NETWORK_STATE` | AndroidAppContainer 读取 ConnectivityManager 判断蜂窝/Wi-Fi 音质策略 |
+| `android.permission.ACCESS_WIFI_STATE` | AndroidCastDiscovery 投屏发现读取 WifiManager |
+| `android.permission.CHANGE_WIFI_MULTICAST_STATE` | AndroidCastDiscovery.createMulticastLock() SSDP 局域网投屏发现 |
+| `android.permission.FOREGROUND_SERVICE` | MediaSessionService 播放与 WorkManager 前台任务基础权限 |
+| `android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK` | FuoPlaybackService foregroundServiceType="mediaPlayback" |
+| `android.permission.FOREGROUND_SERVICE_DATA_SYNC` | FuoDownloadService / WorkManager foregroundServiceType="dataSync" |
+| `android.permission.POST_NOTIFICATIONS` | Android 13+ 播放通知、OAuth 设备码复制通知、歌单迁移完成通知 |
+| `android.permission.REQUEST_INSTALL_PACKAGES` | AndroidAppUpdateController 应用内自更新安装 APK（canRequestPackageInstalls） |
+| `android.permission.RECORD_AUDIO` | AndroidAudioRecognitionRepository 听歌识曲（仅用户主动触发） |
+| `android.permission.READ_MEDIA_AUDIO` | MainActivity 请求音频媒体权限，AndroidIndexedLocalMusicRepository 扫描本地音乐 |
+| `android.permission.READ_MEDIA_IMAGES` | MainActivity 请求图片媒体权限，用于本地专辑封面/歌单封面 |
+| `android.permission.READ_EXTERNAL_STORAGE` | Android 12 及以下读取本地音频（maxSdkVersion=32） |
+| `android.permission.WRITE_EXTERNAL_STORAGE` | Android 9 及以下保存应用更新 APK（maxSdkVersion=28） |
+| `android.permission.BYDAUTO_INSTRUMENT_COMMON` | BydInstrumentPermissions 比亚迪车机仪表歌词（Class.forName 探测，仅 BYD 车机生效） |
+| `android.permission.BYDAUTO_INSTRUMENT_GET` | 比亚迪车机仪表歌词读取（仅 BYD 车机生效） |
+| `android.permission.BYDAUTO_INSTRUMENT_SET` | 比亚迪车机仪表歌词写入（仅 BYD 车机生效） |
+
+## Release 合并后 Manifest 权限（20 项）
+
+- `android.permission.INTERNET` （源码声明）
+- `android.permission.ACCESS_NETWORK_STATE` （源码声明）
+- `android.permission.ACCESS_WIFI_STATE` （源码声明）
+- `android.permission.CHANGE_WIFI_MULTICAST_STATE` （源码声明）
+- `android.permission.FOREGROUND_SERVICE` （源码声明）
+- `android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK` （源码声明）
+- `android.permission.FOREGROUND_SERVICE_DATA_SYNC` （源码声明）
+- `android.permission.POST_NOTIFICATIONS` （源码声明）
+- `android.permission.REQUEST_INSTALL_PACKAGES` （源码声明）
+- `android.permission.RECORD_AUDIO` （源码声明）
+- `android.permission.READ_MEDIA_AUDIO` （源码声明）
+- `android.permission.READ_MEDIA_IMAGES` （源码声明）
+- `android.permission.READ_EXTERNAL_STORAGE` （源码声明）
+- `android.permission.WRITE_EXTERNAL_STORAGE` （源码声明）
+- `android.permission.BYDAUTO_INSTRUMENT_COMMON` （源码声明）
+- `android.permission.BYDAUTO_INSTRUMENT_GET` （源码声明）
+- `android.permission.BYDAUTO_INSTRUMENT_SET` （源码声明）
+- `android.permission.WAKE_LOCK` （依赖库合并注入）
+- `android.permission.RECEIVE_BOOT_COMPLETED` （依赖库合并注入）
+- `org.feeluown.mobile.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` （依赖库合并注入）
+
+### 依赖库合并注入项说明
+- `android.permission.WAKE_LOCK`：androidx.work / media3 后台任务与播放期间维持唤醒。
+- `android.permission.RECEIVE_BOOT_COMPLETED`：androidx.work WorkManager 重启后恢复未完成的后台任务（歌单迁移/受控目录检查）。
+- `org.feeluown.mobile.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`：androidx.core 内部动态广播接收器保护权限，应用自用，不对外暴露。
+
+## 备份与数据提取规则
+- `android:fullBackupContent="@xml/full_backup_content"`（Android 11 及以下）
+- `android:dataExtractionRules="@xml/data_extraction_rules"`（Android 12+ 云备份与设备迁移）
+- 排除项：`provider_credentials_v2.xml`（加密登录凭据）、`provider_http_cache.json`（网络缓存）、`fuo_playback_queue.xml`、`fuo_playback_resume.xml`、`fuo_app_update_state.xml`。
+- 保留项：`fuo_settings`（用户设置）、歌单/本地音乐索引/下载索引等用户数据可随设备迁移恢复。
+
+## 网络安全配置
+- `android:networkSecurityConfig="@xml/network_security_config"`
+- 未信任用户 CA（无 `src="user"` / `src="raw"`），未覆盖系统 trust-anchors。
+- `base-config cleartextTrafficPermitted="true"` 为既有配置，用于支持用户自建局域网曲库（Navidrome/Alist/WebDAV 的 http://IP:port）；本次未放宽任何域名，也未关闭 TLS。

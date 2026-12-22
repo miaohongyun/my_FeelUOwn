@@ -209,7 +209,7 @@ class InternetArchiveClient(
             throw cancelled
         } catch (error: Exception) {
             searchRequestFailed = true
-            AppLogger.w(TAG, "请求失败 url=$url", error)
+            AppLogger.w(TAG, "请求失败 url=${SensitiveUrlLog.redact(url)}", error)
             null
         } finally {
             connection?.disconnect()
