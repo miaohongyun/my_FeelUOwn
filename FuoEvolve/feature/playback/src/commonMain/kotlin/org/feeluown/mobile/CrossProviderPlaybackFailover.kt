@@ -55,10 +55,10 @@ class CrossProviderPlaybackFailure(
     val attempts: List<PlaybackFailoverAttempt>,
     cause: Throwable? = null,
 ) : IllegalStateException(
+    // K6.16-E：异常文案绝不拼接 cause.message，避免带签名的播放 URL、Cookie 或 token 外泄。
     buildString {
         append("播放候选全部失败：")
         append(attempts.joinToString { "${it.providerId}/${it.outcome.name}" })
-        cause?.message?.takeIf { it.isNotBlank() }?.let { append("；").append(it.take(160)) }
     },
     cause,
 )
@@ -147,14 +147,19 @@ class CrossProviderPlaybackFailover(
 
         val primary = buildPrimaryCandidates(original, preferredTracks, preferPreferredTracks)
         tryCandidates(primary)?.let { return it }
-        if (!allowProviderSearch) throw CrossProviderPlaybackFailure(attempts, lastFailure)
+        // K6.16-E：本地文件与已下载文件不能被自动替换为在线曲目，即使调用方允许跨来源搜索。
+        val isLocalOrDownloaded = original.sourceType != TrackSourceType.Provider
+        if (!allowProviderSearch || isLocalOrDownloaded) throw CrossProviderPlaybackFailure(attempts, lastFailure)
 
         val remaining = maxCandidates.coerceAtLeast(1) - primary.size
         if (remaining <= 0) throw CrossProviderPlaybackFailure(attempts, lastFailure)
         val searched = if (preRankedCandidates.isNotEmpty()) {
             preRankedCandidates
                 .filter { candidate ->
-                    candidate.track.id != original.id && isReplacementCompatible(original, candidate.track)
+                    candidate.track.id != original.id &&
+                        candidate.track.sourceType == TrackSourceType.Provider &&
+                        !isPreviewLike(original, candidate.track) &&
+                        isReplacementCompatible(original, candidate.track)
                 }
                 .take(remaining)
         } else {
@@ -209,7 +214,10 @@ class CrossProviderPlaybackFailover(
                 return@forEach
             }
             searched += found.filter { candidate ->
-                candidate.id != original.id && isReplacementCompatible(original, candidate)
+                candidate.id != original.id &&
+                    candidate.sourceType == TrackSourceType.Provider &&
+                    !isPreviewLike(original, candidate) &&
+                    isReplacementCompatible(original, candidate)
             }
         }
         return sortReplacementScoreTies(
@@ -221,6 +229,19 @@ class CrossProviderPlaybackFailover(
             ),
         ).map { PlaybackCandidate(it.track, PlaybackCandidateOrigin.PROVIDER_SEARCH, it.score) }
     }
+}
+
+/**
+ * K6.16-E：把明显偏短的试听候选保守排除。
+ *
+ * 只在双方都有可靠时长时判定：候选时长不足原曲 60% 且至少短 20 秒，
+ * 视为试听/片段而非完整曲目，不允许作为故障切换目标。
+ */
+private fun isPreviewLike(origin: MusicTrack, candidate: MusicTrack): Boolean {
+    val originDuration = origin.durationMs ?: return false
+    val candidateDuration = candidate.durationMs ?: return false
+    if (originDuration <= 0 || candidateDuration <= 0) return false
+    return candidateDuration < originDuration * 0.6 && originDuration - candidateDuration > 20_000L
 }
 
 /** 从统一 Track 的 source / providerId 中取稳定 Provider 身份，不依赖展示名。 */

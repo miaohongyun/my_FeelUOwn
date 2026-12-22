@@ -275,8 +275,83 @@ class CrossProviderPlaybackFailoverTest {
             )
         }
 
-        assertTrue(failure.message!!.contains("network down"))
+        // K6.16-E：用户可见文案不回显内部异常，真实原因只保留在 cause 供日志记录。
+        assertFalse(failure.message!!.contains("network down"))
+        assertEquals("network down", failure.cause?.message)
         assertTrue(failure.attempts.all { it.outcome != PlaybackFailoverAttemptOutcome.RESOLVED })
+    }
+
+    @Test
+    fun localTrackFailureNeverSwitchesToOnlineProvider() = runTest {
+        val local = track("local", "晴天", "周杰伦").copy(
+            id = "local:content://media/1",
+            sourceType = TrackSourceType.LocalMediaStore,
+            localUri = "content://media/1",
+        )
+        var searchCalls = 0
+        val failover = failover(
+            resolve = { null },
+            search = { _, _ -> searchCalls++; listOf(track("providerA", "晴天", "周杰伦", durationMs = 269_000L)) },
+        )
+        val failure = assertFailsWith<CrossProviderPlaybackFailure> {
+            failover.resolveWithCandidates(
+                original = local,
+                providerIds = listOf("providerA"),
+                minScore = 0.5,
+                preRankedCandidates = listOf(
+                    PlaybackCandidate(track("providerA", "晴天", "周杰伦", durationMs = 269_000L), PlaybackCandidateOrigin.PROVIDER_SEARCH),
+                ),
+            )
+        }
+        assertEquals(0, searchCalls)
+        assertTrue(failure.attempts.none { it.providerId == "providerA" })
+    }
+
+    @Test
+    fun downloadedTrackFailureNeverSwitchesToOnlineProvider() = runTest {
+        val downloaded = track("netease", "晴天", "周杰伦").copy(
+            id = "downloaded:content://media/9",
+            sourceType = TrackSourceType.Downloaded,
+            localUri = "content://media/9",
+        )
+        var searchCalls = 0
+        val failover = failover(
+            resolve = { null },
+            search = { _, _ -> searchCalls++; emptyList() },
+        )
+        assertFailsWith<CrossProviderPlaybackFailure> {
+            failover.resolveWithCandidates(
+                original = downloaded,
+                providerIds = listOf("providerA", "providerB"),
+                minScore = 0.5,
+            )
+        }
+        assertEquals(0, searchCalls)
+    }
+
+    @Test
+    fun failureMessageDoesNotLeakSignedUrlOrToken() = runTest {
+        val original = track("netease", "晴天", "周杰伦")
+        val failover = failover(resolve = { error("https://cdn.example/signed.mp3?token=SECRET123") })
+        val failure = assertFailsWith<CrossProviderPlaybackFailure> {
+            failover.resolveWithCandidates(original = original, providerIds = listOf("netease"), minScore = 0.5)
+        }
+        assertFalse(failure.message!!.contains("token=SECRET123"))
+        assertFalse(failure.message!!.contains("https://"))
+    }
+
+    @Test
+    fun shortPreviewCandidateIsNotUsedAsFullTrack() = runTest {
+        val original = track("netease", "晴天", "周杰伦", durationMs = 269_000L)
+        val preview = track("providerA", "晴天", "周杰伦", durationMs = 30_000L)
+        val failover = failover(
+            resolve = { null },
+            search = { _, _ -> listOf(preview) },
+        )
+        val failure = assertFailsWith<CrossProviderPlaybackFailure> {
+            failover.resolveWithCandidates(original = original, providerIds = listOf("providerA"), minScore = 0.5)
+        }
+        assertTrue(failure.attempts.none { it.candidateId == preview.id })
     }
 
     @Test
