@@ -199,6 +199,12 @@ private fun MineOwnerPlaylists(home: HomeFeatureController, showFilter: Boolean,
         PlaylistFilter.FavoritePlaylists -> state.mineFavoritePlaylistSections
         PlaylistFilter.Local -> emptyList()
     }
+    // K6.16-C：本地歌单收藏与在线歌单收藏分区展示，不混淆资源类型，也不重复创建收藏记录。
+    val localFavoriteEntries = if (state.playlistFilter == PlaylistFilter.FavoritePlaylists) {
+        FavoriteCatalog.localPlaylistFavorites(local.playlists)
+    } else {
+        emptyList()
+    }
     val visible = sections.filterNot { it.isLoginRequired }
     val locked = sections.filter { it.isLoginRequired }.map { it.feature }.distinctBy { it.providerId }
     val frequent = mineFrequentPlaylists(state, playlistHistoryStats)
@@ -303,6 +309,33 @@ private fun MineOwnerPlaylists(home: HomeFeatureController, showFilter: Boolean,
                     keyPrefix = "grid:${section.feature.id}",
                     onClick = { home.openPlaylist(it, section.feature.category) },
                 )
+            }
+            if (state.playlistFilter == PlaylistFilter.FavoritePlaylists) {
+                if (localFavoriteEntries.isNotEmpty()) {
+                    item("local-favorites-head") {
+                        Text("收藏的本地歌单", style = MaterialTheme.typography.titleLarge)
+                    }
+                    addProviderPlaylistGridRows(
+                        playlists = localFavoriteEntries.mapNotNull { entry ->
+                            val playlist = local.playlists.firstOrNull { it.id == entry.id } ?: return@mapNotNull null
+                            ProviderPlaylist(
+                                playlist.id,
+                                playlist.title,
+                                "local",
+                                entry.subtitle.orEmpty(),
+                                description = playlist.description,
+                                trackCount = playlist.tracks.size,
+                            )
+                        },
+                        columns = gridColumns,
+                        spacing = gridSpacing,
+                        keyPrefix = "local-favorites-grid",
+                        onClick = { card -> local.playlists.firstOrNull { it.id == card.id }?.let(graph.localPlaylist::open) },
+                    )
+                }
+                if (visible.isEmpty() && localFavoriteEntries.isEmpty() && locked.isEmpty()) {
+                    item("favorites-empty") { ProviderContentMessage("暂无收藏，可在歌单中点击收藏") }
+                }
             }
             if (locked.isNotEmpty()) item("mine-locked") { ProviderLockedSummary(locked) { home.openSettings(it.providerId) } }
             if (state.playlistFilter == PlaylistFilter.UserPlaylists && songEntries.isNotEmpty()) {
