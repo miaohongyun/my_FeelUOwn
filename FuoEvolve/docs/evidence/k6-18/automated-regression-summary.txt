@@ -1,0 +1,73 @@
+# K6.18 自动化回归与构建结果汇总
+generatedAt: 2026-12-22T14:00:00+08:00
+gitHead: 8959b67b135a8f79d6b8959bdafebe1e6c5f0f15
+branch: work/android-community-discovery
+remoteMaster: fc05530c09966dedacb413168a1dc6fda0d3afe1 (ls-remote 确认未变动)
+
+## 1. 回归命令与结果
+command:
+  ./gradlew -p "$PWD" -I "$PWD/scripts/k6-16-test-jvm.init.gradle.kts" --no-daemon --max-workers=1 --console=plain \
+    -Dorg.gradle.jvmargs="-Xmx640m -XX:MaxMetaspaceSize=320m -XX:+UseSerialGC -XX:-UsePerfData -Dfile.encoding=UTF-8" \
+    -Dkotlin.compiler.execution.strategy=in-process \
+    allTests :androidApp:testDebugUnitTest ciArchitectureCheck ciAndroidTest :androidApp:assembleDebug
+exitCode: 0
+result: BUILD SUCCESSFUL in 2m 49s (856 actionable tasks: 72 executed, 784 up-to-date)
+log: docs/evidence/k6-18/automated-regression.log
+
+executedTasks:
+  - :androidApp:testDebugUnitTest
+  - :ciArchitectureCheck
+  - :ciAndroidTest
+  - :androidApp:assembleDebug
+note:
+  - 自 K6.17 以来未修改任何产品代码与测试代码；allTests 下 262 个测试任务被 Gradle 判定 UP-TO-DATE（输入未变），
+    其 JUnit XML 结果与 K6.17 交付时一致；:androidApp:testDebugUnitTest 本轮重新执行通过。
+  - 未执行真机、模拟器自动化、adb 网络切换或中国大陆网络测试。
+
+## 2. 测试计数（JUnit XML 汇总，build/test-results/**）
+totalSuites: 608
+totalTests: 3651
+failures: 0
+errors: 0
+skipped: 0
+breakdown:
+  allTests (desktopTest + androidHostTest): 590 suites / 3534 tests / 0 fail / 0 err / 0 skip
+  :androidApp:testDebugUnitTest: 18 suites / 117 tests / 0 fail / 0 err / 0 skip
+note: allTests 中同一测试类会在 desktopTest 与 androidHostTest 两个目标各运行一次，计数方式与 K6.17 一致。
+
+## 3. Android Lint
+command: ./gradlew --no-daemon --max-workers=1 --console=plain :androidApp:lintDebug
+exitCode: 0
+result: BUILD SUCCESSFUL in 2m 12s (570 actionable tasks: 39 executed, 531 up-to-date)
+report: docs/evidence/k6-18/android-lint-report.txt (复制自 androidApp/build/reports/lint-results-debug.txt)
+summary: 0 errors, 42 warnings
+notableWarnings:
+  - InsecureBaseConfiguration x1 (base-config cleartextTrafficPermitted=true，已知问题)
+  - OldTargetApi x1 (targetSdk 35，compileSdk 37)
+  - UseKtx x27 / ApplySharedPref x6 / InlinedApi x2 / PrivateApi x2 / SelectedPhotoAccess x1 / UseTomlInstead x1 / UnusedAttribute x1
+
+## 4. 构建产物
+Debug APK:
+  path: androidApp/build/outputs/apk/debug/androidApp-debug.apk
+  sizeBytes: 37600421
+  sha256: cf373f93b8a900b9c96402e94abdc7efe1040942078e936516fe17ec93fadf85
+Release APK（本地测试签名，非正式发布签名）:
+  path: androidApp/build/outputs/apk/release/androidApp-release.apk
+  sizeBytes: 10440610
+  sha256: 43b8990435bc1c891c4c4a334564a7c658bfcf2dc2064f759dcc01a8eb9cac3b
+  versionCode: 100
+  versionName: 8959b67
+  apksigner: Verifies (V2 scheme)
+  certificate DN: CN=FuoEvolve K6.18 Test, OU=Local Test, O=FuoEvolve, L=Local, ST=Local, C=CN
+  certificate SHA-256: e31e2f1c3412bba422b02aa3a89defac60904a68e141ee60d2579e13d26b1f9a
+  debuggable: false
+  abi: arm64-v8a, x86_64
+  note: 签名 keystore 位于仓库外 ~/.fuo-signing/，未提交、密码未写入仓库或日志；仅用于 K6.18 测试，不是正式发布签名。
+
+## 5. 模拟器补充冒烟（不计入真机验收）
+device: Android Emulator Medium_Phone, Android 17 / API 37, x86_64, 2GB RAM
+install: adb install -r -> Success
+launch: am start -W -> Status ok, LaunchState COLD, TotalTime 5097ms
+crash: logcat -b crash 无记录；无 FATAL EXCEPTION
+firstScreen: 选择音乐来源 / 选择希望 FuoEvolve 使用的音乐服务，之后仍可在音源管理中修改。
+artifacts: emulator-smoke.txt, emulator-boot.log, emulator-launch.png, emulator-launch-ui.xml

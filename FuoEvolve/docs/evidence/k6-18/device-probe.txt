@@ -1,0 +1,17 @@
+# K6.18 设备探测与测试环境
+generatedAt: 2026-12-22T13:46:20+08:00
+
+## 真机探测（adb devices）
+在启动模拟器前执行 adb devices -l，输出为空：无真实 Android 手机连接。
+
+## 本机环境
+OS: Windows E:\mypro\.wb_d_ws\FuoEvolve>
+Android SDK: D:/Android/SDK
+JDK: D:/Soft/Java/jdk-17.0.5
+
+## 可用 AVD（仅补充冒烟，不计入真机验收）
+Medium_Phone
+AVD: Medium_Phone, API 37, x86_64, google_apis_playstore_ps16k, RAM 2048MB
+
+## 结论
+真机数量：0；Android 13+ 真机：0；Android 10–12 真机：0。A1 真机矩阵 BLOCKED。

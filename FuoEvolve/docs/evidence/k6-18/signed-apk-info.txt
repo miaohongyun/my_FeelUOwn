@@ -1,0 +1,59 @@
+# K6.18 Release 测试签名包检查
+generatedAt: 2026-12-22T13:43:12+08:00
+gitHead: 8959b67b135a8f79d6b8959bdafebe1e6c5f0f15
+
+## 测试签名来源
+keystore: 仓库外本地测试 keystore（~/.fuo-signing/k6-18-test.jks，未提交，密码未写入仓库/日志）
+
+## APK
+package: name='org.feeluown.mobile' versionCode='100' versionName='8959b67' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+sdkVersion:'24'
+targetSdkVersion:'35'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.ACCESS_WIFI_STATE'
+sha256: 43b8990435bc1c891c4c4a334564a7c658bfcf2dc2064f759dcc01a8eb9cac3b
+sizeBytes: 10440610
+
+## debuggable 检查
+DEBUGGABLE=FALSE
+
+## apksigner verify
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+V2 Signer: certificate DN: CN=FuoEvolve K6.18 Test, OU=Local Test, O=FuoEvolve, L=Local, ST=Local, C=CN
+V2 Signer: certificate SHA-256 digest: e31e2f1c3412bba422b02aa3a89defac60904a68e141ee60d2579e13d26b1f9a
+V2 Signer: certificate SHA-1 digest: 7af7243a85f36ba4991e33b8c13fd5dfc287066d
+V2 Signer: certificate MD5 digest: 6fe0f15e9cd6432a4e2ff85db5d9da13
+V2 Signer: key algorithm: RSA
+V2 Signer: key size (bits): 4096
+
+## ABI
+arm64-v8a
+x86_64
+
+## R8 产物
+total 126592
+drwxr-xr-x 1 alum 197121         0 Dec 22 13:41 .
+drwxr-xr-x 1 alum 197121         0 Dec 22 11:29 ..
+-rw-r--r-- 1 alum 197121     79337 Dec 22 13:41 configuration.txt
+-rw-r--r-- 1 alum 197121  11157014 Dec 22 13:41 mapping.prt
+-rw-r--r-- 1 alum 197121 109283714 Dec 22 13:05 mapping.txt
+-rw-r--r-- 1 alum 197121     80465 Dec 22 13:41 resources.txt
+-rw-r--r-- 1 alum 197121    220414 Dec 22 13:38 seeds.txt
+
+## R8 关键类保留
+androidx.media3.session.MediaSessionService: 2
+androidx.media3.exoplayer.ExoPlayer: 2
+kotlinx.serialization: 225
+io.github.proify.lyricon: 32
+org.feeluown.mobile.FuoPlaybackService: 2
+
+## 构建日志 R8 错误

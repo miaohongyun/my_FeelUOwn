@@ -1,0 +1,72 @@
+﻿caseId,task,case,environment,status,reason
+A1-01,A,Android 13+ 真机设备信息采集（厂商/机型/Android/API/ABI/存储/省电策略）,真机,BLOCKED,adb devices -l 为空，无真机连接
+A1-02,A,Android 10–12 真机或不同厂商设备信息采集,真机,BLOCKED,无真机连接
+A1-03,A,至少两台真机矩阵（不同 Android 版本/厂商）,真机,BLOCKED,真机数量 0
+A2-01,A,K6.18 专用测试 keystore 生成（仓库外）,本机,PASS,仓库外已生成 k6-18-test.jks（未提交，密码未写入仓库/日志）
+A2-02,A,使用测试 keystore 构建签名 Release APK,本机,PASS,apksigner verify=Verifies，versionCode 100 / versionName 8959b67，debuggable=false
+A3-01,A,中国大陆家庭 Wi-Fi 测试网络,手机网络,BLOCKED,无真机、无受控中国大陆家庭 Wi-Fi 环境
+A3-02,A,中国大陆移动数据（4G/5G）测试网络,手机网络,BLOCKED,无真机、无中国大陆 SIM/移动数据环境
+A3-03,A,Wi-Fi 与移动数据切换测试,手机网络,BLOCKED,无真机与受控网络
+A3-04,A,弱网与不同运营商测试,手机网络,BLOCKED,无真机与受控网络
+B1-01,B,签名 Release 包真机安装,真机,BLOCKED,无真机
+B1-02,B,首次启动与权限说明,真机,BLOCKED,无真机
+B1-03,B,模拟器补充冒烟（安装/冷启动/首屏/无崩溃）,模拟器 API 37 x86_64,PASS_SUPPLEMENT_ONLY,仅补充冒烟，不计入真机验收
+B2-01,B,K6.17→K6.18 覆盖升级并保留数据,真机,BLOCKED,无真机；K6.17 为 unsigned 包，无同签名旧版本基线包
+B2-02,B,覆盖升级异常（签名不一致/降级/中断）,真机,NOT_RUN,无真机与基线包
+C1-01,C,≥30 首合法本地测试音频准备（MP3/AAC/M4A/FLAC/WAV）,测试素材,BLOCKED,测试素材 0/30，未提供合法测试音频
+C1-02,C,本地音乐真实扫描与格式识别,真机,BLOCKED,无真机与测试素材
+C1-03,C,中文文件名/艺术家/专辑元数据展示,真机,BLOCKED,无真机与测试素材
+C1-04,C,同名不同文件/重复曲目处理,真机,BLOCKED,无真机与测试素材
+C2-01,C,音频权限拒绝,真机,BLOCKED,无真机
+C2-02,C,权限再次授权,真机,BLOCKED,无真机
+C2-03,C,权限永久拒绝后跳转系统设置恢复,真机,BLOCKED,无真机
+C2-04,C,扫描过程中撤销权限,真机,BLOCKED,无真机
+C3-01,C,本地音乐真实出声播放,真机,BLOCKED,无真机与真实音频输出
+D1-01,D,≥50 条中文查询搜索,真机/中国大陆网络,BLOCKED,无真机、无中国大陆网络；查询集 0/50
+D1-02,D,搜索无结果/超时/网络不可用,真机/中国大陆网络,BLOCKED,无真机与受控网络
+D2-01,D,≥20 条合法可播放曲目真实播放,真机/中国大陆网络,BLOCKED,无真机；曲目清单 0/20
+D2-02,D,扬声器/耳机真实出声≥60 秒持续播放,真机,BLOCKED,无真机与真实音频输出
+D2-03,D,播放暂停/恢复,真机,BLOCKED,无真机
+D2-04,D,播放切歌,真机,BLOCKED,无真机
+D3-01,D,中国大陆家庭 Wi-Fi 直连（无 VPN/代理）,真机/中国大陆网络,BLOCKED,无真机与受控网络
+D3-02,D,中国大陆移动数据直连（无 VPN/代理）,真机/中国大陆网络,BLOCKED,无真机与受控网络
+E1-01,E,前台 30 分钟持续播放,真机,BLOCKED,无真机与真实音频输出
+E1-02,E,后台 30 分钟持续播放,真机,BLOCKED,无真机与真实音频输出
+E1-03,E,锁屏持续播放,真机,BLOCKED,无真机
+E1-04,E,切换应用后持续播放,真机,BLOCKED,无真机
+E1-05,E,通知栏/媒体控件控制,真机,BLOCKED,无真机
+E1-06,E,蓝牙耳机/有线耳机播放与断开,真机,BLOCKED,无真机与耳机设备
+E1-07,E,音频焦点中断与恢复（来电/其他应用）,真机,BLOCKED,无真机
+E2-01,E,系统回收进程后恢复,真机,BLOCKED,无真机
+E2-02,E,强制停止后恢复,真机,BLOCKED,无真机
+E2-03,E,播放中 Wi-Fi↔移动数据切换,真机/中国大陆网络,BLOCKED,无真机与受控网络
+E2-04,E,短时断网后恢复播放,真机/中国大陆网络,BLOCKED,无真机与受控网络
+F1-01,F,下载任务创建,真机/中国大陆网络,BLOCKED,无真机；无明确允许下载的合法曲目
+F1-02,F,下载中断/恢复/完成,真机/中国大陆网络,BLOCKED,无真机与可下载曲目
+F1-03,F,下载文件存在/SHA-256/MIME/解码校验,真机,BLOCKED,无真机与可下载曲目
+F1-04,F,已下载歌曲离线播放,真机,BLOCKED,无真机
+F1-05,F,重启后离线播放,真机,BLOCKED,无真机
+F1-06,F,删除下载任务后保留文件,真机,BLOCKED,无真机
+F1-07,F,存储不足时失败与恢复,真机,BLOCKED,无真机
+F2-01,F,下载许可 UNKNOWN 默认拒绝（自动化）,JVM 自动化,PASS,evaluateDownloadPermission 默认拒绝；TrackLicenseTest 通过；未放宽
+G1-01,G,网络安全配置/SSRF/日志脱敏静态审计,静态审计,PASS,未关闭 TLS 校验、未信任用户 CA、未新增放宽域名、SensitiveUrlLog 8 处脱敏
+G1-02,G,真机 HTTPS 正常访问,真机/中国大陆网络,BLOCKED,无真机与受控网络
+G1-03,G,局域网 HTTP 曲库访问,真机/局域网,BLOCKED,无真机与局域网环境
+G1-04,G,无效证书处理,真机/受控测试服务器,BLOCKED,无真机与受控测试服务器
+G1-05,G,过期证书处理,真机/受控测试服务器,BLOCKED,无真机与受控测试服务器
+G1-06,G,重定向处理（https→http/跨域）,真机/受控测试服务器,BLOCKED,无真机与受控测试服务器
+G1-07,G,私有 IP/SSRF 拦截真机验证,真机/受控测试服务器,BLOCKED,无真机；LxNetworkPolicy 自动化测试通过但非真机验证
+G1-08,G,DNS 解析异常处理,真机/受控网络,BLOCKED,无真机与受控网络
+G1-09,G,连接/读取超时处理,真机/受控网络,BLOCKED,无真机与受控网络
+G1-10,G,断网后重连恢复,真机/受控网络,BLOCKED,无真机与受控网络
+H1-01,H,搜索无结果/超时/网络不可用提示,真机,BLOCKED,无真机
+H1-02,H,播放失败/音源不可用提示与不自动切换已关闭来源,真机,BLOCKED,无真机
+H1-03,H,权限拒绝/下载失败/存储不足提示,真机,BLOCKED,无真机
+H1-04,H,本地文件被删除/格式不支持提示,真机,BLOCKED,无真机
+H1-05,H,后台受限/凭据过期/关闭全部音源提示,真机,BLOCKED,无真机
+H1-06,H,不显示技术堆栈与敏感 URL、不无限加载、不伪装成功,真机+静态,BLOCKED,静态约束已审计；真机交互未验证
+I1-01,I,allTests + Android 单元测试 + ciArchitectureCheck + ciAndroidTest + assembleDebug,本机,PASS,BUILD SUCCESSFUL；608 套件 3651 用例 0 失败/错误/跳过
+I1-02,I,Android Lint :androidApp:lintDebug,本机,PASS,0 errors / 42 warnings
+I1-03,I,签名 Release 构建 :androidApp:assembleRelease,本机,PASS,BUILD SUCCESSFUL；apksigner Verifies
+I1-04,I,真机缺陷发现与回归,真机,BLOCKED,真机用例未执行，无法产生真机缺陷结论
+J1-01,J,10 份 K6.18 报告与证据 manifest,仓库,PASS,见 docs/k6-18-*.zh-CN.md 与 docs/evidence/k6-18/manifest.json

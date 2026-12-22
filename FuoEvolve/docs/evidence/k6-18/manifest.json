@@ -1,0 +1,128 @@
+{
+  "stage": "K6.18",
+  "generatedAt": "2026-12-22T13:55:10+08:00",
+  "gitHead": "8959b67b135a8f79d6b8959bdafebe1e6c5f0f15",
+  "note": "SHA-256 覆盖 K6.18 报告与证据文件；日志、模拟器冒烟与自动化回归为本机真实执行结果；真机、真实听音与中国大陆手机网络用例为 BLOCKED/NOT_RUN，见 not-run-cases.csv；不包含任何 keystore、密码或 local.properties。",
+  "files": [
+    {
+      "path": "docs/evidence/k6-18/android-lint-report.txt",
+      "sizeBytes": 19825,
+      "sha256": "03fabe58167925ea4118d743428a0e092620b3772d56afa404aa75bf0089b7c8"
+    },
+    {
+      "path": "docs/evidence/k6-18/android-lint.log",
+      "sizeBytes": 47596,
+      "sha256": "8a70420403b4ab7d0f07374878de72c3d4de93b052ef07d64d6105af932db117"
+    },
+    {
+      "path": "docs/evidence/k6-18/automated-regression-summary.txt",
+      "sizeBytes": 3868,
+      "sha256": "e2ddf93448c255ae0d7ae0e4a4db69bd5a4870189dc4f29b478f85c12af9804d"
+    },
+    {
+      "path": "docs/evidence/k6-18/automated-regression.log",
+      "sizeBytes": 112760,
+      "sha256": "0c575fbb68f837e4a8a8d282e69d45886f3e035c00a96d1da397cdf3e1c0bb19"
+    },
+    {
+      "path": "docs/evidence/k6-18/blockers.md",
+      "sizeBytes": 2848,
+      "sha256": "b1c488154c79e6dbdbf5e48c1fc6f43b996e355b3fa8068a26e485f244424be5"
+    },
+    {
+      "path": "docs/evidence/k6-18/device-probe.txt",
+      "sizeBytes": 578,
+      "sha256": "61b0fe14b027060db52c1279377c7790079bba71c7c7e2b4f4612ab6f4956548"
+    },
+    {
+      "path": "docs/evidence/k6-18/emulator-boot.log",
+      "sizeBytes": 11824,
+      "sha256": "679e0fd8ddfc23fc760afe4ca662ae2b666056e8caac6c170448000b22c79aa2"
+    },
+    {
+      "path": "docs/evidence/k6-18/emulator-launch-ui.xml",
+      "sizeBytes": 17562,
+      "sha256": "56f69493cf1a4b8d7357bd33212382f65b77395858787f56875cba04eb70d2a5"
+    },
+    {
+      "path": "docs/evidence/k6-18/emulator-launch.png",
+      "sizeBytes": 160776,
+      "sha256": "ab826f5537e6949f9d728746fede7b5a8f4b8a02c551a747085cf776532544fc"
+    },
+    {
+      "path": "docs/evidence/k6-18/emulator-smoke.txt",
+      "sizeBytes": 1268,
+      "sha256": "4e562edfdc2e4a63298f0ee4ed2a09870423255800d84ff3a734d59374e9f1a9"
+    },
+    {
+      "path": "docs/evidence/k6-18/network-environment.txt",
+      "sizeBytes": 788,
+      "sha256": "fc7ebf07696395901c553e93ac2274f8ee7f055296096f3c8d214440f0d595ef"
+    },
+    {
+      "path": "docs/evidence/k6-18/not-run-cases.csv",
+      "sizeBytes": 6906,
+      "sha256": "36d8a19d32bd85aa42b1aa30513e1849096eb55f9c24af1852e48430b06a7388"
+    },
+    {
+      "path": "docs/evidence/k6-18/release-signed-build.log",
+      "sizeBytes": 51556,
+      "sha256": "ee350754ff153481244579d952d208adc8c6a5c88f4777c8ef33b53370b89e41"
+    },
+    {
+      "path": "docs/evidence/k6-18/signed-apk-info.txt",
+      "sizeBytes": 2409,
+      "sha256": "596ffbb638b41e322a4e252a7a2dd5a2e62a6f1decf1c8eb27d1e6a97da34b0b"
+    },
+    {
+      "path": "docs/k6-18-background-audio.zh-CN.md",
+      "sizeBytes": 4389,
+      "sha256": "91ab2c4fad875607373111981e3284d12313a5a4a7089f85afd80442f7979f84"
+    },
+    {
+      "path": "docs/k6-18-china-network.zh-CN.md",
+      "sizeBytes": 4845,
+      "sha256": "e5995be851362f208d31065d61035a43f736affbb4c157ed0ef576b077b8c44c"
+    },
+    {
+      "path": "docs/k6-18-device-matrix.zh-CN.md",
+      "sizeBytes": 7367,
+      "sha256": "8fa0308a71f7ede89aeae99e36077007f63156471823dc1614e61cca03fec548"
+    },
+    {
+      "path": "docs/k6-18-download-offline.zh-CN.md",
+      "sizeBytes": 4148,
+      "sha256": "c7ad73179c38b14c095f3796b2be8dcfe2919a3f87413b9f4d5bee6bf5d42229"
+    },
+    {
+      "path": "docs/k6-18-final-acceptance.zh-CN.md",
+      "sizeBytes": 12883,
+      "sha256": "627f16501befa9c05bc31c51e01a51b063fb80a291f31b6b4b2aaae9b7799830"
+    },
+    {
+      "path": "docs/k6-18-issues.zh-CN.md",
+      "sizeBytes": 6562,
+      "sha256": "341b3ce90cbd9afd89e83335d3a45c73c947254d7700b4fa8dad94cf13824bae"
+    },
+    {
+      "path": "docs/k6-18-local-library.zh-CN.md",
+      "sizeBytes": 4600,
+      "sha256": "8f672483b2e235ed2b34e9f3bee5b6d02032775c4293d96e33a1718575405565"
+    },
+    {
+      "path": "docs/k6-18-network-security.zh-CN.md",
+      "sizeBytes": 7188,
+      "sha256": "83e84f1fbdbe9973ab18ede36146806554da45646b74104fc98fc4f29d59de06"
+    },
+    {
+      "path": "docs/k6-18-real-playback.zh-CN.md",
+      "sizeBytes": 3458,
+      "sha256": "98518579f890fb46cd898ab20b63ae101ef8597a62e9384db909aef33207fad9"
+    },
+    {
+      "path": "docs/k6-18-release-install-upgrade.zh-CN.md",
+      "sizeBytes": 5499,
+      "sha256": "c2c1e669d7d1a684488602d2f00a79eabee0271efdccc3be9a81a439425fece7"
+    }
+  ]
+}

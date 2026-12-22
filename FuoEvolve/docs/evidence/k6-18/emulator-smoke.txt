@@ -1,0 +1,21 @@
+# K6.18 模拟器补充冒烟（不计入真机验收）
+generatedAt: 2026-12-22T13:46:32+08:00
+
+设备：Android Emulator Medium_Phone，Android 17 / API 37，x86_64，2GB RAM（非真机）
+
+## 安装
+adb install -r androidApp-release.apk -> Success
+package: org.feeluown.mobile versionCode=100 versionName=8959b67 minSdk=24 targetSdk=35 primaryCpuAbi=x86_64
+APK: 本地测试 keystore 签名（V2 scheme），apksigner verify = Verifies，debuggable=false
+APK SHA-256: 43b8990435bc1c891c4c4a334564a7c658bfcf2dc2064f759dcc01a8eb9cac3b
+
+## 冷启动
+am start -W -n org.feeluown.mobile/.MainActivity -> Status: ok, LaunchState: COLD, TotalTime: 5097ms
+启动后进程 pid 存在（3357）；logcat -b crash 无记录；logcat 无 FATAL EXCEPTION/AndroidRuntime
+mCurrentFocus=org.feeluown.mobile/org.feeluown.mobile.MainActivity
+首屏 UI 文本：选择音乐来源 / 选择希望 FuoEvolve 使用的音乐服务，之后仍可在音源管理中修改。
+截图：emulator-launch.png；UI 层级：emulator-launch-ui.xml
+
+## 边界
+模拟器无真实扬声器/耳机听音、无中国大陆家庭 Wi-Fi/移动数据、非真实厂商系统；
+以上仅用于确认测试签名 Release 包能安装、冷启动且首屏正常渲染，不能替代 K6.18 真机验收。
