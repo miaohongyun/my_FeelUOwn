@@ -1,0 +1,138 @@
+{
+  "stage": "K6.16",
+  "generatedAt": "2026-12-22T11:00:32+08:00",
+  "gitHead": "b7bbc8f3730da2888a964b81f2398de98ef1583b",
+  "note": "SHA-256 覆盖 K6.16 报告与证据文件；日志和 XML 为本机真实执行结果。",
+  "files": [
+    {
+      "path": "docs/evidence/k6-16/all-tests.log",
+      "sizeBytes": 94442,
+      "sha256": "5808b6007cee798422ef955f5a8bc41d7f2ed49c5be514febe7499055cabeae7"
+    },
+    {
+      "path": "docs/evidence/k6-16/android-debug-build.log",
+      "sizeBytes": 36509,
+      "sha256": "f2178c4ef69b4e02686dd747e88c61b140cb215db0c93da22dccc892444c64ff"
+    },
+    {
+      "path": "docs/evidence/k6-16/android-unit-tests.log",
+      "sizeBytes": 27154,
+      "sha256": "9ed5075bff73f3e54593bb7a865a0d5c8609b601188403327e2d551d1c2aebea"
+    },
+    {
+      "path": "docs/evidence/k6-16/database-migration.xml",
+      "sizeBytes": 2372,
+      "sha256": "f7acb21016783c67fb56839f607e4301c890384788f0add5ac1f8726deea851a"
+    },
+    {
+      "path": "docs/evidence/k6-16/defect-fixes.md",
+      "sizeBytes": 3050,
+      "sha256": "c65348e747cacb45eb703f94d87c9fc4dd13edb65f2b4c2a215992966a5d29b1"
+    },
+    {
+      "path": "docs/evidence/k6-16/download-file-safety.xml",
+      "sizeBytes": 2750,
+      "sha256": "ac72b398513f1f309d5b897fd84240a9d02f6930bc7e4dc91933623a4368c13f"
+    },
+    {
+      "path": "docs/evidence/k6-16/favorites-catalog.xml",
+      "sizeBytes": 1269,
+      "sha256": "264ac7cbfa22b2319d1036590c928958630699f39a7561ff7a990b6601f9a595"
+    },
+    {
+      "path": "docs/evidence/k6-16/ios-shared-compile.log",
+      "sizeBytes": 17804,
+      "sha256": "9f064e5103350b10f3ea67068c67df6c18a87ee40339fc22f2104ec816beb3ea"
+    },
+    {
+      "path": "docs/evidence/k6-16/mediastore-index-policy.xml",
+      "sizeBytes": 1709,
+      "sha256": "aabd859371ac0f2e67274b484c9bcd73d3de965b981cc453c64ebe9f1c9b7925"
+    },
+    {
+      "path": "docs/evidence/k6-16/merger-optimization.xml",
+      "sizeBytes": 1164,
+      "sha256": "c6900d01d81e6f377f7b653a92d1a1ffb584add8e0b156179bcb397711f03c0a"
+    },
+    {
+      "path": "docs/evidence/k6-16/offline-asset-reconciliation.xml",
+      "sizeBytes": 1751,
+      "sha256": "3e314a794b0c012fb150565eea4bc3eeeb40da8dededd58bd6886159744a6d7f"
+    },
+    {
+      "path": "docs/evidence/k6-16/performance-measurements.md",
+      "sizeBytes": 1409,
+      "sha256": "44bb2680dd5dfa887a61baca0499b332fba2c57149a836ca6701655fbfbc0ccf"
+    },
+    {
+      "path": "docs/evidence/k6-16/playback-failover.xml",
+      "sizeBytes": 2982,
+      "sha256": "1c698a9da682851900a4bd4349bb654c45f1a02439cd13eb86cfacc77177a878"
+    },
+    {
+      "path": "docs/evidence/k6-16/search-history-policy.xml",
+      "sizeBytes": 1540,
+      "sha256": "144036704b6bd5f0e81cdcd707cde7e6b5b91196d4e30b952e4285f962d56729"
+    },
+    {
+      "path": "docs/evidence/k6-16/static-checks.log",
+      "sizeBytes": 28158,
+      "sha256": "78dcbcec04b16acb3d5ba33fc073d9b45c4620ead5be50b712e1e35a8e553ea9"
+    },
+    {
+      "path": "docs/evidence/k6-16/unified-catalog-search.xml",
+      "sizeBytes": 3065,
+      "sha256": "6f5aacae76c2ec228811b0d5bc1ced476ffae49595372db809d86cd740565ed6"
+    },
+    {
+      "path": "docs/k6-16-download-file-safety.zh-CN.md",
+      "sizeBytes": 2370,
+      "sha256": "02d4679b8f19eee532613dbf4dd1037fe177c0c2331498e874b2c72def60e519"
+    },
+    {
+      "path": "docs/k6-16-favorites-integration.zh-CN.md",
+      "sizeBytes": 2091,
+      "sha256": "b6ebb3f45c17cdb10f5dde54df68b3e08aa45f9a3afefae13f485b45f1740748"
+    },
+    {
+      "path": "docs/k6-16-final-acceptance.zh-CN.md",
+      "sizeBytes": 6478,
+      "sha256": "19edc6eb22264f3b884927f0671fcf025a1fd5672c50eb37267cc7e84ab24679"
+    },
+    {
+      "path": "docs/k6-16-local-database-migration.zh-CN.md",
+      "sizeBytes": 2329,
+      "sha256": "7e31ac3e18815bdb382d9cb0fa73e697d64661355b13753d64413196f5c5c645"
+    },
+    {
+      "path": "docs/k6-16-mediastore-permission-recovery.zh-CN.md",
+      "sizeBytes": 2500,
+      "sha256": "b1a3bce36b3de5abf4837241ca3f6c044f4555ba554b1cbd2cbf0ca2e72b922d"
+    },
+    {
+      "path": "docs/k6-16-offline-data-consistency.zh-CN.md",
+      "sizeBytes": 2428,
+      "sha256": "de18fb2e46abf78bc8901dcce861374030830118ce45f9ac8fbf06e094884f93"
+    },
+    {
+      "path": "docs/k6-16-playback-recovery-hardening.zh-CN.md",
+      "sizeBytes": 2198,
+      "sha256": "a2e26e72fb4653045ee0b171c7538b3453af2b454560c61370d32f01885d2c0b"
+    },
+    {
+      "path": "docs/k6-16-search-performance.zh-CN.md",
+      "sizeBytes": 2180,
+      "sha256": "bb76173769583d551ca83849bae648d9f6a1ae4327a263ea30eb088db61819d4"
+    },
+    {
+      "path": "docs/k6-16-search-state-restoration.zh-CN.md",
+      "sizeBytes": 1989,
+      "sha256": "0fbf1a89253a4115483de4d99063a0cab58647832b174de70e361fdc70b3ccd3"
+    },
+    {
+      "path": "docs/k6-16-test-build-report.zh-CN.md",
+      "sizeBytes": 5693,
+      "sha256": "45e7ae98ed11f82b8daf91f505043c7639b5810d34829a1b0fac76e1448810b3"
+    }
+  ]
+}

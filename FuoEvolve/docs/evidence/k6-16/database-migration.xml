@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.feeluown.mobile.LocalMusicMigrationTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-22T02:20:13.286Z" hostname="小苗" time="2.77">
+  <properties/>
+  <testcase name="indexedV2UpgradePreservesRowsAndDirectories" classname="org.feeluown.mobile.LocalMusicMigrationTest" time="1.057"/>
+  <testcase name="indexedV1UpgradePreservesRowsAndAddsColumns" classname="org.feeluown.mobile.LocalMusicMigrationTest" time="0.668"/>
+  <testcase name="partialMigrationFailureRollsBackAndKeepsOriginalRows" classname="org.feeluown.mobile.LocalMusicMigrationTest" time="0.049"/>
+  <testcase name="legacyEmptyDatabaseCreatesFullSchema" classname="org.feeluown.mobile.LocalMusicMigrationTest" time="0.048"/>
+  <testcase name="legacyMigrationPreservesLyricsAndMetadata" classname="org.feeluown.mobile.LocalMusicMigrationTest" time="0.104"/>
+  <testcase name="legacyV1UpgradePreservesRowsAndAddsAllColumns" classname="org.feeluown.mobile.LocalMusicMigrationTest" time="0.091"/>
+  <testcase name="emptyDatabaseCreatesAllTablesAndIndexes" classname="org.feeluown.mobile.LocalMusicMigrationTest" time="0.051"/>
+  <testcase name="directoryAndMetaTablesNeverDropped" classname="org.feeluown.mobile.LocalMusicMigrationTest" time="0.111"/>
+  <testcase name="legacyV2UpgradePreservesRowsAndIsIdempotent" classname="org.feeluown.mobile.LocalMusicMigrationTest" time="0.089"/>
+  <testcase name="allThreeIndexedStructuralVersionsPreserveData" classname="org.feeluown.mobile.LocalMusicMigrationTest" time="0.095"/>
+  <testcase name="indexedUpgradeIsIdempotent" classname="org.feeluown.mobile.LocalMusicMigrationTest" time="0.106"/>
+  <testcase name="alignedSchemaMigrationIsNoOp" classname="org.feeluown.mobile.LocalMusicMigrationTest" time="0.104"/>
+  <testcase name="upgradedOldRowsDoNotClaimVerifiedSha256" classname="org.feeluown.mobile.LocalMusicMigrationTest" time="0.097"/>
+  <testcase name="repeatedFailureStillAllowsLaterSuccessfulMigration" classname="org.feeluown.mobile.LocalMusicMigrationTest" time="0.098"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+]]></system-err>
+</testsuite>

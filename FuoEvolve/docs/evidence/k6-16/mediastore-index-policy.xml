@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.feeluown.mobile.LocalMusicIndexSyncPolicyTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-22T02:20:13.262Z" hostname="小苗" time="0.012">
+  <properties/>
+  <testcase name="missingSha256TriggersReInspectionWithoutMarkingVerified" classname="org.feeluown.mobile.LocalMusicIndexSyncPolicyTest" time="0.002"/>
+  <testcase name="unchangedVerifiedSignatureSkipsReInspection" classname="org.feeluown.mobile.LocalMusicIndexSyncPolicyTest" time="0.0"/>
+  <testcase name="sameTitleDifferentFilesAreNeverMerged" classname="org.feeluown.mobile.LocalMusicIndexSyncPolicyTest" time="0.007"/>
+  <testcase name="mediaIdChangeCreatesNewRowWithoutRemovingOtherFiles" classname="org.feeluown.mobile.LocalMusicIndexSyncPolicyTest" time="0.0"/>
+  <testcase name="permissionDeniedOrCancellationKeepsExistingIndex" classname="org.feeluown.mobile.LocalMusicIndexSyncPolicyTest" time="0.0"/>
+  <testcase name="deletedFileRemovesOnlyItsMediaId" classname="org.feeluown.mobile.LocalMusicIndexSyncPolicyTest" time="0.0"/>
+  <testcase name="downloadedTrackKeepsItsOwnIdentity" classname="org.feeluown.mobile.LocalMusicIndexSyncPolicyTest" time="0.0"/>
+  <testcase name="duplicateUpsertForSameUriKeepsLastRecord" classname="org.feeluown.mobile.LocalMusicIndexSyncPolicyTest" time="0.001"/>
+  <testcase name="repeatedScanDoesNotRemoveAnyRow" classname="org.feeluown.mobile.LocalMusicIndexSyncPolicyTest" time="0.0"/>
+  <testcase name="metadataChangeTriggersReInspection" classname="org.feeluown.mobile.LocalMusicIndexSyncPolicyTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

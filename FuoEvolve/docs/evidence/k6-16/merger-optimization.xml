@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="CatalogSearchMergerOptimizationTest[desktop]" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-22T02:56:51.338Z" hostname="小苗" time="0.365">
+  <properties/>
+  <testcase name="sameTitleDifferentRecordingIsNeverMerged[desktop]" classname="org.feeluown.mobile.CatalogSearchMergerOptimizationTest" time="0.051"/>
+  <testcase name="sameIsrcAcrossDifferentTitlesStillEntersComparison[desktop]" classname="org.feeluown.mobile.CatalogSearchMergerOptimizationTest" time="0.004"/>
+  <testcase name="sameRecordingAcrossProvidersStillMergesAfterBucketing[desktop]" classname="org.feeluown.mobile.CatalogSearchMergerOptimizationTest" time="0.006"/>
+  <testcase name="thousandCandidatesDoNotGrowQuadratically[desktop]" classname="org.feeluown.mobile.CatalogSearchMergerOptimizationTest" time="0.302"/>
+  <testcase name="blankTitleCandidatesStayConservative[desktop]" classname="org.feeluown.mobile.CatalogSearchMergerOptimizationTest" time="0.001"/>
+  <system-out><![CDATA[K616_PERF merge_candidates=1000 elapsed_ms=266
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

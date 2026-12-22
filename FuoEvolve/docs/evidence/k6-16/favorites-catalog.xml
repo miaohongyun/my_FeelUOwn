@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="FavoriteCatalogTest[desktop]" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-22T02:16:18.423Z" hostname="小苗" time="0.01">
+  <properties/>
+  <testcase name="duplicatePlaylistIdsAreNotDuplicated[desktop]" classname="org.feeluown.mobile.FavoriteCatalogTest" time="0.008"/>
+  <testcase name="renameKeepsStableFavoriteReference[desktop]" classname="org.feeluown.mobile.FavoriteCatalogTest" time="0.001"/>
+  <testcase name="songAndPlaylistFavoritesUseDistinctTypesAndKeys[desktop]" classname="org.feeluown.mobile.FavoriteCatalogTest" time="0.0"/>
+  <testcase name="deletedPlaylistDisappearsFromFavorites[desktop]" classname="org.feeluown.mobile.FavoriteCatalogTest" time="0.0"/>
+  <testcase name="providerFavoriteAndLocalFavoriteStayInSeparateGroups[desktop]" classname="org.feeluown.mobile.FavoriteCatalogTest" time="0.0"/>
+  <testcase name="favoriteLocalPlaylistAppearsInFavoriteQuery[desktop]" classname="org.feeluown.mobile.FavoriteCatalogTest" time="0.001"/>
+  <testcase name="unfavoriteRemovesEntryImmediately[desktop]" classname="org.feeluown.mobile.FavoriteCatalogTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

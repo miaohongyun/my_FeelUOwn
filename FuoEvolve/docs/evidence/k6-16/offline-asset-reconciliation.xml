@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.feeluown.mobile.OfflineAssetReconciliationTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-22T02:20:16.064Z" hostname="小苗" time="0.011">
+  <properties/>
+  <testcase name="fileExistsButIndexMissingRecoversCompletedTaskAsset" classname="org.feeluown.mobile.OfflineAssetReconciliationTest" time="0.009"/>
+  <testcase name="indexExistsButFileMissingRemovesAsset" classname="org.feeluown.mobile.OfflineAssetReconciliationTest" time="0.0"/>
+  <testcase name="failedTaskIsNotTreatedAsCompleted" classname="org.feeluown.mobile.OfflineAssetReconciliationTest" time="0.0"/>
+  <testcase name="emptyCompletedUriIsNotTreatedAsCompletedAsset" classname="org.feeluown.mobile.OfflineAssetReconciliationTest" time="0.0"/>
+  <testcase name="completedUriChangeReplacesOldAssetWithNewOne" classname="org.feeluown.mobile.OfflineAssetReconciliationTest" time="0.0"/>
+  <testcase name="completedTaskWithoutAssetUpsertsAsset" classname="org.feeluown.mobile.OfflineAssetReconciliationTest" time="0.0"/>
+  <testcase name="stableCompletedAssetIsNotRemovedOrDuplicated" classname="org.feeluown.mobile.OfflineAssetReconciliationTest" time="0.001"/>
+  <testcase name="pausedTaskDoesNotKeepCompletedAsset" classname="org.feeluown.mobile.OfflineAssetReconciliationTest" time="0.0"/>
+  <testcase name="deletingTaskWithoutFileRemovesStaleAssetAndDoesNotTouchUserLocalIdentity" classname="org.feeluown.mobile.OfflineAssetReconciliationTest" time="0.0"/>
+  <testcase name="multipleProvidersDoNotOverwriteEachOther" classname="org.feeluown.mobile.OfflineAssetReconciliationTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
