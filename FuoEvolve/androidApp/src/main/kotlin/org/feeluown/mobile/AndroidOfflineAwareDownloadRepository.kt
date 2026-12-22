@@ -12,6 +12,8 @@ internal class AndroidOfflineAwareDownloadRepository(
     scope: CoroutineScope,
 ) : DownloadRepository {
     private val mutableTasks = MutableStateFlow(delegate.tasks.value)
+    /** K6.16-F：仅移除任务但保留文件时，保留其离线资产关联，避免与保留的下载记录不一致。 */
+    private val retainedAssetIds = java.util.Collections.synchronizedSet(linkedSetOf<String>())
 
     override val states: StateFlow<Map<String, DownloadState>> = delegate.states
     override val tasks: StateFlow<List<DownloadTask>> = mutableTasks.asStateFlow()
@@ -47,30 +49,38 @@ internal class AndroidOfflineAwareDownloadRepository(
     override suspend fun retry(taskId: String) = delegate.retry(taskId)
 
     override suspend fun deleteTask(taskId: String, deleteFile: Boolean) {
-        val completedUri = delegate.tasks.value.firstOrNull { it.id == taskId }?.completedUri
+        val targetTask = delegate.tasks.value.firstOrNull { it.id == taskId }
+        val assetId = targetTask?.let { offlineAssetId(it.track) }
         delegate.deleteTask(taskId, deleteFile)
-        if (deleteFile && completedUri != null) {
-            assetStore.removeByLocalUri(completedUri)
+        if (deleteFile) {
+            assetId?.let(retainedAssetIds::remove)
+            targetTask?.completedUri?.let(assetStore::removeByLocalUri)
+        } else if (assetId != null && targetTask?.status == DownloadTaskStatus.Completed) {
+            // deleteFile=false 保留下载记录与实体文件，离线资产也必须保留，避免误删关联。
+            retainedAssetIds.add(assetId)
         }
     }
 
     override suspend fun deleteDownloaded(track: MusicTrack) {
         val asset = assetStore.findByTrack(track)
         delegate.deleteDownloaded(track)
-        asset?.let { assetStore.remove(it.id) }
+        asset?.let { assetStore.remove(it.id); retainedAssetIds.remove(it.id) }
         track.localUri?.let(assetStore::removeByLocalUri)
     }
 
     private fun syncCompletedAssets(tasks: List<DownloadTask>) {
-        tasks.asSequence()
-            .filter { it.status == DownloadTaskStatus.Completed }
-            .forEach { task ->
-                val localUri = task.completedUri?.takeIf { it.isNotBlank() } ?: return@forEach
-                val asset = task.toOfflineAsset(localUri)
-                if (assetStore.findById(asset.id) != asset) {
-                    assetStore.upsert(asset)
-                }
-            }
+        // K6.16-F：双向对账，清理已删除/失败任务或文件已缺失对应的残留离线资产，
+        // 避免下载记录与实体文件不一致；只按稳定 asset id 操作，不影响用户其它本地音乐。
+        val plan = OfflineAssetReconciliation.plan(
+            tasks = tasks,
+            existingAssets = assetStore.all(),
+        ) { task, localUri -> task.toOfflineAsset(localUri) }
+        plan.toUpsert.forEach { asset ->
+            if (assetStore.findById(asset.id) != asset) assetStore.upsert(asset)
+        }
+        plan.toRemoveIds.forEach { id ->
+            if (id !in retainedAssetIds) assetStore.remove(id)
+        }
     }
 
     private fun DownloadTask.toOfflineAsset(localUri: String): OfflineAsset = OfflineAsset(
