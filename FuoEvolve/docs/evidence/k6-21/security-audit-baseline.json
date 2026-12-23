@@ -1,0 +1,32 @@
+{
+  "stage": "K6.21-G 静态安全基线（不依赖并行 agent 产出部分）",
+  "generatedAt": "2026-12-23T14:28:00+08:00",
+  "baseline": "05a57546e47a360dd1d4d638e20fd6d45f922106 (K6.20)",
+  "checks": {
+    "tls": {
+      "result": "PASS",
+      "detail": "未关闭 TLS、未信任用户 CA、未引入 TrustAll/ALLOW_ALL；commonMain 源码中无放宽 TLS 实现，仅错误码分类含 TLS_HANDSHAKE_FAILED 字符串。",
+      "note": "network_security_config.xml 的 base-config cleartextTrafficPermitted=true 为局域网自建曲库/Navidrome/Alist/WebDAV 保留（K6.18 起已知问题），K6.21 未扩大。"
+    },
+    "ssrf": {
+      "result": "PASS",
+      "detail": "AggregateUrlPolicy.validateOrUpgradeAudioUrl 保持不变（HTTPS-only/白名单/规范化 IPv4 SSRF 防护/脱敏/审核 CDN 明文音频升 HTTPS）；LxNetworkPolicy 拒绝私网/回环/非标准 IPv4。K6.21 未放宽。"
+    },
+    "manifest": {
+      "result": "PASS",
+      "detail": "AndroidManifest.xml 未新增权限；networkSecurityConfig 仍指向 @xml/network_security_config；权限集与 K6.20 一致（INTERNET/ACCESS_NETWORK_STATE/ACCESS_WIFI_STATE/CHANGE_WIFI_MULTICAST_STATE/FOREGROUND_SERVICE* 等）。"
+    },
+    "sensitiveLogs": {
+      "result": "PASS",
+      "detail": "SensitiveUrlLog/AggregateUrlPolicy.redact 脱敏逻辑未放宽；AppLogger 敏感 URL 脱敏 8 处保留。"
+    },
+    "credentialsAndSecrets": {
+      "result": "PASS",
+      "detail": "未提交 keystore、密码、local.properties；签名属性仍来自仓库外 ~/.fuo-signing/；演员证书/凭据字面值未进入可编译产物。"
+    }
+  },
+  "pendingAfterAgentE": [
+    "电视歌词局域网会话原型的安全边界审计（临时会话授权/过期、不暴露音源 URL 与凭据、不将歌词服务变成通用局域网代理、不开放不必要局域网服务）"
+  ],
+  "caveat": "本文件为 K6.21 基线静态审计；agent E 新增 feature/cast 电视歌词原型后的最终安全结论见 docs/k6-21-security-review.zh-CN.md。"
+}

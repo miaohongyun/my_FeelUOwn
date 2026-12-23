@@ -1,0 +1,73 @@
+{
+  "stage": "K6.21-A2",
+  "generatedAt": "2026-12-23T14:24:00+08:00",
+  "sourceFiles": [
+    "shared/src/commonMain/kotlin/org/feeluown/mobile/core/model/AppSettingsContracts.kt",
+    "shared/src/commonMain/kotlin/org/feeluown/mobile/ProviderComposition.kt",
+    "shared/src/commonMain/kotlin/org/feeluown/mobile/feature/provider/KotlinProviderRepository.kt",
+    "shared/src/commonTest/kotlin/org/feeluown/mobile/DefaultProviderConfigurationTest.kt",
+    "androidApp/src/main/assets/providers.json",
+    "shared/src/commonMain/kotlin/org/feeluown/mobile/feature/search/SearchFeatureBindings.kt"
+  ],
+  "counts": {
+    "defaultEnabledIds": 17,
+    "defaultOrderIds": 21,
+    "registeredProviderFactories": 27,
+    "registeredButDefaultDisabled": 10,
+    "androidAssetsProvidersJsonEnabled": 3,
+    "currentMigrationVersion": 6
+  },
+  "defaultEnabledProviderIds": [
+    "netease", "qqmusic", "bilibili", "modeb", "jamendo",
+    "changqing-independent", "stellarwave-independent", "yuanli-independent",
+    "changqing-fma", "nianxin-scottbuckley", "qdy-opengameart",
+    "changqing-internetarchive", "tongyi-wikimedia",
+    "yuningxi-incompetech", "fish-music-openmusicarchive",
+    "suyin-audiomusic", "music-downloader-v6-legal"
+  ],
+  "defaultOrderIds": [
+    "netease", "qqmusic", "bilibili", "lxscript", "ytmusic", "modeb", "jamendo",
+    "changqing-independent", "stellarwave-independent", "yuanli-independent",
+    "changqing-fma", "nianxin-scottbuckley", "qdy-opengameart",
+    "changqing-internetarchive", "tongyi-wikimedia",
+    "yuningxi-incompetech", "fish-music-openmusicarchive",
+    "yiyin-chinesepop", "xinghai-historical",
+    "suyin-audiomusic", "music-downloader-v6-legal"
+  ],
+  "registeredButDefaultDisabled": [
+    "ytmusic", "audiomack", "lxscript", "nianxin-preview",
+    "yiyin-chinesepop", "xinghai-historical", "fish-music-openverse",
+    "stellarwave-aggregate", "quandouya-aggregate", "publicweb-aggregate"
+  ],
+  "androidAssetsProvidersJson": {
+    "path": "androidApp/src/main/assets/providers.json",
+    "enabled": ["netease", "qqmusic", "bilibili"],
+    "isReadByCode": false,
+    "note": "陈旧的静态配置，未被 Kotlin 代码读取（docs/release-candidate-checklist.zh-CN.md 已记录）。实际新安装启用集合由 AppSettingsContracts.DEFAULT_ENABLED_PROVIDER_IDS（17 个）决定。"
+  },
+  "migrationMechanism": {
+    "function": "migrateProviderDefaults",
+    "currentVersion": 6,
+    "addedByVersion": {
+      "v1": ["jamendo"],
+      "v2": ["changqing-independent", "stellarwave-independent", "yuanli-independent"],
+      "v3": ["changqing-fma", "nianxin-scottbuckley", "qdy-opengameart"],
+      "v4": ["changqing-internetarchive", "tongyi-wikimedia", "yuningxi-incompetech", "fish-music-openmusicarchive"],
+      "v5": ["yiyin-chinesepop", "xinghai-historical"],
+      "v6": ["suyin-audiomusic", "music-downloader-v6-legal"]
+    },
+    "respectsUserControlled": true,
+    "respectsUserDisabledProviderIds": true,
+    "userExplicitlyDisabledCanBeReenabledByMigration": false,
+    "oldUserConfigOverwritten": false,
+    "note": "userControlled=true 时只推进版本号不补入新默认源；分段补入时减去 cleanDisabled；enabled 与 userDisabled 冲突时以 enabled 为准。"
+  },
+  "a2Questions": {
+    "q1_newInstallEnabledCount": "17 个（DEFAULT_ENABLED_PROVIDER_IDS；androidApp/src/main/assets/providers.json 的 3 个为陈旧未读取配置）",
+    "q2_fullTrackPlayable": "默认 17 中，netease/qqmusic/bilibili/modeb 依赖平台能力且现代中文流行真实可播放 K6.20 口径为 0；jamendo 及 changqing/stellarwave/yuanli/nianxin/qdy/tongyi/yuningxi/fish/suyin/music-downloader 等开放与独立来源可完整播放其对应开放/独立曲库（非现代中文商业流行）。准确逐来源可播放统计见 coverage 与现状核查。",
+    "q3_searchOnly": "netease/qqmusic/bilibili 在无可核实第三方完整播放时主要承担搜索与官方跳转（D 类辅助），非完整播放保证。",
+    "q4_requiresLoginOrConfig": "lxscript（需用户导入脚本）、ytmusic（需地区可达）、subsonic（需用户自建地址与账号，默认关闭）、jamendo（内置默认 client_id，留空保存则停用）。",
+    "q5_registeredButDefaultDisabled": "10 个：ytmusic、audiomack、lxscript、nianxin-preview（30秒试听）、yiyin-chinesepop、xinghai-historical、fish-music-openverse、stellarwave-aggregate、quandouya-aggregate、publicweb-aggregate（B 类条款未核实，仅注册）。",
+    "q6_userDisabledReenabledByMigration": "否。migrateProviderDefaults 尊重 userControlled 与 userDisabledProviderIds，显式关闭不会被迁移或更新重新启用。"
+  }
+}

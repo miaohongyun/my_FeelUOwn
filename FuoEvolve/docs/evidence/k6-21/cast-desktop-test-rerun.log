@@ -1,0 +1,29 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.5.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :core:model:kmpPartiallyResolvedDependenciesChecker
+> Task :core:model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:model:compileKotlinDesktop UP-TO-DATE
+> Task :core:model:compileDesktopMainJava NO-SOURCE
+> Task :core:model:desktopProcessResources NO-SOURCE
+> Task :core:model:processDesktopMainResources SKIPPED
+> Task :core:model:desktopMainClasses UP-TO-DATE
+> Task :core:model:desktopJar UP-TO-DATE
+> Task :feature:cast:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:cast:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:cast:compileKotlinDesktop UP-TO-DATE
+> Task :feature:cast:compileDesktopMainJava NO-SOURCE
+> Task :feature:cast:desktopProcessResources NO-SOURCE
+> Task :feature:cast:processDesktopMainResources SKIPPED
+> Task :feature:cast:desktopMainClasses UP-TO-DATE
+> Task :feature:cast:desktopJar UP-TO-DATE
+> Task :feature:cast:compileTestKotlinDesktop UP-TO-DATE
+> Task :feature:cast:compileDesktopTestJava NO-SOURCE
+> Task :feature:cast:desktopTestProcessResources NO-SOURCE
+> Task :feature:cast:processDesktopTestResources SKIPPED
+> Task :feature:cast:desktopTestClasses UP-TO-DATE
+> Task :feature:cast:koverFindJar UP-TO-DATE
+> Task :feature:cast:desktopTest
+
+BUILD SUCCESSFUL in 36s
+9 actionable tasks: 3 executed, 6 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.5.0/userguide/configuration_cache_enabling.html

@@ -1,0 +1,59 @@
+{
+  "schema": "k6-21-mainland-network-probe/v1",
+  "stage": "K6.21-D1/D3/D4",
+  "generatedAt": "2026-12-23T14:25:37+08:00",
+  "branch": "work/android-community-discovery",
+  "baselineHead": "05a57546e47a360dd1d4d638e20fd6d45f922106",
+  "desensitization": "不含客户端 IP、真实播放 URL query/vkey、Cookie、Token；本地回环代理地址 127.0.0.1 仅用于说明出网路径",
+  "probeMethod": "仅基于本机真实命令取证（ipconfig、Get-NetAdapter、Get-DnsClientServerAddress、netstat -ano、env | grep -i proxy、adb devices -l）；未进行任何真实播放出声、未发起代理绕过、未伪造大陆网络环境。",
+  "facts": {
+    "physicalNetwork": {
+      "adapter": "以太网（Realtek PCIe GbE Family Controller，Up，1 Gbps）",
+      "dnsSuffix": "dev.internal",
+      "virtualAdapter": "vEthernet (Default Switch)（Hyper-V Virtual Ethernet Adapter，Up，10 Gbps）",
+      "wifiAdapter": false,
+      "cellularAdapterOrSim": false,
+      "conclusion": "公司/开发内网有线以太网；不是中国大陆家庭 Wi-Fi，也不是大陆 SIM 移动数据"
+    },
+    "proxy": {
+      "localListener": "127.0.0.1:7897 LISTENING（多条 ESTABLISHED）",
+      "envProxy": "HTTP_PROXY / HTTPS_PROXY / http_proxy / https_proxy = http://127.0.0.1:57349",
+      "conclusion": "本机经本地代理出网；与 K6.20 桌面探测环境一致，不得表述为中国大陆直连"
+    },
+    "androidDevice": {
+      "adb": "MSYS_NO_PATHCONV=1 \"D:/Android/SDK/platform-tools/adb.exe\" devices -l → List of devices attached（空）",
+      "conclusion": "无实体 Android 手机，无法做 adb 网络切换或真机出声"
+    }
+  },
+  "statusByScope": {
+    "D3_mainland_home_wifi": {
+      "status": "RESOURCE_BLOCKED",
+      "reason": "无家用无线路由器/Wi-Fi 适配器；本机为企业内网有线以太网且存在本地代理",
+      "basis": "ipconfig、Get-NetAdapter、dev.internal DNS 后缀、127.0.0.1 代理监听"
+    },
+    "D4_mainland_mobile_data": {
+      "status": "RESOURCE_BLOCKED",
+      "reason": "无 SIM/移动数据接口、无 Android 实体手机，无法进行大陆移动数据真机验收",
+      "basis": "Get-NetAdapter 无蜂窝适配器；adb devices -l 为空"
+    },
+    "mainland_direct_playback_listening": {
+      "status": "NOT_RUN",
+      "reason": "缺少真机、缺少大陆直连网络、缺少听音人员与合法测试素材；且代理出网不可冒充大陆直连、HTTP 200/播放器 READY 不可冒充实际出声",
+      "basis": "本文件 facts 与 android-device-info.json"
+    }
+  },
+  "prohibitedSubstitutions": [
+    "不得以 Desktop 冒充 Android",
+    "不得以代理出网冒充中国大陆直连",
+    "不得以公司内网冒充家庭网络",
+    "不得以 HTTP 200/206 或播放器 READY 冒充实际出声",
+    "不得以 A/B/C 分类或自动化工程通过冒充真实听音验收"
+  ],
+  "unblockConditions": [
+    "接入一台中国大陆在售 Android 实体手机并 adb devices -l 可见",
+    "在真实中国大陆家庭 Wi-Fi（无代理、直连）下运行",
+    "在真实中国大陆 SIM 移动数据（关闭 Wi-Fi、无代理）下运行",
+    "安排独立听音人员确认完整、正确、出声播放",
+    "使用合法授权/自有测试素材，保留脱敏证据"
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "task": "K6.21-E3",
+  "baseline_head": "05a57546e47a360dd1d4d638e20fd6d45f922106",
+  "branch": "work/android-community-discovery",
+  "evidence_sanitization": "不含客户端 IP、真实播放 URL query/vkey、Cookie、Token",
+  "verdict": {
+    "prototype_status": "SECURE_ARCHITECTURE_PROTOTYPE_PASS",
+    "tv_compatibility": "NOT_RUN",
+    "declare_tv_compatibility_go": false,
+    "reason": "本机 ADB 无真实电视/音响设备；仅完成 JVM 安全原型单测"
+  },
+  "added_files": {
+    "common_main": [
+      "feature/cast/src/commonMain/kotlin/org/feeluown/mobile/TvLyricsSnapshot.kt",
+      "feature/cast/src/commonMain/kotlin/org/feeluown/mobile/TvLyricsSession.kt"
+    ],
+    "common_test": [
+      "feature/cast/src/commonTest/kotlin/org/feeluown/mobile/TvLyricsSessionTest.kt",
+      "feature/cast/src/commonTest/kotlin/org/feeluown/mobile/TvLyricsSnapshotTest.kt"
+    ],
+    "new_gradle_module": false,
+    "existing_cast_controller_modified": false,
+    "build_gradle_modified": false,
+    "new_dependencies": []
+  },
+  "test_execution": {
+    "command": "./gradlew :feature:cast:desktopTest --rerun --no-daemon --max-workers=1 --console=plain -Dkotlin.compiler.execution.strategy=in-process -I scripts/k6-16-test-jvm.init.gradle.kts",
+    "jvm_env": {
+      "JAVA_HOME": "D:/Soft/Java/jdk-17.0.5",
+      "ANDROID_HOME": "D:/Android/SDK",
+      "ANDROID_SDK_ROOT": "D:/Android/SDK"
+    },
+    "task_executed_not_up_to_date": true,
+    "final_exit_code": 0,
+    "final_result": "BUILD SUCCESSFUL",
+    "initial_run": {
+      "tests_completed": 66,
+      "failed": 4,
+      "failures": [
+        "authorizationPathIsParsedStrictly: 路径解析剥离 query 导致带 ?extra=1 被误接受",
+        "authorizationAtExactExpiryIsRejected: purgeExpired 先于过期判定导致返回 UnknownSession 而非 Expired",
+        "authorizedReceiverCannotReadAfterExpiry: 同上",
+        "crossSessionAuthorizationTokenIsRejected: 单会话绑定下旧会话被移除，返回 InvalidAuthorization 而非 CrossSession"
+      ],
+      "fix": [
+        "parseAuthorizationPath 直接拒绝含 ? 或 # 的原始路径",
+        "authorize/validateRequest 先判定目标会话是否已过期再清理",
+        "createSession 保留旧会话条目以支撑跨会话 token 识别，授权成功后清掉所有非活跃会话，并以 activeSessionId 约束旧会话失效",
+        "authorize 增加 activeSessionId 一致性校验"
+      ]
+    },
+    "suites": {
+      "CastControllerTest": { "tests": 19, "skipped": 0, "failures": 0, "errors": 0 },
+      "DeviceDescriptionParserTest": { "tests": 11, "skipped": 0, "failures": 0, "errors": 0 },
+      "DlnaProtocolTest": { "tests": 14, "skipped": 0, "failures": 0, "errors": 0 },
+      "SsdpProtocolTest": { "tests": 5, "skipped": 0, "failures": 0, "errors": 0 },
+      "TvLyricsSessionTest": { "tests": 13, "skipped": 0, "failures": 0, "errors": 0 },
+      "TvLyricsSnapshotTest": { "tests": 4, "skipped": 0, "failures": 0, "errors": 0 }
+    },
+    "total_tests": 66,
+    "baseline_tests": 49,
+    "added_tests": 17,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "boundary_check": {
+    "command": "./gradlew :feature:cast:checkCastFeatureBoundaries",
+    "exit_code": 0,
+    "result": "BUILD SUCCESSFUL"
+  },
+  "security_boundary_verification": {
+    "session_expiry": [
+      "expiredSessionIsRejectedAndPurged",
+      "authorizationAtExactExpiryIsRejected",
+      "authorizedReceiverCannotReadAfterExpiry"
+    ],
+    "one_time_authorization": [
+      "authorizationTokenIsConsumedOnceAndReplayIsRejected",
+      "authorizationPathIsParsedStrictly"
+    ],
+    "authorization_rejection": [
+      "crossSessionAuthorizationTokenIsRejected",
+      "invalidAuthorizationTokenIsRejectedWithoutConsumingSession",
+      "unauthorizedAndCrossSessionReceiverTokensAreRejected",
+      "createSessionIssuesUniqueCredentialsAndBindsOnlyOneActiveSession"
+    ],
+    "whitelist_and_no_proxy": [
+      "requestValidationOnlyAllowsWhitelistedLyricResources",
+      "proxyAndCredentialRequestsAreRejected",
+      "authorizationPathIsParsedStrictly"
+    ],
+    "track_change_refresh": ["publishingSnapshotOnTrackChangeRefreshesTheReceiver"],
+    "no_fabricated_word_timing": ["missingWordTimingIsExplicitlyEmptyAndNeverFabricated"],
+    "real_word_timing_preserved": ["realWordTimingIsPreserved"],
+    "no_source_url_or_credentials_in_payload": ["jsonEscapesTextAndContainsNoSourceUrlOrCredentials"],
+    "session_invalidation": ["invalidateRemovesSessionAndSnapshot"]
+  },
+  "acceptance_metrics": {
+    "p95_sync_error_ms": { "target": "<= 500", "status": "NOT_RUN" },
+    "drift_30_minutes": { "target": "无持续漂移", "status": "NOT_RUN" },
+    "track_change_refresh": { "target": "切歌正确刷新", "status": "PROTOTYPE_UNIT_TEST_PASS_REAL_TV_NOT_RUN" },
+    "no_fabricated_word_timing": { "target": "不伪造逐字歌词", "status": "PROTOTYPE_UNIT_TEST_PASS" },
+    "unsupported_receiver_honest_marking": { "target": "不支持浏览器/接收端如实标记", "status": "NOT_RUN" }
+  }
+}

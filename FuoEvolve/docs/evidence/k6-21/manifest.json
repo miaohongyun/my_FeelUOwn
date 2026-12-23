@@ -1,0 +1,188 @@
+{
+  "stage": "K6.21",
+  "generatedAt": "2026-12-23T15:00:53+08:00",
+  "gitHead": "05a57546e47a360dd1d4d638e20fd6d45f922106",
+  "note": "SHA-256 覆盖 K6.21 报告与证据文件；200 首固定测试集沿用 K6.20（不删失败样本、不改成功标准、不重挑易播歌曲）。本阶段结论区分工程/曲库/Android 真机/投屏与电视歌词/个人音乐库各自独立判定；无 Android 实体设备、无中国大陆家庭 Wi-Fi/移动数据、无真实电视时相关项如实标 NOT_RUN/RESOURCE_BLOCKED，桌面经代理出网不冒充中国大陆直连，技术可播放不冒充合法授权。所有证据脱敏，不含客户端 IP、真实播放 URL 路径/query/vkey、Cookie、Token、卡密或脚本内嵌秘密；不包含任何 keystore、密码或 local.properties。",
+  "files": [
+    {
+      "path": "docs/evidence/k6-21/17-19-discrepancy-audit.json",
+      "sizeBytes": 2624,
+      "sha256": "73917c916fd98581e7aee52ba2937240a9edf9e5501f791e7977d8b2eaca67c8"
+    },
+    {
+      "path": "docs/evidence/k6-21/200-set-baseline.json",
+      "sizeBytes": 1175,
+      "sha256": "159cc4cf50d89bc6c3e9b188bb0c69fdb988f82f98610c3378006d6dfffb0c0c"
+    },
+    {
+      "path": "docs/evidence/k6-21/android-device-info.json",
+      "sizeBytes": 5100,
+      "sha256": "5d464c3bd5e4d6271eaa438dc4962565cd4f7184d3d8a5feacb73b1d1dbfacf4"
+    },
+    {
+      "path": "docs/evidence/k6-21/automated-regression-summary.txt",
+      "sizeBytes": 4021,
+      "sha256": "37db3f70fc88ff7c7b11a2e45b50063a9d5d1b77e1dac7f76017b96d4cc273b5"
+    },
+    {
+      "path": "docs/evidence/k6-21/automated-regression.log",
+      "sizeBytes": 152093,
+      "sha256": "93dfb39212254195a7033d751212d10a0deb6c3ba47063fd43f67670174c3940"
+    },
+    {
+      "path": "docs/evidence/k6-21/build-report.txt",
+      "sizeBytes": 1949,
+      "sha256": "426035e948a268b529923710588d4fac6cb850ca3284e3730cafd6bff54a1f58"
+    },
+    {
+      "path": "docs/evidence/k6-21/cast-desktop-test-rerun.log",
+      "sizeBytes": 1748,
+      "sha256": "1c0edb3744bd01532dd16c0af771e232b27d0175e9a2a6dfb233991c83e8da36"
+    },
+    {
+      "path": "docs/evidence/k6-21/cast-device-audit.json",
+      "sizeBytes": 8918,
+      "sha256": "f364ee943a0f13f321adfd80f10f4af9c683be43cec824ef658edf3995188228"
+    },
+    {
+      "path": "docs/evidence/k6-21/chinese-query-set-200.csv",
+      "sizeBytes": 23782,
+      "sha256": "390606f3c8d97cab1b4eb0ec42217765ed7e75c0aa788b835fddcd8b4bded706"
+    },
+    {
+      "path": "docs/evidence/k6-21/copyright-admission-ledger.json",
+      "sizeBytes": 62035,
+      "sha256": "197bc4683777da10a3f1e8a32598ff51b514ce36c5b0663ec4126cf98c6a55f4"
+    },
+    {
+      "path": "docs/evidence/k6-21/default-provider-inventory.json",
+      "sizeBytes": 4706,
+      "sha256": "8a0926c926b6f3692867b6b0b8176b9c5985cdb44e3cbe51136d582abc2082e8"
+    },
+    {
+      "path": "docs/evidence/k6-21/git-baseline.json",
+      "sizeBytes": 1684,
+      "sha256": "8e39b576e3c3cc5e577e77004587865eb92344d9f68dd0ba1f7c5f1853574c6c"
+    },
+    {
+      "path": "docs/evidence/k6-21/lint-ios-release.log",
+      "sizeBytes": 74819,
+      "sha256": "42945ab44b81b316abaae58f3fe5211145cd4cb42278538834ab71bc1d0b1a0a"
+    },
+    {
+      "path": "docs/evidence/k6-21/lossless-enhance-audit.json",
+      "sizeBytes": 6191,
+      "sha256": "ab1e96c6a9f7d1e9249c6b28642be1563e160b5856bdf142203e6b2ed31ecc98"
+    },
+    {
+      "path": "docs/evidence/k6-21/lyrics-quality-audit.json",
+      "sizeBytes": 6471,
+      "sha256": "54088f3459a2a580831283cab74c5b15958355c3b63b732f02d7b54f53535dd3"
+    },
+    {
+      "path": "docs/evidence/k6-21/mainland-network-probe.json",
+      "sizeBytes": 3325,
+      "sha256": "0f900461f306bd9cb1878b095dfc6e83cb2f914241752c0048b5303a97b8a338"
+    },
+    {
+      "path": "docs/evidence/k6-21/official-platform-survey.json",
+      "sizeBytes": 16649,
+      "sha256": "264a687273795a4f2e8cf5796fa33337fd98abe9fb30d8637ec6b2f269b259d9"
+    },
+    {
+      "path": "docs/evidence/k6-21/personal-library-e2e.json",
+      "sizeBytes": 13984,
+      "sha256": "ea5e50a87877185f11f58618285940416ae96aee2ebe7b3ea6d9d348c4e8737f"
+    },
+    {
+      "path": "docs/evidence/k6-21/release-signed-build.log",
+      "sizeBytes": 56173,
+      "sha256": "7ec5dbd7f9419eb2c74df652df2b6a86b575a57831a07bae0d8dfc47be7148c0"
+    },
+    {
+      "path": "docs/evidence/k6-21/security-audit-baseline.json",
+      "sizeBytes": 2050,
+      "sha256": "cbcd69a9799b5b893f5d1f82786bca20a041b04a0929a4855b96340ea8bd6e58"
+    },
+    {
+      "path": "docs/evidence/k6-21/tv-lyrics-prototype-tests.json",
+      "sizeBytes": 5067,
+      "sha256": "30b74bc8c01271516ad7bab184c0fe50623c3cf8e5aaa794e34c73ba5cd8d19c"
+    },
+    {
+      "path": "docs/evidence/k6-21/zero-config-scenarios.json",
+      "sizeBytes": 16072,
+      "sha256": "7dfd04ea010f43ebf26db83e9e62618c8515094e12c2c4b924fe3bf37d064a30"
+    },
+    {
+      "path": "docs/k6-21-android-mainland-acceptance.zh-CN.md",
+      "sizeBytes": 12613,
+      "sha256": "c3cb881fd675b13c4d0f7b98bbac013cc862943147299653458c45006cc260a9"
+    },
+    {
+      "path": "docs/k6-21-baseline-audit.zh-CN.md",
+      "sizeBytes": 3881,
+      "sha256": "f5c8909ecef236326fffc6d14aea4eee5d925b2cb9dcf6bbf04185f0313780ed"
+    },
+    {
+      "path": "docs/k6-21-cast-real-device-acceptance.zh-CN.md",
+      "sizeBytes": 12021,
+      "sha256": "9f84b1f3f54de59c47414a9e8c7c18b72d2771c3473f72df3a3c7bd2d4cf2b06"
+    },
+    {
+      "path": "docs/k6-21-default-provider-audit.zh-CN.md",
+      "sizeBytes": 5144,
+      "sha256": "321d0cfeb3a60bb16798e422886aedd53e7fea4c05d6b9836478f9293fcdb185"
+    },
+    {
+      "path": "docs/k6-21-final-acceptance.zh-CN.md",
+      "sizeBytes": 12362,
+      "sha256": "6ee766afd5e5d085f62d567a85ca33e19195fcd6057d9a38b4908879e5a55e81"
+    },
+    {
+      "path": "docs/k6-21-licensed-chinese-catalog.zh-CN.md",
+      "sizeBytes": 19569,
+      "sha256": "a79abfb84e1c45aa7ce974260c849757b6a362feb01e80d7a180b1665cb81b60"
+    },
+    {
+      "path": "docs/k6-21-lyrics-quality.zh-CN.md",
+      "sizeBytes": 9452,
+      "sha256": "413d72e9503771e2eb34212e2dabbdb4ed5f37792dbaa51ed5c4c75224be7879"
+    },
+    {
+      "path": "docs/k6-21-official-platform-integration.zh-CN.md",
+      "sizeBytes": 15131,
+      "sha256": "247cd299030df7fbd2f751b5fba47a4a68238433464758985e250869f8d11a1d"
+    },
+    {
+      "path": "docs/k6-21-overview.zh-CN.md",
+      "sizeBytes": 9561,
+      "sha256": "c665ad38e962bbfd9b0c1939f83a3b460d0c334273e13ecaa8e105e888391fa1"
+    },
+    {
+      "path": "docs/k6-21-personal-library-e2e.zh-CN.md",
+      "sizeBytes": 14660,
+      "sha256": "29a2d54dcd9fbcccb470fc5b849aa8b2da443f35583f0deaa0183113b3ad5060"
+    },
+    {
+      "path": "docs/k6-21-quality-provenance.zh-CN.md",
+      "sizeBytes": 9901,
+      "sha256": "94cd7aa514724de8261edc075ed9f2c5cae00795f4b14151931288fb3dfae2d8"
+    },
+    {
+      "path": "docs/k6-21-security-review.zh-CN.md",
+      "sizeBytes": 4528,
+      "sha256": "75b4b1b7211ae7a55dd3799afaea19b91408ce39ee2297f961e19bf6e16f9164"
+    },
+    {
+      "path": "docs/k6-21-tv-lyrics-architecture.zh-CN.md",
+      "sizeBytes": 9940,
+      "sha256": "69e2a8eebad644a48e132b2894959981b6c4c46dc585f6a85fac2c3045c1e1ab"
+    },
+    {
+      "path": "docs/k6-21-zero-config-experience.zh-CN.md",
+      "sizeBytes": 18359,
+      "sha256": "b949dab65d20fc2dc462b88d7542c9fd88caa4af894fe979ebd8c9ae4d3fcab2"
+    }
+  ]
+}

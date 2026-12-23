@@ -1,0 +1,190 @@
+{
+  "schemaVersion": "1.0",
+  "stage": "K6.21-F",
+  "generatedAt": "2026-12-23",
+  "branch": "work/android-community-discovery",
+  "baselineHead": "05a57546e47a360dd1d4d638e20fd6d45f922106",
+  "method": "read-only-code-and-test-audit",
+  "productionCodeModified": false,
+  "gitCommitOrPush": false,
+  "verificationLayers": {
+    "unit_mock_sqlite_jdbc": {
+      "status": "COVERED_PARTIAL",
+      "basis": "docs/evidence/k6-20/automated-regression-summary.txt: 620 suites / 3720 tests / 0 failures (all JVM / AndroidHost unit or mock)"
+    },
+    "android_instrumented_tests": {
+      "status": "ABSENT",
+      "androidTestSourceFiles": 0,
+      "androidJUnit4Usages": 0,
+      "note": "gradle/ci-verification.gradle.kts:71-81 ciAndroidTest only runs Android host unit tests + debug compile, not connectedAndroidTest"
+    },
+    "real_device_e2e": {
+      "status": "NOT_RUN",
+      "adbDevices": "none",
+      "fuSigningEnvVarCount": 0,
+      "mainlandChinaHomeNetwork": false,
+      "humanListeningAcceptance": false
+    }
+  },
+  "overall": {
+    "codeSide": "PARTIAL",
+    "realDeviceE2E": "NOT_RUN",
+    "familyUserClosedLoop": "NOT_FORMED",
+    "basis": "No local song favorite store or song favorite UI; .fuo URI regex rejects hyphenated providerIds used by K6.x sources; per-track download license gate only allows music-downloader-v6-legal public-domain catalog; zero instrumented / real-device E2E tests"
+  },
+  "f1_favorites": {
+    "status": "PARTIAL_PLAYLIST_ONLY",
+    "realDeviceE2E": "NOT_RUN",
+    "productionCode": [
+      "shared/src/commonMain/kotlin/org/feeluown/mobile/feature/home/FavoriteCatalog.kt:9-43",
+      "shared/src/commonMain/kotlin/org/feeluown/mobile/feature/home/MineHomeFeatureSection.kt:203-204",
+      "shared/src/commonMain/kotlin/org/feeluown/mobile/feature/provider/KotlinProviderRepository.kt:364-378",
+      "provider/netease/src/commonMain/kotlin/org/feeluown/mobile/provider/netease/NeteaseProvider.kt:448-505",
+      "provider/qqmusic/src/commonMain/kotlin/org/feeluown/mobile/provider/qqmusic/QQMusicUserLibrary.kt:50-81",
+      "shared/src/commonMain/kotlin/org/feeluown/mobile/feature/provider/ProviderDetailOwners.kt:527-529",
+      "shared/src/commonMain/kotlin/org/feeluown/mobile/feature/provider/ProviderDetailRoutes.kt:264-275,497-508",
+      "provider/runtime/src/commonMain/kotlin/org/feeluown/mobile/provider/core/ProviderSupport.kt:383-390"
+    ],
+    "tests": [
+      {"file": "shared/src/commonTest/kotlin/org/feeluown/mobile/FavoriteCatalogTest.kt", "cases": 7, "type": "unit_pure"},
+      {"file": "feature/providerdetail/src/commonTest/kotlin/org/feeluown/mobile/feature/providerdetail/ProviderDetailFeatureTest.kt", "cases": 3, "type": "unit_mock"},
+      {"file": "provider/netease/src/commonTest/kotlin/org/feeluown/mobile/NeteaseResourceFavoriteTest.kt", "type": "unit_mock"},
+      {"file": "provider/qqmusic/src/commonTest/kotlin/org/feeluown/mobile/QQMusicResourceFavoriteTest.kt", "type": "unit_mock"}
+    ],
+    "covered": ["local playlist favorite appears/unfavorite/rename-keeps-id/delete/disambiguation", "provider playlist/artist/album favorite mock"],
+    "gaps": [
+      "No local song favorite store and no song favorite button: FavoriteResourceType.Song is a constant only; CoreTrackPort has no favorite method",
+      "NeteaseProvider.setResourceFavorite rejects song type (line 504) and requires login",
+      "K6.20 publicweb-aggregate and community providers inherit unsupported() default",
+      "No cross-source canonical identity for favorites"
+    ]
+  },
+  "f2_playlists": {
+    "status": "PARTIAL_WITH_SOURCE_RESTRICTION",
+    "realDeviceE2E": "NOT_RUN",
+    "productionCode": [
+      "shared/src/commonMain/kotlin/org/feeluown/mobile/feature/localplaylist/FileBackedLocalPlaylistRepository.kt:33-203",
+      "shared/src/commonMain/kotlin/org/feeluown/mobile/feature/localplaylist/LocalPlaylistRepository.kt:152-154,272-281",
+      "androidApp/src/main/kotlin/org/feeluown/mobile/AndroidLocalPlaylistRepository.kt:9-76",
+      "feature/localplaylist/src/commonMain/kotlin/org/feeluown/mobile/LocalPlaylistFeature.kt:84-460",
+      "shared/src/commonMain/kotlin/org/feeluown/mobile/feature/localplaylist/LocalPlaylistFeatureFactory.kt:92-201",
+      "shared/src/commonMain/kotlin/org/feeluown/mobile/feature/localplaylist/PlaylistActionController.kt:29-141"
+    ],
+    "tests": [
+      {"file": "shared/src/commonTest/kotlin/org/feeluown/mobile/FileBackedLocalPlaylistRepositoryTest.kt", "cases": 3, "type": "unit_memory_storage"},
+      {"file": "shared/src/commonTest/kotlin/org/feeluown/mobile/LocalPlaylistFileCodecTest.kt", "cases": 6, "type": "unit_pure"},
+      {"file": "shared/src/commonTest/kotlin/org/feeluown/mobile/LocalPlaylistRepositoryTest.kt", "cases": 2, "type": "unit"},
+      {"file": "feature/localplaylist/src/commonTest/kotlin/org/feeluown/mobile/feature/localplaylist/LocalPlaylistFeatureTest.kt", "cases": 1, "type": "unit_mock"},
+      {"file": "shared/src/commonTest/kotlin/org/feeluown/mobile/PlaylistActionControllerTest.kt", "cases": 2, "type": "unit_mock"}
+    ],
+    "covered": ["create/delete/rename/addTrack/removeTrack/moveTrack/importPlaylist/export/setFavorite", "reload persistence across repository instances", "online+local mixed entries", "atomic .fuo write implementation present"],
+    "gaps": [
+      "songUriPattern ^fuo://([A-Za-z0-9_]+)/songs/... and toLocalPlaylistTrackForFeature() reject hyphenated providerId (publicweb-aggregate, changqing-independent, music-downloader-v6-legal, etc.)",
+      "AndroidLocalPlaylistFileStorage atomic write (fd.sync/renameTo) has no instrumented test",
+      "Online provider playlist mutations require login and capability"
+    ]
+  },
+  "f3_listening_history": {
+    "status": "PARTIAL_NO_CROSS_SOURCE_MERGE",
+    "realDeviceE2E": "NOT_RUN",
+    "productionCode": [
+      "feature/playback/src/commonMain/kotlin/org/feeluown/mobile/ListeningHistoryRecorder.kt:39-216,263-269,395-439",
+      "core/model/src/commonMain/kotlin/org/feeluown/mobile/ListeningHistoryContracts.kt:191-247",
+      "persistence/listening/src/commonMain/kotlin/org/feeluown/mobile/persistence/listening/ListeningHistoryStore.kt:41-88,277",
+      "shared/src/commonMain/kotlin/org/feeluown/mobile/feature/home/ListeningHistoryMineContent.kt"
+    ],
+    "tests": [
+      {"file": "feature/playback/src/commonTest/kotlin/org/feeluown/mobile/ListeningHistoryRecorderTest.kt", "cases": 7, "type": "unit_mock"},
+      {"file": "feature/playback/src/commonTest/kotlin/org/feeluown/mobile/ListeningHistoryContextSessionTest.kt", "cases": 3, "type": "unit_mock"},
+      {"file": "feature/playback/src/commonTest/kotlin/org/feeluown/mobile/ListeningHistoryReadModelTest.kt", "cases": 3, "type": "unit"},
+      {"file": "feature/playback/src/commonTest/kotlin/org/feeluown/mobile/ListeningHistoryResolvedSourceTest.kt", "cases": 1, "type": "unit"},
+      {"file": "persistence/listening/src/desktopTest/kotlin/org/feeluown/mobile/persistence/listening/DesktopListeningHistoryDriverFactoryTest.kt", "type": "unit_sqldelight"}
+    ],
+    "covered": ["actual playing time across pause/resume", "loading not counted", "replay new session", "multipart single logical session", "short playback unqualified", "smart replacement keeps logical track + resolved source", "artist/album/playlist dimensions", "clear()", "range/personalization read model"],
+    "gaps": [
+      "resourceKey includes sourceId (line 435-439): same song from different sources does not merge",
+      "30s checkpoint interval means abrupt process death loses up to 30s of last played time",
+      "No instrumented verification of SQLite restart recovery or history clear UI"
+    ]
+  },
+  "f4_local_music": {
+    "status": "CODE_PRESENT_UNIT_ONLY",
+    "realDeviceE2E": "NOT_RUN",
+    "productionCode": [
+      "androidApp/src/main/kotlin/org/feeluown/mobile/MainActivity.kt:67-74,96-109,356-360",
+      "feature/localmusic/src/commonMain/kotlin/org/feeluown/mobile/LocalMusicFeature.kt:164-230",
+      "androidApp/src/main/kotlin/org/feeluown/mobile/LocalMusicIndexSyncCoordinator.kt:33-150",
+      "androidApp/src/main/kotlin/org/feeluown/mobile/AndroidIndexedLocalMusicRepository.kt",
+      "androidApp/src/main/kotlin/org/feeluown/mobile/AndroidLocalMusicRepository.kt:36-56,102-171,212-291,357-400,473-503,579-620"
+    ],
+    "tests": [
+      {"file": "androidApp/src/test/kotlin/org/feeluown/mobile/LocalMusicIndexSyncPolicyTest.kt", "cases": 10, "type": "unit_pure"},
+      {"file": "androidApp/src/test/kotlin/org/feeluown/mobile/LocalMusicMigrationTest.kt", "cases": 14, "type": "unit_sqlite_jdbc"},
+      {"file": "feature/localmusic/src/commonTest/kotlin/org/feeluown/mobile/LocalMusicFeatureTest.kt", "cases": 1, "type": "unit_mock"},
+      {"file": "shared/src/commonTest/kotlin/org/feeluown/mobile/LocalMusicOwnershipTest.kt", "cases": 2, "type": "unit"},
+      {"file": "shared/src/commonTest/kotlin/org/feeluown/mobile/LocalMusicPresentationTest.kt", "cases": 7, "type": "unit"}
+    ],
+    "covered": ["incremental scan policy via real sqlite-jdbc", "permission-denied preserves existing index", "DB schema migration v1-v3 rollback", "directory exclusion and min-duration filter", "local .lrc association logic"],
+    "gaps": [
+      "MediaStore query / ContentObserver / filesDir / permission dialog have zero Android instrumented tests",
+      "queryLyrics() returns emptyMap on SDK < Q",
+      "file move/delete/permission revoke/recover not verified on real device"
+    ]
+  },
+  "f5_download_offline": {
+    "status": "GATED_CODE_DENY_BY_DEFAULT",
+    "realDeviceE2E": "NOT_RUN",
+    "productionCode": [
+      "core/model/src/commonMain/kotlin/org/feeluown/mobile/TrackLicense.kt:129-156,228,231",
+      "feature/download/src/commonMain/kotlin/org/feeluown/mobile/DownloadFeature.kt:63,185-199",
+      "shared/src/commonMain/kotlin/org/feeluown/mobile/feature/download/DownloadFeatureFactory.kt:79",
+      "androidApp/src/main/kotlin/org/feeluown/mobile/AndroidDownloadRepository.kt:41,58-103,105-116,202-223,242-302,304-397,445-515,635-700",
+      "androidApp/src/main/kotlin/org/feeluown/mobile/AndroidOfflineAwareDownloadRepository.kt:51-84",
+      "androidApp/src/main/kotlin/org/feeluown/mobile/AndroidOfflineAssetStore.kt",
+      "androidApp/src/main/kotlin/org/feeluown/mobile/OfflineAssetReconciliation.kt",
+      "feature/playback/src/commonMain/kotlin/org/feeluown/mobile/PlaybackFeatureOwner.kt:355-363",
+      "provider/community/src/commonMain/kotlin/org/feeluown/mobile/provider/community/K69NewProviders.kt:259-307"
+    ],
+    "tests": [
+      {"file": "core/model/src/commonTest/kotlin/org/feeluown/mobile/TrackLicenseTest.kt", "cases": 17, "type": "unit_pure"},
+      {"file": "feature/download/src/commonTest/kotlin/org/feeluown/mobile/DownloadFeatureTest.kt", "cases": 2, "type": "unit_mock"},
+      {"file": "feature/download/src/commonTest/kotlin/org/feeluown/mobile/DownloadFeatureQualityPolicyTest.kt", "cases": 3, "type": "unit_mock"},
+      {"file": "shared/src/commonTest/kotlin/org/feeluown/mobile/OfflineAssetTest.kt", "cases": 2, "type": "unit"},
+      {"file": "androidApp/src/test/kotlin/org/feeluown/mobile/OfflineAssetReconciliationTest.kt", "cases": 10, "type": "unit_pure"},
+      {"file": "androidApp/src/test/kotlin/org/feeluown/mobile/DownloadFileSupportTest.kt", "cases": 19, "type": "unit"}
+    ],
+    "covered": ["fail-closed evaluateDownloadPermission ignoring playLicense", "license denial blocks resolve and enqueue", "pause/resume/retry recheck license", "ETag/If-Range resume validation", "FLAC container recheck", "offline asset reconciliation", "atomic index writes"],
+    "gaps": [
+      "Only music-downloader-v6-legal sets downloadLicense=true (Internet Archive opensource_audio per-track verified); all publicweb-aggregate and mainstream Chinese sources are correctly denied",
+      "HttpURLConnection / MediaStore IS_PENDING / copyToTarget / .lrc write / process restart load() have no instrumented test",
+      "Network interruption, pause-resume and retry not verified under real weak network or offline conditions"
+    ],
+    "licenseGateFact": "online playback permission != download permission; UNKNOWN always denied; 3-layer fail-closed enforcement"
+  },
+  "f6_family_user_closed_loop": {
+    "status": "NOT_FORMED",
+    "realDeviceE2E": "NOT_RUN",
+    "chain": {
+      "online_search_play": "CODE_PRESENT (K6.20 publicweb-aggregate B-class, not default enabled)",
+      "favorite_song": "NOT_IMPLEMENTED (no local song favorite store / UI)",
+      "create_local_playlist": "CODE_PRESENT (but rejects hyphenated providerIds incl. publicweb-aggregate)",
+      "download_allowed_songs": "CODE_PRESENT_WITH_LICENSE_GATE (only music-downloader-v6-legal public-domain catalog allowed)",
+      "offline_playback_after_network_off_and_restart": "CODE_PRESENT_NO_DEVICE_VERIFICATION"
+    },
+    "gaps": [
+      "Family user cannot favorite a searched Chinese pop song, cannot add K6.20 publicweb song to a local playlist, and cannot legally download mainstream Chinese pop songs",
+      "No real-device test for offline + restart + local/offline playback"
+    ]
+  },
+  "twelve_questions_closed_loop_answer": {
+    "question": "收藏/歌单/历史/下载/离线是否形成闭环？",
+    "answer": "否（PARTIAL / 未形成闭环；真机端到端 NOT_RUN）",
+    "grounds": [
+      "F1: FavoriteResourceType.Song has no writer; ProviderFavoriteButton only on playlist/artist/album detail; NeteaseProvider rejects song favorite; publicweb inherits unsupported",
+      "F2: .fuo songUriPattern rejects hyphenated providerId, blocking K6.x sources",
+      "F3: history resourceKey includes sourceId so cross-source identity does not merge; checkpointing may lose <=30s on abrupt death",
+      "F5: fail-closed per-track license gate is correct but only music-downloader-v6-legal public-domain tracks are downloadable",
+      "F6: no instrumented or real-device offline/restart loop verification"
+    ]
+  }
+}

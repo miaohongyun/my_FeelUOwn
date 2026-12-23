@@ -1,0 +1,89 @@
+{
+  "schemaVersion": "1.0",
+  "stage": "K6.21-H3",
+  "generatedAt": "2026-12-23",
+  "branch": "work/android-community-discovery",
+  "baselineHead": "05a57546e47a360dd1d4d638e20fd6d45f922106",
+  "method": "read-only-code-and-test-audit",
+  "productionCodeModified": false,
+  "h2_provenance": {
+    "status": "INHERITED_FROM_K6_20",
+    "source": "docs/k6-20-quality-evidence.zh-CN.md & docs/evidence/k6-20/quality-evidence.json",
+    "batch": "809 STREAM_VERIFIED, 784 complete, 25 previewSuspect, DECODE_VERIFIED=0, LOSSLESS_VERIFIED=0",
+    "vkeysQ10SingleSample": "LOSSLESS_VERIFIED but not reproducible; no stable lossless source",
+    "bileizhenFlac": "DECODE_VERIFIED only (cannot exclude lossy transcode)",
+    "xunhuisiAac": "declared 320k, actual ~192k AAC-LC",
+    "xinghaiKg": "42/145 declared 320k not honored"
+  },
+  "h1_display": {
+    "classifier": "core/model/src/commonMain/kotlin/org/feeluown/mobile/QualityEvidence.kt:37-71",
+    "uiLabels": "core/model/src/commonMain/kotlin/org/feeluown/mobile/CatalogPresentation.kt:183-189",
+    "conservativeDeclarations": "shared/src/commonMain/kotlin/org/feeluown/mobile/feature/search/SearchFeatureBindings.kt:99-135 (canProvideHighQuality=false for publicweb-aggregate / stellarwave-aggregate / quandouya-aggregate)",
+    "playbackQualityTagBypass": "RuntimeFullPlayer.kt:451-456 shows LosslessEnhancer audioQuality strings directly (FLAC candidate / spectral heuristic); not claimed as LOSSLESS_VERIFIED master provenance"
+  },
+  "settings": {
+    "file": "shared/src/commonMain/kotlin/org/feeluown/mobile/core/model/AppSettingsContracts.kt:98-104",
+    "defaults": {
+      "losslessEnhanceEnabled": true,
+      "losslessPrefetchEnabled": true,
+      "losslessPrefetchWifiOnly": true,
+      "losslessPlaybackWaitSeconds": 10
+    },
+    "consumers": {
+      "losslessEnhanceEnabled": [
+        "androidApp/src/main/kotlin/org/feeluown/mobile/lossless/LosslessEnhancer.kt:78,80,95,122",
+        "androidApp/src/main/kotlin/org/feeluown/mobile/lossless/LosslessPlaybackProvider.kt:55",
+        "androidApp/src/main/kotlin/org/feeluown/mobile/lossless/LosslessPlaybackProvider.kt:94"
+      ],
+      "losslessPrefetchEnabled": [
+        "androidApp/src/main/kotlin/org/feeluown/mobile/lossless/LosslessEnhancer.kt:80,136"
+      ],
+      "losslessPrefetchWifiOnly": [
+        "androidApp/src/main/kotlin/org/feeluown/mobile/lossless/LosslessEnhancer.kt:137 (prefetch() only; NOT enhanceForPlayback())"
+      ],
+      "losslessPlaybackWaitSeconds": [
+        "androidApp/src/main/kotlin/org/feeluown/mobile/lossless/LosslessEnhancer.kt:82-83,103"
+      ]
+    }
+  },
+  "wiring": {
+    "playbackProvider": "androidApp/src/main/kotlin/org/feeluown/mobile/AndroidAppContainer.kt:128-130 LosslessPlaybackProvider(delegate=basePlaybackProvider, enhancer=losslessEnhancer)",
+    "cellularDetection": "androidApp/src/main/kotlin/org/feeluown/mobile/AndroidAppContainer.kt:111,140-145 ConnectivityManager activeNetwork TRANSPORT_CELLULAR",
+    "prefetchTrigger": "androidApp/src/main/kotlin/org/feeluown/mobile/AndroidAppContainer.kt:345-357 on (currentTrackId, queue) distinct change -> enhancer.prefetch(queue[index+1])",
+    "downloadQualityResolver": "androidApp/src/main/kotlin/org/feeluown/mobile/AndroidAppContainer.kt:319-322 LosslessDownloadQualityResolver (35s timeout, Highest policy only)",
+    "sourcesOrder": ["subsonic", "jamendo", "internet-archive"] ,
+    "transportLimits": {
+      "connectTimeoutMs": 5000,
+      "readTimeoutMs": 12000,
+      "downloadReadTimeoutMs": 30000,
+      "headerProbeBytes": 65536,
+      "maxSingleFileBytes": 230686720,
+      "cacheMaxBytes": 1610612736,
+      "trackRetryBackoffMs": 600000,
+      "sourceBackoffMs": 180000,
+      "playbackWaitClampSeconds": [0, 30]
+    }
+  },
+  "h3_facts": {
+    "blocksBasicPlaybackWhenLosslessMissing": false,
+    "blocksBasicPlaybackDetails": "LosslessPlaybackProvider.resolve() resolves original source first; enhanceForPlayback() waits withTimeoutOrNull(playbackWaitMillis) up to default 10s then returns null and uses original; if original also failed, original exception is rethrown",
+    "timelyFallback": true,
+    "timelyFallbackDetails": "Timeout or playable=null returns original immediately; 3min source backoff + 10min track backoff prevent repeated stalls; download resolver falls back after 35s",
+    "cellularExtraTraffic": true,
+    "cellularExtraTrafficDetails": "losslessPrefetchWifiOnly is checked only in prefetch(); enhanceForPlayback() and runSession() have no cellular guard, so first play of an uncached non-backoff track searches 3 sources, probes FLAC headers and downloads full FLAC for validation on cellular; user must disable losslessEnhanceEnabled to avoid this",
+    "prefetchResourceUse": "bounded but non-trivial: only next queue track, Wi-Fi gate, 220MB/file, 1.5GB LRU cache, session dedupe and backoff; background full download is not bound by 10s playback wait",
+    "qualitySwitchKeepsProgress": "no mid-playback seamless re-resolution; wifi/cellular quality policies apply only to next resolveTrack() so current playback is not restarted (progress preserved, quality unchanged)",
+    "impactsBasicListeningExperience": "conditionally yes: up to 10s added wait on first uncached track (configurable 0-30s, default 10s) plus cellular traffic; cache hit / already lossless / disabled / backoff have no wait",
+    "realDeviceVerification": "NOT_RUN"
+  },
+  "tests": [
+    {"file": "androidApp/src/test/kotlin/org/feeluown/mobile/lossless/FlacValidatorTest.kt", "type": "unit_pure"},
+    {"file": "androidApp/src/test/kotlin/org/feeluown/mobile/lossless/LosslessCandidateMatchingTest.kt", "type": "unit_pure"},
+    {"file": "androidApp/src/test/kotlin/org/feeluown/mobile/lossless/LosslessLocationDetectionTest.kt", "type": "unit_pure"},
+    {"file": "androidApp/src/test/kotlin/org/feeluown/mobile/lossless/SensitiveUrlLogTest.kt", "type": "unit_pure"}
+  ],
+  "gaps": [
+    "No network/playback E2E tests for LosslessEnhancer / LosslessPlaybackProvider / LosslessCacheStore / FlacHttpTransport",
+    "No real-device measurement of added first-play latency, cellular data usage, cache eviction or quality-switch behavior"
+  ]
+}

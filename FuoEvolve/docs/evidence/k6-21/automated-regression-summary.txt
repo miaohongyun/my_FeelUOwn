@@ -1,0 +1,66 @@
+# K6.21 自动化回归与构建结果汇总
+generatedAt: 2026-12-23T14:48:00+08:00
+branch: work/android-community-discovery
+baselineHead: 05a57546e47a360dd1d4d638e20fd6d45f922106 (K6.20 已推送；K6.18/K6.19/K6.20 报告与证据保持不变)
+
+## 1. 全量回归命令与结果
+command:
+  ./gradlew -p "$PWD" -I "$PWD/scripts/k6-16-test-jvm.init.gradle.kts" --no-daemon --max-workers=1 --console=plain \
+    -Dorg.gradle.jvmargs="-Xmx1600m -XX:MaxMetaspaceSize=512m -XX:+UseSerialGC -XX:-UsePerfData -Dfile.encoding=UTF-8" \
+    -Dkotlin.daemon.jvmargs="-Xmx1600m -XX:MaxMetaspaceSize=512m -XX:+UseSerialGC -XX:-UsePerfData -Dfile.encoding=UTF-8" \
+    -Dkotlin.compiler.execution.strategy=in-process \
+    allTests :androidApp:testDebugUnitTest ciArchitectureCheck ciAndroidTest :androidApp:assembleDebug
+exitCode: 0
+result: BUILD SUCCESSFUL in 8m 55s (928 actionable tasks: 95 executed, 833 up-to-date)
+log: docs/evidence/k6-21/automated-regression.log
+
+## 2. 测试计数（JUnit XML 汇总，build/test-results/**）
+totalSuites: 624
+totalTests: 3754
+failures: 0
+errors: 0
+skipped: 0
+相对 K6.20 增量（620 suites / 3720 tests → 624 suites / 3754 tests）: +4 suites / +34 tests
+新增测试（均实际执行，非全 UP-TO-DATE）:
+  - TvLyricsSessionTest（13 用例 × desktopTest + testAndroidHostTest）
+  - TvLyricsSnapshotTest（4 用例 × desktopTest + testAndroidHostTest）
+  - 合计 17 新增用例 × 2 目标 = 34 用例；全部落在 :feature:cast
+定向强制重跑确认:
+  ./gradlew :feature:cast:desktopTest --rerun ... → BUILD SUCCESSFUL in 36s
+  XML 计数：CastControllerTest 19 / DeviceDescriptionParserTest 11 / DlnaProtocolTest 14 /
+    SsdpProtocolTest 5 / TvLyricsSessionTest 13 / TvLyricsSnapshotTest 4 = 66 项，0 失败/错误/跳过
+  log: docs/evidence/k6-21/cast-desktop-test-rerun.log
+
+## 3. CI 架构与边界检查
+  - ciArchitectureCheck：通过
+  - ciAndroidTest：通过
+  - checkCastFeatureBoundaries（:feature:cast）：通过
+
+## 4. Android Lint / iOS 编译 / Release 构建
+command:
+  ./gradlew ... :androidApp:lintDebug :feature:cast:compileKotlinIosSimulatorArm64 \
+    :shared:compileKotlinIosSimulatorArm64 :androidApp:assembleRelease
+exitCode: 0
+result: BUILD SUCCESSFUL in 7m 42s (879 actionable tasks: 73 executed, 806 up-to-date)
+log: docs/evidence/k6-21/lint-ios-release.log
+Android Lint: 0 errors, 42 warnings（与 K6.18/K6.19/K6.20 持平，均为既有 warning）
+iOS 编译: :feature:cast:compileKotlinIosSimulatorArm64、:shared:compileKotlinIosSimulatorArm64 及全量
+  IosSimulatorArm64 目标编译通过（含新增 TvLyricsSession/Snapshot 的 :feature:cast 目标）
+Release 签名构建（仓库外测试 keystore ~/.fuo-signing/，未提交）:
+  command: ./gradlew ... :androidApp:assembleRelease（FUO_SIGNING_* 仓库外属性）
+  result: BUILD SUCCESSFUL in 4m 29s；log: docs/evidence/k6-21/release-signed-build.log
+  APK 10,489,762 bytes，SHA-256 509b8072aca810e0ea1dd5b67c9f1a6f59fc2d22fa1ea75d46224708d2349203
+  apksigner verify（JDK17）：Verifies，v2=true，1 signer
+  Debug APK 37,731,548 bytes，SHA-256 87303a4c3d83209135748c6ce9a611c5384fe16a49915907adfd862fae8ae019
+  详见 build-report.txt
+
+## 5. 跨目标编译
+  - allTests 期间已实际编译 Desktop/Android 主链
+  - iOS IosSimulatorArm64 全量目标编译通过（见 lint-ios-release.log）
+  - Debug APK 37,731,548 bytes；Release APK 10,489,762 bytes（SHA-256 509b8072…，v2 Verifies），见 build-report.txt
+
+## 6. 边界说明
+- 自动化测试、Mock 网络与跨目标编译全部 PASS；此为工程层面结论，不代表用户真实听音、合法授权或电视兼容。
+- 无 Android 实体设备、无中国大陆家庭 Wi-Fi/移动数据、无真实电视/音响/听音人员；
+  相关验收项全部 RESOURCE_BLOCKED/NOT_RUN（见 k6-21-android-mainland-acceptance、k6-21-cast-real-device-acceptance）。
+- 不把 Desktop 冒充 Android、不把代理冒充大陆直连、不把 HTTP 200/播放器 READY 冒充实际出声。

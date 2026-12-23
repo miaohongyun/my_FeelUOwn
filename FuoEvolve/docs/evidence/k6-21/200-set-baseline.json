@@ -1,0 +1,30 @@
+{
+  "schema": "k6-21-200-set-baseline/v1",
+  "note": "K6.21 沿用 K6.20 固定 200 首中文测试集，不删失败样本、不改成功标准、不重挑易播歌曲；下表为 K6.20 技术口径基线，非合法授权口径，非真机出声。",
+  "querySet": "docs/evidence/k6-21/chinese-query-set-200.csv",
+  "source": "docs/evidence/k6-20/coverage-summary.json",
+  "k620TechnicalBaseline": {
+    "totalQueries": 200,
+    "querySearchOk": 200,
+    "queryIdentityMatched": 179,
+    "queryIdentityNotMatched": 21,
+    "playable": 176,
+    "playableRate": 0.88,
+    "previewOnlySongs": [
+      "E1-085"
+    ],
+    "unplayable": 24,
+    "songsWith2PlusIndependentLines": 170,
+    "songsWith3PlusIndependentLines": 153,
+    "distinctIndependentUpstreamsUsed": [
+      "bileizhen-top",
+      "gdstudio-api-php",
+      "vkeys-api",
+      "xinghai-kxwa",
+      "xunhuisi-store"
+    ],
+    "decodeVerifiedLines": 0,
+    "losslessVerifiedLines": 0
+  },
+  "caveat": "176/200 是技术完整可播放结果，不代表 176 首全部具备已核实的第三方集成授权；默认启用 17 源中现代中文商业流行真实可播放仍为 0。"
+}

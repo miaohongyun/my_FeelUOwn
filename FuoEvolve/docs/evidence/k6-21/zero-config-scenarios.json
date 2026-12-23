@@ -1,0 +1,239 @@
+{
+  "schema": "k6-21-zero-config-scenarios/v1",
+  "stage": "K6.21-C2",
+  "generatedAt": "2026-12-23T14:25:37+08:00",
+  "branch": "work/android-community-discovery",
+  "baselineHead": "05a57546e47a360dd1d4d638e20fd6d45f922106",
+  "evaluationPrinciple": "搜索成功 ≠ 完整播放成功；技术完整可播放 ≠ 合法授权；HTTP/206 与播放器 READY ≠ 真机实际出声。区分两套口径：(A) 新安装零配置默认 17 个来源；(B) K6.20 200 条实测（桌面经代理、显式开启 5 个 B 类上游）。数据不足一律写「无法从现有证据确认 / NOT_RUN」。",
+  "twoScopes": {
+    "A_defaultZeroConfig": {
+      "enabledProvidersCount": 17,
+      "source": "shared/src/commonMain/kotlin/org/feeluown/mobile/core/model/AppSettingsContracts.kt:267 DEFAULT_ENABLED_PROVIDER_IDS",
+      "composition": "shared/src/commonMain/kotlin/org/feeluown/mobile/ProviderComposition.kt",
+      "capabilityRegistry": "shared/src/commonMain/kotlin/org/feeluown/mobile/feature/search/SearchFeatureBindings.kt:70 createProductionSourceCapabilityRegistry（默认 17 来源声明 canProvideFullTrack=true，属生产能力声明，不等于现代中文商业流行真实可播）",
+      "keyFact": "K6.20 报告结论（默认来源下现代中文流行真实可播放仍为 0，K6.19 结论延续）；新增 3 个可实际取流的 B 类上游属 publicweb-aggregate，仅注册不默认启用；K6.19 的 gdstudio/vkeys 属 stellarwave-aggregate/quandouya-aggregate，亦不默认启用。",
+      "directMeasurementThisRound": "NOT_RUN（无 Android 真机、无大陆直连、无新安装默认配置逐条出声实测）"
+    },
+    "B_k620200CaseProbe": {
+      "environment": "桌面真实网络探测（经本地代理出网；非中国大陆直连、非 Android 真机）",
+      "activeUpstreams": ["gdstudio-api-php", "vkeys-api", "xunhuisi-store", "bileizhen-top", "xinghai-kxwa"],
+      "upstreamClass": "全部 B 类（ThirdPartyPublicUnverified，无公开条款）",
+      "evidence": "docs/evidence/k6-20/coverage-cases.csv、coverage-summary.json",
+      "successLevel": "STREAM_VERIFIED（Range bytes=0-1023 真实音频字节 + 非试听判定），非真机出声、非授权核验"
+    }
+  },
+  "dimensions": {
+    "searchSuccess": "搜索请求是否成功返回候选",
+    "identityCorrect": "严格身份命中（歌名+歌手+版本约束）",
+    "fullAudio": "是否获得完整、非试听的真实音频流",
+    "legalUseCondition": "是否具备合法授权/公开使用条件",
+    "autoSourceSwitch": "是否能自动切源/多线路回退",
+    "autoLyricMatch": "是否能自动匹配歌词",
+    "favorite": "是否能收藏"
+  },
+  "scenarios": [
+    {
+      "id": "C2-01",
+      "keyword": "周杰伦",
+      "representativeCases": ["E1-002 晴天", "E1-003 青花瓷", "E1-004 夜曲", "E1-005 七里香", "E1-006 稻香", "E1-007 告白气球", "E1-008 以父之名", "E1-009 双截棍", "E1-042 简单爱", "E1-103 晴天 Live"],
+      "caseEvidenceB": "200 条实测中 10 条严格身份样本全部完整可播（10/10，STREAM_VERIFIED；均含 vkeys-api 线路，2 条含 gdstudio-api-php；仅新增上游可播 0 首）。另 E1-088「周杰伦」歌手名查询在严格身份口径下不计命中。",
+      "A_defaultZeroConfig": {
+        "searchSuccess": "部分可确认（代码层 netease/qqmusic/bilibili 默认启用且提供公开搜索；新安装默认配置逐条实测 NOT_RUN）",
+        "identityCorrect": "无法从现有证据确认 / NOT_RUN（默认配置下无逐条身份命中实测）",
+        "fullAudio": "基线报告判定为 0（默认 17 来源下现代中文流行真实可播放仍为 0；可播上游均默认关闭）；真机出声 NOT_RUN",
+        "legalUseCondition": "不具备（默认商业平台未登录/无授权凭证，聚合 B 类上游未默认启用且不进入默认候选）",
+        "autoSourceSwitch": "代码已实现 CrossProviderPlaybackFailover / AggregateScheduler，但默认配置无有效可播候选，无法自动切到可播源；实测 NOT_RUN",
+        "autoLyricMatch": "无法从现有证据确认 / NOT_RUN（代码含 lyricsAssociations 与各 Provider lyrics()，但默认零配置播放→歌词链路无实测）",
+        "favorite": "无法从现有证据确认 / NOT_RUN（收藏入口存在，但目标歌曲默认不可播且无逐条收藏实测）"
+      },
+      "B_k620200CaseProbe": {
+        "searchSuccess": "PASS（探测口径四平台 200/200）",
+        "identityCorrect": "PASS（10/10 严格身份命中）",
+        "fullAudio": "PASS（10/10 完整线路 STREAM_VERIFIED，非试听；非真机出声）",
+        "legalUseCondition": "NOT_VERIFIED（依赖 B 类无公开条款上游，不满足合法使用条件）",
+        "autoSourceSwitch": "PASS（多线路能力：见 200 条整体 170/200 ≥2 条独立完整线路；此 10 条均含 vkeys 与至少 1 条新增上游）",
+        "autoLyricMatch": "NOT_RUN（200 条实测未记录歌词匹配）",
+        "favorite": "NOT_RUN（200 条实测未记录收藏）"
+      }
+    },
+    {
+      "id": "C2-02",
+      "keyword": "陈奕迅",
+      "representativeCases": ["E1-010 富士山下", "E1-011 十年", "E1-012 K歌之王", "E1-013 浮夸", "E1-014 好久不见", "E1-043 单车", "E1-111 十年 Live", "E2-005 孤勇者"],
+      "caseEvidenceB": "200 条实测中 8 条严格身份样本全部完整可播（8/8；6 条含 vkeys-api，7 条含 gdstudio-api-php）。另 E1-095「陈奕迅」歌手名查询不计严格身份命中。",
+      "A_defaultZeroConfig": {
+        "searchSuccess": "部分可确认（默认平台搜索能力；逐条实测 NOT_RUN）",
+        "identityCorrect": "无法从现有证据确认 / NOT_RUN",
+        "fullAudio": "基线报告判定为 0（默认来源下现代中文流行真实可播 0）；真机出声 NOT_RUN",
+        "legalUseCondition": "不具备（B 类上游未默认启用，商业平台无默认授权）",
+        "autoSourceSwitch": "代码已实现但默认无有效可播候选；实测 NOT_RUN",
+        "autoLyricMatch": "无法从现有证据确认 / NOT_RUN",
+        "favorite": "无法从现有证据确认 / NOT_RUN"
+      },
+      "B_k620200CaseProbe": {
+        "searchSuccess": "PASS",
+        "identityCorrect": "PASS（8/8）",
+        "fullAudio": "PASS（8/8 STREAM_VERIFIED，非真机出声）",
+        "legalUseCondition": "NOT_VERIFIED（B 类上游）",
+        "autoSourceSwitch": "PASS（多线路，含 gdstudio/vkeys 与新增上游）",
+        "autoLyricMatch": "NOT_RUN",
+        "favorite": "NOT_RUN"
+      }
+    },
+    {
+      "id": "C2-03",
+      "keyword": "邓紫棋",
+      "representativeCases": ["E1-040 泡沫", "E2-002 光年之外", "E2-003 句号", "E2-004 来自天堂的魔鬼"],
+      "caseEvidenceB": "200 条实测中 4 条严格身份样本全部完整可播（4/4；3 条含 vkeys-api，2 条含 gdstudio-api-php；1 首仅新增上游可播）。",
+      "A_defaultZeroConfig": {
+        "searchSuccess": "部分可确认（默认平台搜索能力；逐条实测 NOT_RUN）",
+        "identityCorrect": "无法从现有证据确认 / NOT_RUN",
+        "fullAudio": "基线报告判定为 0；真机出声 NOT_RUN",
+        "legalUseCondition": "不具备",
+        "autoSourceSwitch": "代码已实现但默认无有效可播候选；实测 NOT_RUN",
+        "autoLyricMatch": "无法从现有证据确认 / NOT_RUN",
+        "favorite": "无法从现有证据确认 / NOT_RUN"
+      },
+      "B_k620200CaseProbe": {
+        "searchSuccess": "PASS",
+        "identityCorrect": "PASS（4/4）",
+        "fullAudio": "PASS（4/4 STREAM_VERIFIED，非真机出声）",
+        "legalUseCondition": "NOT_VERIFIED（B 类上游）",
+        "autoSourceSwitch": "PASS（多线路；至少 1 首依赖新增上游）",
+        "autoLyricMatch": "NOT_RUN",
+        "favorite": "NOT_RUN"
+      }
+    },
+    {
+      "id": "C2-04",
+      "keyword": "林俊杰",
+      "representativeCases": ["E1-037 修炼爱情", "E1-038 江南", "E1-041 曹操", "E2-068 可惜没如果"],
+      "caseEvidenceB": "200 条实测中 4 条严格身份样本全部完整可播（4/4；3 条含 vkeys-api，1 条含 gdstudio-api-php；1 首仅新增上游可播）。",
+      "A_defaultZeroConfig": {
+        "searchSuccess": "部分可确认（默认平台搜索能力；逐条实测 NOT_RUN）",
+        "identityCorrect": "无法从现有证据确认 / NOT_RUN",
+        "fullAudio": "基线报告判定为 0；真机出声 NOT_RUN",
+        "legalUseCondition": "不具备",
+        "autoSourceSwitch": "代码已实现但默认无有效可播候选；实测 NOT_RUN",
+        "autoLyricMatch": "无法从现有证据确认 / NOT_RUN",
+        "favorite": "无法从现有证据确认 / NOT_RUN"
+      },
+      "B_k620200CaseProbe": {
+        "searchSuccess": "PASS",
+        "identityCorrect": "PASS（4/4）",
+        "fullAudio": "PASS（4/4 STREAM_VERIFIED，非真机出声）",
+        "legalUseCondition": "NOT_VERIFIED（B 类上游）",
+        "autoSourceSwitch": "PASS（多线路）",
+        "autoLyricMatch": "NOT_RUN",
+        "favorite": "NOT_RUN"
+      }
+    },
+    {
+      "id": "C2-05",
+      "keyword": "五月天",
+      "representativeCases": ["E1-035 突然好想你", "E1-036 倔强", "E1-062 温柔", "E1-070 知足", "E2-073 干杯"],
+      "caseEvidenceB": "200 条实测中 5 条严格身份样本全部完整可播（5/5；3 条含 vkeys-api，5 条含 gdstudio-api-php）。",
+      "A_defaultZeroConfig": {
+        "searchSuccess": "部分可确认（默认平台搜索能力；逐条实测 NOT_RUN）",
+        "identityCorrect": "无法从现有证据确认 / NOT_RUN",
+        "fullAudio": "基线报告判定为 0；真机出声 NOT_RUN",
+        "legalUseCondition": "不具备",
+        "autoSourceSwitch": "代码已实现但默认无有效可播候选；实测 NOT_RUN",
+        "autoLyricMatch": "无法从现有证据确认 / NOT_RUN",
+        "favorite": "无法从现有证据确认 / NOT_RUN"
+      },
+      "B_k620200CaseProbe": {
+        "searchSuccess": "PASS",
+        "identityCorrect": "PASS（5/5）",
+        "fullAudio": "PASS（5/5 STREAM_VERIFIED，非真机出声）",
+        "legalUseCondition": "NOT_VERIFIED（B 类上游）",
+        "autoSourceSwitch": "PASS（多线路）",
+        "autoLyricMatch": "NOT_RUN",
+        "favorite": "NOT_RUN"
+      }
+    },
+    {
+      "id": "C2-06",
+      "keyword": "朴树",
+      "representativeCases": ["E1-001 平凡之路", "E1-045 那些花儿", "E1-102 平凡之路 Live"],
+      "caseEvidenceB": "200 条实测中 3 条严格身份样本全部完整可播（3/3；2 条含 vkeys-api，2 条含 gdstudio-api-php；1 首仅新增上游可播）。E1-001 具备 5 个独立完整上游线路。",
+      "A_defaultZeroConfig": {
+        "searchSuccess": "部分可确认（默认平台搜索能力；逐条实测 NOT_RUN）",
+        "identityCorrect": "无法从现有证据确认 / NOT_RUN",
+        "fullAudio": "基线报告判定为 0；真机出声 NOT_RUN",
+        "legalUseCondition": "不具备",
+        "autoSourceSwitch": "代码已实现但默认无有效可播候选；实测 NOT_RUN",
+        "autoLyricMatch": "无法从现有证据确认 / NOT_RUN",
+        "favorite": "无法从现有证据确认 / NOT_RUN"
+      },
+      "B_k620200CaseProbe": {
+        "searchSuccess": "PASS",
+        "identityCorrect": "PASS（3/3）",
+        "fullAudio": "PASS（3/3 STREAM_VERIFIED，非真机出声）",
+        "legalUseCondition": "NOT_VERIFIED（B 类上游）",
+        "autoSourceSwitch": "PASS（多线路，E1-001 五线路）",
+        "autoLyricMatch": "NOT_RUN",
+        "favorite": "NOT_RUN"
+      }
+    },
+    {
+      "id": "C2-07",
+      "keyword": "毛不易",
+      "representativeCases": ["E1-022 消愁", "E1-023 像我这样的人", "E1-047 一荤一素", "E2-065 借"],
+      "caseEvidenceB": "200 条实测中 4 条严格身份样本全部完整可播（4/4；1 条含 vkeys-api，2 条含 gdstudio-api-php；2 首仅新增上游可播，即默认原两上游无法覆盖）。",
+      "A_defaultZeroConfig": {
+        "searchSuccess": "部分可确认（默认平台搜索能力；逐条实测 NOT_RUN）",
+        "identityCorrect": "无法从现有证据确认 / NOT_RUN",
+        "fullAudio": "基线报告判定为 0；真机出声 NOT_RUN",
+        "legalUseCondition": "不具备",
+        "autoSourceSwitch": "代码已实现但默认无有效可播候选；实测 NOT_RUN",
+        "autoLyricMatch": "无法从现有证据确认 / NOT_RUN",
+        "favorite": "无法从现有证据确认 / NOT_RUN"
+      },
+      "B_k620200CaseProbe": {
+        "searchSuccess": "PASS",
+        "identityCorrect": "PASS（4/4）",
+        "fullAudio": "PASS（4/4 STREAM_VERIFIED，非真机出声）",
+        "legalUseCondition": "NOT_VERIFIED（B 类上游）",
+        "autoSourceSwitch": "PASS（多线路；2 首仅新增上游可播）",
+        "autoLyricMatch": "NOT_RUN",
+        "favorite": "NOT_RUN"
+      }
+    },
+    {
+      "id": "C2-08",
+      "keyword": "近期热门中文歌曲（以测试集现代中文流行 54 条为代表）",
+      "representativeCases": ["近年中文流行 20 条、近年华语流行 18 条、近年中文网络流行 16 条（合计 54 条）"],
+      "caseEvidenceB": "200 条实测：现代中文流行严格身份命中 53/54（98.1%），完整可播 52/54（96.3%）；不可完整播放 2 首（E2-024 半生雪 是七叔呢、E2-056 阿刁 张韶涵）；整体 21 首无严格身份命中，3 首命中但不可完整播放。24 首不可完整播放歌曲均有官方平台兜底链接（不计入播放成功）。",
+      "A_defaultZeroConfig": {
+        "searchSuccess": "部分可确认（默认平台搜索能力；逐条实测 NOT_RUN）",
+        "identityCorrect": "无法从现有证据确认 / NOT_RUN",
+        "fullAudio": "基线报告判定为 0（默认 17 来源下现代中文流行真实可播放仍为 0）；真机出声 NOT_RUN",
+        "legalUseCondition": "不具备（无 A 类默认启用上游；A 类 = 0）",
+        "autoSourceSwitch": "代码已实现但默认无有效可播候选；实测 NOT_RUN",
+        "autoLyricMatch": "无法从现有证据确认 / NOT_RUN",
+        "favorite": "无法从现有证据确认 / NOT_RUN"
+      },
+      "B_k620200CaseProbe": {
+        "searchSuccess": "PASS（54/54 搜索请求成功）",
+        "identityCorrect": "PASS（53/54 = 98.1%）",
+        "fullAudio": "PARTIAL（52/54 = 96.3% STREAM_VERIFIED，非真机出声）",
+        "legalUseCondition": "NOT_VERIFIED（依赖 B 类上游，无公开条款）",
+        "autoSourceSwitch": "PASS（200 条整体 170/200 ≥2 条独立完整线路；107/109 首出现上游失败后最终完整可播）",
+        "autoLyricMatch": "NOT_RUN",
+        "favorite": "NOT_RUN"
+      }
+    }
+  ],
+  "overallZeroConfigConclusion": {
+    "verdict": "NO-GO（默认零配置无法让普通中国大陆用户稳定听到完整、合法授权的周杰伦等现代中文流行）",
+    "searchVsPlayGap": "搜索入口与候选展示存在（默认含 netease/qqmusic/bilibili），但默认 17 来源不含任何可实际解析现代中文商业流行完整音频的 A 类来源；K6.20 证明的技术可播 176/200 依赖 5 个默认关闭的 B 类上游与经代理的桌面探测，不能折算为零配置体验。",
+    "legalGap": "A 类（公开条件明确）上游 0 个，默认启用 0 个；技术完整可播 ≠ 合法授权。",
+    "unmeasured": ["新安装默认配置逐条搜索/播放/歌词/收藏实测", "Android 真机出声", "中国大陆直连网络", "官方平台跳转真机点击"]
+  },
+  "notes": [
+    "K6.20 报告中「默认 19」为历史报告错误，实际 DEFAULT_ENABLED_PROVIDER_IDS 为 17 个、DEFAULT_PROVIDER_ORDER_IDS 为 21 个；本文件采用代码事实 17。",
+    "本文件不含客户端 IP、真实播放 URL query/vkey、Cookie、Token。",
+    "未修改任何生产代码或历史报告。"
+  ]
+}

@@ -1,0 +1,38 @@
+# K6.21 构建产物报告
+generatedAt: 2026-12-23T15:00:00+08:00
+branch: work/android-community-discovery
+baselineHead: 05a57546e47a360dd1d4d638e20fd6d45f922106
+
+## 1. Debug APK
+path: androidApp/build/outputs/apk/debug/androidApp-debug.apk
+sizeBytes: 37731548
+sha256: 87303a4c3d83209135748c6ce9a611c5384fe16a49915907adfd862fae8ae019
+build: allTests 全量回归中的 :androidApp:assembleDebug（BUILD SUCCESSFUL in 8m 55s）
+log: docs/evidence/k6-21/automated-regression.log
+
+## 2. Release APK（仓库外测试 keystore 签名，未提交）
+path: androidApp/build/outputs/apk/release/androidApp-release.apk
+sizeBytes: 10489762
+sha256: 509b8072aca810e0ea1dd5b67c9f1a6f59fc2d22fa1ea75d46224708d2349203
+signing: FUO_SIGNING_* 来自仓库外 ~/.fuo-signing/k6-18-signing.properties（k6-18-test.jks，未提交、未写入公开配置、非正式发布签名）
+command: ./gradlew ... :androidApp:assembleRelease
+result: BUILD SUCCESSFUL in 4m 29s
+log: docs/evidence/k6-21/release-signed-build.log
+apksigner verify（JDK17，build-tools 37.0.0）:
+  Verifies
+  Verified using v2 scheme (APK Signature Scheme v2): true
+  Number of signers: 1
+note: Release 产物相对 K6.20（10,489,762 bytes，SHA-256 0c1cea4d…）体积相同但哈希不同，因本阶段新增 :feature:cast 电视歌词原型代码。
+
+## 3. Android Lint
+command: ./gradlew ... :androidApp:lintDebug
+result: BUILD SUCCESSFUL（见 lint-ios-release.log）
+summary: 0 errors, 42 warnings（与 K6.18/K6.19/K6.20 持平，均为既有 warning）
+
+## 4. iOS 编译
+  :feature:cast:compileKotlinIosSimulatorArm64、:shared:compileKotlinIosSimulatorArm64
+  及全量 IosSimulatorArm64 目标通过（含新增电视歌词原型源码）
+
+## 5. 边界说明
+- 以上为构建与静态校验产物；无 Android 实体设备安装/升级/真机出声验证（RESOURCE_BLOCKED/NOT_RUN）。
+- 不把构建产物存在或签名校验通过冒充真机可播放或正式发布就绪。

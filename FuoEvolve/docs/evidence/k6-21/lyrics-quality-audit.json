@@ -1,0 +1,100 @@
+{
+  "schemaVersion": "1.0",
+  "stage": "K6.21-G",
+  "generatedAt": "2026-12-23",
+  "branch": "work/android-community-discovery",
+  "baselineHead": "05a57546e47a360dd1d4d638e20fd6d45f922106",
+  "method": "read-only-code-and-test-audit",
+  "productionCodeModified": false,
+  "overall": {
+    "parsingAndRendering": "PARTIAL_SOLID",
+    "sourceCoverage": "RESTRICTED_TO_3_PROVIDERS",
+    "identityMatching": "WEAK_TITLE_ONLY_NO_VERSION_SCORING",
+    "realDeviceE2E": "NOT_RUN",
+    "noFabricatedLyrics": true
+  },
+  "g1_identity_matching": {
+    "status": "PARTIAL",
+    "productionCode": [
+      "feature/playback/src/commonMain/kotlin/org/feeluown/mobile/PlaybackLyricsController.kt:170-295,337-353,451-499",
+      "shared/src/commonMain/kotlin/org/feeluown/mobile/feature/provider/KotlinProviderRepository.kt:204-219",
+      "core/model/src/commonMain/kotlin/org/feeluown/mobile/SongVersionMatch.kt:13-80",
+      "core/model/src/commonMain/kotlin/org/feeluown/mobile/LocalLibraryEnhancement.kt:121-149"
+    ],
+    "keywordLogic": "lyricsSearchKeyword(track) or track.title; bilibili 《...》 unwrapped; no artist/album/duration/version scoring",
+    "candidateFilter": "only it.id != sourceTrack.id and distinctBy { it.id }; search results passed unranked to UI",
+    "existingButUnusedAssets": ["SongVersionMatcher (11 SongVersionKind)", "RecordingIdentityMatcher"],
+    "tests": [
+      {"file": "feature/playback/src/commonTest/kotlin/org/feeluown/mobile/PlaybackLyricsControllerTest.kt", "cases": 13, "type": "unit_mock"},
+      {"file": "feature/playback/src/commonTest/kotlin/org/feeluown/mobile/PlaybackLyricsReplacementAlignmentTest.kt", "cases": 3, "type": "unit_mock"},
+      {"file": "feature/playback/src/commonTest/kotlin/org/feeluown/mobile/PlaybackManualReplacementLyricsTest.kt", "cases": 2, "type": "unit_mock"}
+    ],
+    "gaps": [
+      "Version conflict (original vs cover/live/remix/instrumental) not detected or flagged for lyric candidates",
+      "No combined title+artist+album+duration+version scoring",
+      "Cross-source same-song lyric identity not auto-merged"
+    ]
+  },
+  "g2_source_restrictions": {
+    "lyricsAssociationProviderIds": ["netease", "qqmusic", "ytmusic"],
+    "nativeLyricsImplementations": [
+      "provider/netease/src/commonMain/kotlin/org/feeluown/mobile/provider/netease/NeteaseProvider.kt:191",
+      "provider/qqmusic/src/commonMain/kotlin/org/feeluown/mobile/provider/qqmusic/QQMusicProvider.kt:946",
+      "provider/ytmusic/src/commonMain/kotlin/org/feeluown/mobile/provider/ytmusic/YtMusicContentProvider.kt:74"
+    ],
+    "defaultNull": "provider/runtime/src/commonMain/kotlin/org/feeluown/mobile/provider/core/ProviderSupport.kt:348",
+    "enabledFilter": "ProviderPlaybackLyricsRepository.search() filters registryRepository.providers() (enabled only, KotlinProviderRepository.kt:106-109)",
+    "answers": {
+      "allProvidersCanGetLyrics": false,
+      "k620PublicWebHasLyrics": false,
+      "disablingProviderRemovesExistingLyrics": false,
+      "disablingProviderRemovesAssociationSearch": true,
+      "searchFailureFallsBackReasonably": true,
+      "manualAssociationOverwrittenByAutoSearch": false,
+      "newCompliantLyricSourceAdded": false
+    },
+    "fallbackChain": [
+      "persisted manual association (associationForTrackId)",
+      "currentLyrics()",
+      "logicalTrack.lyrics (embedded / local .lrc)",
+      "repository.lyrics(lyricTrack)"
+    ],
+    "evidenceCode": [
+      "feature/playback/src/commonMain/kotlin/org/feeluown/mobile/PlaybackLyricsController.kt:10,30-53,143-168,170-295,381-424,451-477",
+      "shared/src/commonMain/kotlin/org/feeluown/mobile/feature/provider/KotlinProviderRepository.kt:106-109,204-211",
+      "shared/src/commonMain/kotlin/org/feeluown/mobile/feature/playback/LyricsUi.kt:147-160"
+    ]
+  },
+  "g3_rich_lyrics": {
+    "status": "PARTIAL",
+    "types": {
+      "raw_lrc": "parseLrc (LyricsParsing.kt:275-316)",
+      "word_timed_yrc": "parseYrc + karaokeFillProgress (LyricsParsing.kt:247-273,340-365)",
+      "translation": "composeRichLyrics + attachLyricTranslations (RichLyrics.kt:16-72, LyricsParsing.kt:94-125)",
+      "romanization": "composeRichLyricsTransport + attachLyricRomanization (RichLyrics.kt:74-94, LyricsParsing.kt:127-156)",
+      "annotation": "mapped into secondary translation track (RichLyrics.kt:29-34,42-65)",
+      "timeline_and_scroll": "currentLyricIndex + LyricsPanel auto-center scroll (LyricsParsing.kt:332-338, LyricsUi.kt:116-132)",
+      "platform_output": "toTimedLineLrc / toPlatformTimedLyrics (TimedLineLyrics.kt:25-126)"
+    },
+    "phoneTvConsistency": "Baseline HEAD 05a57546: shared Compose RuntimeFullPlayer.kt:183,268 -> LyricsPanel; single AppGlobalOverlays.kt:46 entry; no separate TV branch; feature/cast baseline is DLNA audio only with no TV lyrics track; desktopApp has no lyrics panel; TV lyrics receiver prototype is outside baseline scope and real-TV compatibility NOT_RUN",
+    "noFabricatedTypes": true,
+    "sourceConsumersOfComposeRichLyrics": [
+      "provider/netease/src/commonMain/kotlin/org/feeluown/mobile/provider/netease/NeteaseProvider.kt:835",
+      "provider/qqmusic/src/commonMain/kotlin/org/feeluown/mobile/provider/qqmusic/QQMusicProvider.kt:970"
+    ],
+    "tests": [
+      {"file": "shared/src/commonTest/kotlin/org/feeluown/mobile/LyricsParserTest.kt", "cases": 10, "type": "unit_pure"},
+      {"file": "shared/src/commonTest/kotlin/org/feeluown/mobile/RichLyricsTest.kt", "cases": 7, "type": "unit_pure"},
+      {"file": "shared/src/commonTest/kotlin/org/feeluown/mobile/TimedLineLyricsTest.kt", "cases": 8, "type": "unit_pure"},
+      {"file": "shared/src/commonTest/kotlin/org/feeluown/mobile/BluetoothLyricsSettingsTest.kt", "type": "unit"},
+      {"file": "shared/src/commonTest/kotlin/org/feeluown/mobile/StatusBarLyricsTest.kt", "type": "unit"},
+      {"file": "shared/src/commonTest/kotlin/org/feeluown/mobile/InstrumentLyricsWindowTest.kt", "type": "unit"},
+      {"file": "androidApp/src/test/kotlin/org/feeluown/mobile/BluetoothLyricsPublisherTest.kt", "type": "unit"}
+    ],
+    "gaps": [
+      "Rich lyrics data only produced by netease/qqmusic; K6.20 publicweb and community/local sources lack translation/romanization/word-timing",
+      "parseLrc infers translation from two same-timestamp lines without language/version metadata",
+      "No instrumented / real-device scroll, TV large-screen, Bluetooth lyric sync, or live provider lyric fetch tests"
+    ]
+  }
+}

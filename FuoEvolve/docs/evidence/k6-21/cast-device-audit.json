@@ -1,0 +1,181 @@
+{
+  "task": "K6.21-E1-E2",
+  "baseline_head": "05a57546e47a360dd1d4d638e20fd6d45f922106",
+  "branch": "work/android-community-discovery",
+  "evidence_sanitization": "不含客户端 IP、真实播放 URL query/vkey、Cookie、Token；仅包含源码路径、行号与抽象判定",
+  "real_device_resource": {
+    "command": "MSYS_NO_PATHCONV=1 D:/Android/SDK/platform-tools/adb.exe devices -l",
+    "output": "List of devices attached (empty)",
+    "exit_code": 0,
+    "tv_or_speaker_detected": false,
+    "adb_device_detected": false,
+    "status": "RESOURCE_BLOCKED",
+    "tv_compatibility_verdict": "NOT_RUN",
+    "declare_tv_compatibility_go": false
+  },
+  "architecture": {
+    "module": "feature/cast",
+    "dependencies": [":core:model", "kotlinx.coroutines.core"],
+    "boundary_check": "feature/cast/build.gradle.kts:61-126 checkCastFeatureBoundaries",
+    "dependency_direction_healthy": true,
+    "layers": {
+      "common_main": [
+        "CastContracts.kt",
+        "CastPorts.kt",
+        "CastController.kt",
+        "DlnaProtocol.kt",
+        "SsdpProtocol.kt",
+        "DeviceDescriptionParser.kt",
+        "MiniXml.kt"
+      ],
+      "android_adapters": [
+        "androidApp/src/main/kotlin/org/feeluown/mobile/AndroidCastDiscovery.kt",
+        "androidApp/src/main/kotlin/org/feeluown/mobile/AndroidCastTransport.kt",
+        "androidApp/src/main/kotlin/org/feeluown/mobile/AndroidCastStreamServer.kt"
+      ],
+      "shared_binding": [
+        "shared/src/commonMain/kotlin/org/feeluown/mobile/feature/cast/CastFeatureFactory.kt",
+        "shared/src/commonMain/kotlin/org/feeluown/mobile/feature/cast/CastUi.kt"
+      ]
+    }
+  },
+  "existing_capabilities": {
+    "device_discovery": {
+      "status": "IMPLEMENTED_UNVERIFIED_ON_REAL_TV",
+      "facts": [
+        "SsdpProtocol.kt:10-31 三 ST M-SEARCH (ssdp:all / MediaRenderer:1 / AVTransport:1)",
+        "AndroidCastDiscovery.kt:33-65 3s 搜索窗口 + 组播锁",
+        "DeviceDescriptionParser.kt:11-48 仅接受含 AVTransport controlURL 的 MediaRenderer:1",
+        "DeviceDescriptionParser.kt:76-98 修正 stale URLBase 与 ip6-localhost 主机",
+        "AndroidCastDiscovery.kt:78-90 按 XML 声明编码解码，支持 GB18030/GBK"
+      ],
+      "code_defect": {
+        "location": "SsdpProtocol.kt:43",
+        "description": "注释声称过滤 NOTIFY，实际条件允许 NOTIFY 响应，注释与实现不一致（非安全问题）"
+      },
+      "tests": {
+        "SsdpProtocolTest": 5,
+        "DeviceDescriptionParserTest": 11
+      }
+    },
+    "audio_cast_and_local_proxy": {
+      "status": "IMPLEMENTED_UNVERIFIED_ON_REAL_TV",
+      "facts": [
+        "CastFeatureFactory.kt:30-42 解析曲目并封装含鉴权 headers 的 CastStreamSource",
+        "AndroidCastStreamServer.kt:41-47,92-125 仅 /stream/<token>/<sid>/audio.<ext> 路径，token/sid 校验",
+        "AndroidCastStreamServer.kt:140-185 透传 Range/If-Range/206/Content-Range，带 provider headers 拉上游",
+        "AndroidCastTransport.kt:17-44,91-119 SOAP 1.1 AVTransport 命令，局域网明文走裸 Socket 不放宽全局策略",
+        "DlnaProtocol.kt:114-140 DIDL-Lite 仅 object.item.audioItem.musicTrack",
+        "CastController.kt:196-238 pushMutex 串行化，先 publish 再 setUri，成功后 release 旧流"
+      ],
+      "tests": {
+        "DlnaProtocolTest": 14,
+        "CastControllerTest": 19
+      }
+    },
+    "pause_resume": {
+      "status": "IMPLEMENTED_UNVERIFIED_ON_REAL_TV",
+      "facts": [
+        "CastController.kt:150-166 GetTransportInfo 判定 PAUSED，remotePaused 记忆用户意图",
+        "CastFeatureFactory.kt:100-124 以 activeDevice != null 维度静音手机并还原音量"
+      ]
+    },
+    "queue_continuity": {
+      "status": "IMPLEMENTED_UNVERIFIED_ON_REAL_TV",
+      "facts": [
+        "CastController.kt:247-321 castPollTicker(2000) 驱动 inspectRenderer",
+        "rendererStarted 门控 + indicatesEndOfTrack(toleranceMs=2000) + advancing 互斥",
+        "moveToTheNextTrack 通过 currentTrack().id != pushedTrackId 防跳两首",
+        "CastController.kt:324-337 finishQueue 结束会话"
+      ]
+    }
+  },
+  "tv_synchronized_lyrics": {
+    "implemented": false,
+    "status": "NOT_IMPLEMENTED",
+    "verdict": "现有音频 DLNA 投屏不能视为已经实现电视同步歌词",
+    "facts": [
+      "DlnaProtocol.kt:133 固定 object.item.audioItem.musicTrack，无歌词轨道或同步控制消息",
+      "feature/cast 不读取任何歌词时间轴、翻译、罗马音或逐字歌词数据",
+      "CastUi.kt:224-264 依据 sinkSupportsVideo 显示「支持视频，可投放歌词画面」，但无视频/歌词画面推送实现，UI 文案超前",
+      "不存在二维码、临时歌词会话、电视接收端与同步误差控制"
+    ]
+  },
+  "failure_classification_audit": {
+    "explicitly_distinguished": false,
+    "status_model": "CastStatus 仅 Idle/Discovering/Casting/Error，errorMessage 为自由文本；无失败原因枚举",
+    "categories": {
+      "PLAYBACK_COMPLETED": {
+        "distinguished": false,
+        "evidence": "CastController.kt:267-289 将 STOPPED 与位置卡住一律视为播完"
+      },
+      "RENDERER_STOPPED": {
+        "distinguished": false,
+        "evidence": "CastPorts.kt:38-39 isStopped 合并 STOPPED 与 NO_MEDIA"
+      },
+      "FORMAT_UNSUPPORTED": {
+        "distinguished": false,
+        "evidence": "SinkProtocolInfo 仅作 UI 展示 (CastController.kt:105-116 / CastUi.kt)，未做投屏前准入校验"
+      },
+      "URI_FAILED": {
+        "distinguished": false,
+        "evidence": "代理流失败常上报 NO_MEDIA/STOPPED，无对应识别"
+      },
+      "DECODE_FAILED": {
+        "distinguished": false,
+        "evidence": "无解码失败信号通道"
+      },
+      "NETWORK_INTERRUPTED": {
+        "distinguished": false,
+        "evidence": "CastController.kt:268 runCatching{...}.getOrNull() ?: return 静默吞掉 SOAP 异常"
+      }
+    },
+    "format_or_read_failure_misread_as_completion": {
+      "answer": true,
+      "risk": "HIGH",
+      "trigger_path": [
+        "电视接受 SetAVTransportURI/Play 后因格式不支持或代理流读取失败而停止",
+        "电视先回短暂 TRANSITIONING/PLAYING，使 rendererStarted=true (CastController.kt:273)",
+        "随后回 STOPPED/NO_MEDIA，被 isStopped 命中",
+        "CastController.kt:287-288 执行 moveToTheNextTrack(device) 错误推进播放队列"
+      ],
+      "synchronous_soap_fault_path_does_not_advance": true,
+      "documented_admission": "docs/cast-dlna.zh-CN.md:118 已承认电视端播放失败会被当作播完并推进到下一首"
+    },
+    "improvement_recommendations": [
+      "CastTransportSnapshot 增加可选 transportError/soapFaultCode 与 CastFailureKind 枚举，保持既有构造默认值",
+      "inspectRenderer 对 STOPPED/NO_MEDIA 结合位置前进、播放时长与 SOAP fault 区分六类失败，仅在确认有效播放后判 PLAYBACK_COMPLETED",
+      "连续 SOAP 失败累计阈值后判 NETWORK_INTERRUPTED，暂停自动推进并提示",
+      "投屏前用 SinkProtocolInfo 校验 mimeType；探测缺失保持现有先尝试策略",
+      "补充六类失败单元测试后再做真机验证"
+    ],
+    "controller_changed_in_this_task": false
+  },
+  "baseline_desktop_tests": {
+    "task": ":feature:cast:desktopTest",
+    "CastControllerTest": 19,
+    "DeviceDescriptionParserTest": 11,
+    "DlnaProtocolTest": 14,
+    "SsdpProtocolTest": 5,
+    "total": 49,
+    "failures": 0
+  },
+  "d2_real_device_checklist": {
+    "count": 12,
+    "all_status": "RESOURCE_BLOCKED / NOT_RUN",
+    "items": [
+      { "id": 1, "name": "局域网 SSDP 发现真实电视/音响", "status": "RESOURCE_BLOCKED / NOT_RUN" },
+      { "id": 2, "name": "controlURL 主机修正在真实设备生效", "status": "RESOURCE_BLOCKED / NOT_RUN" },
+      { "id": 3, "name": "音频首投出声", "status": "RESOURCE_BLOCKED / NOT_RUN" },
+      { "id": 4, "name": "代理流 Range / 拖动进度", "status": "RESOURCE_BLOCKED / NOT_RUN" },
+      { "id": 5, "name": "暂停 / 恢复语义", "status": "RESOURCE_BLOCKED / NOT_RUN" },
+      { "id": 6, "name": "队列连播与防跳两首", "status": "RESOURCE_BLOCKED / NOT_RUN" },
+      { "id": 7, "name": "手机静音与音量还原", "status": "RESOURCE_BLOCKED / NOT_RUN" },
+      { "id": 8, "name": "六类失败分类正确性", "status": "RESOURCE_BLOCKED / NOT_RUN" },
+      { "id": 9, "name": "电视浏览器打开歌词二维码页面", "status": "RESOURCE_BLOCKED / NOT_RUN" },
+      { "id": 10, "name": "歌词同步误差与 30 分钟漂移", "status": "RESOURCE_BLOCKED / NOT_RUN" },
+      { "id": 11, "name": "切歌自动刷新与逐字歌词真实性", "status": "RESOURCE_BLOCKED / NOT_RUN" },
+      { "id": 12, "name": "不支持浏览器 / 接收端设备的降级", "status": "RESOURCE_BLOCKED / NOT_RUN" }
+    ]
+  }
+}

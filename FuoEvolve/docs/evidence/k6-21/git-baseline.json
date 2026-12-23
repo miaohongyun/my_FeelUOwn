@@ -1,0 +1,35 @@
+{
+  "stage": "K6.21-A",
+  "generatedAt": "2026-12-23T14:24:00+08:00",
+  "repository": "miaohongyun/my_FeelUOwn",
+  "gitRoot": "E:/mypro/.wb_d_ws",
+  "projectRoot": "E:/mypro/.wb_d_ws/FuoEvolve",
+  "branch": "work/android-community-discovery",
+  "head": "05a57546e47a360dd1d4d638e20fd6d45f922106",
+  "remoteHead": "05a57546e47a360dd1d4d638e20fd6d45f922106",
+  "headMatchesRemote": true,
+  "masterBaseline": "fc05530c09966dedacb413168a1dc6fda0d3afe1",
+  "masterUntouched": true,
+  "workingTreeClean": true,
+  "recentCommits": [
+    "05a5754 feat(k6-20): 公开网络来源扩展、7态健康机与官方平台兜底、200条中文曲库覆盖实测",
+    "69fd691 feat(k6-19): 星澜与全豆要首批合规接入、统一聚合调度与中文曲库覆盖实测",
+    "5100a44 docs(k6-18): 真机/中国大陆网络/真实播放验收报告与阻塞证据",
+    "8959b67 docs(k6-17): 回填交付提交 SHA 与 SHA-256 清单"
+  ],
+  "k620DeliverablesIntegrity": {
+    "reports": 12,
+    "evidenceFiles": 23,
+    "manifestFile": "docs/evidence/k6-20/manifest.json",
+    "manifestEntries": 34,
+    "manifestGitHead": "69fd691f996c3a7ed6de705f300729595d657760",
+    "manifestHashMismatches": 0,
+    "note": "manifest 记录的是 K6.20 交付提交前的 HEAD 69fd691，符合其生成时点；34 项 SHA-256 全部核验一致，历史报告与证据未回写。"
+  },
+  "gradleModules": 38,
+  "architectureConstraint": {
+    "noNewGradleModuleInK621": "K6.20 已含 :provider:publicweb（38 模块），K6.21 不新增模块",
+    "noUniversalRepositoryOrController": "K6.21 沿用既有 Feature/Provider/Playback 与平台适配器",
+    "dependencyDirection": "未发现反转"
+  }
+}

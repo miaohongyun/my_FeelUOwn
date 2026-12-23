@@ -1,0 +1,109 @@
+{
+  "schema": "k6-21-android-device-info/v1",
+  "stage": "K6.21-D1",
+  "generatedAt": "2026-12-23T14:25:37+08:00",
+  "repository": "E:/mypro/.wb_d_ws/FuoEvolve",
+  "branch": "work/android-community-discovery",
+  "baselineHead": "05a57546e47a360dd1d4d638e20fd6d45f922106",
+  "desensitization": "客户端 IPv4/IPv6 地址、代理凭据、Cookie、Token、播放 URL query/vkey 均已脱敏或省略；127.0.0.1 为本地回环代理监听地址，非客户端公网 IP，保留以说明出网路径",
+  "adbProbe": {
+    "command": "MSYS_NO_PATHCONV=1 \"D:/Android/SDK/platform-tools/adb.exe\" devices -l",
+    "exitCode": 0,
+    "stdout": "List of devices attached\n",
+    "stderr": "* daemon not running; starting now at tcp:5037\n* daemon started successfully\n",
+    "attachedDeviceCount": 0,
+    "devices": [],
+    "conclusion": "NO_ANDROID_PHYSICAL_DEVICE",
+    "interpretation": "adb daemon 成功启动但设备列表为空，未检测到任何 Android 实体手机或模拟器；不存在可作为 K6.21 真机验收的被测设备。"
+  },
+  "networkInterfacesProbe": {
+    "commands": [
+      "ipconfig",
+      "Get-NetAdapter | Select-Object Name,InterfaceDescription,Status,LinkSpeed",
+      "Get-DnsClientServerAddress -AddressFamily IPv4 | Select-Object InterfaceAlias,ServerAddresses"
+    ],
+    "adapters": [
+      {
+        "name": "以太网",
+        "interfaceDescription": "Realtek PCIe GbE Family Controller",
+        "status": "Up",
+        "linkSpeed": "1 Gbps",
+        "dnsSuffix": "dev.internal",
+        "ipv4": "[REDACTED_CLIENT_IP]",
+        "defaultGateway": "[REDACTED_CLIENT_IP]",
+        "dnsServers": ["[REDACTED_CLIENT_IP]"],
+        "type": "wired corporate ethernet"
+      },
+      {
+        "name": "vEthernet (Default Switch)",
+        "interfaceDescription": "Hyper-V Virtual Ethernet Adapter",
+        "status": "Up",
+        "linkSpeed": "10 Gbps",
+        "dnsSuffix": "",
+        "ipv4": "[REDACTED_CLIENT_IP]",
+        "defaultGateway": null,
+        "dnsServers": [],
+        "type": "hyper-v virtual switch"
+      }
+    ],
+    "wifiAdapterPresent": false,
+    "cellularModemOrSimPresent": false,
+    "dnsSuffixEvidence": "dev.internal（企业内部域后缀）",
+    "conclusion": "CORPORATE_WIRED_ETHERNET_ONLY",
+    "interpretation": "仅有有线企业以太网与 Hyper-V 虚拟交换机；无无线 Wi-Fi 适配器，无 SIM/移动数据接口，不符合中国大陆家庭 Wi-Fi 或大陆移动数据条件。"
+  },
+  "proxyProbe": {
+    "commands": [
+      "netstat -ano | grep -E \"7897|7890|1080|LISTENING\"",
+      "env | grep -i proxy"
+    ],
+    "localProxyListeners": [
+      {
+        "endpoint": "127.0.0.1:7897",
+        "state": "LISTENING",
+        "activeConnections": "多条 ESTABLISHED / FIN_WAIT_2 / TIME_WAIT（PID 6324）",
+        "note": "本地代理服务端口，确认本机存在经本地代理出网通道"
+      }
+    ],
+    "environmentProxy": {
+      "HTTP_PROXY": "http://127.0.0.1:57349",
+      "HTTPS_PROXY": "http://127.0.0.1:57349",
+      "http_proxy": "http://127.0.0.1:57349",
+      "https_proxy": "http://127.0.0.1:57349",
+      "NO_PROXY": "127.0.0.1,localhost,::1"
+    },
+    "registryQueryNote": "reg.exe 读取 Internet Settings 被沙箱安全策略拦截（PROGRAM BLOCKED BY SECURITY POLICY），未重试；已由 netstat 与环境变量独立取证。",
+    "conclusion": "PROXY_OUTBOUND_CONFIRMED_NOT_MAINLAND_DIRECT",
+    "interpretation": "本机存在本地代理监听与 HTTP(S)_PROXY 环境变量，与 K6.20 桌面经代理出网环境一致；不能表述为中国大陆直连。"
+  },
+  "apkArtifacts": [
+    {
+      "path": "androidApp/build/outputs/apk/debug/androidApp-debug.apk",
+      "exists": true,
+      "sizeBytes": 37715164,
+      "sha256": "8499edd066d21d44cf71da05b4576f6982c8a805bb9229b9675e6592411b8611",
+      "signature": "debug 签名（构建产物）",
+      "verifiedOnDevice": false
+    },
+    {
+      "path": "androidApp/build/outputs/apk/release/androidApp-release.apk",
+      "exists": true,
+      "sizeBytes": 10489762,
+      "sha256": "0c1cea4dba4179c9ef7654540a9bd8ede8e521ccf1e0d576899c9bd7d3aac5bf",
+      "signature": "仓库外测试 keystore（~/.fuo-signing/k6-18-test.jks，未提交）；docs/evidence/k6-20/build-report.txt 记载 apksigner verify: Verifies（v2=true，1 signer），非正式发布签名",
+      "verifiedOnDevice": false
+    }
+  ],
+  "humanAndAvResources": {
+    "listeningPerson": "NOT_RUN / RESOURCE_BLOCKED：本机无法自动确认是否有独立听音人员，需外部人工安排",
+    "testTv": "NOT_RUN / RESOURCE_BLOCKED：本机无法自动确认是否有测试电视，且无 adb 设备可投屏"
+  },
+  "overallD1Conclusion": "RESOURCE_BLOCKED",
+  "blockingReasons": [
+    "无 Android 实体手机（adb devices -l 为空）",
+    "无中国大陆家庭 Wi-Fi（仅有 dev.internal 企业有线以太网）",
+    "无中国大陆 SIM 移动数据接口",
+    "存在本地代理出网（127.0.0.1:7897 与 HTTP(S)_PROXY=127.0.0.1:57349），非大陆直连",
+    "听音人员与测试电视本机无法确认"
+  ]
+}

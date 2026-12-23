@@ -1,0 +1,40 @@
+{
+  "stage": "K6.21-A2 特别核实",
+  "generatedAt": "2026-12-23T14:24:00+08:00",
+  "question": "默认音源究竟是 17 个还是 19 个？",
+  "conclusion": "17 个。K6.20 报告中「默认 19」为历史报告错误，本文件为正式勘误记录，不修改历史报告，也不修改代码。",
+  "evidence": {
+    "defaultEnabledProviderIds_count": 17,
+    "defaultEnabledProviderIds_file": "shared/src/commonMain/kotlin/org/feeluown/mobile/core/model/AppSettingsContracts.kt:267",
+    "defaultProviderOrderIds_count": 21,
+    "test_assertion": "shared/src/commonTest/kotlin/org/feeluown/mobile/DefaultProviderConfigurationTest.kt:9 断言 DEFAULT_ENABLED_PROVIDER_IDS 精确等于 17 个 ID",
+    "androidAssetsProvidersJson": "androidApp/src/main/assets/providers.json enabled=3（netease/qqmusic/bilibili），陈旧配置且未被代码读取，不是实际默认启用数量"
+  },
+  "discrepancy": {
+    "k620ReportClaim": 19,
+    "actualCodeValue": 17,
+    "delta": 2,
+    "removedIds": ["yiyin-chinesepop", "xinghai-historical"],
+    "reason": "K6.10 依据新权利准入规则，忆音/星海替代源真实可播放为 0（《余生》4 文件均 RIGHTS_UNVERIFIED、78rpm 馆藏仅录音制品 PD 依据而底层作品未核验），新安装不再默认启用；Provider 与默认顺序保留，用户可显式开启；v1..v6 分段迁移常量保持不变，老用户既有启用配置不被改写。",
+    "codeCommentLocation": "AppSettingsContracts.kt:281-284 明确注释 K6.10 移除两源与 19→17 的由来"
+  },
+  "k620ErrataLocations": [
+    "docs/k6-20-final-acceptance.zh-CN.md:37「默认开启的 19 个既有来源」",
+    "docs/k6-20-final-acceptance.zh-CN.md:56「默认 19 个来源」",
+    "docs/k6-20-overview.zh-CN.md:106「默认开启的 19 个既有来源」"
+  ],
+  "handling": {
+    "historicalReportsModified": false,
+    "codeModified": false,
+    "errataRecord": "docs/k6-21-baseline-audit.zh-CN.md 与 docs/k6-21-default-provider-audit.zh-CN.md 为本差异的正式勘误记录",
+    "impactOnK620SubstantiveConclusions": "无实质影响：K6.20 关于「默认体验未改变/现代中文流行真实可播放仍为 0/整体产品 NO-GO」的结论不因 19→17 改变；仅默认来源计数表述需更正为 17。"
+  },
+  "providerCountBreakdown": {
+    "newInstallEnabled": 17,
+    "defaultOrder": 21,
+    "registeredFactories": 27,
+    "registeredButDefaultDisabled": 10,
+    "androidAssetsStaticUnread": 3,
+    "userExplicitlyDisabled": "运行时按用户设置而定；代码层尊重 userControlled 与 userDisabledProviderIds，迁移不回补"
+  }
+}
