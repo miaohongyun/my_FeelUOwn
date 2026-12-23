@@ -96,6 +96,30 @@ fun createProductionSourceCapabilityRegistry(): SourceCapabilityRegistry = Sourc
             canProvideFullTrack = false,
             healthStatus = SourceHealthStatus.UNKNOWN,
         ),
+        // K6.19：星澜/全豆要合规聚合适配器。仅部分平台有经解码验证的完整曲目后端，
+        // 高音质声明未获无损证据、许可未核实，故保守声明；二者默认不启用。
+        SourceCapabilityDeclaration(
+            providerId = "stellarwave-aggregate",
+            canSearch = true,
+            canProvideMetadata = true,
+            canResolvePlayback = true,
+            canProvideFullTrack = true,
+            canProvideHighQuality = false,
+            canProvideLicenseInfo = false,
+            canDownload = false,
+            healthStatus = SourceHealthStatus.UNKNOWN,
+        ),
+        SourceCapabilityDeclaration(
+            providerId = "quandouya-aggregate",
+            canSearch = true,
+            canProvideMetadata = true,
+            canResolvePlayback = true,
+            canProvideFullTrack = true,
+            canProvideHighQuality = false,
+            canProvideLicenseInfo = false,
+            canDownload = false,
+            healthStatus = SourceHealthStatus.UNKNOWN,
+        ),
     ),
 )
 

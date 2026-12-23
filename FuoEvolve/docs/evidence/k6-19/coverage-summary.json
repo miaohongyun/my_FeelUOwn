@@ -1,0 +1,54 @@
+{
+  "schema": "k6-19-coverage-summary/v1",
+  "generatedAt": "2026-12-23T03:23:15.137Z",
+  "querySet": "docs/evidence/k6-19/chinese-query-set.csv",
+  "totalQueries": 112,
+  "search": {
+    "querySearchOk": 112,
+    "queryIdentityMatched": 92,
+    "platformOk_kg": 112,
+    "platformOk_wy": 112,
+    "platformOk_kw": 112,
+    "platformOk_tx": 112,
+    "platformIdentityMatch_kg": 79,
+    "platformIdentityMatch_wy": 78,
+    "platformIdentityMatch_kw": 66,
+    "platformIdentityMatch_tx": 91,
+    "queryIdentityNotMatched": 20
+  },
+  "playback": {
+    "resolved": 57,
+    "backend_vkeys-v3-tx": 57,
+    "upstream_vkeys-api": 57,
+    "audioDataFetched": 57,
+    "unresolved": 55,
+    "totalAttempts": 221
+  },
+  "dedup": {
+    "attempt_backend_gdstudio-wy": 103,
+    "attempt_upstream_gdstudio-api-php": 103,
+    "attempt_backend_vkeys-v3-tx": 118,
+    "attempt_upstream_vkeys-api": 118,
+    "effectiveIndependentUpstreamApis": [
+      "gdstudio-api-php",
+      "vkeys-api"
+    ],
+    "note": "星澜 gdstudio-wy 与全豆要 qdy-gdstudio-wy 共享 upstreamKey=gdstudio-api-php；在有效独立来源数中只计 1。vkeys-api 为第 2 个。四个平台搜索接口为搜索来源，不计入播放解析独立来源。"
+  },
+  "qualityEvidence": {
+    "STREAM_VERIFIED": 57
+  },
+  "failureKinds": {
+    "CredentialOrRisk": 34,
+    "NoIdentityMatch": 20,
+    "NoCompliantBackend": 1
+  },
+  "notes": [
+    "搜索与播放分开评价：搜索命中不代表播放解析成功，反之亦然。",
+    "本批量 112 条查询中，播放成功仅依据 Range 请求实际获取音频字节与 Content-Type/Content-Range 校验（STREAM_VERIFIED），未使用 HTTP 200/206、播放器 READY 或仅返回 URL 作为唯一依据。",
+    "全流解码证据（DECODE_VERIFIED）仅对固定对照曲「平凡之路」逐条完成，见 stream-decode-evidence.json；本批量未逐条全流解码，故不把 STREAM_VERIFIED 升级为 DECODE_VERIFIED。",
+    "未逐条验证母带 provenance，故无 LOSSLESS_VERIFIED 记录；gdstudio flac 仅记 LOSSLESS_FORMAT_ONLY。",
+    "所有证据不含真实播放 URL query、vkey、Cookie、Token、卡密或 API Key。",
+    "本实测为桌面真实网络环境（经代理出网，非中国大陆直连），不是 Android 真机出声验收。"
+  ]
+}

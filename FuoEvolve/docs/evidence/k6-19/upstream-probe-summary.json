@@ -1,0 +1,27 @@
+{
+  "schema": "k6-19-upstream-probe-summary/v1",
+  "generatedAt": "2026-12-22",
+  "environment": "桌面真实网络探测（代理出网，非中国大陆直连，非 Android 真机）",
+  "redaction": "仅记录后端 ID、HTTP 状态、耗时与脱敏结论；不含响应原文、真实播放 URL、vkey、Cookie、Token、卡密或 API Key",
+  "probes": [
+    { "backendId": "gdstudio-wy", "status": 200, "ms": 1244, "conclusion": "仅 source=netease 可用；tencent/kuwo/kugou 返回 400；br=320 返回 320k mp3 完整曲目，br=740/999 返回 flac；连续请求曾触发 Cloudflare 1015 429，间隔请求恢复" },
+    { "backendId": "vkeys-v2", "status": 200, "ms": 819, "conclusion": "25kbps/0.92MB 试听且返回 URL 404；隔离，禁止当完整曲目" },
+    { "backendId": "vkeys-v3", "status": 200, "ms": 273, "conclusion": "仅 quality=8 返回 319kbps/301s 完整曲目；quality=9/10 返回 code=110001 账号风控；隔离高音质档位" },
+    { "backendId": "oiapi-Music_163", "status": 200, "ms": 100, "conclusion": "返回 30.000s/128kbps 试听片段；隔离，禁止当完整曲目" },
+    { "backendId": "oiapi-legacy-kuwo", "status": 200, "ms": 113, "conclusion": "code=-2 歌曲搜索失败；隔离" },
+    { "backendId": "xcvts-migu", "status": 200, "ms": 330, "conclusion": "code=502 咪咕搜索接口不可用（服务器 IP 可能被咪咕限制）；咪咕搜索不作为搜索来源" },
+    { "backendId": "cenguigui-wy", "status": 404, "ms": 1084, "conclusion": "nginx 404；隔离" },
+    { "backendId": "haitang-resolve", "status": 200, "ms": 168, "conclusion": "APP_UPGRADE_REQUIRED / AUTH_CREDENTIALS_REJECTED（sign:missing ticket:missing）；需客户端授权签名，隔离" },
+    { "backendId": "c.wwwweb.top", "status": 403, "ms": 89, "conclusion": "403 Forbidden；隔离" },
+    { "backendId": "yunmge-kw", "status": 200, "ms": 373, "conclusion": "返回 HTML 页面而非 JSON，且依赖内嵌 key/token；隔离" },
+    { "backendId": "music.163.com/api/search/get", "status": 200, "conclusion": "公开搜索接口可用，JSON 返回 songs 列表，用作 wy 搜索" },
+    { "backendId": "c.y.qq.com/soso/fcgi-bin/client_search_cp", "status": 200, "conclusion": "公开搜索接口可用，JSON 返回 song.list，用作 tx 搜索" },
+    { "backendId": "search.kuwo.cn/r.s", "status": 200, "conclusion": "公开搜索接口可用，单引号伪 JSON 返回 abslist，用作 kw 搜索" },
+    { "backendId": "songsearch.kugou.com/song_search_v2", "status": 200, "conclusion": "公开搜索接口可用，JSON 返回 data.lists，用作 kg 搜索" }
+  ],
+  "dedup": {
+    "gdstudio-api-php": ["stellarwave:gdstudio-wy", "quandouya:qdy-gdstudio-wy", "stellarwave:fishapi-signed（同源，已去重拒绝）"],
+    "vkeys-api": ["stellarwave:vkeys-v3-tx"],
+    "effectiveIndependentUpstreamApis": 2
+  }
+}

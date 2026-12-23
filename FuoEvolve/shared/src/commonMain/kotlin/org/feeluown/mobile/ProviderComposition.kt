@@ -30,6 +30,8 @@ import org.feeluown.mobile.provider.lx.LxScriptProviderFactory
 import org.feeluown.mobile.provider.modeb.ModeBProviderFactory
 import org.feeluown.mobile.provider.netease.NeteaseProviderFactory
 import org.feeluown.mobile.provider.qqmusic.QQMusicProviderFactory
+import org.feeluown.mobile.provider.quandouya.QuandouyaProviderFactory
+import org.feeluown.mobile.provider.stellarwave.StellarWaveProviderFactory
 import org.feeluown.mobile.provider.ytmusic.YtMusicProviderFactory
 
 /**
@@ -121,5 +123,10 @@ internal object ProviderComposition {
             V6LegalDownloadProviderFactory +
             // K6.7：Openverse 聚合检索本机直连失败，经代理匿名检索中文关键词返回空结果
             // （result_count=0，此前亦遇 HTTP 429 限流），未通过验收，只注册、不默认启用。
-            FishMusicOpenverseProviderFactory
+            FishMusicOpenverseProviderFactory +
+            // K6.19：星澜 StellarWave 与全豆要 Quandouya 合规聚合适配器。
+            // 各自独立模块/后端清单/来源链，均不在 DEFAULT_ENABLED_PROVIDER_IDS，
+            // 用户未显式开启前不进入搜索与播放路由，也不回补默认启用集合。
+            StellarWaveProviderFactory +
+            QuandouyaProviderFactory
 }

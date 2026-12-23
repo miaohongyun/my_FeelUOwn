@@ -61,6 +61,9 @@ kotlin {
             implementation(project(":provider:changqing"))
             // K6.5：星澜（ccMixter）/ 元力菌（open.audio）/ 念心（Apple 30 秒试听）独立替代 Provider。
             implementation(project(":provider:community"))
+            // K6.19：星澜与全豆要聚合音源合规接入适配器（独立模块，默认不启用）。
+            implementation(project(":provider:stellarwave"))
+            implementation(project(":provider:quandouya"))
             // 阶段 J2：Audiomack 社区来源（单一试点）。默认不启用，需在设置中显式开启。
             implementation(project(":provider:musicfree"))
             api(project(":persistence:settings"))
@@ -468,4 +471,7 @@ tasks.named("allTests") {
     dependsOn(":provider:netease:allTests")
     dependsOn(":provider:qqmusic:allTests")
     dependsOn(":provider:ytmusic:allTests")
+    dependsOn(":provider:runtime:desktopTest")
+    dependsOn(":provider:stellarwave:allTests")
+    dependsOn(":provider:quandouya:allTests")
 }

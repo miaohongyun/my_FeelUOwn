@@ -1,0 +1,113 @@
+﻿caseId,category,query,expectedTitle,expectedArtist,expectedVersion,versionStrict,searchRequestOk,searchPlatformsOk,foundCorrectSong,identityMatchedPlatforms,resolvedBackend,resolvedUpstreamKey,playbackResolved,fullTrackNotPreview,audioDataFetched,decodeVerified,qualityEvidenceLevel,failureKind,attemptCount,failureDetail,notes
+E1-001,华语流行经典,平凡之路 朴树,平凡之路,朴树,studio,true,true,kg|wy|kw|tx,true,kg|wy|kw|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,3,,http->https升级（审核CDN白名单）；gdstudio返回521
+E1-002,华语流行经典,晴天 周杰伦,晴天,周杰伦,studio,true,true,kg|kw|wy|tx,true,kw|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,1,,http->https升级（审核CDN白名单）
+E1-003,华语流行经典,青花瓷 周杰伦,青花瓷,周杰伦,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,2,,http->https升级（审核CDN白名单）；gdstudio返回521
+E1-004,华语流行经典,夜曲 周杰伦,夜曲,周杰伦,studio,true,true,kw|kg|wy|tx,true,kw|kg|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,1,,http->https升级（审核CDN白名单）
+E1-005,华语流行经典,七里香 周杰伦,七里香,周杰伦,studio,true,true,kw|kg|wy|tx,true,kw|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,1,,http->https升级（审核CDN白名单）
+E1-006,华语流行经典,稻香 周杰伦,稻香,周杰伦,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,2,,http->https升级（审核CDN白名单）；gdstudio返回521
+E1-007,华语流行经典,告白气球 周杰伦,告白气球,周杰伦,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,2,,http->https升级（审核CDN白名单）；gdstudio返回521
+E1-008,华语流行经典,以父之名 周杰伦,以父之名,周杰伦,studio,true,true,kw|kg|wy|tx,true,kw|kg|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,1,,http->https升级（审核CDN白名单）
+E1-009,华语流行经典,双截棍 周杰伦,双截棍,周杰伦,studio,true,true,kw|kg|wy|tx,true,kw|kg|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,1,,http->https升级（审核CDN白名单）
+E1-010,华语流行经典,富士山下 陈奕迅,富士山下,陈奕迅,studio,true,true,kw|wy|kg|tx,true,kw|wy|kg|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,3,,http->https升级（审核CDN白名单）；gdstudio返回521
+E1-011,华语流行经典,十年 陈奕迅,十年,陈奕迅,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,2,,http->https升级（审核CDN白名单）；gdstudio触发Cloudflare429限流
+E1-012,华语流行经典,K歌之王 陈奕迅,K歌之王,陈奕迅,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,,,false,,false,false,NONE,CredentialOrRisk,3,RateLimited|CredentialOrRisk,gdstudio触发Cloudflare429限流
+E1-013,华语流行经典,浮夸 陈奕迅,浮夸,陈奕迅,studio,true,true,kw|kg|wy|tx,true,wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,2,,http->https升级（审核CDN白名单）；gdstudio触发Cloudflare429限流
+E1-014,华语流行经典,好久不见 陈奕迅,好久不见,陈奕迅,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,2,,http->https升级（审核CDN白名单）；gdstudio触发Cloudflare429限流
+E1-015,华语流行经典,红豆 王菲,红豆,王菲,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,,,false,,false,false,NONE,CredentialOrRisk,3,RateLimited|CredentialOrRisk,gdstudio触发Cloudflare429限流
+E1-016,华语流行经典,匆匆那年 王菲,匆匆那年,王菲,studio,true,true,kw|kg|wy|tx,true,kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,2,,http->https升级（审核CDN白名单）；gdstudio触发Cloudflare429限流
+E1-017,华语流行经典,约定 王菲,约定,王菲,studio,true,true,kw|kg|wy|tx,true,kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,2,,http->https升级（审核CDN白名单）；gdstudio触发Cloudflare429限流
+E1-018,华语流行经典,后来 刘若英,后来,刘若英,studio,true,true,kw|kg|wy|tx,true,kg|wy|tx,,,false,,false,false,NONE,CredentialOrRisk,4,NetworkOrApi|CredentialOrRisk,gdstudio返回521
+E1-019,华语流行经典,朋友 周华健,朋友,周华健,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,,,false,,false,false,NONE,CredentialOrRisk,4,NetworkOrApi|CredentialOrRisk,gdstudio返回521
+E1-020,华语流行经典,听海 张惠妹,听海,张惠妹,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,3,,http->https升级（审核CDN白名单）；gdstudio返回521
+E1-021,近年中文流行,大鱼 周深,大鱼,周深,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,4,,http->https升级（审核CDN白名单）；gdstudio触发Cloudflare429限流；gdstudio返回521
+E1-022,近年中文流行,消愁 毛不易,消愁,毛不易,studio,true,true,kg|kw|wy|tx,true,kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,3,,http->https升级（审核CDN白名单）；gdstudio触发Cloudflare429限流
+E1-023,近年中文流行,像我这样的人 毛不易,像我这样的人,毛不易,studio,true,true,kw|kg|wy|tx,true,kg|wy|tx,,,false,,false,false,NONE,CredentialOrRisk,3,RateLimited|CredentialOrRisk,gdstudio触发Cloudflare429限流
+E1-024,近年中文流行,成都 赵雷,成都,赵雷,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,2,,http->https升级（审核CDN白名单）；gdstudio触发Cloudflare429限流
+E1-025,近年中文流行,理想 赵雷,理想,赵雷,studio,true,true,kg|kw|wy|tx,true,wy|tx,,,false,,false,false,NONE,CredentialOrRisk,4,NetworkOrApi|CredentialOrRisk,gdstudio返回521
+E1-026,近年中文流行,小半 陈粒,小半,陈粒,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,3,,http->https升级（审核CDN白名单）；gdstudio返回521
+E1-027,近年中文流行,奇妙能力歌 陈粒,奇妙能力歌,陈粒,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,,,false,,false,false,NONE,CredentialOrRisk,3,NetworkOrApi|CredentialOrRisk,gdstudio返回521
+E1-028,近年中文流行,模特 李荣浩,模特,李荣浩,studio,true,true,kw|kg|wy|tx,true,wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,2,,http->https升级（审核CDN白名单）；gdstudio返回521
+E1-029,近年中文流行,年少有为 李荣浩,年少有为,李荣浩,studio,true,true,kw|kg|wy|tx,true,kg|wy|tx,,,false,,false,false,NONE,CredentialOrRisk,3,RateLimited|CredentialOrRisk,gdstudio触发Cloudflare429限流
+E1-030,近年中文流行,演员 薛之谦,演员,薛之谦,studio,true,true,kw|wy|kg|tx,true,kw|wy|kg|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,2,,http->https升级（审核CDN白名单）；gdstudio触发Cloudflare429限流
+E1-031,近年中文流行,认真的雪 薛之谦,认真的雪,薛之谦,studio,true,true,kw|wy|kg|tx,true,wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,2,,http->https升级（审核CDN白名单）；gdstudio触发Cloudflare429限流
+E1-032,近年中文流行,烟火里的尘埃 华晨宇,烟火里的尘埃,华晨宇,studio,true,true,kw|kg|wy|tx,true,wy|tx,,,false,,false,false,NONE,CredentialOrRisk,2,RateLimited|CredentialOrRisk,gdstudio触发Cloudflare429限流
+E1-033,近年中文流行,凉凉 张碧晨,凉凉,张碧晨,studio,true,true,kw|kg|wy|tx,true,kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,2,,http->https升级（审核CDN白名单）；gdstudio触发Cloudflare429限流
+E1-034,近年中文流行,光的方向 张碧晨,光的方向,张碧晨,studio,true,true,kw|kg|wy|tx,true,kw|kg|tx,,,false,,false,false,NONE,CredentialOrRisk,2,CredentialOrRisk,
+E1-035,近年中文流行,突然好想你 五月天,突然好想你,五月天,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,,,false,,false,false,NONE,CredentialOrRisk,3,RateLimited|NetworkOrApi|CredentialOrRisk,gdstudio触发Cloudflare429限流
+E1-036,近年中文流行,倔强 五月天,倔强,五月天,studio,true,true,kw|wy|kg|tx,true,kw|wy|kg|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,3,,http->https升级（审核CDN白名单）；gdstudio返回521
+E1-037,近年中文流行,修炼爱情 林俊杰,修炼爱情,林俊杰,studio,true,true,kw|kg|wy|tx,true,kw|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,3,,http->https升级（审核CDN白名单）；gdstudio返回521
+E1-038,近年中文流行,江南 林俊杰,江南,林俊杰,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,3,,http->https升级（审核CDN白名单）；gdstudio触发Cloudflare429限流；gdstudio返回521
+E1-039,近年中文流行,小幸运 田馥甄,小幸运,田馥甄,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,,,false,,false,false,NONE,CredentialOrRisk,2,RateLimited|CredentialOrRisk,gdstudio触发Cloudflare429限流
+E1-040,近年中文流行,泡沫 邓紫棋,泡沫,邓紫棋,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,2,,http->https升级（审核CDN白名单）；gdstudio触发Cloudflare429限流
+E1-041,男歌手,曹操 林俊杰,曹操,林俊杰,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,,,false,,false,false,NONE,CredentialOrRisk,2,RateLimited|CredentialOrRisk,gdstudio触发Cloudflare429限流
+E1-042,男歌手,简单爱 周杰伦,简单爱,周杰伦,studio,true,true,kg|wy|kw|tx,true,kg|kw|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,1,,http->https升级（审核CDN白名单）
+E1-043,男歌手,单车 陈奕迅,单车,陈奕迅,studio,true,true,kw|kg|wy|tx,true,kw|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,2,,http->https升级（审核CDN白名单）；gdstudio触发Cloudflare429限流
+E1-044,男歌手,传奇 李健,传奇,李健,studio,true,true,kg|kw|wy|tx,true,kg|wy|tx,,,false,,false,false,NONE,CredentialOrRisk,3,RateLimited|CredentialOrRisk,gdstudio触发Cloudflare429限流
+E1-045,男歌手,那些花儿 朴树,那些花儿,朴树,studio,true,true,kw|kg|wy|tx,true,kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,2,,http->https升级（审核CDN白名单）；gdstudio触发Cloudflare429限流
+E1-046,男歌手,素颜 许嵩,素颜,许嵩,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,2,,http->https升级（审核CDN白名单）；gdstudio返回521
+E1-047,男歌手,一荤一素 毛不易,一荤一素,毛不易,studio,true,true,kw|kg|wy|tx,true,kg|wy|tx,,,false,,false,false,NONE,CredentialOrRisk,2,NetworkOrApi|CredentialOrRisk,gdstudio返回521
+E1-048,男歌手,南方姑娘 赵雷,南方姑娘,赵雷,studio,true,true,kw|kg|wy|tx,true,kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,3,,http->https升级（审核CDN白名单）；gdstudio返回521
+E1-049,男歌手,这就是爱 张杰,这就是爱,张杰,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,,,false,,false,false,NONE,CredentialOrRisk,4,NetworkOrApi|CredentialOrRisk,gdstudio返回521
+E1-050,男歌手,有点甜 汪苏泷,有点甜,汪苏泷,studio,true,true,kw|kg|wy|tx,true,kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,3,,http->https升级（审核CDN白名单）；gdstudio触发Cloudflare429限流；gdstudio返回521
+E1-051,女歌手,遇见 孙燕姿,遇见,孙燕姿,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,2,,http->https升级（审核CDN白名单）；gdstudio触发Cloudflare429限流
+E1-052,女歌手,看我72变 蔡依林,看我72变,蔡依林,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,,,false,,false,false,NONE,CredentialOrRisk,3,RateLimited|CredentialOrRisk,gdstudio触发Cloudflare429限流
+E1-053,女歌手,勇气 梁静茹,勇气,梁静茹,studio,true,true,kw|kg|wy|tx,true,kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,2,,http->https升级（审核CDN白名单）；gdstudio触发Cloudflare429限流
+E1-054,女歌手,隐形的翅膀 张韶涵,隐形的翅膀,张韶涵,studio,true,true,kw|kg|wy|tx,true,kw|wy|tx,,,false,,false,false,NONE,CredentialOrRisk,3,RateLimited|CredentialOrRisk,gdstudio触发Cloudflare429限流
+E1-055,女歌手,爱你 王心凌,爱你,王心凌,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,,,false,,false,false,NONE,CredentialOrRisk,3,RateLimited|CredentialOrRisk,gdstudio触发Cloudflare429限流
+E1-056,女歌手,少女的祈祷 杨千嬅,少女的祈祷,杨千嬅,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,,,false,,false,false,NONE,CredentialOrRisk,2,RateLimited|CredentialOrRisk,gdstudio触发Cloudflare429限流
+E1-057,女歌手,盛夏的果实 莫文蔚,盛夏的果实,莫文蔚,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,3,,http->https升级（审核CDN白名单）；gdstudio返回521
+E1-058,女歌手,解脱 张惠妹,解脱,张惠妹,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,,,false,,false,false,NONE,CredentialOrRisk,4,NetworkOrApi|CredentialOrRisk,gdstudio返回521
+E1-059,女歌手,月亮代表我的心 邓丽君,月亮代表我的心,邓丽君,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,3,,http->https升级（审核CDN白名单）；gdstudio返回521
+E1-060,女歌手,征服 那英,征服,那英,studio,true,true,kg|kw|wy|tx,true,kg|kw|wy|tx,,,false,,false,false,NONE,CredentialOrRisk,2,RateLimited|CredentialOrRisk,gdstudio触发Cloudflare429限流
+E1-061,女歌手,天亮了 韩红,天亮了,韩红,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,,,false,,false,false,NONE,CredentialOrRisk,3,RateLimited|CredentialOrRisk,gdstudio触发Cloudflare429限流
+E1-062,组合乐队,温柔 五月天,温柔,五月天,studio,true,true,kg|kw|wy|tx,true,kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,3,,http->https升级（审核CDN白名单）；gdstudio触发Cloudflare429限流；gdstudio返回521
+E1-063,组合乐队,小情歌 苏打绿,小情歌,苏打绿,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,2,,http->https升级（审核CDN白名单）；gdstudio触发Cloudflare429限流
+E1-064,组合乐队,海阔天空 Beyond,海阔天空,Beyond,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,3,,http->https升级（审核CDN白名单）；gdstudio触发Cloudflare429限流
+E1-065,组合乐队,光辉岁月 Beyond,光辉岁月,Beyond,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,2,,http->https升级（审核CDN白名单）；gdstudio触发Cloudflare429限流
+E1-066,组合乐队,青春修炼手册 TFBOYS,青春修炼手册,TFBOYS,studio,true,true,kw|kg|wy|tx,true,kw|tx,,,false,,false,false,NONE,CredentialOrRisk,2,CredentialOrRisk,
+E1-067,组合乐队,Super Star S.H.E,Super Star,S.H.E,studio,true,true,kw|kg|wy|tx,true,kw|kg|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,1,,http->https升级（审核CDN白名单）
+E1-068,组合乐队,月亮之上 凤凰传奇,月亮之上,凤凰传奇,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,,,false,,false,false,NONE,CredentialOrRisk,4,NetworkOrApi|CredentialOrRisk,gdstudio返回521
+E1-069,组合乐队,小苹果 筷子兄弟,小苹果,筷子兄弟,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,,,false,,false,false,NONE,CredentialOrRisk,3,NetworkOrApi|CredentialOrRisk,gdstudio返回521
+E1-070,组合乐队,知足 五月天,知足,五月天,studio,true,true,kw|wy|kg|tx,true,wy|kg|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,3,,http->https升级（审核CDN白名单）；gdstudio返回521
+E1-071,组合乐队,大风吹 草东没有派对,大风吹,草东没有派对,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,,,false,,false,false,NONE,CredentialOrRisk,2,RateLimited|CredentialOrRisk,gdstudio触发Cloudflare429限流
+E1-072,组合乐队,爱人错过 告五人,爱人错过,告五人,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,2,,http->https升级（审核CDN白名单）；gdstudio触发Cloudflare429限流
+E1-073,粤语方言民族,风继续吹 张国荣,风继续吹,张国荣,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,2,,http->https升级（审核CDN白名单）；gdstudio触发Cloudflare429限流
+E1-074,粤语方言民族,朋友 谭咏麟,朋友,谭咏麟,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,2,,http->https升级（审核CDN白名单）；gdstudio触发Cloudflare429限流
+E1-075,粤语方言民族,终身美丽 郑秀文,终身美丽,郑秀文,studio,true,true,kw|kg|wy|tx,true,kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,2,,http->https升级（审核CDN白名单）；gdstudio触发Cloudflare429限流
+E1-076,粤语方言民族,可惜我是水瓶座 杨千嬅,可惜我是水瓶座,杨千嬅,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,2,,http->https升级（审核CDN白名单）；gdstudio触发Cloudflare429限流
+E1-077,粤语方言民族,情歌王 古巨基,情歌王,古巨基,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,,,false,,false,false,NONE,CredentialOrRisk,2,RateLimited|CredentialOrRisk,gdstudio触发Cloudflare429限流
+E1-078,粤语方言民族,习惯失恋 容祖儿,习惯失恋,容祖儿,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,3,,http->https升级（审核CDN白名单）；gdstudio返回521
+E1-079,粤语方言民族,真的爱你 Beyond,真的爱你,Beyond,studio,true,true,kw|wy|kg|tx,true,kw|wy|kg|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,3,,http->https升级（审核CDN白名单）；gdstudio返回521
+E1-080,粤语方言民族,乱世巨星 陈小春,乱世巨星,陈小春,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,,,false,,false,false,NONE,CredentialOrRisk,4,NetworkOrApi|CredentialOrRisk,gdstudio返回521
+E1-081,粤语方言民族,谢谢你的爱1999 谢霆锋,谢谢你的爱1999,谢霆锋,studio,true,true,kw|kg|wy|tx,true,kg|wy|tx,,,false,,false,false,NONE,CredentialOrRisk,4,NetworkOrApi|RateLimited|CredentialOrRisk,gdstudio触发Cloudflare429限流；gdstudio返回521
+E1-082,粤语方言民族,下一站天后 Twins,下一站天后,Twins,studio,true,true,kw|kg|wy|tx,true,kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,2,,http->https升级（审核CDN白名单）；gdstudio触发Cloudflare429限流
+E1-083,粤语方言民族,红日 李克勤,红日,李克勤,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,,,false,,false,false,NONE,CredentialOrRisk,3,RateLimited|CredentialOrRisk,gdstudio触发Cloudflare429限流
+E1-084,粤语方言民族,谁明浪子心 王杰,谁明浪子心,王杰,studio,true,true,kw|kg|wy|tx,true,kw|kg|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,2,,http->https升级（审核CDN白名单）；gdstudio触发Cloudflare429限流
+E1-085,粤语方言民族,潇洒走一回 叶倩文,潇洒走一回,叶倩文,studio,true,true,kw|kg|wy|tx,true,tx,,,false,,false,false,NONE,CredentialOrRisk,1,CredentialOrRisk,
+E1-086,粤语方言民族,家后 江蕙,家后,江蕙,studio,true,true,kw|kg|wy|tx,true,kg|wy|tx,,,false,,false,false,NONE,CredentialOrRisk,3,RateLimited|CredentialOrRisk,gdstudio触发Cloudflare429限流
+E1-087,粤语方言民族,火红的萨日朗 乌兰图雅,火红的萨日朗,乌兰图雅,studio,true,true,kw|kg|wy|tx,false,,,,false,,false,false,NONE,NoIdentityMatch,0,,
+E1-088,搜索方式,周杰伦,,周杰伦,any,true,true,kw|kg|tx|wy,false,,,,false,,false,false,NONE,NoIdentityMatch,0,,
+E1-089,搜索方式,叶惠美,,,any,true,true,kw|kg|wy|tx,false,,,,false,,false,false,NONE,NoIdentityMatch,0,,
+E1-090,搜索方式,范特西,,,any,true,true,kw|kg|tx|wy,false,,,,false,,false,false,NONE,NoIdentityMatch,0,,
+E1-091,搜索方式,张国荣,,张国荣,any,true,true,kw|kg|wy|tx,false,,,,false,,false,false,NONE,NoIdentityMatch,0,,
+E1-092,搜索方式,张学友,,张学友,any,true,true,kw|kg|wy|tx,false,,,,false,,false,false,NONE,NoIdentityMatch,0,,
+E1-093,搜索方式,张學友,,张学友,any,true,true,kw|kg|wy|tx,false,,,,false,,false,false,NONE,NoIdentityMatch,0,,
+E1-094,搜索方式,王菲,,王菲,any,true,true,kg|wy|kw|tx,false,,,,false,,false,false,NONE,NoIdentityMatch,0,,
+E1-095,搜索方式,陈奕迅,,陈奕迅,any,true,true,kw|kg|wy|tx,false,,,,false,,false,false,NONE,NoIdentityMatch,0,,
+E1-096,搜索方式,青花瓷,青花瓷,,any,true,true,kw|kg|wy|tx,false,,,,false,,false,false,NONE,NoIdentityMatch,0,,
+E1-097,搜索方式,平凡之路,平凡之路,,any,true,true,kw|kg|wy|tx,false,,,,false,,false,false,NONE,NoIdentityMatch,0,,
+E1-098,搜索方式,海阔天空,海阔天空,,any,true,true,kw|kg|wy|tx,false,,,,false,,false,false,NONE,NoIdentityMatch,0,,
+E1-099,搜索方式,突然好想你,突然好想你,,any,true,true,kw|kg|wy|tx,false,,,,false,,false,false,NONE,NoIdentityMatch,0,,
+E1-100,搜索方式,小情歌,小情歌,,any,true,true,kw|kg|wy|tx,false,,,,false,,false,false,NONE,NoIdentityMatch,0,,
+E1-101,同名版本混淆,海阔天空 信乐团,海阔天空,信乐团,studio,true,true,kg|kw|wy|tx,true,kg|kw|wy|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,2,,http->https升级（审核CDN白名单）；gdstudio触发Cloudflare429限流
+E1-102,同名版本混淆,平凡之路 朴树 Live,平凡之路,朴树,live,true,true,kw|kg|wy|tx,true,kw|kg,,,false,,false,false,NONE,NoCompliantBackend,0,,
+E1-103,同名版本混淆,晴天 周杰伦 Live,晴天,周杰伦,live,true,true,kw|kg|wy|tx,true,kw|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,1,,http->https升级（审核CDN白名单）
+E1-104,同名版本混淆,起风了 翻唱,起风了,,cover,true,true,kw|kg|wy|tx,false,,,,false,,false,false,NONE,NoIdentityMatch,0,,
+E1-105,同名版本混淆,青花瓷 Remix,青花瓷,,remix,true,true,kw|kg|wy|tx,false,,,,false,,false,false,NONE,NoIdentityMatch,0,,
+E1-106,同名版本混淆,成都 赵雷 Live,成都,赵雷,live,true,true,kw|kg|wy|tx,true,kw|kg|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,1,,http->https升级（审核CDN白名单）
+E1-107,同名版本混淆,演员 翻唱,演员,,cover,true,true,kw|kg|wy|tx,false,,,,false,,false,false,NONE,NoIdentityMatch,0,,
+E1-108,同名版本混淆,小幸运 翻唱,小幸运,,cover,true,true,kg|kw|wy|tx,false,,,,false,,false,false,NONE,NoIdentityMatch,0,,
+E1-109,同名版本混淆,富士山下 翻唱,富士山下,,cover,true,true,kw|kg|wy|tx,false,,,,false,,false,false,NONE,NoIdentityMatch,0,,
+E1-110,同名版本混淆,夜曲 Remix,夜曲,,remix,true,true,kw|kg|wy|tx,false,,,,false,,false,false,NONE,NoIdentityMatch,0,,
+E1-111,同名版本混淆,十年 陈奕迅 Live,十年,陈奕迅,live,true,true,kg|kw|wy|tx,true,kg|kw|tx,vkeys-v3-tx,vkeys-api,true,true,true,false,STREAM_VERIFIED,,2,,http->https升级（审核CDN白名单）
+E1-112,同名版本混淆,后来 刘若英 Live,后来,刘若英,live,true,true,kw|kg|wy|tx,true,kg|wy|tx,,,false,,false,false,NONE,CredentialOrRisk,2,NetworkOrApi|CredentialOrRisk,gdstudio返回521

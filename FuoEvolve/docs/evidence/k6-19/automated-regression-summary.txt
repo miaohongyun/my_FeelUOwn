@@ -1,0 +1,64 @@
+# K6.19 自动化回归与构建结果汇总
+generatedAt: 2026-12-23T11:52:53+08:00
+branch: work/android-community-discovery
+baselineHead: 5100a44d276368a12e2533c38161d88d1303ccf6 (K6.18 已推送，K6.18 报告与证据保持不变)
+
+## 1. 回归命令与结果
+command:
+  ./gradlew -p "$PWD" -I "$PWD/scripts/k6-16-test-jvm.init.gradle.kts" --no-daemon --max-workers=1 --console=plain \
+    -Dorg.gradle.jvmargs="-Xmx1600m -XX:MaxMetaspaceSize=512m -XX:+UseSerialGC -XX:-UsePerfData -Dfile.encoding=UTF-8" \
+    -Dkotlin.daemon.jvmargs="-Xmx1600m -XX:MaxMetaspaceSize=512m -XX:+UseSerialGC -XX:-UsePerfData -Dfile.encoding=UTF-8" \
+    -Dkotlin.compiler.execution.strategy=in-process \
+    allTests :androidApp:testDebugUnitTest ciArchitectureCheck ciAndroidTest :androidApp:assembleDebug
+exitCode: 0
+result: BUILD SUCCESSFUL in 14m 23s (904 actionable tasks: 186 executed, 718 up-to-date)
+log: docs/evidence/k6-19/automated-regression.log
+
+executedTasks:
+  - :provider:runtime:desktopTest
+  - :provider:stellarwave:allTests
+  - :provider:quandouya:allTests
+  - :shared:allTests (含 allTests、ciArchitectureCheck、ciAndroidTest)
+  - :androidApp:testDebugUnitTest
+  - :androidApp:assembleDebug
+
+## 2. 测试计数（JUnit XML 汇总，build/test-results/**）
+totalSuites: 616
+totalTests: 3688
+failures: 0
+errors: 0
+skipped: 0
+breakdown:
+  allTests (desktopTest + androidHostTest): 598 suites / 3571 tests / 0 fail / 0 err / 0 skip
+  :androidApp:testDebugUnitTest: 18 suites / 117 tests / 0 fail / 0 err / 0 skip
+相对 K6.18 增量：+8 suites / +37 tests（新增 K6.19 注册测试、聚合调度与 URL 安全测试、星澜与全豆要适配器测试）
+note: allTests 中同一测试类会在 desktopTest 与 androidHostTest 两个目标各运行一次，计数方式与 K6.18 一致。
+
+## 3. 跨目标编译校验（新增聚合底座 commonMain）
+command:
+  ./gradlew --no-daemon --max-workers=1 --console=plain \
+    -Dorg.gradle.jvmargs="-Xmx640m -XX:MaxMetaspaceSize=320m -XX:+UseSerialGC -XX:-UsePerfData -Dfile.encoding=UTF-8" \
+    -Dkotlin.compiler.execution.strategy=in-process \
+    :provider:runtime:compileKotlinIosSimulatorArm64 :provider:runtime:compileKotlinIosArm64 \
+    :provider:stellarwave:compileKotlinIosSimulatorArm64 :provider:quandouya:compileKotlinIosSimulatorArm64
+result: BUILD SUCCESSFUL in 1m 43s (35 actionable tasks: 16 executed, 19 up-to-date)
+note: 修复 commonMain 中 JVM 专有 synchronized -> attemptsMutex.withLock，避免 iOS 目标编译失败。
+
+## 4. Android Lint
+command: ./gradlew --no-daemon --max-workers=1 --console=plain :androidApp:lintDebug
+exitCode: 0
+result: BUILD SUCCESSFUL in 5m 38s (604 actionable tasks: 133 executed, 7 from cache, 464 up-to-date)
+report: docs/evidence/k6-19/android-lint-report.txt (复制自 androidApp/build/reports/lint-results-debug.txt)
+summary: 0 errors, 42 warnings（与 K6.18 持平）
+
+## 5. 构建产物
+Debug APK:
+  path: androidApp/build/outputs/apk/debug/androidApp-debug.apk
+  sizeBytes: 37698784
+  sha256: 12eaac42a8779c269d37e8502f047eba4cc4f2a817d7cf23f489af0682a4316c
+note: 未在本阶段执行 Release 签名构建或真机安装升级（K6.18 结论保持原样）。
+
+## 6. 边界说明
+- 自动化测试、Mock 网络与跨目标编译全部 PASS；此为工程层面结论，不代表用户真实听音。
+- 真实公开接口探测、桌面 Range 流校验与 ffprobe/ffmpeg 解码证据见 coverage-cases.csv、coverage-summary.json、stream-decode-evidence.json、upstream-probe-summary.json；非 Android 真机出声验收。
+- 未执行真机、模拟器自动化、adb 网络切换或中国大陆手机网络测试。

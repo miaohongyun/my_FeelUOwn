@@ -1,0 +1,88 @@
+{
+  "stage": "K6.19",
+  "generatedAt": "2026-12-23T11:55:39+08:00",
+  "gitHead": "5100a44d276368a12e2533c38161d88d1303ccf6",
+  "note": "SHA-256 覆盖 K6.19 报告与证据文件；112 条中文查询集、逐条覆盖率证据、真实流解码证据与上游探测汇总为桌面真实网络实测（经代理出网，非中国大陆直连、非 Android 真机出声验收）；所有证据均已脱敏，不含真实播放 URL query、vkey、Cookie、Token、卡密或 API Key；不包含任何 keystore、密码或 local.properties。",
+  "files": [
+    {
+      "path": "docs/evidence/k6-19/android-lint-report.txt",
+      "sizeBytes": 19825,
+      "sha256": "03fabe58167925ea4118d743428a0e092620b3772d56afa404aa75bf0089b7c8"
+    },
+    {
+      "path": "docs/evidence/k6-19/android-lint.log",
+      "sizeBytes": 50032,
+      "sha256": "e39ff9a5f066cfd3f1b4d529d43dbefd582712b5ce88f8a546a67ef23b16d1b0"
+    },
+    {
+      "path": "docs/evidence/k6-19/automated-regression-summary.txt",
+      "sizeBytes": 3642,
+      "sha256": "5434d40bf0a059603343e0b901be71a66b901cc4f86b00d017864d19c56d3a0a"
+    },
+    {
+      "path": "docs/evidence/k6-19/automated-regression.log",
+      "sizeBytes": 124115,
+      "sha256": "a55ab15212ef4badc0ebfd41e13b21fa88659cdf459a902afe2496ca792e7604"
+    },
+    {
+      "path": "docs/evidence/k6-19/chinese-query-set.csv",
+      "sizeBytes": 9589,
+      "sha256": "d57632858deaf940baeaa22cc3c4cc301ebe5a8b1378fb7e6c22316b38a69611"
+    },
+    {
+      "path": "docs/evidence/k6-19/coverage-cases.csv",
+      "sizeBytes": 23844,
+      "sha256": "0c234427cd5be9a69fb6c38a85f269db443344f9d123fa44dd41c72fdb5f8696"
+    },
+    {
+      "path": "docs/evidence/k6-19/coverage-summary.json",
+      "sizeBytes": 2299,
+      "sha256": "5a3f509c651d48f9279ed0776ad09910c612e3144efe9fc202199b61ecfa99e2"
+    },
+    {
+      "path": "docs/evidence/k6-19/stream-decode-evidence.json",
+      "sizeBytes": 4657,
+      "sha256": "02371f5b7102e016b20bf1404a9a589caca3e689c2d59dd73af60a57205eadd7"
+    },
+    {
+      "path": "docs/evidence/k6-19/upstream-probe-summary.json",
+      "sizeBytes": 2869,
+      "sha256": "e132d5b991b5ac50d08d52cc835cd3db87e21ef29c2ca143ac559e7ebbee47da"
+    },
+    {
+      "path": "docs/k6-19-architecture.zh-CN.md",
+      "sizeBytes": 10815,
+      "sha256": "871598a32b3ff1809ea43ded35850d3fdd0361ab45226184255556e651cc6a29"
+    },
+    {
+      "path": "docs/k6-19-chinese-coverage.zh-CN.md",
+      "sizeBytes": 10160,
+      "sha256": "d61170dd12d41a0900cde0e59e6ae33887e199a41ff16a8abc0853a4da6af325"
+    },
+    {
+      "path": "docs/k6-19-final-acceptance.zh-CN.md",
+      "sizeBytes": 7844,
+      "sha256": "5f534df60e03bf0222b086130d916863c9d29c92a531558a9565aa56533bbfc8"
+    },
+    {
+      "path": "docs/k6-19-issues.zh-CN.md",
+      "sizeBytes": 7402,
+      "sha256": "89ee558a6f4c509d2c2d830cecd3ec634b835cadeef7ea1105c6a4d9f4a6ce26"
+    },
+    {
+      "path": "docs/k6-19-quandouya-audit.zh-CN.md",
+      "sizeBytes": 8754,
+      "sha256": "07561d466bd8961984afdd99bd38c0073a6718926c3a3bd121cc678ff397882d"
+    },
+    {
+      "path": "docs/k6-19-stellarwave-audit.zh-CN.md",
+      "sizeBytes": 11060,
+      "sha256": "b12d94d573bc6e382640975705b7c92c9723758cc17dcce84fe3767c055d3a3a"
+    },
+    {
+      "path": "docs/k6-19-unified-scheduler-security.zh-CN.md",
+      "sizeBytes": 8132,
+      "sha256": "0c06a02ace72e1aa669dfb30085c60fae5f0a179044a0c344630fb68ca240d75"
+    }
+  ]
+}
