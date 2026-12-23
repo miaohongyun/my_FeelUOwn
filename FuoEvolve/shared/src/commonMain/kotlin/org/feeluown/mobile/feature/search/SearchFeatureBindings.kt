@@ -120,6 +120,19 @@ fun createProductionSourceCapabilityRegistry(): SourceCapabilityRegistry = Sourc
             canDownload = false,
             healthStatus = SourceHealthStatus.UNKNOWN,
         ),
+        // K6.20：公开网络音源（xunhuisi / bileizhen / xinghai）。底层上游与 K6.19 不同，
+        // 但公开条款未核实、质量仅声明级，仍按保守声明处理，默认不启用。
+        SourceCapabilityDeclaration(
+            providerId = "publicweb-aggregate",
+            canSearch = true,
+            canProvideMetadata = true,
+            canResolvePlayback = true,
+            canProvideFullTrack = true,
+            canProvideHighQuality = false,
+            canProvideLicenseInfo = false,
+            canDownload = false,
+            healthStatus = SourceHealthStatus.UNKNOWN,
+        ),
     ),
 )
 

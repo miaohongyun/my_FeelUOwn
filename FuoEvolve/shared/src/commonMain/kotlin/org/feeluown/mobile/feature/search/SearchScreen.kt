@@ -43,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
@@ -770,6 +771,7 @@ private fun CatalogTrackRow(
     compact: Boolean = false,
 ) {
     val playableTrack = state.playableTrackFor(card)
+    val uriHandler = LocalUriHandler.current
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
@@ -826,6 +828,17 @@ private fun CatalogTrackRow(
                         },
                     ) {
                         Text("播放")
+                    }
+                } else {
+                    // K6.20：App 内暂不可播放时，只提供用户主动点击的官方平台页面入口，
+                    // 不自动跳转、不伪装 App 内播放成功；无任何官方链接时不显示按钮。
+                    val officialUrl = card.officialExternalUrl ?: card.officialFallbackUrl
+                    if (!officialUrl.isNullOrBlank()) {
+                        TextButton(
+                            onClick = { runCatching { uriHandler.openUri(officialUrl) } },
+                        ) {
+                            Text("在官方音乐平台打开")
+                        }
                     }
                 }
             }

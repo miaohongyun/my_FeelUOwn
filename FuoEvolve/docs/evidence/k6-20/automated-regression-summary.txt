@@ -1,0 +1,89 @@
+# K6.20 自动化回归与构建结果汇总
+generatedAt: 2026-12-23T13:33:00+08:00
+branch: work/android-community-discovery
+baselineHead: 69fd691f996c3a7ed6de705f300729595d657760 (K6.19 已推送，K6.18/K6.19 报告与证据保持不变)
+
+## 1. 回归命令与结果
+command:
+  ./gradlew -p "$PWD" -I "$PWD/scripts/k6-16-test-jvm.init.gradle.kts" --no-daemon --max-workers=1 --console=plain \
+    -Dorg.gradle.jvmargs="-Xmx1600m -XX:MaxMetaspaceSize=512m -XX:+UseSerialGC -XX:-UsePerfData -Dfile.encoding=UTF-8" \
+    -Dkotlin.daemon.jvmargs="-Xmx1600m -XX:MaxMetaspaceSize=512m -XX:+UseSerialGC -XX:-UsePerfData -Dfile.encoding=UTF-8" \
+    -Dkotlin.compiler.execution.strategy=in-process \
+    allTests :androidApp:testDebugUnitTest ciArchitectureCheck ciAndroidTest :androidApp:assembleDebug
+exitCode: 0
+result: BUILD SUCCESSFUL in 16m 52s (928 actionable tasks: 263 executed, 665 up-to-date)
+log: docs/evidence/k6-20/automated-regression.log
+
+executedTasks（本轮实际执行，非 UP-TO-DATE 的测试任务共 37 个）:
+  - :provider:publicweb:desktopTest（新模块，8 用例全执行）
+  - :provider:publicweb:testAndroidHostTest（新模块，8 用例全执行）
+  - :provider:runtime:desktopTest（AggregateSchedulerTest 12 用例，含 5 个新增 K6_20 用例；另 AggregateUrlPolicyTest 2 用例在同一文件）
+  - :core:model:desktopTest（OfficialPlatformLinksTest 8 用例，含 3 个新增 k620 用例）
+  - :shared:desktopTest / :shared:testAndroidHostTest（K620PublicWebRegistrationTest 4×2 用例、UnifiedCatalogSearchAdapterTest）
+  - :androidApp:testDebugUnitTest（18 套件 / 117 用例）
+  - ciArchitectureCheck、ciAndroidTest、:androidApp:assembleDebug
+
+## 2. 测试计数（JUnit XML 汇总，build/test-results/**）
+totalSuites: 620
+totalTests: 3720
+failures: 0
+errors: 0
+skipped: 0
+本轮 allTests + androidApp 覆盖:
+  allTests (desktopTest 322/1912 + testAndroidHostTest 278/1688): 600 suites / 3600 tests
+  :androidApp:testDebugUnitTest: 18 suites / 117 tests
+  合计: 618 suites / 3717 tests / 0 fail / 0 err / 0 skip
+  （另 2 suites / 3 tests 为 desktopApp/desktopRuntime 历史 `test` 目标残留 XML，本轮未重跑）
+相对 K6.19 增量（616 suites / 3688 tests → 618 suites / 3717 tests）: +2 suites / +29 tests
+新增测试类（均实际执行，非全 UP-TO-DATE）:
+  - PublicWebProviderTest（8 用例 × desktopTest + testAndroidHostTest）
+  - K620PublicWebRegistrationTest（4 用例 × desktopTest + testAndroidHostTest）
+  - AggregateSchedulerTest 新增 5 项（限流 Retry-After / 冷却期不探测与 half-open / 用户关闭不复活 / 同 upstreamKey 只试一次 / 11 类失败映射）
+note: 上述 desktopTest 新增用例曾在 12:46–12:49 定向测试中实际执行（XML 时间戳与 5 个 K6_20 用例可核验），本轮全量回归中因源码未再变更而 UP-TO-DATE；androidHostTest 对应目标在本轮回归中实际执行。
+  - OfficialPlatformLinksTest 新增 3 项（中文平台官方搜索链接 / detail 仅合法 ID 不携带凭据 / fallback 优先分享页）
+note: allTests 中同一测试类会在 desktopTest 与 androidHostTest 两个目标各运行一次，计数方式与 K6.19 一致。
+
+## 3. 跨目标编译校验
+command:
+  ./gradlew --no-daemon --max-workers=1 --console=plain \
+    -Dorg.gradle.jvmargs="-Xmx1600m -XX:MaxMetaspaceSize=512m -XX:+UseSerialGC -XX:-UsePerfData -Dfile.encoding=UTF-8" \
+    -Dkotlin.compiler.execution.strategy=in-process <ios compile targets>
+result: BUILD SUCCESSFUL（allTests 期间已实际编译 IosSimulatorArm64 目标）
+已执行编译目标:
+  - :core:model:compileKotlinIosSimulatorArm64
+  - :provider:runtime:compileKotlinIosSimulatorArm64
+  - :provider:publicweb:compileKotlinIosSimulatorArm64
+  - :shared:compileKotlinIosSimulatorArm64
+  - :provider:publicweb:compileTestKotlinIosSimulatorArm64
+  - :androidApp:assembleDebug（Desktop/JVM/Android 主链全部通过）
+
+## 4. Android Lint
+command: ./gradlew --no-daemon --max-workers=1 --console=plain :androidApp:lintDebug
+exitCode: 0
+result: BUILD SUCCESSFUL in 3m 19s (621 actionable tasks: 116 executed, 8 from cache, 497 up-to-date)
+report: docs/evidence/k6-20/android-lint-report.txt
+summary: 0 errors, 42 warnings（与 K6.18/K6.19 持平，均为既有 warning）
+
+## 5. 构建产物
+Debug APK:
+  path: androidApp/build/outputs/apk/debug/androidApp-debug.apk
+  sizeBytes: 37715164
+  sha256: 8499edd066d21d44cf71da05b4576f6982c8a805bb9229b9675e6592411b8611
+Release APK（见 build-report.txt）:
+  path: androidApp/build/outputs/apk/release/androidApp-release.apk
+  signing: 仓库外测试 keystore（~/.fuo-signing/，未提交）
+
+## 6. 边界说明
+- 自动化测试、Mock 网络与跨目标编译全部 PASS；此为工程层面结论，不代表用户真实听音。
+- 真实公开接口探测、桌面 Range 流校验与 ffprobe/ffmpeg 解码证据见 coverage-cases.csv、coverage-summary.json、quality-evidence.json、failed-samples.json；非 Android 真机出声验收。
+- 未执行真机出声、模拟器自动化、adb 网络切换或中国大陆手机网络测试（K6.18/K6.19 BLOCKED 延续）。
+
+## 7. 定向强制重跑与偶发 flaky 记录
+- 为确认新增测试在最终回归中明确实际执行，追加执行：
+  ./gradlew :provider:runtime:desktopTest :provider:publicweb:desktopTest :core:model:desktopTest :shared:desktopTest --rerun
+- 首次强制重跑中 `:shared:desktopTest --rerun` 出现 1 例偶发失败：
+  K66CommunitySearchToPlaybackFlowTest[desktop] > fullTrackAndPreviewKeepDistinctIdentityWhenBothEnabled[desktop]
+  java.lang.AssertionError at K66CommunitySearchToPlaybackFlowTest.kt:234（expected:<2> but was:<1>，609 tests completed, 1 failed）
+- 根因核查：K6.20 改动清单（13 个已改源码文件 + publicweb 新模块）未触碰 KotlinProviderRepository.searchAll、updateEnabledProviders 或 nianxin-preview 注册/去重链路；该用例在 searchAll 的 supervisorScope 并发搜索下偶发测试间状态干扰，属既有 flaky，非 K6.20 引入。
+- 复现验证：单独重跑该测试类 BUILD SUCCESSFUL；随后完整重跑 `:shared:desktopTest --rerun`（609 用例）BUILD SUCCESSFUL，0 失败/错误/跳过；当前 build/test-results 全量 XML 汇总 620 suites / 3720 tests / 0 failures / 0 errors / 0 skipped。
+- 结论：工程层测试最终状态 PASS；此处如实保留一次偶发 flaky 失败与复验过程，不隐藏、不删除样本。

@@ -31,6 +31,8 @@ data class CatalogTrackCard(
     val versions: List<CatalogVersionOption> = emptyList(),
     val officialExternalUrl: String? = null,
     val externalOnly: Boolean = false,
+    /** K6.20：App 内不可播放时由官方平台公开页面兜底（需用户主动点击，不计入 App 内播放成功）。 */
+    val officialFallbackUrl: String? = null,
     val sourceCount: Int = 0,
     val providerDetails: String? = null,
     val showProviderDetails: Boolean = false,
@@ -83,6 +85,15 @@ object CatalogPresentationMapper {
             }
             val playable = track.hasAuthorizedPlayback || localPlayable
             val externalOnly = !playable && track.officialExternalUrl != null
+            val fallbackUrl = if (!playable && track.officialExternalUrl == null) {
+                val primary = track.sources.firstOrNull { it.providerId != "local" }
+                OfficialPlatformLinks.fallbackForTrack(
+                    providerId = primary?.providerId,
+                    trackId = primary?.source?.trackId,
+                    title = track.title,
+                    artist = track.artists.joinToString(" ") { it.name },
+                )?.url
+            } else null
             CatalogTrackCard(
                 canonicalTrackId = track.canonicalTrackId,
                 title = track.title,
@@ -95,7 +106,7 @@ object CatalogPresentationMapper {
                     playable -> "可播放"
                     externalOnly -> "仅可查看官方来源"
                     track.sources.any { it.source.isPreview } -> "仅试听，不是完整歌曲"
-                    else -> "暂不可播放"
+                    else -> "暂时没有可用播放来源"
                 },
                 availableQualities = track.sources
                     .map { qualityLabel(it.quality.classified()) }
@@ -110,6 +121,7 @@ object CatalogPresentationMapper {
                 ),
                 officialExternalUrl = track.officialExternalUrl,
                 externalOnly = externalOnly,
+                officialFallbackUrl = fallbackUrl,
                 sourceCount = track.sources.size,
                 providerDetails = if (showProviderDetails) {
                     track.sources.joinToString("；") { source ->

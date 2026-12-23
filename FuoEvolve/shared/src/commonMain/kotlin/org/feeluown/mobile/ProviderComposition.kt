@@ -30,6 +30,7 @@ import org.feeluown.mobile.provider.lx.LxScriptProviderFactory
 import org.feeluown.mobile.provider.modeb.ModeBProviderFactory
 import org.feeluown.mobile.provider.netease.NeteaseProviderFactory
 import org.feeluown.mobile.provider.qqmusic.QQMusicProviderFactory
+import org.feeluown.mobile.provider.publicweb.PublicWebProviderFactory
 import org.feeluown.mobile.provider.quandouya.QuandouyaProviderFactory
 import org.feeluown.mobile.provider.stellarwave.StellarWaveProviderFactory
 import org.feeluown.mobile.provider.ytmusic.YtMusicProviderFactory
@@ -128,5 +129,8 @@ internal object ProviderComposition {
             // 各自独立模块/后端清单/来源链，均不在 DEFAULT_ENABLED_PROVIDER_IDS，
             // 用户未显式开启前不进入搜索与播放路由，也不回补默认启用集合。
             StellarWaveProviderFactory +
-            QuandouyaProviderFactory
+            QuandouyaProviderFactory +
+            // K6.20：公开网络音源（xunhuisi / bileizhen / xinghai）合规聚合适配器。
+            // 三个底层上游均与 K6.19 的 gdstudio/vkeys 不同；公开条款未核实 → B 类，仅注册不默认启用。
+            PublicWebProviderFactory
 }

@@ -1,0 +1,331 @@
+{
+  "schema": "k6-20-candidate-probe-extra/v1",
+  "generatedAt": "2026-12-23T04:58:00.116Z",
+  "environment": "桌面真实网络探测（经本地代理出网，非中国大陆直连，非 Android 真机）",
+  "redaction": "已移除响应正文、请求头、auth/ip/device 字段；URL 仅保留 host 与扩展名；不含任何凭据、卡密或真实播放 URL query",
+  "probes": [
+    {
+      "name": "archive.search",
+      "status": 0,
+      "ms": 2199,
+      "numFound": null,
+      "docs": [],
+      "error": "fetch failed",
+      "cause": "ECONNREFUSED",
+      "group": "extra"
+    },
+    {
+      "name": "commons.search",
+      "status": 0,
+      "ms": 10642,
+      "total": null,
+      "titles": [],
+      "error": "fetch failed",
+      "cause": "UND_ERR_CONNECT_TIMEOUT",
+      "group": "extra"
+    },
+    {
+      "name": "xinghai.wy.128",
+      "status": 200,
+      "ms": 304,
+      "code": 200,
+      "msg": "成功",
+      "quality": "128k",
+      "format": "mp3",
+      "br": "128001",
+      "encrypted": null,
+      "notice": "第三方调用将受到总体QPS限制，请标注来源，勿滥用 API，推荐使用星海音乐源：https://zrcdy.dpdns.org/lx/vers.php",
+      "urlHost": "http://m801.music.126.net",
+      "urlExt": ".mp3",
+      "group": "extra"
+    },
+    {
+      "name": "xinghai.tx.320",
+      "status": 403,
+      "ms": 332,
+      "code": 403,
+      "msg": "该音源仅对认证用户开放",
+      "urlHost": "",
+      "urlExt": "",
+      "group": "extra"
+    },
+    {
+      "name": "xinghai.kw.320",
+      "status": 200,
+      "ms": 587,
+      "code": 200,
+      "quality": "320k",
+      "format": "mp3",
+      "br": "320",
+      "notice": "第三方调用将受到总体QPS限制，请标注来源，勿滥用 API，推荐使用星海音乐源：https://zrcdy.dpdns.org/lx/vers.php",
+      "urlHost": "https://yy.kxwa.top",
+      "urlExt": ".php",
+      "group": "extra"
+    },
+    {
+      "name": "xinghai.kg.320",
+      "status": 200,
+      "ms": 265,
+      "code": 200,
+      "msg": "成功",
+      "quality": "320k",
+      "format": "mp3",
+      "br": "",
+      "encrypted": null,
+      "notice": "第三方调用将受到总体QPS限制，请标注来源，勿滥用 API，推荐使用星海音乐源：https://zrcdy.dpdns.org/lx/vers.php",
+      "urlHost": "http://fsandroid.tx.kugou.com",
+      "urlExt": ".mp3",
+      "group": "extra"
+    },
+    {
+      "name": "xinghai.mg.320",
+      "status": 200,
+      "ms": 2057,
+      "code": 502,
+      "msg": "统一上游请求失败：upstream HTTP 404",
+      "notice": "第三方调用将受到总体QPS限制，请标注来源，勿滥用 API，推荐使用星海音乐源：https://zrcdy.dpdns.org/lx/vers.php",
+      "urlHost": "",
+      "urlExt": "",
+      "group": "extra"
+    },
+    {
+      "name": "xinghai.wy.hires",
+      "status": 200,
+      "ms": 165,
+      "code": 200,
+      "msg": "成功",
+      "quality": "flac",
+      "format": "flac",
+      "br": "883864",
+      "encrypted": null,
+      "notice": "第三方调用将受到总体QPS限制，请标注来源，勿滥用 API，推荐使用星海音乐源：https://zrcdy.dpdns.org/lx/vers.php",
+      "urlHost": "http://m801.music.126.net",
+      "urlExt": ".flac",
+      "group": "extra"
+    },
+    {
+      "name": "xunhuisi.qq.detail",
+      "status": 200,
+      "ms": 1131,
+      "code": 200,
+      "msg": "解析成功",
+      "quality": "M4A高品质(320kbps AAC)",
+      "api": "巡回寺API",
+      "ckInfo": "车机版HD通道(缓存命中)",
+      "musicUrlHost": "https://isure6.stream.qqmusic.qq.com",
+      "link": "https://y.qq.com/n/ryqq/songDetail/000T1Ws32MWrUj",
+      "group": "extra"
+    },
+    {
+      "name": "bileizhen.lossless.download",
+      "status": 200,
+      "bytes": 33379113,
+      "ms": 2672,
+      "magic": "fLaC",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "flac",
+            "sample_rate": "44100",
+            "channels": 2,
+            "bits_per_raw_sample": "16"
+          }
+        ],
+        "format": {
+          "format_name": "flac",
+          "duration": "302.119637",
+          "size": "33379113",
+          "bit_rate": "883864"
+        }
+      },
+      "decodeRc": 0,
+      "group": "extra"
+    },
+    {
+      "name": "xinghai.search",
+      "status": 200,
+      "ms": 223,
+      "contentType": "application/json; charset=utf-8",
+      "contentRange": "",
+      "group": "final-checks",
+      "bodyPreviewSummary": {
+        "msg": "缺少歌曲 ID",
+        "code": 400,
+        "notice": "第三方调用将受到总体QPS限制，请标注来源，勿滥用 API，推荐使用星海音乐源：https://zrcdy.dpdns.org/lx/vers.php",
+        "authFieldsRedacted": true
+      }
+    },
+    {
+      "name": "xinghai.url.identify",
+      "status": 200,
+      "code": 200,
+      "service": "unified",
+      "quality": "320k",
+      "format": "mp3",
+      "br": "320001",
+      "urlHost": "m701.music.126.net",
+      "keyFields": [
+        "code",
+        "url",
+        "ekey",
+        "br",
+        "quality",
+        "quality_requested",
+        "quality_fallback",
+        "encrypted",
+        "format",
+        "msg",
+        "source",
+        "service",
+        "auth",
+        "notice"
+      ],
+      "group": "final-checks"
+    },
+    {
+      "name": "bileizhen.range",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-1023/4835079",
+      "bytes": 1024,
+      "magic": "49443304",
+      "group": "final-checks"
+    },
+    {
+      "name": "qjqq.0",
+      "status": 200,
+      "success": true,
+      "hasUrl": false,
+      "urlHost": "",
+      "keys": [
+        "data",
+        "message",
+        "status",
+        "success"
+      ],
+      "group": "final-checks"
+    },
+    {
+      "name": "qjqq.1",
+      "status": 200,
+      "success": true,
+      "hasUrl": false,
+      "urlHost": "",
+      "keys": [
+        "data",
+        "message",
+        "status",
+        "success"
+      ],
+      "group": "final-checks"
+    },
+    {
+      "name": "qjqq.2",
+      "status": 200,
+      "success": true,
+      "hasUrl": false,
+      "urlHost": "",
+      "keys": [
+        "data",
+        "message",
+        "status",
+        "success"
+      ],
+      "group": "final-checks"
+    },
+    {
+      "name": "xunhuisi.wy",
+      "status": 404,
+      "ms": 2953,
+      "contentType": "text/html",
+      "contentRange": "",
+      "group": "final-checks",
+      "bodyPreviewSummary": {
+        "truncatedPreview": "<html>\r\n<head><title>404 Not Found</title></head>\r\n<body>\r\n<center><h1>404 Not F",
+        "authFieldsRedacted": true
+      }
+    },
+    {
+      "name": "xunhuisi.kg",
+      "status": 404,
+      "ms": 1271,
+      "contentType": "text/html",
+      "contentRange": "",
+      "group": "final-checks",
+      "bodyPreviewSummary": {
+        "truncatedPreview": "<html>\r\n<head><title>404 Not Found</title></head>\r\n<body>\r\n<center><h1>404 Not F",
+        "authFieldsRedacted": true
+      }
+    },
+    {
+      "name": "kg.search.hash.present",
+      "hashPresent": true,
+      "group": "kg-xunhuisi"
+    },
+    {
+      "name": "xinghai.kg.url",
+      "status": 200,
+      "code": 200,
+      "quality": "320k",
+      "format": "mp3",
+      "br": "",
+      "host": "fsandroid.tx.kugou.com",
+      "group": "kg-xunhuisi"
+    },
+    {
+      "name": "xinghai.kg.https.range",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-1023/2533871",
+      "bytes": 1024,
+      "magic": "49443304",
+      "group": "kg-xunhuisi"
+    },
+    {
+      "name": "xunhuisi.A",
+      "status": 200,
+      "code": 200,
+      "msg": "解析成功",
+      "title": "晴天",
+      "singer": "周杰伦",
+      "quality": "M4A高品质(320kbps AAC)",
+      "hasUrl": true,
+      "host": "isure6.stream.qqmusic.qq.com",
+      "urlExt": "m4a",
+      "group": "kg-xunhuisi"
+    },
+    {
+      "name": "xunhuisi.A.range",
+      "status": 206,
+      "contentType": "audio/mp4",
+      "contentRange": "bytes 0-1023/6519764",
+      "bytes": 1024,
+      "magic": "000000206674",
+      "group": "kg-xunhuisi"
+    },
+    {
+      "name": "xunhuisi.B",
+      "status": 200,
+      "code": 200,
+      "msg": "解析成功",
+      "title": "七里香",
+      "singer": "周杰伦",
+      "quality": "M4A高品质(320kbps AAC)",
+      "hasUrl": true,
+      "host": "isure6.stream.qqmusic.qq.com",
+      "urlExt": "m4a",
+      "group": "kg-xunhuisi"
+    },
+    {
+      "name": "xunhuisi.B.range",
+      "status": 206,
+      "contentType": "audio/mp4",
+      "contentRange": "bytes 0-1023/7214942",
+      "bytes": 1024,
+      "magic": "000000206674",
+      "group": "kg-xunhuisi"
+    }
+  ]
+}

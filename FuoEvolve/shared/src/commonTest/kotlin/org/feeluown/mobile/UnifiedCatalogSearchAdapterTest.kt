@@ -192,7 +192,9 @@ class UnifiedCatalogSearchAdapterTest {
         ).execute("晴天")
         val card = state.view.cards.single()
         assertFalse(card.playable)
-        assertEquals("暂不可播放", card.statusText)
+        assertEquals("暂时没有可用播放来源", card.statusText)
+        // K6.20：不可播放且无显式外链时，仍提供用户主动点击的官方平台搜索兜底。
+        assertTrue(card.officialFallbackUrl.orEmpty().startsWith("https://music.163.com/#/search/m/?s="))
     }
 
     @Test

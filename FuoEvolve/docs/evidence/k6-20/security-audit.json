@@ -1,0 +1,81 @@
+{
+  "schema": "k6-20-security-audit/v1",
+  "generatedAt": "2026-12-23T05:10:54.568Z",
+  "scope": "K6.20 新增/修改代码与 docs/evidence/k6-20 证据目录（静态检查 + 自动化测试）",
+  "checks": {
+    "androidManifestOrNetworkConfigModified": [],
+    "networkSecurityConfig": {
+      "path": "androidApp/src/main/res/xml/network_security_config.xml",
+      "sha256": "9af8fec64cbae43610dd72fd2af35f83c8cf53a7eacdfd2fa42c4c3b1bc591a1",
+      "modifiedInK620": false,
+      "baseConfigCleartextTrafficPermitted": true,
+      "note": "既有局域网自建曲库兼容配置（K6.18 已记录），K6.20 未改动、未扩大域名清单"
+    },
+    "newProvider": {
+      "files": [
+        "provider/publicweb/src/commonMain/kotlin/org/feeluown/mobile/provider/publicweb/PublicWebBackends.kt",
+        "provider/publicweb/src/commonMain/kotlin/org/feeluown/mobile/provider/publicweb/PublicWebProvider.kt"
+      ],
+      "httpLiteralCount": 0,
+      "loggingCallCount": 0,
+      "tlsRelaxationMatches": 0,
+      "redirectFollowing": "disabled via client.config { followRedirects = false }",
+      "maxResponseBytes": 524288,
+      "timeout": "8s per request (withTimeoutOrNull)",
+      "embeddedCredentialLiterals": 0
+    },
+    "audioUrlPolicy": {
+      "httpsOnlyOrWhitelistedUpgrade": true,
+      "httpsUpgradeHosts": [
+        "m701.music.126.net",
+        "m801.music.126.net",
+        "m802.music.126.net",
+        "p1.music.126.net",
+        "p2.music.126.net",
+        "ws.stream.qqmusic.qq.com",
+        "isure.stream.qqmusic.qq.com",
+        "fsandroid.tx.kugou.com"
+      ],
+      "newInK620": [
+        "fsandroid.tx.kugou.com"
+      ]
+    },
+    "officialLinks": {
+      "allowedHosts": [
+        "www.bilibili.com",
+        "player.bilibili.com",
+        "search.bilibili.com",
+        "m.bilibili.com",
+        "music.apple.com",
+        "open.spotify.com",
+        "music.youtube.com",
+        "www.youtube.com",
+        "youtube.com",
+        "youtu.be",
+        "music.163.com",
+        "y.qq.com",
+        "www.kuwo.cn",
+        "www.kugou.com",
+        "music.migu.cn"
+      ],
+      "httpsOnly": true,
+      "rejectsUserInfo": true,
+      "idRegexValidated": true,
+      "appSchemeGenerated": false,
+      "autoOpen": false
+    },
+    "evidenceRedaction": {
+      "filesScanned": 14,
+      "secretLikeMatches": 0,
+      "clientIpOrDeviceMatches": 0,
+      "urlPolicy": "播放 URL 仅保留 scheme 与主机名（audioHost）；探测记录移除响应正文/请求头/auth/ip/device 字段"
+    },
+    "automatedSecurityTests": [
+      "AggregateSchedulerTest: 限流 RATE_LIMITED 与 Retry-After、冷却期不探测与 half-open、用户关闭不复活、同 upstreamKey 只尝试一次、11 类失败映射与用户文案",
+      "PublicWebProviderTest: 台账无赋值型秘密、302 升级 HTTPS、非白名单拒绝、试听隔离、403 AUTH_REQUIRED、同 upstreamKey 只尝试一次、用户关闭来源不探测",
+      "OfficialPlatformLinksTest: 官方搜索链接主机与编码、detail 仅接受合法 ID 且不携带凭据、fallback 优先平台分享页",
+      "K620PublicWebRegistrationTest: 仅注册不默认启用、能力保守声明"
+    ]
+  },
+  "conclusion": "PASS（未放宽 TLS/SSRF；不关闭证书校验；不新增明文 HTTP 业务端点；新增代码无日志/凭据泄漏；证据目录脱敏扫描 0 命中）"
+}

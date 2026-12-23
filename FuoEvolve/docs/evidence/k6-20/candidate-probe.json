@@ -1,0 +1,962 @@
+{
+  "generatedAt": "2026-12-23T04:54:15.432Z",
+  "note": "所有 URL 仅保留 host/ext；已去除响应原文与真实播放地址 query；不含任何脚本内嵌凭据",
+  "probes": [
+    {
+      "source": "probe-b-candidates.json",
+      "name": "chksz.163.standard",
+      "status": 404,
+      "ms": 264,
+      "summary": {}
+    },
+    {
+      "source": "probe-b-candidates.json",
+      "name": "chksz.163.exhigh",
+      "status": 404,
+      "ms": 37,
+      "summary": {}
+    },
+    {
+      "source": "probe-b-candidates.json",
+      "name": "chksz.163.search",
+      "status": 404,
+      "ms": 37,
+      "summary": {}
+    },
+    {
+      "source": "probe-b-candidates.json",
+      "name": "chksz.qq.320k",
+      "status": 404,
+      "ms": 36,
+      "summary": {}
+    },
+    {
+      "source": "probe-b-candidates.json",
+      "name": "chksz.homepage",
+      "status": 200,
+      "ms": 555,
+      "summary": {}
+    },
+    {
+      "source": "probe-b-candidates.json",
+      "name": "xunhuisi.qq",
+      "status": 200,
+      "ms": 1603,
+      "summary": {
+        "code": "200",
+        "msg": "解析成功",
+        "keys": [
+          "code",
+          "msg",
+          "title",
+          "singer",
+          "cover",
+          "link",
+          "music_url",
+          "quality",
+          "lyric",
+          "trans",
+          "ck_info",
+          "api"
+        ]
+      }
+    },
+    {
+      "source": "probe-b-candidates.json",
+      "name": "bugpk.163.standard",
+      "status": 0,
+      "ms": 10010,
+      "error": "The operation was aborted due to timeout",
+      "causeCode": ""
+    },
+    {
+      "source": "probe-b-candidates.json",
+      "name": "bugpk.163.exhigh",
+      "status": 200,
+      "ms": 463,
+      "summary": {
+        "status": "200",
+        "keys": [
+          "status",
+          "name",
+          "ar_name",
+          "al_name",
+          "pic",
+          "url",
+          "size",
+          "level",
+          "lyric",
+          "tlyric",
+          "cache_written_at",
+          "cache_written_time"
+        ],
+        "hasUrl": true,
+        "urlHost": "music.163.com",
+        "urlRedactedHost": "music.163.com",
+        "urlRedactedExt": "/"
+      }
+    },
+    {
+      "source": "probe-b-candidates.json",
+      "name": "bileizhen.wy",
+      "status": 200,
+      "ms": 1308,
+      "summary": {}
+    },
+    {
+      "source": "probe-b-candidates.json",
+      "name": "yutang.wy",
+      "status": 500,
+      "ms": 317,
+      "summary": {}
+    },
+    {
+      "source": "probe-b-candidates.json",
+      "name": "lzmhhh.qq",
+      "status": 401,
+      "ms": 127,
+      "summary": {
+        "code": "-1",
+        "error": "NEED_PASS",
+        "keys": [
+          "code",
+          "error"
+        ]
+      }
+    },
+    {
+      "source": "probe-b-candidates.json",
+      "name": "kangqiovo.wy",
+      "status": 0,
+      "ms": 10003,
+      "error": "The operation was aborted due to timeout",
+      "causeCode": ""
+    },
+    {
+      "source": "probe-b-candidates.json",
+      "name": "qjqq.wy",
+      "status": 200,
+      "ms": 461,
+      "summary": {
+        "status": "200",
+        "message": "获取歌曲信息成功",
+        "success": "true",
+        "keys": [
+          "data",
+          "message",
+          "status",
+          "success"
+        ],
+        "dataKeys": [
+          "al_name",
+          "ar_name",
+          "id",
+          "level",
+          "lyric",
+          "name",
+          "pic",
+          "size",
+          "tlyric",
+          "url"
+        ]
+      }
+    },
+    {
+      "source": "probe-b-candidates.json",
+      "name": "lerd.wy",
+      "status": 200,
+      "ms": 2140,
+      "summary": {
+        "code": "400",
+        "msg": "source not match",
+        "keys": [
+          "code",
+          "data",
+          "msg"
+        ]
+      }
+    },
+    {
+      "source": "probe-b-candidates.json",
+      "name": "lerd.init",
+      "status": 200,
+      "ms": 468,
+      "summary": {
+        "code": "200",
+        "keys": [
+          "code",
+          "data"
+        ],
+        "dataKeys": [
+          "init",
+          "update"
+        ]
+      }
+    },
+    {
+      "source": "probe-b-candidates.json",
+      "name": "yaohud.wyvip",
+      "status": 200,
+      "ms": 185,
+      "summary": {
+        "code": "400",
+        "msg": "参数 id 未配置，禁止传递",
+        "keys": [
+          "code",
+          "msg",
+          "data",
+          "exec_time",
+          "ip"
+        ]
+      }
+    },
+    {
+      "source": "probe-b-candidates.json",
+      "name": "xinghai.kxwa",
+      "status": 200,
+      "ms": 305,
+      "summary": {
+        "code": "200",
+        "msg": "成功",
+        "keys": [
+          "code",
+          "url",
+          "ekey",
+          "br",
+          "quality",
+          "quality_requested",
+          "quality_fallback",
+          "encrypted",
+          "format",
+          "msg",
+          "source",
+          "service"
+        ],
+        "hasUrl": true,
+        "urlHost": "m701.music.126.net",
+        "urlRedactedHost": "m701.music.126.net.mp3",
+        "urlRedactedExt": "/"
+      }
+    },
+    {
+      "source": "probe-b-candidates.json",
+      "name": "huibq.onrender.nokey",
+      "status": 0,
+      "ms": 10001,
+      "error": "The operation was aborted due to timeout",
+      "causeCode": ""
+    },
+    {
+      "source": "probe-b-candidates2.json",
+      "name": "xunhuisi.qq",
+      "status": 200,
+      "ms": 2575,
+      "contentType": "application/json; charset=utf-8",
+      "keys": [
+        "code",
+        "msg",
+        "title",
+        "singer",
+        "cover",
+        "link",
+        "music_url",
+        "quality",
+        "lyric",
+        "trans",
+        "ck_info",
+        "api"
+      ],
+      "urlHosts": [
+        "y.gtimg.cn",
+        "y.qq.com",
+        "isure6.stream.qqmusic.qq.com"
+      ],
+      "urlCount": 3,
+      "firstUrlHost": "https://y.gtimg.cn/<redacted-path>",
+      "firstUrlExt": ".jpg",
+      "f_code": "200",
+      "f_msg": "解析成功",
+      "f_quality": "M4A高品质(320kbps AAC)",
+      "range": {
+        "status": 206,
+        "bytes": 1024,
+        "ct": "image/jpeg",
+        "cr": "bytes 0-1023/58563",
+        "finalHost": "https://y.gtimg.cn/<redacted-path>"
+      }
+    },
+    {
+      "source": "probe-b-candidates2.json",
+      "name": "bugpk.163.exhigh",
+      "status": 200,
+      "ms": 609,
+      "contentType": "application/json; charset=utf-8",
+      "keys": [
+        "status",
+        "name",
+        "ar_name",
+        "al_name",
+        "pic",
+        "url",
+        "size",
+        "level",
+        "lyric",
+        "tlyric",
+        "cache_written_at",
+        "cache_written_time",
+        "cache_expire_at",
+        "cache_expire_time",
+        "cache_ttl"
+      ],
+      "urlHosts": [
+        "p4.music.126.net",
+        "music.163.com",
+        "api.bugpk.com"
+      ],
+      "urlCount": 3,
+      "firstUrlHost": "https://p4.music.126.net/<redacted-path>",
+      "firstUrlExt": ".jpg",
+      "f_status": "200",
+      "f_level": "标准音质",
+      "f_size": "0B",
+      "range": {
+        "status": 206,
+        "bytes": 1024,
+        "ct": "image/jpg",
+        "cr": "bytes 0-1023/648418",
+        "finalHost": "https://p4.music.126.net/<redacted-path>"
+      }
+    },
+    {
+      "source": "probe-b-candidates2.json",
+      "name": "qjqq.wy",
+      "status": 200,
+      "ms": 521,
+      "contentType": "application/json",
+      "keys": [
+        "data",
+        "message",
+        "status",
+        "success"
+      ],
+      "urlHosts": [
+        "p1.music.126.net"
+      ],
+      "urlCount": 1,
+      "firstUrlHost": "https://p1.music.126.net/<redacted-path>",
+      "firstUrlExt": ".jpg",
+      "f_status": "200",
+      "f_message": "获取歌曲信息成功",
+      "f_success": "true",
+      "d_level": "null",
+      "d_size": "0B",
+      "dataKeys": [
+        "al_name",
+        "ar_name",
+        "id",
+        "level",
+        "lyric",
+        "name",
+        "pic",
+        "size",
+        "tlyric",
+        "url"
+      ],
+      "range": {
+        "status": 206,
+        "bytes": 1024,
+        "ct": "image/jpg",
+        "cr": "bytes 0-1023/648418",
+        "finalHost": "https://p1.music.126.net/<redacted-path>"
+      }
+    },
+    {
+      "source": "probe-b-candidates2.json",
+      "name": "xinghai.kxwa",
+      "status": 200,
+      "ms": 278,
+      "contentType": "application/json; charset=utf-8",
+      "keys": [
+        "code",
+        "url",
+        "ekey",
+        "br",
+        "quality",
+        "quality_requested",
+        "quality_fallback",
+        "encrypted",
+        "format",
+        "msg",
+        "source",
+        "service",
+        "auth",
+        "notice"
+      ],
+      "urlHosts": [
+        "m701.music.126.net"
+      ],
+      "urlCount": 1,
+      "firstUrlHost": "http://m701.music.126.net/<redacted-path>",
+      "firstUrlExt": ".mp3",
+      "f_code": "200",
+      "f_msg": "成功",
+      "f_quality": "320k",
+      "f_br": "320001",
+      "range": {
+        "status": 206,
+        "bytes": 1024,
+        "ct": "audio/mpeg",
+        "cr": "bytes 0-1023/12087507",
+        "finalHost": "http://m701.music.126.net/<redacted-path>"
+      }
+    },
+    {
+      "source": "probe-b-candidates2.json",
+      "name": "chksz.com.163.standard",
+      "status": 401,
+      "ms": 722,
+      "contentType": "application/json; charset=utf-8",
+      "keys": [
+        "code",
+        "msg"
+      ],
+      "urlHosts": [],
+      "urlCount": 0,
+      "f_code": "401",
+      "f_msg": "缺少 apikey 参数，请先登录并查看个人密钥"
+    },
+    {
+      "source": "probe-b-candidates2.json",
+      "name": "chksz.com.163.exhigh",
+      "status": 401,
+      "ms": 394,
+      "contentType": "application/json; charset=utf-8",
+      "keys": [
+        "code",
+        "msg"
+      ],
+      "urlHosts": [],
+      "urlCount": 0,
+      "f_code": "401",
+      "f_msg": "缺少 apikey 参数，请先登录并查看个人密钥"
+    },
+    {
+      "source": "probe-b-candidates2.json",
+      "name": "chksz.com.qq",
+      "status": 401,
+      "ms": 309,
+      "contentType": "application/json; charset=utf-8",
+      "keys": [
+        "code",
+        "msg"
+      ],
+      "urlHosts": [],
+      "urlCount": 0,
+      "f_code": "401",
+      "f_msg": "缺少 apikey 参数，请先登录并查看个人密钥"
+    },
+    {
+      "source": "probe-b-candidates2.json",
+      "name": "lerd.init",
+      "status": 200,
+      "ms": 634,
+      "contentType": "application/json; charset=utf-8",
+      "keys": [
+        "code",
+        "data"
+      ],
+      "urlHosts": [],
+      "urlCount": 0,
+      "f_code": "200",
+      "dataKeys": [
+        "init",
+        "update"
+      ],
+      "_url": ""
+    },
+    {
+      "source": "probe-b-candidates2.json",
+      "name": "lerd.wy.v2",
+      "status": 200,
+      "ms": 221,
+      "contentType": "application/json; charset=utf-8",
+      "keys": [
+        "code",
+        "data",
+        "msg"
+      ],
+      "urlHosts": [],
+      "urlCount": 0,
+      "f_code": "400",
+      "f_msg": "get url failed"
+    },
+    {
+      "source": "probe-b-candidates2.json",
+      "name": "bileizhen.wy.range",
+      "status": 200,
+      "ms": 558,
+      "contentType": "audio/mpeg",
+      "bytes": 4835079,
+      "bodyPrefix": "49443304000000000077545353450000000f0000034c6176",
+      "audioMagic": "ID3"
+    },
+    {
+      "source": "probe-b-candidates3.json",
+      "name": "xunhuisi.qq.audio",
+      "status": 200,
+      "code": 200,
+      "quality": "M4A高品质(320kbps AAC)",
+      "musicUrlHost": "https://isure6.stream.qqmusic.qq.com/<redacted-path>",
+      "musicUrlExt": ".m4a",
+      "range": {
+        "status": 206,
+        "bytes": 1024,
+        "ct": "audio/mp4",
+        "cr": "bytes 0-1023/7275990",
+        "host": "https://isure6.stream.qqmusic.qq.com/<redacted-path>"
+      }
+    },
+    {
+      "source": "probe-b-candidates3.json",
+      "name": "bugpk.163",
+      "status": 200,
+      "level": "标准音质",
+      "size": "0B",
+      "urlHost": "https://music.163.com/<redacted-path>",
+      "urlPrefix": "https://music.163.com/<redacted-path>",
+      "range": {
+        "status": 200,
+        "bytes": 107191,
+        "ct": "text/html;charset=utf8",
+        "cr": "",
+        "host": "https://music.163.com/<redacted-path>"
+      }
+    },
+    {
+      "source": "probe-b-candidates3.json",
+      "name": "qjqq.wy",
+      "status": 200,
+      "level": null,
+      "size": "0B",
+      "urlHost": "",
+      "urlPrefix": "",
+      "range": null
+    },
+    {
+      "source": "probe-b-candidates3.json",
+      "name": "lerd.init",
+      "keys": [
+        "init",
+        "update"
+      ],
+      "initKeys": [
+        "status",
+        "openDevTools",
+        "sources"
+      ],
+      "update": {
+        "log": "",
+        "updateUrl": "",
+        "version": 3
+      },
+      "sampleInit": "{\"status\":true,\"openDevTools\":false,\"sources\":{\"kg\":{\"actions\":[\"musicUrl\"],\"name\":\"kg\",\"qualitys\":[\"128k\",\"320k\",\"flac\",\"flac24bit\"],\"type\":\"music\"},\"kw\":{\"actions\":[\"musicUrl\"],\"name\":\"kw\",\"qualitys\":[\"128k\",\"320k\",\"flac\",\"flac24bit\"],\"type\":\"music\"},\"mg\":{\"actions\":[\"musicUrl\"],\"name\":\"mg\",\"quali"
+    },
+    {
+      "source": "probe-b-candidates3.json",
+      "name": "lerd.wy.{\"musicInfo\":{\"songmid\":\"28815250\"},\"type\":\"standard\"}",
+      "status": 200,
+      "code": 400,
+      "msg": "source not match",
+      "hasUrl": false,
+      "urlHost": ""
+    },
+    {
+      "source": "probe-b-candidates3.json",
+      "name": "lerd.wy.{\"musicInfo\":{\"songmid\":\"28815250\",\"songmid2\":\"28815250\"},\"t",
+      "status": 200,
+      "code": 400,
+      "msg": "source not match",
+      "hasUrl": false,
+      "urlHost": ""
+    },
+    {
+      "source": "probe-b-candidates3.json",
+      "name": "lerd.wy.{\"musicInfo\":{\"songmid\":\"28815250\"},\"type\":\"wy\"}",
+      "status": 200,
+      "code": 400,
+      "msg": "source not match",
+      "hasUrl": false,
+      "urlHost": ""
+    },
+    {
+      "source": "probe-b-candidates3.json",
+      "name": "lerd.wy.{\"id\":\"28815250\",\"source\":\"wy\",\"type\":\"320k\"}",
+      "status": 500,
+      "code": 500,
+      "msg": "500 Internal Server Error",
+      "hasUrl": false,
+      "urlHost": ""
+    },
+    {
+      "source": "probe-b-candidates3.json",
+      "name": "bileizhen.exhigh",
+      "status": 200,
+      "ms": 852,
+      "json": false,
+      "text": "ID3\u0004\u0000\u0000\u0000\u0000\u0000wTSSE\u0000\u0000\u0000\u000f\u0000\u0000\u0003Lavf58.76.100\u0000CTOC\u0000\u0000\u0000\u000e\u0000\u0000toc\u0000\u0003\u0002ch0\u0000ch1\u0000C"
+    },
+    {
+      "source": "probe-b-candidates3.json",
+      "name": "bileizhen.lossless",
+      "status": 200,
+      "ms": 2138,
+      "json": false,
+      "text": "fLaC\u0000\u0000\u0000\"\u0004\u0000\u0004\u0000\u0000\u0000\u000e\u0000\u000e\f\n�B�\u0000�LԬ�\u0004S��a�>��z�1j^\u0003\u0000\n�\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+    },
+    {
+      "source": "probe-b-candidates3.json",
+      "name": "xinghai.https",
+      "status": 200,
+      "code": 200,
+      "quality": "320k",
+      "format": "mp3",
+      "encrypted": null,
+      "urlHost": "http://m701.music.126.net/<redacted-path>",
+      "rangeHttp": {
+        "status": 206,
+        "bytes": 1024,
+        "ct": "audio/mpeg",
+        "cr": "bytes 0-1023/12087507",
+        "host": "http://m701.music.126.net/<redacted-path>"
+      },
+      "rangeHttps": {
+        "status": 206,
+        "bytes": 1024,
+        "ct": "audio/mpeg",
+        "cr": "bytes 0-1023/12087507",
+        "host": "https://m701.music.126.net/<redacted-path>"
+      }
+    },
+    {
+      "source": "probe-b-candidates3.json",
+      "name": "xinghai.flac",
+      "status": 200,
+      "code": 200,
+      "quality": "flac",
+      "format": "flac",
+      "br": "883864",
+      "urlHost": "http://m801.music.126.net/<redacted-path>",
+      "urlExt": ".flac",
+      "encrypted": null
+    },
+    {
+      "source": "probe-extra.json",
+      "name": "archive.search",
+      "status": 0,
+      "ms": 2199,
+      "numFound": null,
+      "docs": [],
+      "error": "fetch failed",
+      "cause": "ECONNREFUSED"
+    },
+    {
+      "source": "probe-extra.json",
+      "name": "commons.search",
+      "status": 0,
+      "ms": 10642,
+      "total": null,
+      "titles": [],
+      "error": "fetch failed",
+      "cause": "UND_ERR_CONNECT_TIMEOUT"
+    },
+    {
+      "source": "probe-extra.json",
+      "name": "xinghai.wy.128",
+      "status": 200,
+      "ms": 304,
+      "code": 200,
+      "msg": "成功",
+      "quality": "128k",
+      "format": "mp3",
+      "br": "128001",
+      "encrypted": null,
+      "notice": "第三方调用将受到总体QPS限制，请标注来源，勿滥用 API，推荐使用星海音乐源：https://zrcdy.dpdns.org/<redacted-path>",
+      "urlHost": "http://m801.music.126.net/<redacted-path>",
+      "urlExt": ".mp3"
+    },
+    {
+      "source": "probe-extra.json",
+      "name": "xinghai.tx.320",
+      "status": 403,
+      "ms": 332,
+      "code": 403,
+      "msg": "该音源仅对认证用户开放",
+      "urlHost": "",
+      "urlExt": ""
+    },
+    {
+      "source": "probe-extra.json",
+      "name": "xinghai.kw.320",
+      "status": 200,
+      "ms": 587,
+      "code": 200,
+      "quality": "320k",
+      "format": "mp3",
+      "br": "320",
+      "notice": "第三方调用将受到总体QPS限制，请标注来源，勿滥用 API，推荐使用星海音乐源：https://zrcdy.dpdns.org/<redacted-path>",
+      "urlHost": "https://yy.kxwa.top/<redacted-path>",
+      "urlExt": ".php"
+    },
+    {
+      "source": "probe-extra.json",
+      "name": "xinghai.kg.320",
+      "status": 200,
+      "ms": 265,
+      "code": 200,
+      "msg": "成功",
+      "quality": "320k",
+      "format": "mp3",
+      "br": "",
+      "encrypted": null,
+      "notice": "第三方调用将受到总体QPS限制，请标注来源，勿滥用 API，推荐使用星海音乐源：https://zrcdy.dpdns.org/<redacted-path>",
+      "urlHost": "http://fsandroid.tx.kugou.com/<redacted-path>",
+      "urlExt": ".mp3"
+    },
+    {
+      "source": "probe-extra.json",
+      "name": "xinghai.mg.320",
+      "status": 200,
+      "ms": 2057,
+      "code": 502,
+      "msg": "统一上游请求失败：upstream HTTP 404",
+      "notice": "第三方调用将受到总体QPS限制，请标注来源，勿滥用 API，推荐使用星海音乐源：https://zrcdy.dpdns.org/<redacted-path>",
+      "urlHost": "",
+      "urlExt": ""
+    },
+    {
+      "source": "probe-extra.json",
+      "name": "xinghai.wy.hires",
+      "status": 200,
+      "ms": 165,
+      "code": 200,
+      "msg": "成功",
+      "quality": "flac",
+      "format": "flac",
+      "br": "883864",
+      "encrypted": null,
+      "notice": "第三方调用将受到总体QPS限制，请标注来源，勿滥用 API，推荐使用星海音乐源：https://zrcdy.dpdns.org/<redacted-path>",
+      "urlHost": "http://m801.music.126.net/<redacted-path>",
+      "urlExt": ".flac"
+    },
+    {
+      "source": "probe-extra.json",
+      "name": "xunhuisi.qq.detail",
+      "status": 200,
+      "ms": 1131,
+      "code": 200,
+      "msg": "解析成功",
+      "quality": "M4A高品质(320kbps AAC)",
+      "api": "巡回寺API",
+      "ckInfo": "车机版HD通道(缓存命中)",
+      "musicUrlHost": "https://isure6.stream.qqmusic.qq.com/<redacted-path>",
+      "link": "https://y.qq.com/<redacted-path>"
+    },
+    {
+      "source": "probe-extra.json",
+      "name": "bileizhen.lossless.download",
+      "status": 200,
+      "bytes": 33379113,
+      "ms": 2672,
+      "magic": "fLaC",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "flac",
+            "sample_rate": "44100",
+            "channels": 2,
+            "bits_per_raw_sample": "16"
+          }
+        ],
+        "format": {
+          "format_name": "flac",
+          "duration": "302.119637",
+          "size": "33379113",
+          "bit_rate": "883864"
+        }
+      },
+      "decodeRc": 0
+    },
+    {
+      "source": "probe-final-checks.json",
+      "name": "xinghai.search",
+      "status": 200,
+      "ms": 223,
+      "contentType": "application/json; charset=utf-8",
+      "contentRange": ""
+    },
+    {
+      "source": "probe-final-checks.json",
+      "name": "xinghai.url.identify",
+      "status": 200,
+      "code": 200,
+      "service": "unified",
+      "quality": "320k",
+      "format": "mp3",
+      "br": "320001",
+      "urlHost": "m701.music.126.net",
+      "keyFields": [
+        "code",
+        "url",
+        "ekey",
+        "br",
+        "quality",
+        "quality_requested",
+        "quality_fallback",
+        "encrypted",
+        "format",
+        "msg",
+        "source",
+        "service",
+        "auth",
+        "notice"
+      ]
+    },
+    {
+      "source": "probe-final-checks.json",
+      "name": "bileizhen.range",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-1023/4835079",
+      "bytes": 1024,
+      "magic": "49443304"
+    },
+    {
+      "source": "probe-final-checks.json",
+      "name": "qjqq.0",
+      "status": 200,
+      "success": true,
+      "hasUrl": false,
+      "urlHost": "",
+      "keys": [
+        "data",
+        "message",
+        "status",
+        "success"
+      ]
+    },
+    {
+      "source": "probe-final-checks.json",
+      "name": "qjqq.1",
+      "status": 200,
+      "success": true,
+      "hasUrl": false,
+      "urlHost": "",
+      "keys": [
+        "data",
+        "message",
+        "status",
+        "success"
+      ]
+    },
+    {
+      "source": "probe-final-checks.json",
+      "name": "qjqq.2",
+      "status": 200,
+      "success": true,
+      "hasUrl": false,
+      "urlHost": "",
+      "keys": [
+        "data",
+        "message",
+        "status",
+        "success"
+      ]
+    },
+    {
+      "source": "probe-final-checks.json",
+      "name": "xunhuisi.wy",
+      "status": 404,
+      "ms": 2953,
+      "contentType": "text/html",
+      "contentRange": ""
+    },
+    {
+      "source": "probe-final-checks.json",
+      "name": "xunhuisi.kg",
+      "status": 404,
+      "ms": 1271,
+      "contentType": "text/html",
+      "contentRange": ""
+    },
+    {
+      "source": "probe-kg-xunhuisi.json",
+      "name": "kg.search.hash.present",
+      "hashPresent": true
+    },
+    {
+      "source": "probe-kg-xunhuisi.json",
+      "name": "xinghai.kg.url",
+      "status": 200,
+      "code": 200,
+      "quality": "320k",
+      "format": "mp3",
+      "br": "",
+      "host": "fsandroid.tx.kugou.com"
+    },
+    {
+      "source": "probe-kg-xunhuisi.json",
+      "name": "xinghai.kg.https.range",
+      "status": 206,
+      "contentType": "audio/mpeg",
+      "contentRange": "bytes 0-1023/2533871",
+      "bytes": 1024,
+      "magic": "49443304"
+    },
+    {
+      "source": "probe-kg-xunhuisi.json",
+      "name": "xunhuisi.A",
+      "status": 200,
+      "code": 200,
+      "msg": "解析成功",
+      "title": "晴天",
+      "singer": "周杰伦",
+      "quality": "M4A高品质(320kbps AAC)",
+      "hasUrl": true,
+      "host": "isure6.stream.qqmusic.qq.com",
+      "urlExt": "m4a"
+    },
+    {
+      "source": "probe-kg-xunhuisi.json",
+      "name": "xunhuisi.A.range",
+      "status": 206,
+      "contentType": "audio/mp4",
+      "contentRange": "bytes 0-1023/6519764",
+      "bytes": 1024,
+      "magic": "000000206674"
+    },
+    {
+      "source": "probe-kg-xunhuisi.json",
+      "name": "xunhuisi.B",
+      "status": 200,
+      "code": 200,
+      "msg": "解析成功",
+      "title": "七里香",
+      "singer": "周杰伦",
+      "quality": "M4A高品质(320kbps AAC)",
+      "hasUrl": true,
+      "host": "isure6.stream.qqmusic.qq.com",
+      "urlExt": "m4a"
+    },
+    {
+      "source": "probe-kg-xunhuisi.json",
+      "name": "xunhuisi.B.range",
+      "status": 206,
+      "contentType": "audio/mp4",
+      "contentRange": "bytes 0-1023/7214942",
+      "bytes": 1024,
+      "magic": "000000206674"
+    }
+  ]
+}

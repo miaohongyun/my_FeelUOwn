@@ -1,0 +1,97 @@
+{
+  "schema": "k6-20-upstream-versions/v1",
+  "generatedAt": "2026-12-23T05:10:54.404Z",
+  "auditedRepositories": [
+    {
+      "name": "pdone/lx-music-source",
+      "url": "https://github.com/pdone/lx-music-source",
+      "commit": "6e1489f1657299c2276da6304f10a9a09370c84d",
+      "commitDate": "2026-12-21 20:45:53 +0800",
+      "auditedScripts": 18,
+      "scriptSha256Included": true,
+      "note": "18 个脚本逐个静态审计（SHA-256/版本/主机/能力/风险标记）见 lx-static-audit.json；仅审计，不执行、不复制代码与秘密"
+    },
+    {
+      "name": "maotoumao/MusicFreePlugins",
+      "url": "https://github.com/maotoumao/MusicFreePlugins",
+      "commit": "3fa57cf37c100f32ca96e9199c6b008e79db28c1",
+      "commitDate": "2025-11-02 21:37:34 +0800",
+      "license": "GPL-3.0",
+      "pluginDirs": 13,
+      "pluginsJsonCount": 12,
+      "pluginIndexSha256Included": true,
+      "note": "13 个插件目录逐个静态审计（index.ts SHA-256/能力函数/主机/凭据需求/处置）见 musicfree-plugin-inventory.json"
+    }
+  ],
+  "probeEnvironment": {
+    "date": "2026-12-23",
+    "network": "桌面真实网络，经本地代理 127.0.0.1:7897 出网（非中国大陆直连，非 Android 真机）",
+    "node": "v22.23.4",
+    "ffmpeg": "8.1-full_build-www.gyan.dev",
+    "ffprobe": "8.1-full_build-www.gyan.dev",
+    "python": "3.13.14",
+    "note": "所有探测为低频顺序请求（各上游间隔 500–1500ms），不并发压测、不轮换 IP/代理、不规避限流"
+  },
+  "evidenceSourceFiles": [
+    {
+      "file": "candidate-probe-extra.json",
+      "sizeBytes": 8725,
+      "sha256": "e1de1776a7915694d93a418ee82f8f584a84ec02dbf799c6fbf9ef687d2a9191"
+    },
+    {
+      "file": "candidate-probe.json",
+      "sizeBytes": 24018,
+      "sha256": "c922533df311b41d47beef28ff73185d813f88fa76a0ba9e56d86d526c0d02ae"
+    },
+    {
+      "file": "coverage-cases.json",
+      "sizeBytes": 2320870,
+      "sha256": "bc21224e2e8824ab7aa7d8c6afffcf413e0aac6769a6b7a99e7035cdc7403cfb"
+    },
+    {
+      "file": "coverage-summary.json",
+      "sizeBytes": 28072,
+      "sha256": "0bf6ade0d4fcea3ef237d1cb7b3170610019170e391152a6af0849c0cb2bfcce"
+    },
+    {
+      "file": "failed-samples.json",
+      "sizeBytes": 9530,
+      "sha256": "5d6d33c8d3679ece26502d015c6aa9d4761799414926d5f7ef0ae44d5fb79228"
+    },
+    {
+      "file": "lx-static-audit.json",
+      "sizeBytes": 16066,
+      "sha256": "63793bd112d689e71d9c9b33faa7922311ae22a638c9848e29396d92ca0f0a29"
+    },
+    {
+      "file": "musicfree-plugin-inventory.json",
+      "sizeBytes": 9823,
+      "sha256": "cc962cf15248a6eec1f84af8d55e26945958bd68225a74d41fac8e82a9cf32bf"
+    },
+    {
+      "file": "public-catalog-probe.json",
+      "sizeBytes": 5044,
+      "sha256": "9fdea7cfa7e5f8d3f1e5eb762ef8517c40071cd0e9156b06d00ecf7c3d499c5f"
+    },
+    {
+      "file": "quality-evidence.json",
+      "sizeBytes": 521573,
+      "sha256": "c54f962061e6d1f2015045686335ce908968717b19b3ab9998881dafea218e1b"
+    },
+    {
+      "file": "supplemental-m7m8-probe.json",
+      "sizeBytes": 590,
+      "sha256": "d2a05f598cdbd7439a467b15e605eb99b588b87b98694c1175d21046dc7aa404"
+    },
+    {
+      "file": "upstream-probe-a.json",
+      "sizeBytes": 4867,
+      "sha256": "9d66a15f3ea95b5d8b92f30aa0b8eea8cf5844bf4f2fdc40e6f4699ed4a2e2f0"
+    },
+    {
+      "file": "upstream-probe-vkeys-q10.json",
+      "sizeBytes": 4084,
+      "sha256": "07b9a28c6eb6ccec7be5d23fa8f0bd7278dd885528dddc6eac49c3e57c492625"
+    }
+  ]
+}

@@ -1,0 +1,178 @@
+{
+  "stage": "K6.20",
+  "generatedAt": "2026-12-23T13:45:53+08:00",
+  "gitHead": "69fd691f996c3a7ed6de705f300729595d657760",
+  "note": "SHA-256 覆盖 K6.20 报告与证据文件；200 条中文测试集（E1-001..E1-112 为 K6.19 原始固定样本，E2-001..E2-088 为新增）、逐条覆盖率证据、失败样本、质量证据、候选来源审计与上游探测汇总为桌面真实网络实测（经本地代理出网，非中国大陆直连、非 Android 真机出声验收）；所有证据均已脱敏，播放 URL 仅保留 scheme 与主机名，不含真实 URL 路径/query、vkey、Cookie、Token、卡密、API Key 或脚本内嵌秘密；不包含任何 keystore、密码或 local.properties。",
+  "files": [
+    {
+      "path": "docs/evidence/k6-20/android-lint-report.txt",
+      "sizeBytes": 19825,
+      "sha256": "03fabe58167925ea4118d743428a0e092620b3772d56afa404aa75bf0089b7c8"
+    },
+    {
+      "path": "docs/evidence/k6-20/android-lint.log",
+      "sizeBytes": 51180,
+      "sha256": "a32c03ff078568edc97f9b234f3f57ab3e6f82656ad119c2c1965366321d8eab"
+    },
+    {
+      "path": "docs/evidence/k6-20/automated-regression-summary.txt",
+      "sizeBytes": 6475,
+      "sha256": "df9753462ac59ab8a983ef3d67d0bd5602d4ad91edc8cd1b908f8799aa088a2a"
+    },
+    {
+      "path": "docs/evidence/k6-20/automated-regression.log",
+      "sizeBytes": 139549,
+      "sha256": "ae15b47ff47851d00f7e37e0f76425beec8700e1824b32b9aee64b180b197185"
+    },
+    {
+      "path": "docs/evidence/k6-20/build-report.txt",
+      "sizeBytes": 1870,
+      "sha256": "2b7c227a80daa163dbe4a018f716626abe12506213f9b9cfe0a9dbe87be2fee7"
+    },
+    {
+      "path": "docs/evidence/k6-20/candidate-probe-extra.json",
+      "sizeBytes": 8725,
+      "sha256": "e1de1776a7915694d93a418ee82f8f584a84ec02dbf799c6fbf9ef687d2a9191"
+    },
+    {
+      "path": "docs/evidence/k6-20/candidate-probe.json",
+      "sizeBytes": 24018,
+      "sha256": "c922533df311b41d47beef28ff73185d813f88fa76a0ba9e56d86d526c0d02ae"
+    },
+    {
+      "path": "docs/evidence/k6-20/chinese-query-set-200.csv",
+      "sizeBytes": 23782,
+      "sha256": "390606f3c8d97cab1b4eb0ec42217765ed7e75c0aa788b835fddcd8b4bded706"
+    },
+    {
+      "path": "docs/evidence/k6-20/coverage-cases.csv",
+      "sizeBytes": 110172,
+      "sha256": "c7821e4e7ab0491fbf2ab89af027cde79e07acc480c3e708b3d9a7f66c6cf7a3"
+    },
+    {
+      "path": "docs/evidence/k6-20/coverage-cases.json",
+      "sizeBytes": 2320870,
+      "sha256": "bc21224e2e8824ab7aa7d8c6afffcf413e0aac6769a6b7a99e7035cdc7403cfb"
+    },
+    {
+      "path": "docs/evidence/k6-20/coverage-summary.json",
+      "sizeBytes": 28072,
+      "sha256": "0bf6ade0d4fcea3ef237d1cb7b3170610019170e391152a6af0849c0cb2bfcce"
+    },
+    {
+      "path": "docs/evidence/k6-20/failed-samples.json",
+      "sizeBytes": 9530,
+      "sha256": "5d6d33c8d3679ece26502d015c6aa9d4761799414926d5f7ef0ae44d5fb79228"
+    },
+    {
+      "path": "docs/evidence/k6-20/lx-static-audit.json",
+      "sizeBytes": 16066,
+      "sha256": "63793bd112d689e71d9c9b33faa7922311ae22a638c9848e29396d92ca0f0a29"
+    },
+    {
+      "path": "docs/evidence/k6-20/musicfree-plugin-inventory.json",
+      "sizeBytes": 9823,
+      "sha256": "cc962cf15248a6eec1f84af8d55e26945958bd68225a74d41fac8e82a9cf32bf"
+    },
+    {
+      "path": "docs/evidence/k6-20/public-catalog-probe.json",
+      "sizeBytes": 5044,
+      "sha256": "9fdea7cfa7e5f8d3f1e5eb762ef8517c40071cd0e9156b06d00ecf7c3d499c5f"
+    },
+    {
+      "path": "docs/evidence/k6-20/quality-evidence.json",
+      "sizeBytes": 521573,
+      "sha256": "c54f962061e6d1f2015045686335ce908968717b19b3ab9998881dafea218e1b"
+    },
+    {
+      "path": "docs/evidence/k6-20/security-audit.json",
+      "sizeBytes": 3386,
+      "sha256": "bd239ebed47c29ad4492c1e0114960e4d8c88d224bdb904b67e72cdf7ccf35d0"
+    },
+    {
+      "path": "docs/evidence/k6-20/supplemental-m7m8-probe.json",
+      "sizeBytes": 590,
+      "sha256": "d2a05f598cdbd7439a467b15e605eb99b588b87b98694c1175d21046dc7aa404"
+    },
+    {
+      "path": "docs/evidence/k6-20/upstream-inventory.json",
+      "sizeBytes": 10734,
+      "sha256": "2926584c205d44227ce11478e75335bcb56aba7c96bdfde7909722833208a10f"
+    },
+    {
+      "path": "docs/evidence/k6-20/upstream-probe-a.json",
+      "sizeBytes": 4867,
+      "sha256": "9d66a15f3ea95b5d8b92f30aa0b8eea8cf5844bf4f2fdc40e6f4699ed4a2e2f0"
+    },
+    {
+      "path": "docs/evidence/k6-20/upstream-probe-vkeys-q10.json",
+      "sizeBytes": 4084,
+      "sha256": "07b9a28c6eb6ccec7be5d23fa8f0bd7278dd885528dddc6eac49c3e57c492625"
+    },
+    {
+      "path": "docs/evidence/k6-20/upstream-versions.json",
+      "sizeBytes": 3519,
+      "sha256": "283fa96a04a83a5501ae7bb233e4a0af0b4cbfad9bc561f479ad83eaccac98d3"
+    },
+    {
+      "path": "docs/k6-20-chinese-coverage.zh-CN.md",
+      "sizeBytes": 13443,
+      "sha256": "9dd5920b133a04d94aac3b05edfecb336bf902b48edd75d9ac88f81cbb4053ba"
+    },
+    {
+      "path": "docs/k6-20-existing-upstream-stability.zh-CN.md",
+      "sizeBytes": 10345,
+      "sha256": "510b890f315d7e0f78d5e441c4acf4bafc08c159b635cca57ad4a0132afb7a40"
+    },
+    {
+      "path": "docs/k6-20-final-acceptance.zh-CN.md",
+      "sizeBytes": 8039,
+      "sha256": "4697586a66febef24552808f69cf51b1d00dc6f2d00ff68c3bf7054fd5e2b4e8"
+    },
+    {
+      "path": "docs/k6-20-independent-upstream-inventory.zh-CN.md",
+      "sizeBytes": 9169,
+      "sha256": "8731925ee2c0f9d03c31d639ad33f9fb8ae2b5157d0a1ecde55088c0de73bf92"
+    },
+    {
+      "path": "docs/k6-20-lx-source-audit.zh-CN.md",
+      "sizeBytes": 12351,
+      "sha256": "857a3ce6872ea102bf922337d8131e6e8ddcf6c4ce8cbf064592bc506b68828a"
+    },
+    {
+      "path": "docs/k6-20-musicfree-plugin-audit.zh-CN.md",
+      "sizeBytes": 7546,
+      "sha256": "a3827a65888cc492124faffae08e5db698b3664cbd73a1a7e17cd62bb6c52b57"
+    },
+    {
+      "path": "docs/k6-20-official-platform-fallback.zh-CN.md",
+      "sizeBytes": 6895,
+      "sha256": "c1074464e88a3b0408074d2b82afa4d0c2aa48d96b2bb8a3f810c1ed0f9bc08d"
+    },
+    {
+      "path": "docs/k6-20-overview.zh-CN.md",
+      "sizeBytes": 12753,
+      "sha256": "58e80942a5073e41fd22d85b22348a016736995c89bd63b65921ba0ca917257e"
+    },
+    {
+      "path": "docs/k6-20-playback-reliability.zh-CN.md",
+      "sizeBytes": 11046,
+      "sha256": "aecdd29062993c8626f3f6c507bcbe67e1c15e73bd6fbaced0f54a779721e12e"
+    },
+    {
+      "path": "docs/k6-20-public-catalog-audit.zh-CN.md",
+      "sizeBytes": 9763,
+      "sha256": "083ac64d2514afe1e973fc8d5fd491d6228079e7fbd1d0d86289f9d5db1e6b10"
+    },
+    {
+      "path": "docs/k6-20-quality-evidence.zh-CN.md",
+      "sizeBytes": 9721,
+      "sha256": "f03e7d3aa90be104089221024711f74045118ba5260339a13e2d1e1b0a2d47df"
+    },
+    {
+      "path": "docs/k6-20-security-review.zh-CN.md",
+      "sizeBytes": 10954,
+      "sha256": "409003339de9ebf5b80ee753fe45d6ac071e46a6bfa994e7b5adfd3023c3ae20"
+    }
+  ]
+}

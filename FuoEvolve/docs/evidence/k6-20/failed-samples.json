@@ -1,0 +1,374 @@
+{
+  "schema": "k6-20-failed-samples/v1",
+  "generatedAt": "2026-12-23T05:05:57.524Z",
+  "total": 24,
+  "samples": [
+    {
+      "caseId": "E1-085",
+      "category": "粤语方言民族",
+      "query": "潇洒走一回 叶倩文",
+      "expectedTitle": "潇洒走一回",
+      "expectedArtist": "叶倩文",
+      "anySearchOk": true,
+      "matchedPlatforms": [
+        "tx"
+      ],
+      "previewOnly": true,
+      "failKinds": {
+        "vkeys:AUTH_REQUIRED": 1
+      },
+      "attempts": [
+        {
+          "upstreamKey": "vkeys-api",
+          "platform": "tx",
+          "kind": "AUTH_REQUIRED",
+          "status": 200,
+          "code": 110001,
+          "ms": 172,
+          "audioHost": "",
+          "streamStatus": null,
+          "declaredKbps": null,
+          "previewSuspect": false,
+          "qualityNote": ""
+        },
+        {
+          "upstreamKey": "xunhuisi-store",
+          "platform": "tx",
+          "kind": "RESOLVED",
+          "status": 200,
+          "code": null,
+          "ms": 902,
+          "audioHost": "isure6.stream.qqmusic.qq.com",
+          "streamStatus": 206,
+          "declaredKbps": 128,
+          "previewSuspect": true,
+          "qualityNote": "疑似试听/片段（声明 128k，总大小 956416 字节，声明码率 <256k，总大小 <2MB）"
+        }
+      ]
+    },
+    {
+      "caseId": "E1-087",
+      "category": "粤语方言民族",
+      "query": "火红的萨日朗 乌兰图雅",
+      "expectedTitle": "火红的萨日朗",
+      "expectedArtist": "乌兰图雅",
+      "anySearchOk": true,
+      "matchedPlatforms": [],
+      "previewOnly": false,
+      "failKinds": {},
+      "attempts": []
+    },
+    {
+      "caseId": "E1-088",
+      "category": "搜索方式",
+      "query": "周杰伦",
+      "expectedTitle": "",
+      "expectedArtist": "周杰伦",
+      "anySearchOk": true,
+      "matchedPlatforms": [],
+      "previewOnly": false,
+      "failKinds": {},
+      "attempts": []
+    },
+    {
+      "caseId": "E1-089",
+      "category": "搜索方式",
+      "query": "叶惠美",
+      "expectedTitle": "",
+      "expectedArtist": "",
+      "anySearchOk": true,
+      "matchedPlatforms": [],
+      "previewOnly": false,
+      "failKinds": {},
+      "attempts": []
+    },
+    {
+      "caseId": "E1-090",
+      "category": "搜索方式",
+      "query": "范特西",
+      "expectedTitle": "",
+      "expectedArtist": "",
+      "anySearchOk": true,
+      "matchedPlatforms": [],
+      "previewOnly": false,
+      "failKinds": {},
+      "attempts": []
+    },
+    {
+      "caseId": "E1-091",
+      "category": "搜索方式",
+      "query": "张国荣",
+      "expectedTitle": "",
+      "expectedArtist": "张国荣",
+      "anySearchOk": true,
+      "matchedPlatforms": [],
+      "previewOnly": false,
+      "failKinds": {},
+      "attempts": []
+    },
+    {
+      "caseId": "E1-092",
+      "category": "搜索方式",
+      "query": "张学友",
+      "expectedTitle": "",
+      "expectedArtist": "张学友",
+      "anySearchOk": true,
+      "matchedPlatforms": [],
+      "previewOnly": false,
+      "failKinds": {},
+      "attempts": []
+    },
+    {
+      "caseId": "E1-093",
+      "category": "搜索方式",
+      "query": "张學友",
+      "expectedTitle": "",
+      "expectedArtist": "张学友",
+      "anySearchOk": true,
+      "matchedPlatforms": [],
+      "previewOnly": false,
+      "failKinds": {},
+      "attempts": []
+    },
+    {
+      "caseId": "E1-094",
+      "category": "搜索方式",
+      "query": "王菲",
+      "expectedTitle": "",
+      "expectedArtist": "王菲",
+      "anySearchOk": true,
+      "matchedPlatforms": [],
+      "previewOnly": false,
+      "failKinds": {},
+      "attempts": []
+    },
+    {
+      "caseId": "E1-095",
+      "category": "搜索方式",
+      "query": "陈奕迅",
+      "expectedTitle": "",
+      "expectedArtist": "陈奕迅",
+      "anySearchOk": true,
+      "matchedPlatforms": [],
+      "previewOnly": false,
+      "failKinds": {},
+      "attempts": []
+    },
+    {
+      "caseId": "E1-096",
+      "category": "搜索方式",
+      "query": "青花瓷",
+      "expectedTitle": "青花瓷",
+      "expectedArtist": "",
+      "anySearchOk": true,
+      "matchedPlatforms": [],
+      "previewOnly": false,
+      "failKinds": {},
+      "attempts": []
+    },
+    {
+      "caseId": "E1-097",
+      "category": "搜索方式",
+      "query": "平凡之路",
+      "expectedTitle": "平凡之路",
+      "expectedArtist": "",
+      "anySearchOk": true,
+      "matchedPlatforms": [],
+      "previewOnly": false,
+      "failKinds": {},
+      "attempts": []
+    },
+    {
+      "caseId": "E1-098",
+      "category": "搜索方式",
+      "query": "海阔天空",
+      "expectedTitle": "海阔天空",
+      "expectedArtist": "",
+      "anySearchOk": true,
+      "matchedPlatforms": [],
+      "previewOnly": false,
+      "failKinds": {},
+      "attempts": []
+    },
+    {
+      "caseId": "E1-099",
+      "category": "搜索方式",
+      "query": "突然好想你",
+      "expectedTitle": "突然好想你",
+      "expectedArtist": "",
+      "anySearchOk": true,
+      "matchedPlatforms": [],
+      "previewOnly": false,
+      "failKinds": {},
+      "attempts": []
+    },
+    {
+      "caseId": "E1-100",
+      "category": "搜索方式",
+      "query": "小情歌",
+      "expectedTitle": "小情歌",
+      "expectedArtist": "",
+      "anySearchOk": true,
+      "matchedPlatforms": [],
+      "previewOnly": false,
+      "failKinds": {},
+      "attempts": []
+    },
+    {
+      "caseId": "E1-104",
+      "category": "同名版本混淆",
+      "query": "起风了 翻唱",
+      "expectedTitle": "起风了",
+      "expectedArtist": "",
+      "anySearchOk": true,
+      "matchedPlatforms": [],
+      "previewOnly": false,
+      "failKinds": {},
+      "attempts": []
+    },
+    {
+      "caseId": "E1-105",
+      "category": "同名版本混淆",
+      "query": "青花瓷 Remix",
+      "expectedTitle": "青花瓷",
+      "expectedArtist": "",
+      "anySearchOk": true,
+      "matchedPlatforms": [],
+      "previewOnly": false,
+      "failKinds": {},
+      "attempts": []
+    },
+    {
+      "caseId": "E1-107",
+      "category": "同名版本混淆",
+      "query": "演员 翻唱",
+      "expectedTitle": "演员",
+      "expectedArtist": "",
+      "anySearchOk": true,
+      "matchedPlatforms": [],
+      "previewOnly": false,
+      "failKinds": {},
+      "attempts": []
+    },
+    {
+      "caseId": "E1-108",
+      "category": "同名版本混淆",
+      "query": "小幸运 翻唱",
+      "expectedTitle": "小幸运",
+      "expectedArtist": "",
+      "anySearchOk": true,
+      "matchedPlatforms": [],
+      "previewOnly": false,
+      "failKinds": {},
+      "attempts": []
+    },
+    {
+      "caseId": "E1-109",
+      "category": "同名版本混淆",
+      "query": "富士山下 翻唱",
+      "expectedTitle": "富士山下",
+      "expectedArtist": "",
+      "anySearchOk": true,
+      "matchedPlatforms": [],
+      "previewOnly": false,
+      "failKinds": {},
+      "attempts": []
+    },
+    {
+      "caseId": "E1-110",
+      "category": "同名版本混淆",
+      "query": "夜曲 Remix",
+      "expectedTitle": "夜曲",
+      "expectedArtist": "",
+      "anySearchOk": true,
+      "matchedPlatforms": [],
+      "previewOnly": false,
+      "failKinds": {},
+      "attempts": []
+    },
+    {
+      "caseId": "E2-023",
+      "category": "近年中文网络流行",
+      "query": "踏山河 是七叔呢",
+      "expectedTitle": "踏山河",
+      "expectedArtist": "是七叔呢",
+      "anySearchOk": true,
+      "matchedPlatforms": [],
+      "previewOnly": false,
+      "failKinds": {},
+      "attempts": []
+    },
+    {
+      "caseId": "E2-024",
+      "category": "近年中文网络流行",
+      "query": "半生雪 是七叔呢",
+      "expectedTitle": "半生雪",
+      "expectedArtist": "是七叔呢",
+      "anySearchOk": true,
+      "matchedPlatforms": [
+        "wy"
+      ],
+      "previewOnly": false,
+      "failKinds": {
+        "gdstudio:SOURCE_UNAVAILABLE": 1,
+        "bileizhen:SONG_NOT_FOUND": 1,
+        "xinghai:SONG_NOT_FOUND": 1
+      },
+      "attempts": [
+        {
+          "upstreamKey": "gdstudio-api-php",
+          "platform": "wy",
+          "kind": "SOURCE_UNAVAILABLE",
+          "status": 502,
+          "code": null,
+          "ms": 828,
+          "audioHost": "",
+          "streamStatus": null,
+          "declaredKbps": null,
+          "previewSuspect": false,
+          "qualityNote": ""
+        },
+        {
+          "upstreamKey": "bileizhen-top",
+          "platform": "wy",
+          "kind": "SONG_NOT_FOUND",
+          "status": 404,
+          "code": null,
+          "ms": 287,
+          "audioHost": "",
+          "streamStatus": null,
+          "declaredKbps": null,
+          "previewSuspect": false,
+          "qualityNote": ""
+        },
+        {
+          "upstreamKey": "xinghai-kxwa",
+          "platform": "wy",
+          "kind": "SONG_NOT_FOUND",
+          "status": 200,
+          "code": 502,
+          "ms": 2845,
+          "audioHost": "",
+          "streamStatus": null,
+          "declaredKbps": null,
+          "previewSuspect": false,
+          "qualityNote": ""
+        }
+      ]
+    },
+    {
+      "caseId": "E2-056",
+      "category": "女歌手",
+      "query": "阿刁 张韶涵",
+      "expectedTitle": "阿刁",
+      "expectedArtist": "张韶涵",
+      "anySearchOk": true,
+      "matchedPlatforms": [
+        "kw"
+      ],
+      "previewOnly": false,
+      "failKinds": {},
+      "attempts": []
+    }
+  ]
+}

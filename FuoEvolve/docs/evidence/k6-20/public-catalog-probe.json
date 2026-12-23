@@ -1,0 +1,201 @@
+{
+  "generatedAt": "2026-12-23T04:32:41.632Z",
+  "note": "Audius/Bilibili/Jamendo 探测；Internet Archive 与 Wikimedia Commons 在本机直连失败，经本机代理重试结果单独记录",
+  "audius": [
+    {
+      "query": "周杰伦",
+      "status": 200,
+      "ms": 1830,
+      "count": 5,
+      "sample": [
+        {
+          "title": "周杰伦-断了的弦",
+          "artist": "Jay 周杰伦",
+          "duration": 298,
+          "genre": "Pop",
+          "playCount": 542
+        },
+        {
+          "title": "周杰伦-七里香",
+          "artist": "Jay 周杰伦",
+          "duration": 297,
+          "genre": "Punk",
+          "playCount": 972
+        },
+        {
+          "title": "周杰伦-世界未末日",
+          "artist": "Jay 周杰伦",
+          "duration": 263,
+          "genre": "Pop",
+          "playCount": 52
+        }
+      ]
+    },
+    {
+      "query": "平凡之路 朴树",
+      "status": 200,
+      "ms": 613,
+      "count": 4,
+      "sample": [
+        {
+          "title": "朴树 - 平凡之路 - DJ版",
+          "artist": "huichen",
+          "duration": 313,
+          "genre": "Hip-Hop/Rap",
+          "playCount": 66
+        },
+        {
+          "title": "金威四重奏之六枯树皮",
+          "artist": "Shensi ST",
+          "duration": 157,
+          "genre": "Classical",
+          "playCount": 0
+        },
+        {
+          "title": "00129 - 第一百二十九章 万树之缚与重水术",
+          "artist": "Xiaoxiao Audiobook",
+          "duration": 524,
+          "genre": "Audiobooks",
+          "playCount": 5
+        }
+      ]
+    },
+    {
+      "query": "邓紫棋",
+      "status": 200,
+      "ms": 625,
+      "count": 5,
+      "sample": [
+        {
+          "title": "01 G.E.M. 邓紫棋 - Fallin(live版)",
+          "artist": "ruby",
+          "duration": 258,
+          "genre": "Classical",
+          "playCount": 130
+        },
+        {
+          "title": "01 G.E.M. 邓紫棋 - 我要我们在一起(live版)",
+          "artist": "ruby",
+          "duration": 322,
+          "genre": "Classical",
+          "playCount": 124
+        },
+        {
+          "title": "- 05 G.E.M. 邓紫棋 - 喜欢你(live版)",
+          "artist": "ruby",
+          "duration": 259,
+          "genre": "Classical",
+          "playCount": 387
+        }
+      ]
+    },
+    {
+      "query": "陈奕迅",
+      "status": 200,
+      "ms": 791,
+      "count": 5,
+      "sample": [
+        {
+          "title": "陈奕迅 - 明年今日 自製伴奏",
+          "artist": "Kin",
+          "duration": 205,
+          "genre": "Vaporwave",
+          "playCount": 190
+        },
+        {
+          "title": "無常迅速moment",
+          "artist": "Azki",
+          "duration": 262,
+          "genre": "Electronic",
+          "playCount": 33
+        },
+        {
+          "title": "陈婧霏 - 晚风",
+          "artist": "Allen Stark",
+          "duration": 177,
+          "genre": "Folk",
+          "playCount": 78
+        }
+      ]
+    }
+  ],
+  "bilibili": [
+    {
+      "query": "平凡之路 朴树",
+      "status": 200,
+      "ms": 452,
+      "code": 0,
+      "message": "OK",
+      "count": 5,
+      "sample": [
+        {
+          "title": "【平凡之路注定不平凡！高考加油！】朴树《平凡之路》百万豪装录音棚大声听",
+          "author": "JLRS-LeoFM",
+          "bvid": "BV1wT7C6uEG9",
+          "duration": "5:4",
+          "play": 785356
+        },
+        {
+          "title": "【4K Hi-Res】平凡之路-朴树   我曾经拥有着的一切 转眼都飘散如烟",
+          "author": "你去巴黎我在北京",
+          "bvid": "BV14b4y1u7DB",
+          "duration": "5:3",
+          "play": 129485
+        },
+        {
+          "title": "【朴树】平凡之路[电影《后会无期》主题曲/电影《飞驰人生》插曲]（地球娱乐官方KTV版）",
+          "author": "杨正欣_",
+          "bvid": "BV1m4411s7bP",
+          "duration": "10:8",
+          "play": 1434
+        }
+      ]
+    },
+    {
+      "query": "周杰伦 晴天",
+      "status": 412,
+      "ms": 30,
+      "code": -412,
+      "message": "request was banned",
+      "count": 0,
+      "sample": []
+    }
+  ],
+  "jamendo": [
+    {
+      "status": 200,
+      "ms": 915,
+      "json": {
+        "resultsCount": 0
+      }
+    }
+  ],
+  "archive": {
+    "direct": {
+      "error": "ECONNREFUSED (本机直连 archive.org:443 失败)"
+    },
+    "viaProxy": {
+      "status": 200,
+      "numFound": 5517,
+      "sampleDocs": [
+        "職場的誘惑（下）",
+        "五年計劃"
+      ],
+      "assessment": "中文有声书/文学全文命中，非现代中文流行歌曲"
+    }
+  },
+  "commons": {
+    "direct": {
+      "error": "UND_ERR_CONNECT_TIMEOUT"
+    },
+    "viaProxy": {
+      "status": 200,
+      "totalhits": 125,
+      "sampleTitles": [
+        "File:Burnus sulla spalla.jpg",
+        "File:CADAL07005224 五年計劃.djvu"
+      ],
+      "assessment": "全文搜索非音乐元数据，结果非音乐文件"
+    }
+  }
+}

@@ -175,7 +175,7 @@ class AggregateSchedulerTest {
         ) { _, _, _ ->
             calls.incrementAndGet()
             if (shouldFail) {
-                AggregateBackendOutcome.Failure(AggregateFailureKind.RateLimited, "HTTP 429")
+                AggregateBackendOutcome.Failure(AggregateFailureKind.Network, "connection reset")
             } else success()
         }
         runBlocking {
@@ -191,6 +191,152 @@ class AggregateSchedulerTest {
             shouldFail = false
             assertTrue(scheduler.resolve(request()) is AggregateResolutionResult.Success)
             assertEquals(AggregateHealthStatus.Healthy, scheduler.healthSnapshot().single().healthStatus)
+        }
+    }
+
+    @Test
+    fun `K6_20 限流立即进入 RATE_LIMITED 并尊重 Retry-After`() {
+        var now = 1_000L
+        val calls = AtomicInteger(0)
+        val scheduler = AggregateBackendScheduler(
+            specs = listOf(spec("limited")),
+            nowMillis = { now },
+            config = AggregateSchedulerConfig(cooldownBaseMillis = 30_000L, cooldownMaxMillis = 300_000L),
+        ) { _, _, _ ->
+            calls.incrementAndGet()
+            AggregateBackendOutcome.Failure(AggregateFailureKind.RateLimited, "HTTP 429", retryAfterMillis = 120_000L)
+        }
+        runBlocking {
+            val first = scheduler.resolve(request())
+            assertTrue(first is AggregateResolutionResult.Failure)
+            val health = scheduler.healthSnapshot().single()
+            assertEquals(AggregateHealthStatus.RateLimited, health.healthStatus)
+            assertEquals(120_000L, health.lastRetryAfterMillis)
+            assertEquals(now + 120_000L, health.cooldownUntil)
+            assertEquals(AggregatePlaybackFailure.RATE_LIMITED, first.failure.playbackFailure)
+            // Retry-After 窗口内绝不再次请求上游。
+            now += 60_000L
+            assertTrue(scheduler.resolve(request()) is AggregateResolutionResult.Failure)
+            assertEquals(1, calls.get())
+            // 窗口结束后才允许再次尝试。
+            now += 60_000L
+            assertTrue(scheduler.resolve(request()) is AggregateResolutionResult.Failure)
+            assertEquals(2, calls.get())
+        }
+    }
+
+    @Test
+    fun `K6_20 冷却到期前健康探测不触发上游且到期后可 half-open 恢复`() {
+        var now = 1_000L
+        var shouldFail = true
+        val calls = AtomicInteger(0)
+        val scheduler = AggregateBackendScheduler(
+            specs = listOf(spec("probe")),
+            nowMillis = { now },
+            config = AggregateSchedulerConfig(failureCooldownThreshold = 1, cooldownBaseMillis = 30_000L),
+        ) { _, _, _ ->
+            calls.incrementAndGet()
+            if (shouldFail) {
+                AggregateBackendOutcome.Failure(AggregateFailureKind.RateLimited, "HTTP 429", retryAfterMillis = 30_000L)
+            } else success()
+        }
+        runBlocking {
+            assertTrue(scheduler.resolve(request()) is AggregateResolutionResult.Failure)
+            assertEquals(1, calls.get())
+            // 冷却期内 probeBackend 直接返回 null，不发请求。
+            assertNull(scheduler.probeBackend("probe", request()))
+            assertEquals(1, calls.get())
+            now += 30_000L
+            shouldFail = false
+            val probed = scheduler.probeBackend("probe", request())
+            assertTrue(probed is AggregateBackendOutcome.Success)
+            assertEquals(2, calls.get())
+            val health = scheduler.healthSnapshot().single()
+            assertEquals(AggregateHealthStatus.Healthy, health.healthStatus)
+            assertNotNull(health.lastSuccessAt)
+            // 健康后不再重复探测。
+            assertNull(scheduler.probeBackend("probe", request()))
+        }
+    }
+
+    @Test
+    fun `K6_20 用户关闭的后端不参与调度且健康探测不会重新启用`() {
+        val calls = AtomicInteger(0)
+        val scheduler = AggregateBackendScheduler(specs = listOf(spec("closed", 1), spec("open", 2))) { s, _, _ ->
+            calls.incrementAndGet()
+            if (s.backendId == "closed") success() else success()
+        }
+        runBlocking {
+            scheduler.setUserDisabledBackends(setOf("closed"))
+            assertEquals(
+                AggregateHealthStatus.Disabled,
+                scheduler.healthSnapshot().first { it.backendId == "closed" }.healthStatus,
+            )
+            // 即使 allowedBackendIds 未限制，也不会调度已关闭后端。
+            val result = scheduler.resolve(request())
+            assertTrue(result is AggregateResolutionResult.Success)
+            assertEquals("open", result.audio.backendId)
+            assertFalse(result.audio.attempts.any { it.backendId == "closed" })
+            assertNull(scheduler.probeBackend("closed", request()))
+            assertEquals(1, calls.get())
+            // 请求显式关闭时同样跳过。
+            val allDisabled = scheduler.resolve(request(allowed = setOf("closed")))
+            assertTrue(allDisabled is AggregateResolutionResult.Failure)
+            assertEquals(AggregateFailureKind.RejectedByPolicy, allDisabled.failure.failureKind)
+            assertEquals(1, calls.get())
+            // 用户重新开启后恢复为 Unknown，重新经过正常调度验证。
+            scheduler.setUserDisabledBackends(emptySet())
+            assertEquals(
+                AggregateHealthStatus.Unknown,
+                scheduler.healthSnapshot().first { it.backendId == "closed" }.healthStatus,
+            )
+        }
+    }
+
+    @Test
+    fun `K6_20 同一底层上游在一次解析中只尝试一次`() {
+        val calls = AtomicInteger(0)
+        val scheduler = AggregateBackendScheduler(
+            specs = listOf(
+                spec("a", priority = 1, upstreamKey = "same-upstream"),
+                spec("b", priority = 2, upstreamKey = "same-upstream"),
+                spec("c", priority = 3, upstreamKey = "other-upstream"),
+            ),
+            config = AggregateSchedulerConfig(maxConcurrent = 1),
+        ) { s, _, _ ->
+            calls.incrementAndGet()
+            if (s.backendId == "c") success() else AggregateBackendOutcome.Failure(AggregateFailureKind.Network, "down")
+        }
+        val result = runBlocking { scheduler.resolve(request()) }
+        assertTrue(result is AggregateResolutionResult.Success)
+        assertEquals("c", result.audio.backendId)
+        val attempted = result.audio.attempts.map { it.backendId }
+        assertEquals(listOf("a", "c"), attempted)
+        assertFalse("b" in attempted)
+        assertEquals(2, calls.get())
+    }
+
+    @Test
+    fun `K6_20 十一类播放失败分类映射完整且用户文案不暴露技术细节`() {
+        val expected = mapOf(
+            AggregateFailureKind.EmptyResult to AggregatePlaybackFailure.SONG_NOT_FOUND,
+            AggregateFailureKind.Network to AggregatePlaybackFailure.SOURCE_UNAVAILABLE,
+            AggregateFailureKind.RateLimited to AggregatePlaybackFailure.RATE_LIMITED,
+            AggregateFailureKind.AuthRequired to AggregatePlaybackFailure.AUTH_REQUIRED,
+            AggregateFailureKind.RejectedByPolicy to AggregatePlaybackFailure.LICENSE_RESTRICTED,
+            AggregateFailureKind.PreviewOnly to AggregatePlaybackFailure.PREVIEW_ONLY,
+            AggregateFailureKind.UnsupportedQuality to AggregatePlaybackFailure.QUALITY_UNVERIFIED,
+            AggregateFailureKind.Timeout to AggregatePlaybackFailure.NETWORK_TIMEOUT,
+        )
+        expected.forEach { (kind, playback) -> assertEquals(playback, kind.toPlaybackFailure()) }
+        assertEquals(11, AggregatePlaybackFailure.entries.size)
+        AggregatePlaybackFailure.entries.forEach { failure ->
+            val message = failure.userMessage()
+            assertTrue(message.isNotBlank())
+            assertFalse(message.contains("http", ignoreCase = true), message)
+            assertFalse(message.contains("API", ignoreCase = true), message)
+            assertFalse(message.contains("域名"), message)
+            assertFalse(Regex("\\d{3}").containsMatchIn(message), message)
         }
     }
 

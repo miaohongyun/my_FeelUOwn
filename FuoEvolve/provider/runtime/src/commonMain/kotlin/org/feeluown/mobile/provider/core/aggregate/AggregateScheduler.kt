@@ -12,7 +12,7 @@ import kotlin.time.Duration
 import org.feeluown.mobile.provider.core.network.currentTimeMillis
 
 /**
- * K6.19 统一聚合后端调度器（任务 D2）。
+ * K6.19/K6.20 统一聚合后端调度器（任务 D2 / A3 / E1 / E2）。
  *
  * 规则：
  * 1. 只调度 [AggregateBackendDisposition.Enabled] 且通过 [AggregateResolveRequest.allowedBackendIds]
@@ -25,6 +25,9 @@ import org.feeluown.mobile.provider.core.network.currentTimeMillis
  * 6. 高音质优先：按后端声明质量与优先级排序；无法满足请求档位时降级并明确标注
  *    [AggregateResolvedAudio.degradedFromRequest]，绝不伪造质量等级。
  * 7. 健康状态与每次尝试轨迹可观测，供 UI/报告定位故障，且异常信息不含完整凭据或敏感播放 URL。
+ * 8. K6.20：限流（429）立即进入 [AggregateHealthStatus.RateLimited] 并尊重 Retry-After；
+ *    同一 [AggregateBackendSpec.upstreamKey] 在一次解析中只尝试一次，避免同一底层 API 重复调用；
+ *    用户显式关闭的后端进入 [AggregateHealthStatus.Disabled]，永不参与调度与健康探测。
  */
 class AggregateBackendScheduler(
     private val specs: List<AggregateBackendSpec>,
@@ -37,20 +40,23 @@ class AggregateBackendScheduler(
     private val attemptsMutex = Mutex()
     private val health = LinkedHashMap<String, AggregateBackendHealth>()
     private val inFlight = LinkedHashMap<String, CompletableDeferred<AggregateBackendOutcome>>()
+    private val userDisabledBackendIds = mutableSetOf<String>()
 
     init {
         specs.forEach { spec ->
-            health[healthKey(spec.sourceId, spec.backendId)] = AggregateBackendHealth(
-                sourceId = spec.sourceId,
-                backendId = spec.backendId,
-                healthStatus = if (spec.disposition == AggregateBackendDisposition.Enabled) {
-                    AggregateHealthStatus.Unknown
-                } else {
-                    AggregateHealthStatus.Unavailable
-                },
-            )
+            health[healthKey(spec.sourceId, spec.backendId)] = initialHealth(spec)
         }
     }
+
+    private fun initialHealth(spec: AggregateBackendSpec) = AggregateBackendHealth(
+        sourceId = spec.sourceId,
+        backendId = spec.backendId,
+        healthStatus = if (spec.disposition == AggregateBackendDisposition.Enabled) {
+            AggregateHealthStatus.Unknown
+        } else {
+            AggregateHealthStatus.Unavailable
+        },
+    )
 
     /** 可观测的后端健康快照（D1/D2）。 */
     suspend fun healthSnapshot(): List<AggregateBackendHealth> = healthMutex.withLock {
@@ -59,16 +65,40 @@ class AggregateBackendScheduler(
 
     /** 重置健康状态（测试用）。 */
     suspend fun resetHealth() = healthMutex.withLock {
+        userDisabledBackendIds.clear()
         specs.forEach { spec ->
-            health[healthKey(spec.sourceId, spec.backendId)] = AggregateBackendHealth(
-                sourceId = spec.sourceId,
-                backendId = spec.backendId,
-                healthStatus = if (spec.disposition == AggregateBackendDisposition.Enabled) {
-                    AggregateHealthStatus.Unknown
-                } else {
-                    AggregateHealthStatus.Unavailable
-                },
-            )
+            health[healthKey(spec.sourceId, spec.backendId)] = initialHealth(spec)
+        }
+    }
+
+    /**
+     * 同步用户的来源开关到调度器（K6.20 A3）。
+     *
+     * 用户关闭的后端立即标记为 [AggregateHealthStatus.Disabled] 并清空冷却；后续调度与
+     * [probeBackend] 都不会再触碰它。用户重新开启时恢复为 [AggregateHealthStatus.Unknown]，
+     * 需重新经过正常调度验证，不因历史成功记录直接视为健康。
+     */
+    suspend fun setUserDisabledBackends(backendIds: Set<String>) = healthMutex.withLock {
+        userDisabledBackendIds.clear()
+        userDisabledBackendIds += backendIds
+        specs.forEach { spec ->
+            val key = healthKey(spec.sourceId, spec.backendId)
+            val current = health[key] ?: initialHealth(spec)
+            val shouldDisable = spec.backendId in backendIds && spec.disposition == AggregateBackendDisposition.Enabled
+            health[key] = when {
+                shouldDisable -> current.copy(
+                    healthStatus = AggregateHealthStatus.Disabled,
+                    cooldownUntil = null,
+                    halfOpenProbed = false,
+                )
+                current.healthStatus == AggregateHealthStatus.Disabled -> current.copy(
+                    healthStatus = AggregateHealthStatus.Unknown,
+                    consecutiveFailures = 0,
+                    cooldownUntil = null,
+                    halfOpenProbed = false,
+                )
+                else -> current
+            }
         }
     }
 
@@ -79,14 +109,15 @@ class AggregateBackendScheduler(
         val requestedQuality = normalizePolicy(request.requestedQuality)
         val candidates = candidates(request, requestedQuality)
         if (candidates.isEmpty()) {
+            val (kind, message) = emptyCandidateReason(request)
             return AggregateResolutionResult.Failure(
                 AggregateResolutionFailure(
                     sourceId = request.sourceId,
                     platform = request.platform,
                     songId = request.songId,
                     requestedQuality = requestedQuality,
-                    failureKind = AggregateFailureKind.UnsupportedPlatform,
-                    message = "无符合条件的已审计后端",
+                    failureKind = kind,
+                    message = message,
                     attempts = emptyList(),
                 ),
             )
@@ -198,6 +229,53 @@ class AggregateBackendScheduler(
         )
     }
 
+    /**
+     * K6.20 A3：冷却到期后的 half-open 低频健康探测。
+     *
+     * 仅当后端：
+     * - 属于该 source 且处于 Enabled；
+     * - 未被用户关闭（[AggregateHealthStatus.Disabled] / [AggregateResolveRequest.disabledBackendIds]）；
+     * - 当前非 Healthy，且冷却期已结束；
+     * 时执行一次探测。冷却期内直接返回 null（不触发上游请求），避免探测本身变成压力。
+     */
+    suspend fun probeBackend(
+        backendId: String,
+        request: AggregateResolveRequest,
+    ): AggregateBackendOutcome? {
+        val spec = specs.firstOrNull { it.sourceId == request.sourceId && it.backendId == backendId }
+            ?: return null
+        if (spec.disposition != AggregateBackendDisposition.Enabled) return null
+        if (backendId in request.disabledBackendIds) return null
+        val state = healthMutex.withLock {
+            if (backendId in userDisabledBackendIds) return null
+            health[healthKey(spec.sourceId, spec.backendId)]
+        } ?: return null
+        if (state.healthStatus == AggregateHealthStatus.Disabled) return null
+        if (state.healthStatus == AggregateHealthStatus.Healthy) return null
+        val now = nowMillis()
+        val cooldownUntil = state.cooldownUntil
+        if (cooldownUntil != null && now < cooldownUntil) return null
+        val quality = selectQuality(spec.qualitySupport, normalizePolicy(request.requestedQuality)) ?: return null
+        val outcome = try {
+            withTimeoutOrNull(spec.timeout) {
+                executor(spec, request, quality)
+            } ?: AggregateBackendOutcome.Failure(AggregateFailureKind.Timeout, "健康探测超时")
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            AggregateBackendOutcome.Failure(
+                AggregateFailureKind.Network,
+                AggregateUrlPolicy.redact(error.message.orEmpty()).take(160),
+            )
+        }
+        healthMutex.withLock {
+            val key = healthKey(spec.sourceId, spec.backendId)
+            health[key]?.let { health[key] = it.copy(halfOpenProbed = true) }
+        }
+        updateHealth(spec, outcome)
+        return outcome
+    }
+
     private data class Candidate(
         val spec: AggregateBackendSpec,
         val quality: String,
@@ -206,16 +284,19 @@ class AggregateBackendScheduler(
 
     private fun candidates(request: AggregateResolveRequest, requestedQuality: String): List<Candidate> {
         val now = nowMillis()
-        return specs
+        val ordered = specs
             .asSequence()
             .filter { it.sourceId == request.sourceId }
             .filter { it.platform == request.platform }
             .filter { AggregateCapability.ResolveUrl in it.capabilities }
             .filter { it.disposition == AggregateBackendDisposition.Enabled }
+            .filter { it.backendId !in request.disabledBackendIds }
+            .filter { it.backendId !in userDisabledBackendIds }
             .filter { request.allowedBackendIds.isEmpty() || it.backendId in request.allowedBackendIds }
             .filter { it.qualitySupport.isNotEmpty() }
             .mapNotNull { spec ->
                 val state = health[healthKey(spec.sourceId, spec.backendId)]
+                if (state?.healthStatus == AggregateHealthStatus.Disabled) return@mapNotNull null
                 val cooldownUntil = state?.cooldownUntil
                 if (cooldownUntil != null && now < cooldownUntil) return@mapNotNull null
                 val selected = selectQuality(spec.qualitySupport, requestedQuality)
@@ -232,6 +313,47 @@ class AggregateBackendScheduler(
                     .thenBy { it.spec.backendId },
             )
             .toList()
+        // K6.20：同一底层上游（upstreamKey 相同）在一次解析中只尝试一次，避免重复调用同一 API。
+        return ordered.distinctBy { it.spec.upstreamKey }
+    }
+
+    /** 无候选时给出准确的失败原因：用户关闭 / 冷却中 / 本就不支持。 */
+    private fun emptyCandidateReason(request: AggregateResolveRequest): Pair<AggregateFailureKind, String> {
+        val matching = specs.filter {
+            it.sourceId == request.sourceId &&
+                it.platform == request.platform &&
+                AggregateCapability.ResolveUrl in it.capabilities &&
+                it.disposition == AggregateBackendDisposition.Enabled
+        }
+        if (matching.isEmpty()) {
+            return AggregateFailureKind.UnsupportedPlatform to "该平台暂无已审计的可用后端"
+        }
+        val allowed = matching.filter {
+            request.allowedBackendIds.isEmpty() || it.backendId in request.allowedBackendIds
+        }
+        if (allowed.isEmpty()) {
+            return AggregateFailureKind.RejectedByPolicy to "用户未允许启用该平台的后端"
+        }
+        val disabled = allowed.filter {
+            it.backendId in request.disabledBackendIds || it.backendId in userDisabledBackendIds
+        }
+        if (disabled.size == allowed.size) {
+            return AggregateFailureKind.RejectedByPolicy to "用户已关闭该来源"
+        }
+        val states = allowed.mapNotNull { health[healthKey(it.sourceId, it.backendId)] }
+        val allCooling = states.isNotEmpty() && states.all { it.cooldownUntil != null && nowMillis() < it.cooldownUntil }
+        if (allCooling) {
+            val rateLimited = states.any {
+                it.lastFailureKind == AggregateFailureKind.RateLimited ||
+                    it.healthStatus == AggregateHealthStatus.RateLimited
+            }
+            return if (rateLimited) {
+                AggregateFailureKind.RateLimited to "全部可用后端处于限流冷却中"
+            } else {
+                AggregateFailureKind.Timeout to "全部可用后端处于失败冷却中"
+            }
+        }
+        return AggregateFailureKind.UnsupportedPlatform to "无符合条件的已审计后端"
     }
 
     private suspend fun raceFirstSuccess(
@@ -357,6 +479,15 @@ class AggregateBackendScheduler(
 
     private suspend fun updateHealth(spec: AggregateBackendSpec, outcome: AggregateBackendOutcome) {
         healthMutex.withLock {
+            // 用户已关闭该来源：任何执行结果都不得把状态改回 Healthy/Degraded。
+            if (spec.backendId in userDisabledBackendIds) {
+                val key = healthKey(spec.sourceId, spec.backendId)
+                health[key] = (health[key] ?: initialHealth(spec)).copy(
+                    healthStatus = AggregateHealthStatus.Disabled,
+                    cooldownUntil = null,
+                )
+                return@withLock
+            }
             val key = healthKey(spec.sourceId, spec.backendId)
             val current = health[key] ?: AggregateBackendHealth(spec.sourceId, spec.backendId)
             val now = nowMillis()
@@ -369,6 +500,8 @@ class AggregateBackendScheduler(
                     lastFailureReason = null,
                     cooldownUntil = null,
                     successCount = current.successCount + 1,
+                    lastRetryAfterMillis = null,
+                    halfOpenProbed = false,
                 )
                 is AggregateBackendOutcome.Failure -> {
                     val failures = current.consecutiveFailures + 1
@@ -378,15 +511,36 @@ class AggregateBackendScheduler(
                         val factor = kotlin.math.min(1L shl exponent.coerceAtMost(6), 64L)
                         (config.cooldownBaseMillis * factor).coerceAtMost(config.cooldownMaxMillis)
                     } else 0L
-                    current.copy(
-                        healthStatus = if (cooling) AggregateHealthStatus.CoolingDown else AggregateHealthStatus.Degraded,
-                        lastFailureAt = now,
-                        consecutiveFailures = failures,
-                        lastFailureKind = outcome.kind,
-                        lastFailureReason = outcome.reason.take(160),
-                        cooldownUntil = if (cooling) now + backoff else null,
-                        failureCount = current.failureCount + 1,
-                    )
+                    val retryAfter = outcome.retryAfterMillis?.coerceAtLeast(0L)
+                    if (outcome.kind == AggregateFailureKind.RateLimited) {
+                        // K6.20：限流立即进入 RateLimited，冷却至少覆盖 Retry-After。
+                        val limitCooldown = maxOf(
+                            backoff.takeIf { it > 0 } ?: config.cooldownBaseMillis,
+                            retryAfter ?: 0L,
+                        ).coerceAtMost(config.cooldownMaxMillis.coerceAtLeast(retryAfter ?: 0L))
+                        current.copy(
+                            healthStatus = AggregateHealthStatus.RateLimited,
+                            lastFailureAt = now,
+                            consecutiveFailures = failures,
+                            lastFailureKind = outcome.kind,
+                            lastFailureReason = outcome.reason.take(160),
+                            cooldownUntil = now + limitCooldown,
+                            failureCount = current.failureCount + 1,
+                            lastRetryAfterMillis = retryAfter,
+                            halfOpenProbed = false,
+                        )
+                    } else {
+                        current.copy(
+                            healthStatus = if (cooling) AggregateHealthStatus.CoolingDown else AggregateHealthStatus.Degraded,
+                            lastFailureAt = now,
+                            consecutiveFailures = failures,
+                            lastFailureKind = outcome.kind,
+                            lastFailureReason = outcome.reason.take(160),
+                            cooldownUntil = if (cooling) now + backoff else null,
+                            failureCount = current.failureCount + 1,
+                            halfOpenProbed = false,
+                        )
+                    }
                 }
             }
         }

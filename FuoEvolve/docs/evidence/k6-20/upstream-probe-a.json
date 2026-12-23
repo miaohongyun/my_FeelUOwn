@@ -1,0 +1,241 @@
+{
+  "generatedAt": "2026-12-23T04:29:00.891Z",
+  "gdstudioAndPlatformProbes": [
+    {
+      "name": "gdstudio.single.wy.320.song28815250",
+      "status": 200,
+      "ms": 1071,
+      "summary": {
+        "jsonKeys": [
+          "url",
+          "br",
+          "size",
+          "from"
+        ],
+        "hasUrl": true,
+        "br": 320,
+        "size": 12087507
+      }
+    },
+    {
+      "name": "gdstudio.lowfreq.wy.320.song518904120",
+      "status": 200,
+      "ms": 921,
+      "summary": {
+        "jsonKeys": [
+          "url",
+          "br",
+          "size",
+          "from"
+        ],
+        "hasUrl": true,
+        "br": 320,
+        "size": 12042493
+      }
+    },
+    {
+      "name": "gdstudio.lowfreq.wy.320.song186016",
+      "status": 200,
+      "ms": 965,
+      "summary": {
+        "jsonKeys": [
+          "url",
+          "br",
+          "size",
+          "from"
+        ],
+        "hasUrl": false,
+        "br": 0,
+        "size": 0
+      }
+    },
+    {
+      "name": "gdstudio.platform.tencent",
+      "status": 400,
+      "ms": 830,
+      "summary": {
+        "jsonKeys": [
+          "detail"
+        ],
+        "detail": "Value of `source` is not supported."
+      }
+    },
+    {
+      "name": "gdstudio.platform.kuwo",
+      "status": 400,
+      "ms": 419,
+      "summary": {
+        "jsonKeys": [
+          "detail"
+        ],
+        "detail": "Value of `source` is not supported."
+      }
+    },
+    {
+      "name": "gdstudio.platform.kugou",
+      "status": 400,
+      "ms": 440,
+      "summary": {
+        "jsonKeys": [
+          "detail"
+        ],
+        "detail": "Value of `source` is not supported."
+      }
+    },
+    {
+      "name": "vkeys.v3.tx.q8.song000T1Ws32MWrUj",
+      "status": 200,
+      "ms": 208,
+      "summary": {
+        "jsonKeys": [
+          "code",
+          "message",
+          "data",
+          "time",
+          "pid",
+          "tips"
+        ],
+        "code": 0,
+        "message": "访问成功",
+        "dataKeys": [
+          "songID",
+          "songMID",
+          "kbps",
+          "link",
+          "url"
+        ],
+        "kbps": "319kbps",
+        "hasDataUrl": true
+      }
+    },
+    {
+      "name": "vkeys.v3.tx.q8.song004cbLh83jDnHr",
+      "status": 200,
+      "ms": 295,
+      "summary": {
+        "jsonKeys": [
+          "code",
+          "message",
+          "data",
+          "time",
+          "pid",
+          "tips"
+        ],
+        "code": 110001,
+        "message": "cookie异常：账号被风控无法获取"
+      }
+    },
+    {
+      "name": "vkeys.v3.tx.q8.song003hjhJP0C1Gxh",
+      "status": 200,
+      "ms": 284,
+      "summary": {
+        "jsonKeys": [
+          "code",
+          "message",
+          "data",
+          "time",
+          "pid",
+          "tips"
+        ],
+        "code": 110001,
+        "message": "cookie异常：账号被风控无法获取"
+      }
+    },
+    {
+      "name": "vkeys.v3.tx.q9.song000T1Ws32MWrUj",
+      "status": 200,
+      "ms": 282,
+      "summary": {
+        "jsonKeys": [
+          "code",
+          "message",
+          "data",
+          "time",
+          "pid",
+          "tips"
+        ],
+        "code": 110001,
+        "message": "cookie异常：账号被风控无法获取"
+      }
+    },
+    {
+      "name": "vkeys.v3.tx.q10.song000T1Ws32MWrUj",
+      "status": 200,
+      "ms": 192,
+      "summary": {
+        "jsonKeys": [
+          "code",
+          "message",
+          "data",
+          "time",
+          "pid",
+          "tips"
+        ],
+        "code": 0,
+        "message": "访问成功",
+        "dataKeys": [
+          "songID",
+          "songMID",
+          "kbps",
+          "link",
+          "url"
+        ],
+        "kbps": "1696kbps",
+        "hasDataUrl": true
+      }
+    }
+  ],
+  "vkeysQuality10Evidence": {
+    "status": 200,
+    "code": 0,
+    "message": "访问成功",
+    "tips": "欢迎使用落月API-V3",
+    "time": "2026-12-23 12:29:13",
+    "dataKeys": [
+      "songID",
+      "songMID",
+      "kbps",
+      "link",
+      "url"
+    ],
+    "kbps": "1696kbps",
+    "urlScheme": "http:",
+    "urlHost": "ws.stream.qqmusic.qq.com",
+    "urlPathExt": ".flac",
+    "range": {
+      "status": 206,
+      "bytes": 1024,
+      "contentType": "audio/x-ogg",
+      "contentRange": "bytes 0-1023/63971339"
+    },
+    "fullDownload": {
+      "status": 200,
+      "bytes": 63971339,
+      "ms": 5536,
+      "savedExt": ".flac"
+    },
+    "ffprobe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "flac",
+          "sample_rate": "48000",
+          "channels": 2,
+          "bits_per_raw_sample": "24"
+        }
+      ],
+      "format": {
+        "format_name": "flac",
+        "duration": "301.000000",
+        "size": "63971339",
+        "bit_rate": "1700234"
+      }
+    },
+    "decode": {
+      "rc": 0,
+      "stderrTail": ""
+    }
+  }
+}

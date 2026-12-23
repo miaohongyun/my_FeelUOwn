@@ -1,0 +1,35 @@
+# K6.20 构建报告
+generatedAt: 2026-12-23T13:40:00+08:00
+branch: work/android-community-discovery
+baselineHead: 69fd691f996c3a7ed6de705f300729595d657760
+
+## 1. Debug APK
+command: ./gradlew ... allTests :androidApp:testDebugUnitTest ciArchitectureCheck ciAndroidTest :androidApp:assembleDebug
+result: BUILD SUCCESSFUL in 16m 52s
+path: androidApp/build/outputs/apk/debug/androidApp-debug.apk
+sizeBytes: 37715164
+sha256: 8499edd066d21d44cf71da05b4576f6982c8a805bb9229b9675e6592411b8611
+
+## 2. Release APK（仓库外测试 keystore 签名，未提交）
+command: ./gradlew ... -Dorg.gradle.jvmargs="-Xmx1800m -XX:MaxMetaspaceSize=512m -XX:+UseG1GC ..." :androidApp:assembleRelease
+result: BUILD SUCCESSFUL in 6m 39s
+path: androidApp/build/outputs/apk/release/androidApp-release.apk
+sizeBytes: 10489762
+sha256: 0c1cea4dba4179c9ef7654540a9bd8ede8e521ccf1e0d576899c9bd7d3aac5bf
+signing: FUO_SIGNING_*（仓库外 ~/.fuo-signing/k6-18-test.jks，未提交、未写入公开配置）
+apksigner verify: Verifies（v2=true，1 signer）
+
+## 3. Android Lint
+command: ./gradlew ... :androidApp:lintDebug
+result: BUILD SUCCESSFUL in 3m 19s
+summary: 0 errors, 42 warnings（与 K6.18/K6.19 持平）
+report: docs/evidence/k6-20/android-lint-report.txt
+
+## 4. 跨目标编译
+- Desktop/JVM: allTests 全通过（desktopTest 322 套件 / 1912 用例）
+- Android host: testAndroidHostTest 278 套件 / 1688 用例 + androidApp:testDebugUnitTest 18 套件 / 117 用例，全通过
+- iOS: :core:model / :provider:runtime / :provider:publicweb / :shared 的 compileKotlinIosSimulatorArm64 与 :provider:publicweb:compileTestKotlinIosSimulatorArm64 编译通过
+
+## 5. 边界
+- 未执行真机安装/升级/出声测试（K6.18/K6.19 BLOCKED 延续，无真机、无中国大陆手机网络、无测试素材）；
+- Release APK 仅做编译与签名校验，未做真机运行验收。

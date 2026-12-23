@@ -1,0 +1,22 @@
+{
+  "generatedAt": "2026-12-23T05:04:12.658Z",
+  "note": "对 E2-031（你的酒馆对我打了烊 陈雪凝，wy id=1341964346）验证 gdstudio 返回的 m7/m8.music.126.net 地址是否为真实音频",
+  "probes": [
+    {
+      "api": "gdstudio",
+      "status": 200,
+      "br": 320,
+      "size": 10060321,
+      "scheme": "https:",
+      "host": "m8.music.126.net",
+      "ext": ".mp3",
+      "range": {
+        "status": 206,
+        "bytes": 1024,
+        "contentType": "audio/mpeg",
+        "contentRange": "bytes 0-1023/10060321",
+        "magic": "49443303"
+      }
+    }
+  ]
+}

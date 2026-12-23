@@ -1,0 +1,286 @@
+{
+  "schema": "k6-20-musicfree-plugin-inventory/v1",
+  "generatedAt": "2026-12-23T04:58:00.105Z",
+  "repository": "https://github.com/maotoumao/MusicFreePlugins",
+  "commit": "3fa57cf37c100f32ca96e9199c6b008e79db28c1",
+  "commitDate": "2025-11-02 21:37:34 +0800",
+  "license": "GPL-3.0",
+  "readmeStatements": [
+    "插件只是示例，来自网络公开接口，并过滤掉所有 VIP/收费/试听歌曲；仅供学习参考，请勿商业用途。",
+    "收到告知函，因此示例插件仓库不再提供国内音乐厂商的源。"
+  ],
+  "pluginsJsonCount": 12,
+  "pluginDirCount": 13,
+  "extraDirsNotInPluginsJson": [
+    "airsonic",
+    "geciqianxun",
+    "geciwang",
+    "kuaishou",
+    "maoerfm",
+    "yinyuetai"
+  ],
+  "plugins": [
+    {
+      "dir": "airsonic",
+      "name": "airsonic",
+      "version": null,
+      "inPluginsJson": false,
+      "indexTsSha256": "284f3b0f2aeff1ac13c378a25f142bb43c5fa053bfbb07792911a7f83a876b81",
+      "indexTsBytes": 16214,
+      "capabilityFunctions": [],
+      "networkHosts": [
+        "gitee.com"
+      ],
+      "loopbackDependency": false,
+      "disposition": "仅可选高级扩展（C 类，用户自有服务器）",
+      "category": "C 类（用户自有服务）",
+      "coversModernChinesePop": false,
+      "fullTrackPlayback": true,
+      "needsUserCredentials": true
+    },
+    {
+      "dir": "audiomack",
+      "name": "Audiomack",
+      "version": "0.0.2",
+      "inPluginsJson": true,
+      "indexTsSha256": "bfcc063ec004815ee1d7124e68c1732354e7397b5ff13055eff970cc85a00e23",
+      "indexTsBytes": 14761,
+      "capabilityFunctions": [],
+      "networkHosts": [
+        "api.audiomack.com",
+        "assets.audiomack.com",
+        "audiomack.com",
+        "gitee.com"
+      ],
+      "loopbackDependency": false,
+      "disposition": "保持现状（已存在于 provider/musicfree 单一试点），不重复接入、不计入中文覆盖",
+      "category": "非中文流行",
+      "coversModernChinesePop": false,
+      "fullTrackPlayback": true,
+      "needsUserCredentials": false
+    },
+    {
+      "dir": "bilibili",
+      "name": "bilibili",
+      "version": "0.2.3",
+      "inPluginsJson": true,
+      "indexTsSha256": "8c2ff29d5ce04ace2d729e57a0f956693cbea3b2d0f4c2740c6de039e383acf7",
+      "indexTsBytes": 20882,
+      "capabilityFunctions": [],
+      "networkHosts": [
+        "api.bilibili.com",
+        "gitee.com",
+        "i2.hdslb.com",
+        "s1.hdslb.com",
+        "search.bilibili.com",
+        "space.bilibili.com",
+        "www.bilibili.com",
+        "xy60x29x234x168xy.mcdn.bilivideo.cn:4483"
+      ],
+      "loopbackDependency": false,
+      "disposition": "不接入插件；仅保留 D 类官方播放器跳转，不自动提取视频音频",
+      "category": "D 类（发现/跳转）",
+      "coversModernChinesePop": false,
+      "fullTrackPlayback": false,
+      "needsUserCredentials": false
+    },
+    {
+      "dir": "geciqianxun",
+      "name": "geciqianxun",
+      "version": null,
+      "inPluginsJson": false,
+      "indexTsSha256": "8c54e8005c30155060680504edc01c0b2a51228f8b54a54019a4fad262eed66e",
+      "indexTsBytes": 1330,
+      "capabilityFunctions": [],
+      "networkHosts": [
+        "gitee.com",
+        "so.lrcgc.com"
+      ],
+      "loopbackDependency": false,
+      "disposition": "不接入（仅歌词，非音源）",
+      "category": "非音源",
+      "coversModernChinesePop": false,
+      "fullTrackPlayback": false,
+      "needsUserCredentials": false
+    },
+    {
+      "dir": "geciwang",
+      "name": "geciwang",
+      "version": null,
+      "inPluginsJson": false,
+      "indexTsSha256": "69e4f5491577b590a7fbfb3fe0218be5bc96fe2eccda38253cfedab60ed9eb92",
+      "indexTsBytes": 1587,
+      "capabilityFunctions": [],
+      "networkHosts": [
+        "gitee.com",
+        "zh.followlyrics.com"
+      ],
+      "loopbackDependency": false,
+      "disposition": "不接入（仅歌词，非音源）",
+      "category": "非音源",
+      "coversModernChinesePop": false,
+      "fullTrackPlayback": false,
+      "needsUserCredentials": false
+    },
+    {
+      "dir": "kuaishou",
+      "name": "kuaishou",
+      "version": null,
+      "inPluginsJson": false,
+      "indexTsSha256": "e16b7d0d2547157f36c58702b2e5e20a7c591b4044bd85d64fb19d532809788a",
+      "indexTsBytes": 3660,
+      "capabilityFunctions": [],
+      "networkHosts": [
+        "gitee.com",
+        "www.kuaishou.com"
+      ],
+      "loopbackDependency": false,
+      "disposition": "不接入（C/E 类：网页私有接口/签名，短视频片段授权不明）",
+      "category": "E 类（不满足安全/授权要求）",
+      "coversModernChinesePop": false,
+      "fullTrackPlayback": false,
+      "needsUserCredentials": true
+    },
+    {
+      "dir": "maoerfm",
+      "name": "maoerfm",
+      "version": null,
+      "inPluginsJson": false,
+      "indexTsSha256": "ef84e73173bb832cdc161ddf69d4e6f99083146084ef495d1d5873ec75a083f6",
+      "indexTsBytes": 6372,
+      "capabilityFunctions": [],
+      "networkHosts": [
+        "gitee.com",
+        "m.missevan.com",
+        "www.missevan.com"
+      ],
+      "loopbackDependency": false,
+      "disposition": "不接入（内容为广播剧/有声，不是歌曲，不覆盖中文流行）",
+      "category": "非音乐",
+      "coversModernChinesePop": false,
+      "fullTrackPlayback": true,
+      "needsUserCredentials": false
+    },
+    {
+      "dir": "navidrome",
+      "name": "Navidrome",
+      "version": "0.0.0",
+      "inPluginsJson": true,
+      "indexTsSha256": "169cee98d17e2190361fc39f1a175454289e255f6e267fcf257bf1f51d98c2b0",
+      "indexTsBytes": 4500,
+      "capabilityFunctions": [],
+      "networkHosts": [
+        "gitee.com"
+      ],
+      "loopbackDependency": false,
+      "disposition": "仅可选高级扩展（C 类，用户自有服务器）",
+      "category": "C 类（用户自有服务）",
+      "coversModernChinesePop": false,
+      "fullTrackPlayback": true,
+      "needsUserCredentials": true
+    },
+    {
+      "dir": "suno",
+      "name": "suno",
+      "version": "0.0.0",
+      "inPluginsJson": true,
+      "indexTsSha256": "82f608c9a0dbcfe363bf6f116570e1b54d8751a1e4bf0abde574038f27faf31f",
+      "indexTsBytes": 2408,
+      "capabilityFunctions": [],
+      "networkHosts": [
+        "gitee.com",
+        "studio-api.suno.ai"
+      ],
+      "loopbackDependency": false,
+      "disposition": "不接入（无 getMediaSource，需账号 Cookie）",
+      "category": "C 类（需凭据）",
+      "coversModernChinesePop": false,
+      "fullTrackPlayback": false,
+      "needsUserCredentials": true
+    },
+    {
+      "dir": "udio",
+      "name": "udio",
+      "version": "0.0.0",
+      "inPluginsJson": true,
+      "indexTsSha256": "011c494b98cd281df9ea376f0ff329385a12349c83f293a69e2a1c8fa34e7ee8",
+      "indexTsBytes": 4569,
+      "capabilityFunctions": [],
+      "networkHosts": [
+        "gitee.com",
+        "www.udio.com"
+      ],
+      "loopbackDependency": false,
+      "disposition": "不接入（需登录 Cookie；AI 生成音乐版权不明）",
+      "category": "C 类（需凭据）",
+      "coversModernChinesePop": false,
+      "fullTrackPlayback": true,
+      "needsUserCredentials": true
+    },
+    {
+      "dir": "webdav",
+      "name": "WebDAV",
+      "version": "0.0.2",
+      "inPluginsJson": true,
+      "indexTsSha256": "a211294c97300a44660e4f70176c43e85d2de23654719ccd792df65a376d4334",
+      "indexTsBytes": 3505,
+      "capabilityFunctions": [],
+      "networkHosts": [
+        "gitee.com"
+      ],
+      "loopbackDependency": false,
+      "disposition": "仅可选高级扩展（C 类，用户自有服务器）",
+      "category": "C 类（用户自有服务）",
+      "coversModernChinesePop": false,
+      "fullTrackPlayback": true,
+      "needsUserCredentials": true
+    },
+    {
+      "dir": "yinyuetai",
+      "name": "yinyuetai",
+      "version": null,
+      "inPluginsJson": false,
+      "indexTsSha256": "04fd62c670ae1395ae3cd6abbb9078023e51488a4800799f2dddf7e6855426f1",
+      "indexTsBytes": 4650,
+      "capabilityFunctions": [],
+      "networkHosts": [
+        "gitee.com",
+        "person-api.yinyuetai.com",
+        "search-api.yinyuetai.com",
+        "video-api.yinyuetai.com",
+        "www.yinyuetai.com"
+      ],
+      "loopbackDependency": false,
+      "disposition": "不接入（MV/视频音频不作为播放源；可归 D 类发现）",
+      "category": "D 类（发现/跳转）",
+      "coversModernChinesePop": false,
+      "fullTrackPlayback": false,
+      "needsUserCredentials": false
+    },
+    {
+      "dir": "youtube",
+      "name": "Youtube",
+      "version": "0.0.1",
+      "inPluginsJson": true,
+      "indexTsSha256": "34d7128f861133dd578b2e1051e38471113b9e1c762fe4abfa11484809bacc2d",
+      "indexTsBytes": 6072,
+      "capabilityFunctions": [],
+      "networkHosts": [
+        "gitee.com",
+        "www.youtube.com"
+      ],
+      "loopbackDependency": true,
+      "disposition": "不接入（依赖本地 127.0.0.1 代理/解析服务，违反零配置与不新增明文 HTTP）；维持 D 类官方跳转",
+      "category": "D 类（发现/跳转）",
+      "coversModernChinesePop": false,
+      "fullTrackPlayback": false,
+      "needsUserCredentials": false
+    }
+  ],
+  "conclusion": "13 个插件目录中无「不依赖用户自有服务器/账号、覆盖中文现代流行且可合法完整播放」的新来源；K6.20 不新增 MusicFree 插件接入；仅保留 D 类官方跳转与 C 类用户自有服务可选扩展。",
+  "notes": [
+    "能力函数与网络主机由 index.ts 静态正则提取，仅用于台账；不等同于运行时能力验证。",
+    "GPL-3.0 仅约束插件代码本身，不等于插件所调用第三方服务的授权。",
+    "本文件不含任何 Cookie、Token、账号或插件内嵌凭据。"
+  ]
+}

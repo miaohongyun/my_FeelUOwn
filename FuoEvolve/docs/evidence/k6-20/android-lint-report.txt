@@ -1,0 +1,287 @@
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\AndroidOfflineAssetStore.kt:37: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+            .commit()
+             ~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\AndroidOfflineAssetStore.kt:41: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+        preferences.edit().remove(assetKey(assetId)).commit()
+                                                     ~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\AndroidOfflineAssetStore.kt:51: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+        if (changed) editor.commit()
+                            ~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\AndroidPlaybackQueueStore.kt:56: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+            .commit()
+             ~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\AndroidPlaybackResumeStore.kt:123: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+            .commit()
+             ~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\AndroidPlaybackResumeStore.kt:127: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+        preferences.edit().clear().commit()
+                                   ~~~~~~~~
+
+   Explanation for issues of type "ApplySharedPref":
+   Consider using apply() instead of commit on shared preferences. Whereas
+   commit blocks and writes its data to persistent storage immediately, apply
+   will handle it in the background.
+
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\update\AndroidAppUpdateController.kt:529: Warning: Field requires API level 26 (current min is 24): android.provider.Settings#ACTION_MANAGE_UNKNOWN_APP_SOURCES [InlinedApi]
+            Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, packageUri),
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\update\AndroidAppUpdateController.kt:530: Warning: Field requires API level 26 (current min is 24): android.provider.Settings#ACTION_MANAGE_UNKNOWN_APP_SOURCES [InlinedApi]
+            Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES),
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "InlinedApi":
+   This check scans through all the Android API field references in the
+   application and flags certain constants, such as static final integers and
+   Strings, which were introduced in later versions. These will actually be
+   copied into the class files rather than being referenced, which means that
+   the value is available even when running on older devices. In some cases
+   that's fine, and in other cases it can result in a runtime crash or
+   incorrect behavior. It depends on the context, so consider the code
+   carefully and decide whether it's safe and can be suppressed or whether the
+   code needs to be guarded.
+
+   If you really want to use this API and don't need to support older devices
+   just set the minSdkVersion in your build.gradle or AndroidManifest.xml
+   files.
+
+   If your code is deliberately accessing newer APIs, and you have ensured
+   (e.g. with conditional execution) that this code will only ever be called
+   on a supported platform, then you can annotate your class or method with
+   the @TargetApi annotation specifying the local minimum SDK to apply, such
+   as @TargetApi(11), such that this check considers 11 rather than your
+   manifest file's minimum SDK as the required API level.
+
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\build.gradle.kts:72: Warning: Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the android.os.Build.VERSION_CODES javadoc for details. [OldTargetApi]
+        targetSdk = 35
+        ~~~~~~~~~~~~~~
+
+   Explanation for issues of type "OldTargetApi":
+   When your application or sdk runs on a version of Android that is more
+   recent than your targetSdk specifies that it has been tested with, various
+   compatibility modes kick in. This ensures that your application continues
+   to work, but it may look out of place. For example, if the targetSdk is
+   less than 14, your app may get an option button in the UI.
+
+   To fix this issue, set the targetSdk to the highest available value. Then
+   test your app to make sure everything works correctly. You may want to
+   consult the compatibility notes to see what changes apply to each version
+   you are adding support for:
+   https://developer.android.com/reference/android/os/Build.VERSION_CODES.html
+   as well as follow this guide:
+   https://developer.android.com/distribute/best-practices/develop/target-sdk.
+   html
+
+   https://developer.android.com/distribute/best-practices/develop/target-sdk.html
+
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\BydInstrumentLyricsPublisher.kt:21: Warning: Accessing internal APIs via reflection is not supported and may not work on all devices or in the future [PrivateApi]
+    val instrumentClass = Class.forName(BYD_INSTRUMENT_DEVICE_CLASS)
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\BydInstrumentLyricsPublisher.kt:385: Warning: Accessing internal APIs via reflection is not supported and may not work on all devices or in the future [PrivateApi]
+            val instrumentClass = Class.forName(BYD_INSTRUMENT_DEVICE_CLASS)
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "PrivateApi":
+   Using reflection to access hidden/private Android APIs is not safe; it will
+   often not work on devices from other vendors, and it may suddenly stop
+   working (if the API is removed) or crash spectacularly (if the API behavior
+   changes, since there are no guarantees for compatibility).
+
+   https://developer.android.com/preview/restrictions-non-sdk-interfaces
+
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\AndroidManifest.xml:32: Warning: Attribute enableOnBackInvokedCallback is only used in API level 33 and higher (current min is 24) [UnusedAttribute]
+        android:enableOnBackInvokedCallback="false"
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedAttribute":
+   This check finds attributes set in XML files that were introduced in a
+   version newer than the oldest version targeted by your application (with
+   the minSdkVersion attribute).
+
+   This is not an error; the application will simply ignore the attribute.
+   However, if the attribute is important to the appearance or functionality
+   of your application, you should consider finding an alternative way to
+   achieve the same result with only available attributes, and then you can
+   optionally create a copy of the layout in a layout-vNN folder which will be
+   used on API NN or higher where you can take advantage of the newer
+   attribute.
+
+   Note: This check does not only apply to attributes. For example, some tags
+   can be unused too, such as the new <tag> element in layouts introduced in
+   API 21.
+
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\AndroidManifest.xml:15: Warning: Your app is currently not handling Selected Photos Access introduced in Android 14+ [SelectedPhotoAccess]
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "SelectedPhotoAccess":
+   Selected Photo Access is a new ability for users to share partial access to
+   their photo library when apps request access to their device storage on
+   Android 14+.
+
+   Instead of letting the system manage the selection lifecycle, we recommend
+   you adapt your app to handle partial access to the photo library.
+
+   https://developer.android.com/about/versions/14/changes/partial-photo-video-access
+
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\res\xml\network_security_config.xml:4: Warning: Insecure Base Configuration [InsecureBaseConfiguration]
+    <base-config cleartextTrafficPermitted="true" />
+                                            ~~~~
+
+   Explanation for issues of type "InsecureBaseConfiguration":
+   Permitting cleartext traffic could allow eavesdroppers to intercept data
+   sent by your app, which impacts the privacy of your users. Consider only
+   allowing encrypted traffic by setting the cleartextTrafficPermitted tag to
+   false.
+
+   https://goo.gle/InsecureBaseConfiguration
+   https://developer.android.com/preview/features/security-config.html
+
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\update\AndroidAppUpdateController.kt:227: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        preferences.edit().putLong(lastCheckKey(channel), System.currentTimeMillis()).apply()
+        ~~~~~~~~~~~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\update\AndroidAppUpdateController.kt:527: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+        val packageUri = Uri.parse("package:${appContext.packageName}")
+                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\AndroidDownloadRepository.kt:185: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+                runCatching { context.contentResolver.delete(Uri.parse(uri), null, null) }
+                                                             ~~~~~~~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\AndroidDownloadRepository.kt:187: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+                    runCatching { File(requireNotNull(Uri.parse(uri).path)).delete() }
+                                                      ~~~~~~~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\AndroidDownloadRepository.kt:577: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+        runCatching { context.contentResolver.delete(Uri.parse(uri), null, null) }
+                                                     ~~~~~~~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\AndroidDownloadRepository.kt:578: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+        if (uri.startsWith("file:")) runCatching { File(requireNotNull(Uri.parse(uri).path)).delete() }
+                                                                       ~~~~~~~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\AndroidDownloadRepository.kt:703: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+        val uri = runCatching { Uri.parse(uriString) }.getOrNull() ?: return false
+                                ~~~~~~~~~~~~~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\AndroidDownloadRepository.kt:715: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+        val uri = Uri.parse(uriString)
+                  ~~~~~~~~~~~~~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\AndroidDownloadRepository.kt:732: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+        val uri = runCatching { Uri.parse(uriString) }.getOrNull() ?: return false
+                                ~~~~~~~~~~~~~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\AndroidDownloadRepository.kt:1207: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+            val uri = Uri.parse(imageUrl)
+                      ~~~~~~~~~~~~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\AndroidIndexedLocalMusicRepository.kt:49: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+                uri = Uri.parse(row.uri),
+                      ~~~~~~~~~~~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\AndroidIndexedLocalMusicRepository.kt:578: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+    return Uri.parse("content://media/external/audio/albumart")
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\AndroidLocalMusicRepository.kt:461: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+        val uri = runCatching { Uri.parse(uriString) }.getOrNull() ?: return
+                                ~~~~~~~~~~~~~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\AndroidLocalMusicRepository.kt:482: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+        val uri = track.localUri?.let { runCatching { Uri.parse(it) }.getOrNull() }
+                                                      ~~~~~~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\AndroidLocalMusicRepository.kt:797: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+    return Uri.parse("content://media/external/audio/albumart")
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\AndroidOfflineAssetStore.kt:34: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        preferences.edit()
+        ~~~~~~~~~~~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\AndroidOfflineAssetStore.kt:41: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        preferences.edit().remove(assetKey(assetId)).commit()
+        ~~~~~~~~~~~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\AndroidPlaybackQueueStore.kt:52: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        preferences.edit()
+        ~~~~~~~~~~~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\AndroidPlaybackResumeStore.kt:92: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        preferences.edit()
+        ~~~~~~~~~~~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\AndroidPlaybackResumeStore.kt:106: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        preferences.edit()
+        ~~~~~~~~~~~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\AndroidPlaybackResumeStore.kt:121: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        preferences.edit()
+        ~~~~~~~~~~~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\AndroidPlaybackResumeStore.kt:127: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        preferences.edit().clear().commit()
+        ~~~~~~~~~~~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\AndroidPlaylistMigrationWorker.kt:120: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+        val uri = Uri.parse("fuo://playlist-migration/$taskId?target=${target.name}")
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\AndroidProviderCredentialStore.kt:35: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        check(preferences.edit().putString(providerId, encoded).commit()) {
+              ~~~~~~~~~~~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\AndroidProviderCredentialStore.kt:42: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            preferences.edit().remove(providerId).commit()
+            ~~~~~~~~~~~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\FuoPlaybackService.kt:885: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+        val scheme = Uri.parse(this).scheme
+                     ~~~~~~~~~~~~~~~
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\src\main\kotlin\org\feeluown\mobile\FuoPlaybackService.kt:927: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+        val uri = runCatching { Uri.parse(this) }.getOrNull() ?: return "<invalid>"
+                                ~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UseKtx":
+   The Android KTX libraries decorates the Android platform SDK as well as
+   various libraries with more convenient extension functions available from
+   Kotlin, allowing you to use default parameters, named parameters, and
+   more.
+
+   Available options:
+
+   **remove-defaults** (default is true):
+   Whether to skip arguments that match the defaults provided by the extension.
+
+   Extensions often provide default values for some of the parameters. For example:
+   ```kotlin
+   fun Path.readLines(charset: Charset = Charsets.UTF_8): List<String> { return Files.readAllLines(this, charset) }
+   ```
+   This lint check will by default automatically omit parameters that match the default, so if your code was calling
+
+   ```kotlin
+   Files.readAllLines(file, Charset.UTF_8)
+   ```
+   lint would replace this with
+   ```kotlin
+   file.readLines()
+   ```
+   rather than
+
+   ```kotlin
+   file.readLines(Charset.UTF_8
+   ```
+   You can turn this behavior off using this option.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="remove-defaults" value="true" />
+       </issue>
+   </lint>
+   ```
+
+   **require-present** (default is true):
+   Whether to only offer extensions already available.
+
+   This option lets you only have lint suggest extension replacements if those extensions are already available on the class path (in other words, you're already depending on the library containing the extension method.)
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="require-present" value="true" />
+       </issue>
+   </lint>
+   ```
+
+E:\mypro\.wb_d_ws\FuoEvolve\androidApp\build.gradle.kts:155: Warning: Use version catalog instead [UseTomlInstead]
+    testImplementation("org.xerial:sqlite-jdbc:3.51.3.0")
+                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UseTomlInstead":
+   If your project is using a libs.versions.toml file, you should place all
+   Gradle dependencies in the TOML file. This lint check looks for version
+   declarations outside of the TOML file and suggests moving them (and in the
+   IDE, provides a quickfix to performing the operation automatically).
+
+0 errors, 42 warnings

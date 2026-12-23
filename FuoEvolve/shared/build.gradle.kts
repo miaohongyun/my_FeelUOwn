@@ -64,6 +64,7 @@ kotlin {
             // K6.19：星澜与全豆要聚合音源合规接入适配器（独立模块，默认不启用）。
             implementation(project(":provider:stellarwave"))
             implementation(project(":provider:quandouya"))
+            implementation(project(":provider:publicweb"))
             // 阶段 J2：Audiomack 社区来源（单一试点）。默认不启用，需在设置中显式开启。
             implementation(project(":provider:musicfree"))
             api(project(":persistence:settings"))
@@ -474,4 +475,5 @@ tasks.named("allTests") {
     dependsOn(":provider:runtime:desktopTest")
     dependsOn(":provider:stellarwave:allTests")
     dependsOn(":provider:quandouya:allTests")
+    dependsOn(":provider:publicweb:allTests")
 }

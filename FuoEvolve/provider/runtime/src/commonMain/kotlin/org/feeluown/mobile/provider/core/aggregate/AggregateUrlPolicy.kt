@@ -22,6 +22,8 @@ object AggregateUrlPolicy {
         "p2.music.126.net",
         "ws.stream.qqmusic.qq.com",
         "isure.stream.qqmusic.qq.com",
+        // K6.20：星海酷狗后端返回 http://fsandroid.tx.kugou.com/*.mp3，实测升级 https 后 Range 206 audio/mpeg。
+        "fsandroid.tx.kugou.com",
     )
 
     /** 校验出站 API 请求地址；返回 null 表示允许，否则返回拒绝原因。 */

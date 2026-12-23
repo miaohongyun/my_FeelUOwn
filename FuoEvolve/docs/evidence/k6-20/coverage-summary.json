@@ -1,0 +1,1094 @@
+{
+  "schema": "k6-20-coverage-summary/v1",
+  "generatedAt": "2026-12-23T05:05:57.491Z",
+  "environment": "桌面真实网络探测（经本地代理出网，非中国大陆直连，非 Android 真机）",
+  "querySet": "docs/evidence/k6-20/chinese-query-set-200.csv",
+  "totalQueries": 200,
+  "all": {
+    "total": 200,
+    "search": {
+      "querySearchOk": 200,
+      "queryIdentityMatched": 179,
+      "platformOk": {
+        "kw": 200,
+        "wy": 200,
+        "kg": 200,
+        "tx": 200
+      },
+      "platformIdentityMatch": {
+        "kw": 124,
+        "wy": 154,
+        "kg": 145,
+        "tx": 175
+      },
+      "queryIdentityNotMatched": 21
+    },
+    "playback": {
+      "playable": 176,
+      "playableRate": 0.88,
+      "streamVerifiedAnyLine": 177,
+      "previewOnlySongs": [
+        "E1-085"
+      ],
+      "unplayable": 24,
+      "upstreamSongCounts": {
+        "gdstudio-api-php": 108,
+        "bileizhen-top": 142,
+        "xinghai-kxwa": 166,
+        "vkeys-api": 93,
+        "xunhuisi-store": 166
+      },
+      "upstreamLineCounts": {
+        "gdstudio-api-php": 108,
+        "bileizhen-top": 142,
+        "xinghai-kxwa": 275,
+        "vkeys-api": 93,
+        "xunhuisi-store": 166
+      },
+      "upstreamAttemptCounts": {
+        "gdstudio-api-php": 164,
+        "bileizhen-top": 166,
+        "xinghai-kxwa": 312,
+        "vkeys-api": 237,
+        "xunhuisi-store": 178
+      },
+      "upstreamAttemptKinds": {
+        "gdstudio-api-php": {
+          "OK": 111,
+          "INVALID_AUDIO_URL": 15,
+          "RATE_LIMITED": 37,
+          "SOURCE_UNAVAILABLE": 1
+        },
+        "bileizhen-top": {
+          "OK": 144,
+          "INVALID_AUDIO_URL": 21,
+          "SONG_NOT_FOUND": 1
+        },
+        "xinghai-kxwa": {
+          "OK": 289,
+          "INVALID_AUDIO_URL": 21,
+          "SONG_NOT_FOUND": 2
+        },
+        "vkeys-api": {
+          "OK": 93,
+          "AUTH_REQUIRED": 127,
+          "SOURCE_UNAVAILABLE": 17
+        },
+        "xunhuisi-store": {
+          "OK": 173,
+          "SONG_NOT_FOUND": 5
+        }
+      },
+      "distinctIndependentUpstreamsUsed": [
+        "bileizhen-top",
+        "gdstudio-api-php",
+        "vkeys-api",
+        "xinghai-kxwa",
+        "xunhuisi-store"
+      ],
+      "songsWith2PlusIndependentLines": 170,
+      "songsWith3PlusIndependentLines": 153,
+      "onlyK619Upstreams": 1,
+      "onlyNewUpstreams": 33,
+      "bothK619AndNewUpstreams": 142
+    },
+    "quality": {
+      "lineEvidenceLevels": {
+        "STREAM_VERIFIED": 809
+      },
+      "completeLineCount": 784,
+      "previewSuspectLineCount": 25,
+      "declaredQualityHistogram": {
+        "gdstudio:320k": 110,
+        "bileizhen:unknown": 144,
+        "xinghai:320k": 288,
+        "vkeys:319k": 46,
+        "xunhuisi:320k": 166,
+        "vkeys:320k": 46,
+        "xunhuisi:128k": 7,
+        "gdstudio:128k": 1,
+        "xinghai:128k": 1,
+        "vkeys:321k": 1
+      },
+      "decodeVerifiedLines": 0,
+      "losslessVerifiedLines": 0
+    }
+  },
+  "e1BaselineSubset": {
+    "total": 112,
+    "search": {
+      "querySearchOk": 112,
+      "queryIdentityMatched": 92,
+      "platformOk": {
+        "kw": 112,
+        "wy": 112,
+        "kg": 112,
+        "tx": 112
+      },
+      "platformIdentityMatch": {
+        "kw": 66,
+        "wy": 78,
+        "kg": 80,
+        "tx": 91
+      },
+      "queryIdentityNotMatched": 20
+    },
+    "playback": {
+      "playable": 91,
+      "playableRate": 0.8125,
+      "streamVerifiedAnyLine": 92,
+      "previewOnlySongs": [
+        "E1-085"
+      ],
+      "unplayable": 21,
+      "upstreamSongCounts": {
+        "gdstudio-api-php": 55,
+        "bileizhen-top": 73,
+        "xinghai-kxwa": 87,
+        "vkeys-api": 56,
+        "xunhuisi-store": 85
+      },
+      "upstreamLineCounts": {
+        "gdstudio-api-php": 55,
+        "bileizhen-top": 73,
+        "xinghai-kxwa": 147,
+        "vkeys-api": 56,
+        "xunhuisi-store": 85
+      },
+      "upstreamAttemptCounts": {
+        "gdstudio-api-php": 85,
+        "bileizhen-top": 85,
+        "xinghai-kxwa": 166,
+        "vkeys-api": 120,
+        "xunhuisi-store": 93
+      },
+      "upstreamAttemptKinds": {
+        "gdstudio-api-php": {
+          "OK": 58,
+          "INVALID_AUDIO_URL": 7,
+          "RATE_LIMITED": 20
+        },
+        "bileizhen-top": {
+          "OK": 75,
+          "INVALID_AUDIO_URL": 10
+        },
+        "xinghai-kxwa": {
+          "OK": 155,
+          "INVALID_AUDIO_URL": 10,
+          "SONG_NOT_FOUND": 1
+        },
+        "vkeys-api": {
+          "OK": 56,
+          "AUTH_REQUIRED": 57,
+          "SOURCE_UNAVAILABLE": 7
+        },
+        "xunhuisi-store": {
+          "OK": 90,
+          "SONG_NOT_FOUND": 3
+        }
+      },
+      "distinctIndependentUpstreamsUsed": [
+        "bileizhen-top",
+        "gdstudio-api-php",
+        "vkeys-api",
+        "xinghai-kxwa",
+        "xunhuisi-store"
+      ],
+      "songsWith2PlusIndependentLines": 88,
+      "songsWith3PlusIndependentLines": 81,
+      "onlyK619Upstreams": 1,
+      "onlyNewUpstreams": 14,
+      "bothK619AndNewUpstreams": 76
+    },
+    "quality": {
+      "lineEvidenceLevels": {
+        "STREAM_VERIFIED": 433
+      },
+      "completeLineCount": 416,
+      "previewSuspectLineCount": 17,
+      "declaredQualityHistogram": {
+        "gdstudio:320k": 57,
+        "bileizhen:unknown": 75,
+        "xinghai:320k": 154,
+        "vkeys:319k": 27,
+        "xunhuisi:320k": 85,
+        "vkeys:320k": 29,
+        "xunhuisi:128k": 5,
+        "gdstudio:128k": 1,
+        "xinghai:128k": 1
+      },
+      "decodeVerifiedLines": 0,
+      "losslessVerifiedLines": 0
+    }
+  },
+  "e2NewSubset": {
+    "total": 88,
+    "search": {
+      "querySearchOk": 88,
+      "queryIdentityMatched": 87,
+      "platformOk": {
+        "kw": 88,
+        "wy": 88,
+        "kg": 88,
+        "tx": 88
+      },
+      "platformIdentityMatch": {
+        "kw": 58,
+        "wy": 76,
+        "kg": 65,
+        "tx": 84
+      },
+      "queryIdentityNotMatched": 1
+    },
+    "playback": {
+      "playable": 85,
+      "playableRate": 0.9659,
+      "streamVerifiedAnyLine": 85,
+      "previewOnlySongs": [],
+      "unplayable": 3,
+      "upstreamSongCounts": {
+        "gdstudio-api-php": 53,
+        "bileizhen-top": 69,
+        "xinghai-kxwa": 79,
+        "vkeys-api": 37,
+        "xunhuisi-store": 81
+      },
+      "upstreamLineCounts": {
+        "gdstudio-api-php": 53,
+        "bileizhen-top": 69,
+        "xinghai-kxwa": 128,
+        "vkeys-api": 37,
+        "xunhuisi-store": 81
+      },
+      "upstreamAttemptCounts": {
+        "gdstudio-api-php": 79,
+        "bileizhen-top": 81,
+        "xinghai-kxwa": 146,
+        "vkeys-api": 117,
+        "xunhuisi-store": 85
+      },
+      "upstreamAttemptKinds": {
+        "gdstudio-api-php": {
+          "OK": 53,
+          "RATE_LIMITED": 17,
+          "SOURCE_UNAVAILABLE": 1,
+          "INVALID_AUDIO_URL": 8
+        },
+        "bileizhen-top": {
+          "OK": 69,
+          "SONG_NOT_FOUND": 1,
+          "INVALID_AUDIO_URL": 11
+        },
+        "xinghai-kxwa": {
+          "OK": 134,
+          "SONG_NOT_FOUND": 1,
+          "INVALID_AUDIO_URL": 11
+        },
+        "vkeys-api": {
+          "OK": 37,
+          "AUTH_REQUIRED": 70,
+          "SOURCE_UNAVAILABLE": 10
+        },
+        "xunhuisi-store": {
+          "OK": 83,
+          "SONG_NOT_FOUND": 2
+        }
+      },
+      "distinctIndependentUpstreamsUsed": [
+        "bileizhen-top",
+        "gdstudio-api-php",
+        "vkeys-api",
+        "xinghai-kxwa",
+        "xunhuisi-store"
+      ],
+      "songsWith2PlusIndependentLines": 82,
+      "songsWith3PlusIndependentLines": 72,
+      "onlyK619Upstreams": 0,
+      "onlyNewUpstreams": 19,
+      "bothK619AndNewUpstreams": 66
+    },
+    "quality": {
+      "lineEvidenceLevels": {
+        "STREAM_VERIFIED": 376
+      },
+      "completeLineCount": 368,
+      "previewSuspectLineCount": 8,
+      "declaredQualityHistogram": {
+        "gdstudio:320k": 53,
+        "bileizhen:unknown": 69,
+        "xinghai:320k": 134,
+        "vkeys:320k": 17,
+        "xunhuisi:320k": 81,
+        "vkeys:319k": 19,
+        "vkeys:321k": 1,
+        "xunhuisi:128k": 2
+      },
+      "decodeVerifiedLines": 0,
+      "losslessVerifiedLines": 0
+    }
+  },
+  "modernChinesePop": {
+    "definition": "categories=近年中文流行+近年华语流行+近年中文网络流行",
+    "total": 54,
+    "search": {
+      "querySearchOk": 54,
+      "queryIdentityMatched": 53,
+      "platformOk": {
+        "kw": 54,
+        "wy": 54,
+        "kg": 54,
+        "tx": 54
+      },
+      "platformIdentityMatch": {
+        "kw": 35,
+        "wy": 43,
+        "kg": 36,
+        "tx": 52
+      },
+      "queryIdentityNotMatched": 1
+    },
+    "playback": {
+      "playable": 52,
+      "playableRate": 0.963,
+      "streamVerifiedAnyLine": 52,
+      "previewOnlySongs": [],
+      "unplayable": 2,
+      "upstreamSongCounts": {
+        "vkeys-api": 25,
+        "xunhuisi-store": 49,
+        "xinghai-kxwa": 47,
+        "gdstudio-api-php": 34,
+        "bileizhen-top": 40
+      },
+      "upstreamLineCounts": {
+        "vkeys-api": 25,
+        "xunhuisi-store": 49,
+        "xinghai-kxwa": 73,
+        "gdstudio-api-php": 34,
+        "bileizhen-top": 40
+      },
+      "upstreamAttemptCounts": {
+        "gdstudio-api-php": 45,
+        "bileizhen-top": 45,
+        "xinghai-kxwa": 81,
+        "vkeys-api": 71,
+        "xunhuisi-store": 52
+      },
+      "upstreamAttemptKinds": {
+        "gdstudio-api-php": {
+          "INVALID_AUDIO_URL": 3,
+          "OK": 35,
+          "RATE_LIMITED": 6,
+          "SOURCE_UNAVAILABLE": 1
+        },
+        "bileizhen-top": {
+          "INVALID_AUDIO_URL": 3,
+          "OK": 41,
+          "SONG_NOT_FOUND": 1
+        },
+        "xinghai-kxwa": {
+          "INVALID_AUDIO_URL": 3,
+          "OK": 77,
+          "SONG_NOT_FOUND": 1
+        },
+        "vkeys-api": {
+          "AUTH_REQUIRED": 41,
+          "OK": 25,
+          "SOURCE_UNAVAILABLE": 5
+        },
+        "xunhuisi-store": {
+          "OK": 50,
+          "SONG_NOT_FOUND": 2
+        }
+      },
+      "distinctIndependentUpstreamsUsed": [
+        "bileizhen-top",
+        "gdstudio-api-php",
+        "vkeys-api",
+        "xinghai-kxwa",
+        "xunhuisi-store"
+      ],
+      "songsWith2PlusIndependentLines": 50,
+      "songsWith3PlusIndependentLines": 44,
+      "onlyK619Upstreams": 0,
+      "onlyNewUpstreams": 8,
+      "bothK619AndNewUpstreams": 44
+    },
+    "quality": {
+      "lineEvidenceLevels": {
+        "STREAM_VERIFIED": 228
+      },
+      "completeLineCount": 221,
+      "previewSuspectLineCount": 7,
+      "declaredQualityHistogram": {
+        "gdstudio:128k": 1,
+        "bileizhen:unknown": 41,
+        "xinghai:128k": 1,
+        "vkeys:320k": 11,
+        "xunhuisi:320k": 49,
+        "xinghai:320k": 76,
+        "gdstudio:320k": 34,
+        "vkeys:319k": 14,
+        "xunhuisi:128k": 1
+      },
+      "decodeVerifiedLines": 0,
+      "losslessVerifiedLines": 0
+    }
+  },
+  "byCategory": {
+    "华语流行经典": {
+      "total": 20,
+      "identityMatched": 20,
+      "playable": 20,
+      "playableRate": 1,
+      "twoPlusLines": 19
+    },
+    "近年中文流行": {
+      "total": 20,
+      "identityMatched": 20,
+      "playable": 20,
+      "playableRate": 1,
+      "twoPlusLines": 20
+    },
+    "男歌手": {
+      "total": 22,
+      "identityMatched": 22,
+      "playable": 22,
+      "playableRate": 1,
+      "twoPlusLines": 21
+    },
+    "女歌手": {
+      "total": 23,
+      "identityMatched": 23,
+      "playable": 22,
+      "playableRate": 0.9565,
+      "twoPlusLines": 22
+    },
+    "组合乐队": {
+      "total": 19,
+      "identityMatched": 19,
+      "playable": 19,
+      "playableRate": 1,
+      "twoPlusLines": 18
+    },
+    "粤语方言民族": {
+      "total": 29,
+      "identityMatched": 28,
+      "playable": 27,
+      "playableRate": 0.931,
+      "twoPlusLines": 27
+    },
+    "搜索方式": {
+      "total": 13,
+      "identityMatched": 0,
+      "playable": 0,
+      "playableRate": 0,
+      "twoPlusLines": 0
+    },
+    "同名版本混淆": {
+      "total": 12,
+      "identityMatched": 6,
+      "playable": 6,
+      "playableRate": 0.5,
+      "twoPlusLines": 5
+    },
+    "近年华语流行": {
+      "total": 18,
+      "identityMatched": 18,
+      "playable": 18,
+      "playableRate": 1,
+      "twoPlusLines": 18
+    },
+    "近年中文网络流行": {
+      "total": 16,
+      "identityMatched": 15,
+      "playable": 14,
+      "playableRate": 0.875,
+      "twoPlusLines": 12
+    },
+    "经典华语": {
+      "total": 8,
+      "identityMatched": 8,
+      "playable": 8,
+      "playableRate": 1,
+      "twoPlusLines": 8
+    }
+  },
+  "baselineComparison": {
+    "k619": {
+      "total": 112,
+      "identityMatched": 92,
+      "playable": 57,
+      "playableRate": 0.5089,
+      "distinctIndependentUpstreams": [
+        "gdstudio-api-php",
+        "vkeys-api"
+      ],
+      "note": "K6.19 历史实测基线（docs/evidence/k6-19/coverage-summary.json），本轮未修改其证据与分母"
+    },
+    "e1Remeasured": {
+      "total": 112,
+      "identityMatched": 92,
+      "playable": 91,
+      "playableRate": 0.8125,
+      "streamVerifiedAnyLine": 92,
+      "previewOnlySongs": [
+        "E1-085"
+      ],
+      "baselinePlayableCount": 57,
+      "baselineUnplayableCount": 55,
+      "newlyPlayableVsK619": 34,
+      "newlyPlayableCaseIds": [
+        "E1-012",
+        "E1-015",
+        "E1-018",
+        "E1-019",
+        "E1-023",
+        "E1-025",
+        "E1-027",
+        "E1-029",
+        "E1-032",
+        "E1-034",
+        "E1-035",
+        "E1-039",
+        "E1-041",
+        "E1-044",
+        "E1-047",
+        "E1-049",
+        "E1-052",
+        "E1-054",
+        "E1-055",
+        "E1-056",
+        "E1-058",
+        "E1-060",
+        "E1-061",
+        "E1-066",
+        "E1-068",
+        "E1-069",
+        "E1-071",
+        "E1-077",
+        "E1-080",
+        "E1-081",
+        "E1-083",
+        "E1-086",
+        "E1-102",
+        "E1-112"
+      ],
+      "lostVsK619": 0,
+      "lostCaseIds": [],
+      "playableOnlyViaNewUpstreams": 14,
+      "playableOnlyViaNewUpstreamsCaseIds": [
+        "E1-034",
+        "E1-041",
+        "E1-044",
+        "E1-047",
+        "E1-049",
+        "E1-056",
+        "E1-058",
+        "E1-061",
+        "E1-066",
+        "E1-069",
+        "E1-077",
+        "E1-080",
+        "E1-086",
+        "E1-102"
+      ],
+      "playableOnlyViaK619Upstreams": 1,
+      "playableOnlyViaK619UpstreamsCaseIds": [
+        "E1-005"
+      ],
+      "baselinePlayableNowWith2PlusLines": 56,
+      "baselinePlayableNowWith2PlusLinesCaseIds": [
+        "E1-001",
+        "E1-002",
+        "E1-003",
+        "E1-004",
+        "E1-006",
+        "E1-007",
+        "E1-008",
+        "E1-009",
+        "E1-010",
+        "E1-011",
+        "E1-013",
+        "E1-014",
+        "E1-016",
+        "E1-017",
+        "E1-020",
+        "E1-021",
+        "E1-022",
+        "E1-024",
+        "E1-026",
+        "E1-028",
+        "E1-030",
+        "E1-031",
+        "E1-033",
+        "E1-036",
+        "E1-037",
+        "E1-038",
+        "E1-040",
+        "E1-042",
+        "E1-043",
+        "E1-045",
+        "E1-046",
+        "E1-048",
+        "E1-050",
+        "E1-051",
+        "E1-053",
+        "E1-057",
+        "E1-059",
+        "E1-062",
+        "E1-063",
+        "E1-064",
+        "E1-065",
+        "E1-067",
+        "E1-070",
+        "E1-072",
+        "E1-073",
+        "E1-074",
+        "E1-075",
+        "E1-076",
+        "E1-078",
+        "E1-079",
+        "E1-082",
+        "E1-084",
+        "E1-101",
+        "E1-103",
+        "E1-106",
+        "E1-111"
+      ],
+      "baselinePlayableNowWith3PlusLines": 53,
+      "songsWith2PlusIndependentLines": 88,
+      "note": "E1 112 条为 K6.19 原始固定样本，逐条对比 docs/evidence/k6-19/coverage-cases.csv 的 playbackResolved"
+    }
+  },
+  "d4Answers": {
+    "newlyPlayableSongsFromNewUpstreams": 34,
+    "newlyPlayableCaseIds": [
+      "E1-012",
+      "E1-015",
+      "E1-018",
+      "E1-019",
+      "E1-023",
+      "E1-025",
+      "E1-027",
+      "E1-029",
+      "E1-032",
+      "E1-034",
+      "E1-035",
+      "E1-039",
+      "E1-041",
+      "E1-044",
+      "E1-047",
+      "E1-049",
+      "E1-052",
+      "E1-054",
+      "E1-055",
+      "E1-056",
+      "E1-058",
+      "E1-060",
+      "E1-061",
+      "E1-066",
+      "E1-068",
+      "E1-069",
+      "E1-071",
+      "E1-077",
+      "E1-080",
+      "E1-081",
+      "E1-083",
+      "E1-086",
+      "E1-102",
+      "E1-112"
+    ],
+    "songsGainingSecondIndependentLine": 56,
+    "songsWithTwoPlusIndependentLinesAll200": 170,
+    "songsWithTwoPlusIndependentLinesE1": 88,
+    "modernChinesePopPlayable": 52,
+    "modernChinesePopTotal": 54,
+    "modernChinesePopPlayableRate": 0.963,
+    "searchOnlyNotPlayableCount": 3,
+    "searchOnlyNotPlayableCaseIds": [
+      "E1-085",
+      "E2-024",
+      "E2-056"
+    ],
+    "officialFallbackOnlyCount": 24,
+    "effectiveIndependentPlaybackUpstreams": [
+      "gdstudio-api-php",
+      "vkeys-api",
+      "xunhuisi-store",
+      "bileizhen-top",
+      "xinghai-kxwa"
+    ],
+    "effectiveIndependentPlaybackUpstreamsNote": "按 upstreamKey 去重后的 5 个可用解析上游（含 2 个 K6.19 原上游 + 3 个新增）；xinghai-kxwa 独立性存疑（service=unified 转发层），严格口径下新增独立上游为 xunhuisi-store、bileizhen-top 2 个，宽松口径 3 个；详见 independent-upstream-inventory 报告"
+  },
+  "lists": {
+    "searchOnlyNotPlayable": [
+      {
+        "caseId": "E1-085",
+        "query": "潇洒走一回 叶倩文",
+        "category": "粤语方言民族",
+        "matchedPlatforms": [
+          "tx"
+        ],
+        "streamVerifiedAny": true,
+        "previewOnly": true
+      },
+      {
+        "caseId": "E2-024",
+        "query": "半生雪 是七叔呢",
+        "category": "近年中文网络流行",
+        "matchedPlatforms": [
+          "wy"
+        ],
+        "streamVerifiedAny": false,
+        "previewOnly": false
+      },
+      {
+        "caseId": "E2-056",
+        "query": "阿刁 张韶涵",
+        "category": "女歌手",
+        "matchedPlatforms": [
+          "kw"
+        ],
+        "streamVerifiedAny": false,
+        "previewOnly": false
+      }
+    ],
+    "searchFailedNoIdentity": [
+      {
+        "caseId": "E1-087",
+        "query": "火红的萨日朗 乌兰图雅",
+        "category": "粤语方言民族",
+        "anySearchOk": true
+      },
+      {
+        "caseId": "E1-088",
+        "query": "周杰伦",
+        "category": "搜索方式",
+        "anySearchOk": true
+      },
+      {
+        "caseId": "E1-089",
+        "query": "叶惠美",
+        "category": "搜索方式",
+        "anySearchOk": true
+      },
+      {
+        "caseId": "E1-090",
+        "query": "范特西",
+        "category": "搜索方式",
+        "anySearchOk": true
+      },
+      {
+        "caseId": "E1-091",
+        "query": "张国荣",
+        "category": "搜索方式",
+        "anySearchOk": true
+      },
+      {
+        "caseId": "E1-092",
+        "query": "张学友",
+        "category": "搜索方式",
+        "anySearchOk": true
+      },
+      {
+        "caseId": "E1-093",
+        "query": "张學友",
+        "category": "搜索方式",
+        "anySearchOk": true
+      },
+      {
+        "caseId": "E1-094",
+        "query": "王菲",
+        "category": "搜索方式",
+        "anySearchOk": true
+      },
+      {
+        "caseId": "E1-095",
+        "query": "陈奕迅",
+        "category": "搜索方式",
+        "anySearchOk": true
+      },
+      {
+        "caseId": "E1-096",
+        "query": "青花瓷",
+        "category": "搜索方式",
+        "anySearchOk": true
+      },
+      {
+        "caseId": "E1-097",
+        "query": "平凡之路",
+        "category": "搜索方式",
+        "anySearchOk": true
+      },
+      {
+        "caseId": "E1-098",
+        "query": "海阔天空",
+        "category": "搜索方式",
+        "anySearchOk": true
+      },
+      {
+        "caseId": "E1-099",
+        "query": "突然好想你",
+        "category": "搜索方式",
+        "anySearchOk": true
+      },
+      {
+        "caseId": "E1-100",
+        "query": "小情歌",
+        "category": "搜索方式",
+        "anySearchOk": true
+      },
+      {
+        "caseId": "E1-104",
+        "query": "起风了 翻唱",
+        "category": "同名版本混淆",
+        "anySearchOk": true
+      },
+      {
+        "caseId": "E1-105",
+        "query": "青花瓷 Remix",
+        "category": "同名版本混淆",
+        "anySearchOk": true
+      },
+      {
+        "caseId": "E1-107",
+        "query": "演员 翻唱",
+        "category": "同名版本混淆",
+        "anySearchOk": true
+      },
+      {
+        "caseId": "E1-108",
+        "query": "小幸运 翻唱",
+        "category": "同名版本混淆",
+        "anySearchOk": true
+      },
+      {
+        "caseId": "E1-109",
+        "query": "富士山下 翻唱",
+        "category": "同名版本混淆",
+        "anySearchOk": true
+      },
+      {
+        "caseId": "E1-110",
+        "query": "夜曲 Remix",
+        "category": "同名版本混淆",
+        "anySearchOk": true
+      },
+      {
+        "caseId": "E2-023",
+        "query": "踏山河 是七叔呢",
+        "category": "近年中文网络流行",
+        "anySearchOk": true
+      }
+    ],
+    "officialFallbackCases": [
+      {
+        "caseId": "E1-085",
+        "query": "潇洒走一回 叶倩文",
+        "category": "粤语方言民族",
+        "identityMatched": true,
+        "matchedPlatforms": [
+          "tx"
+        ],
+        "previewOnly": true
+      },
+      {
+        "caseId": "E1-087",
+        "query": "火红的萨日朗 乌兰图雅",
+        "category": "粤语方言民族",
+        "identityMatched": false,
+        "matchedPlatforms": [],
+        "previewOnly": false
+      },
+      {
+        "caseId": "E1-088",
+        "query": "周杰伦",
+        "category": "搜索方式",
+        "identityMatched": false,
+        "matchedPlatforms": [],
+        "previewOnly": false
+      },
+      {
+        "caseId": "E1-089",
+        "query": "叶惠美",
+        "category": "搜索方式",
+        "identityMatched": false,
+        "matchedPlatforms": [],
+        "previewOnly": false
+      },
+      {
+        "caseId": "E1-090",
+        "query": "范特西",
+        "category": "搜索方式",
+        "identityMatched": false,
+        "matchedPlatforms": [],
+        "previewOnly": false
+      },
+      {
+        "caseId": "E1-091",
+        "query": "张国荣",
+        "category": "搜索方式",
+        "identityMatched": false,
+        "matchedPlatforms": [],
+        "previewOnly": false
+      },
+      {
+        "caseId": "E1-092",
+        "query": "张学友",
+        "category": "搜索方式",
+        "identityMatched": false,
+        "matchedPlatforms": [],
+        "previewOnly": false
+      },
+      {
+        "caseId": "E1-093",
+        "query": "张學友",
+        "category": "搜索方式",
+        "identityMatched": false,
+        "matchedPlatforms": [],
+        "previewOnly": false
+      },
+      {
+        "caseId": "E1-094",
+        "query": "王菲",
+        "category": "搜索方式",
+        "identityMatched": false,
+        "matchedPlatforms": [],
+        "previewOnly": false
+      },
+      {
+        "caseId": "E1-095",
+        "query": "陈奕迅",
+        "category": "搜索方式",
+        "identityMatched": false,
+        "matchedPlatforms": [],
+        "previewOnly": false
+      },
+      {
+        "caseId": "E1-096",
+        "query": "青花瓷",
+        "category": "搜索方式",
+        "identityMatched": false,
+        "matchedPlatforms": [],
+        "previewOnly": false
+      },
+      {
+        "caseId": "E1-097",
+        "query": "平凡之路",
+        "category": "搜索方式",
+        "identityMatched": false,
+        "matchedPlatforms": [],
+        "previewOnly": false
+      },
+      {
+        "caseId": "E1-098",
+        "query": "海阔天空",
+        "category": "搜索方式",
+        "identityMatched": false,
+        "matchedPlatforms": [],
+        "previewOnly": false
+      },
+      {
+        "caseId": "E1-099",
+        "query": "突然好想你",
+        "category": "搜索方式",
+        "identityMatched": false,
+        "matchedPlatforms": [],
+        "previewOnly": false
+      },
+      {
+        "caseId": "E1-100",
+        "query": "小情歌",
+        "category": "搜索方式",
+        "identityMatched": false,
+        "matchedPlatforms": [],
+        "previewOnly": false
+      },
+      {
+        "caseId": "E1-104",
+        "query": "起风了 翻唱",
+        "category": "同名版本混淆",
+        "identityMatched": false,
+        "matchedPlatforms": [],
+        "previewOnly": false
+      },
+      {
+        "caseId": "E1-105",
+        "query": "青花瓷 Remix",
+        "category": "同名版本混淆",
+        "identityMatched": false,
+        "matchedPlatforms": [],
+        "previewOnly": false
+      },
+      {
+        "caseId": "E1-107",
+        "query": "演员 翻唱",
+        "category": "同名版本混淆",
+        "identityMatched": false,
+        "matchedPlatforms": [],
+        "previewOnly": false
+      },
+      {
+        "caseId": "E1-108",
+        "query": "小幸运 翻唱",
+        "category": "同名版本混淆",
+        "identityMatched": false,
+        "matchedPlatforms": [],
+        "previewOnly": false
+      },
+      {
+        "caseId": "E1-109",
+        "query": "富士山下 翻唱",
+        "category": "同名版本混淆",
+        "identityMatched": false,
+        "matchedPlatforms": [],
+        "previewOnly": false
+      },
+      {
+        "caseId": "E1-110",
+        "query": "夜曲 Remix",
+        "category": "同名版本混淆",
+        "identityMatched": false,
+        "matchedPlatforms": [],
+        "previewOnly": false
+      },
+      {
+        "caseId": "E2-023",
+        "query": "踏山河 是七叔呢",
+        "category": "近年中文网络流行",
+        "identityMatched": false,
+        "matchedPlatforms": [],
+        "previewOnly": false
+      },
+      {
+        "caseId": "E2-024",
+        "query": "半生雪 是七叔呢",
+        "category": "近年中文网络流行",
+        "identityMatched": true,
+        "matchedPlatforms": [
+          "wy"
+        ],
+        "previewOnly": false
+      },
+      {
+        "caseId": "E2-056",
+        "query": "阿刁 张韶涵",
+        "category": "女歌手",
+        "identityMatched": true,
+        "matchedPlatforms": [
+          "kw"
+        ],
+        "previewOnly": false
+      }
+    ]
+  },
+  "notes": [
+    "严格身份匹配口径与 K6.19 相同：歌名规范化相等 + 歌手匹配 + 版本/时长约束（见 chinese-query-set-200.csv）。",
+    "完整可播放 = 至少一条线路完成 Range bytes=0-1023 真实音频字节获取（HTTP 206/200、Content-Type 为音频类型、字节数 >= 512、前 4 字节非 HTML），且不属于试听/片段：声明码率 <256kbps 或 Content-Range 总大小 <2MB 的线路标记 previewSuspect 不计入完整播放。",
+    "另有 1 首（E1-085 潇洒走一回）仅获取到 xunhuisi 128k 片段（总大小 956,416 字节、ffprobe 时长 78.3s、实测 97.7kbps），按 previewOnly 处理，不计入完整播放。",
+    "质量证据级别：本批量逐条仅做到 STREAM_VERIFIED（真实流获取），未逐条全流解码；DECODE_VERIFIED / LOSSLESS_VERIFIED 仅对固定样本另行验证，见 quality-evidence.json 与 k6-20-quality-evidence 报告。",
+    "证据中所有播放 URL 仅保留 scheme 与主机名（audioHost），移除路径、查询参数、vkey、token 与任何凭据。",
+    "探测脚本沿用的音频主机白名单未包含实测中出现的网易云短主机 m7.music.126.net / m8.music.126.net，导致 17 首歌曲的 57 次本可用解析被记为 INVALID_AUDIO_URL；受影响歌曲均已通过其他线路完整可播，仅 1 首（E2-031）可能因此少计第二条线路（补充探测已验证 m8 主机 HTTPS Range 206 audio/mpeg，见 supplemental-m7m8-probe.json）；主统计保持保守口径不变。"
+  ]
+}

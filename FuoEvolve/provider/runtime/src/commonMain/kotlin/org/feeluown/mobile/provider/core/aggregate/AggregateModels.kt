@@ -54,13 +54,74 @@ enum class AggregateLicenseStatus {
     Rejected,
 }
 
-/** 后端在当前进程的健康状态；只影响调度，不修改用户的 Provider 启用设置。 */
+/**
+ * 后端在当前进程的健康状态；只影响调度，不修改用户的 Provider 启用设置。
+ *
+ * K6.20 扩展：
+ * - [RateLimited]：上游明确限流（HTTP 429 / 业务限流码），尊重 Retry-After 与冷却窗口；
+ * - [Disabled]：用户显式关闭该来源，禁止健康探测重新启用。
+ */
 enum class AggregateHealthStatus {
     Healthy,
     Degraded,
+    RateLimited,
     CoolingDown,
     Unavailable,
+    Disabled,
     Unknown,
+}
+
+/**
+ * K6.20 面向用户的播放失败分类（任务 E2）。
+ *
+ * 与 [AggregateFailureKind] 的后端技术分类分离：后端分类用于健康/冷却，本分类用于统一路由与
+ * 用户可见原因（「暂时没有可用播放来源」等），不得把技术细节直接展示给普通用户。
+ */
+enum class AggregatePlaybackFailure {
+    SONG_NOT_FOUND,
+    SOURCE_UNAVAILABLE,
+    RATE_LIMITED,
+    AUTH_REQUIRED,
+    LICENSE_RESTRICTED,
+    PREVIEW_ONLY,
+    INVALID_AUDIO_URL,
+    STREAM_FAILED,
+    DECODE_FAILED,
+    QUALITY_UNVERIFIED,
+    NETWORK_TIMEOUT,
+    ;
+
+    /** 普通用户可见的简洁说明，不暴露 API、域名、状态码。 */
+    fun userMessage(): String = when (this) {
+        SONG_NOT_FOUND -> "没有找到这首歌的可用版本"
+        SOURCE_UNAVAILABLE -> "暂时没有可用播放来源"
+        RATE_LIMITED -> "当前来源繁忙，请稍后再试"
+        AUTH_REQUIRED -> "该歌曲需要登录对应平台后才能播放"
+        LICENSE_RESTRICTED -> "该歌曲暂未获得播放授权"
+        PREVIEW_ONLY -> "当前只有试听片段，不是完整歌曲"
+        INVALID_AUDIO_URL -> "暂时没有可用播放来源"
+        STREAM_FAILED -> "播放失败，请稍后重试"
+        DECODE_FAILED -> "当前设备无法播放该音频格式"
+        QUALITY_UNVERIFIED -> "无法确认该音质可用，已按普通音质处理"
+        NETWORK_TIMEOUT -> "网络超时，请稍后重试"
+    }
+}
+
+/** 后端技术失败分类 → K6.20 统一播放失败分类。 */
+fun AggregateFailureKind.toPlaybackFailure(): AggregatePlaybackFailure = when (this) {
+    AggregateFailureKind.Timeout -> AggregatePlaybackFailure.NETWORK_TIMEOUT
+    AggregateFailureKind.Network -> AggregatePlaybackFailure.SOURCE_UNAVAILABLE
+    AggregateFailureKind.HttpError -> AggregatePlaybackFailure.SOURCE_UNAVAILABLE
+    AggregateFailureKind.RateLimited -> AggregatePlaybackFailure.RATE_LIMITED
+    AggregateFailureKind.AuthRequired -> AggregatePlaybackFailure.AUTH_REQUIRED
+    AggregateFailureKind.ParseError -> AggregatePlaybackFailure.SOURCE_UNAVAILABLE
+    AggregateFailureKind.EmptyResult -> AggregatePlaybackFailure.SONG_NOT_FOUND
+    AggregateFailureKind.UnsupportedPlatform -> AggregatePlaybackFailure.SONG_NOT_FOUND
+    AggregateFailureKind.UnsupportedQuality -> AggregatePlaybackFailure.QUALITY_UNVERIFIED
+    AggregateFailureKind.PreviewOnly -> AggregatePlaybackFailure.PREVIEW_ONLY
+    AggregateFailureKind.RejectedByPolicy -> AggregatePlaybackFailure.LICENSE_RESTRICTED
+    AggregateFailureKind.Cancelled -> AggregatePlaybackFailure.SOURCE_UNAVAILABLE
+    AggregateFailureKind.Unknown -> AggregatePlaybackFailure.SOURCE_UNAVAILABLE
 }
 
 /** 后端被审计后的处置状态：只有 [Enabled] 会进入调度候选。 */
@@ -149,6 +210,10 @@ data class AggregateBackendHealth(
     val cooldownUntil: Long? = null,
     val successCount: Long = 0L,
     val failureCount: Long = 0L,
+    /** K6.20：最近一次 429/限流响应声明的 Retry-After 毫秒数（未声明为 null）。 */
+    val lastRetryAfterMillis: Long? = null,
+    /** K6.20：冷却到期后是否已做过一次 half-open 低频健康探测。 */
+    val halfOpenProbed: Boolean = false,
 )
 
 /** 质量声明与证据分离：resolve 阶段最多产出 Declared / MetadataVerified。 */
@@ -197,7 +262,10 @@ data class AggregateResolutionFailure(
     val failureKind: AggregateFailureKind,
     val message: String,
     val attempts: List<AggregateBackendAttempt>,
-)
+) {
+    /** K6.20：映射到面向统一路由/用户的失败分类。 */
+    val playbackFailure: AggregatePlaybackFailure get() = failureKind.toPlaybackFailure()
+}
 
 sealed interface AggregateResolutionResult {
     data class Success(val audio: AggregateResolvedAudio) : AggregateResolutionResult
@@ -219,6 +287,8 @@ sealed interface AggregateBackendOutcome {
     data class Failure(
         val kind: AggregateFailureKind,
         val reason: String,
+        /** K6.20：限流时上游声明的 Retry-After（毫秒），冷却至少尊重该时长。 */
+        val retryAfterMillis: Long? = null,
     ) : AggregateBackendOutcome
 }
 
@@ -233,6 +303,8 @@ data class AggregateResolveRequest(
     val durationMs: Long? = null,
     /** 用户显式允许启用的后端集合；为空时不限制（由上层 Provider 启用状态先过滤）。 */
     val allowedBackendIds: Set<String> = emptySet(),
+    /** K6.20：用户显式关闭的后端集合；永不参与调度，也不允许健康探测重新启用。 */
+    val disabledBackendIds: Set<String> = emptySet(),
 )
 
 /** 平台搜索命中（统一歌曲身份 = "$platform:$songId"）。 */

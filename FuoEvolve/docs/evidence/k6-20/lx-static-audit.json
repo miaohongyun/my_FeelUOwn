@@ -1,0 +1,693 @@
+[
+  {
+    "id": "changqing",
+    "size": 27654,
+    "sha256": "f8763a36c82059b817bf6c4d79d7fa6e11719810d14b61703810746ab1cc4c9c",
+    "version": "1.3.0",
+    "name": "长青SVIP音源",
+    "author": "SVIP",
+    "license": "",
+    "hosts": [
+      "13413.kstore.vip",
+      "yinyue.haitangw.net"
+    ],
+    "capabilities": {
+      "search": false,
+      "musicUrl": true,
+      "lyric": false,
+      "sources_wy": false,
+      "sources_tx": false,
+      "sources_kw": false,
+      "sources_kg": false,
+      "sources_mg": false
+    },
+    "flags": {
+      "hardcoded_key": false,
+      "kajimi": false,
+      "vip": true,
+      "trial": false,
+      "obfuscated": false,
+      "base64": false,
+      "crypto_js": false
+    }
+  },
+  {
+    "id": "doubao",
+    "size": 63077,
+    "sha256": "460ca72fd484ba6b11189006dcf10f626146cfdacb7eb0f5c53b09e42e619ab1",
+    "version": "11.11",
+    "name": "豆包定制[聚合音源]",
+    "author": "豆包定制",
+    "license": "",
+    "hosts": [
+      "175.27.166.236",
+      "antiserver.kuwo.cn",
+      "api.ikunshare.com",
+      "api.lingchuan.com",
+      "api.xcvts.cn",
+      "lxmusicapi.onrender.com",
+      "music-api.gdstudio.xyz",
+      "music-dl.sayqz.com",
+      "music.163.com",
+      "music.haitangw.cc",
+      "music.nxinxz.com",
+      "musicapi.haitangw.net",
+      "oiapi.net",
+      "search.kuwo.cn",
+      "yy.zddyr.top"
+    ],
+    "capabilities": {
+      "search": true,
+      "musicUrl": true,
+      "lyric": false,
+      "sources_wy": true,
+      "sources_tx": true,
+      "sources_kw": true,
+      "sources_kg": true,
+      "sources_mg": true
+    },
+    "flags": {
+      "hardcoded_key": true,
+      "kajimi": true,
+      "vip": true,
+      "trial": true,
+      "obfuscated": false,
+      "base64": false,
+      "crypto_js": false
+    }
+  },
+  {
+    "id": "feichangdao",
+    "size": 18288,
+    "sha256": "413c140f68f33d929b46e656b1c1072ec7bb37ea889b1928f4e8c9bc8ea5ba71",
+    "version": "v5",
+    "name": "非常刀",
+    "author": "群主要进去",
+    "license": "",
+    "hosts": [
+      "175.27.166.236",
+      "api-vehicle.volcengine.com",
+      "api.chksz.top",
+      "api.qishui.com",
+      "api.xcvts.cn",
+      "cp.chksz.top",
+      "music-api.gdstudio.xyz",
+      "music.haitangw.cc",
+      "music.nxinxz.com",
+      "musicapi.haitangw.net",
+      "oiapi.net",
+      "t.me"
+    ],
+    "capabilities": {
+      "search": true,
+      "musicUrl": true,
+      "lyric": true,
+      "sources_wy": true,
+      "sources_tx": true,
+      "sources_kw": true,
+      "sources_kg": true,
+      "sources_mg": true
+    },
+    "flags": {
+      "hardcoded_key": true,
+      "kajimi": false,
+      "vip": false,
+      "trial": false,
+      "obfuscated": false,
+      "base64": false,
+      "crypto_js": false
+    }
+  },
+  {
+    "id": "fish",
+    "size": 613841,
+    "sha256": "a227c9a0cb749b08091dbff4def5ae750efc33cafca644000b1e1af8e6c7bfc8",
+    "version": "1.10.0",
+    "name": "fish_music",
+    "author": "大鱼吃小鱼",
+    "license": "",
+    "hosts": [
+      "github.com",
+      "m-api.ceseet.me",
+      "t.me"
+    ],
+    "capabilities": {
+      "search": false,
+      "musicUrl": false,
+      "lyric": false,
+      "sources_wy": true,
+      "sources_tx": true,
+      "sources_kw": true,
+      "sources_kg": true,
+      "sources_mg": true
+    },
+    "flags": {
+      "hardcoded_key": false,
+      "kajimi": false,
+      "vip": false,
+      "trial": false,
+      "obfuscated": true,
+      "base64": false,
+      "crypto_js": false
+    }
+  },
+  {
+    "id": "flower",
+    "size": 10062,
+    "sha256": "a3b460cc20289298326583d16bba6c631802c6ed87476412bf0817b0e49ef13d",
+    "version": "1",
+    "name": "野花🌷",
+    "author": "",
+    "license": "",
+    "hosts": [],
+    "capabilities": {
+      "search": false,
+      "musicUrl": false,
+      "lyric": false,
+      "sources_wy": false,
+      "sources_tx": false,
+      "sources_kw": false,
+      "sources_kg": false,
+      "sources_mg": false
+    },
+    "flags": {
+      "hardcoded_key": false,
+      "kajimi": false,
+      "vip": false,
+      "trial": false,
+      "obfuscated": true,
+      "base64": false,
+      "crypto_js": false
+    }
+  },
+  {
+    "id": "grass",
+    "size": 9181,
+    "sha256": "6c08b3c7284abf077c5a0f4e9dfc00ecf98eb862aaf9eeef969ea330bc1b9424",
+    "version": "1",
+    "name": "野草🌾",
+    "author": "",
+    "license": "",
+    "hosts": [],
+    "capabilities": {
+      "search": false,
+      "musicUrl": false,
+      "lyric": false,
+      "sources_wy": false,
+      "sources_tx": false,
+      "sources_kw": false,
+      "sources_kg": false,
+      "sources_mg": false
+    },
+    "flags": {
+      "hardcoded_key": false,
+      "kajimi": false,
+      "vip": false,
+      "trial": false,
+      "obfuscated": true,
+      "base64": false,
+      "crypto_js": false
+    }
+  },
+  {
+    "id": "helloworld",
+    "size": 21965,
+    "sha256": "510d033e97f9dbc1ce2933eb9f367e9f324af106344be52dc2d521d1c01cf330",
+    "version": "260925",
+    "name": "𝖧౿ᥣᥣ𝗈 Ԝ𝗈𝗋ᥣᑯ",
+    "author": "hello world",
+    "license": "",
+    "hosts": [
+      "103.79.184.97",
+      "a.aa.cab",
+      "api.api",
+      "c.wwwweb.top",
+      "mcp.nianxinxz.com",
+      "musicserver.haitangw.cc",
+      "nmobi.kuwo.cn",
+      "oiapi.net",
+      "tang.api.s01s.cn",
+      "yy.zddyr.top"
+    ],
+    "capabilities": {
+      "search": false,
+      "musicUrl": true,
+      "lyric": true,
+      "sources_wy": true,
+      "sources_tx": true,
+      "sources_kw": true,
+      "sources_kg": true,
+      "sources_mg": false
+    },
+    "flags": {
+      "hardcoded_key": false,
+      "kajimi": false,
+      "vip": false,
+      "trial": false,
+      "obfuscated": false,
+      "base64": false,
+      "crypto_js": false
+    }
+  },
+  {
+    "id": "huanyin",
+    "size": 7625,
+    "sha256": "4056449cbf580da512366bf35cefadfb68ec8e27e1af63d9671b054c2285a636",
+    "version": "v3",
+    "name": "幻音音源",
+    "author": "竹佀",
+    "license": "",
+    "hosts": [
+      "api.xcvts.cn",
+      "music-dl.sayqz.com"
+    ],
+    "capabilities": {
+      "search": true,
+      "musicUrl": true,
+      "lyric": false,
+      "sources_wy": true,
+      "sources_tx": true,
+      "sources_kw": true,
+      "sources_kg": false,
+      "sources_mg": true
+    },
+    "flags": {
+      "hardcoded_key": false,
+      "kajimi": false,
+      "vip": false,
+      "trial": false,
+      "obfuscated": false,
+      "base64": false,
+      "crypto_js": false
+    }
+  },
+  {
+    "id": "huibq",
+    "size": 2816,
+    "sha256": "4d8e98bcbe8044b89c8db8087c4115420c5898e6056696f4fb450f75a1267525",
+    "version": "v1.2.0",
+    "name": "Huibq_lxmusic源",
+    "author": "Huibq",
+    "license": "",
+    "hosts": [
+      "lxmusicapi.onrender.com"
+    ],
+    "capabilities": {
+      "search": false,
+      "musicUrl": true,
+      "lyric": false,
+      "sources_wy": false,
+      "sources_tx": false,
+      "sources_kw": false,
+      "sources_kg": false,
+      "sources_mg": false
+    },
+    "flags": {
+      "hardcoded_key": true,
+      "kajimi": false,
+      "vip": false,
+      "trial": false,
+      "obfuscated": false,
+      "base64": false,
+      "crypto_js": false
+    }
+  },
+  {
+    "id": "hyw",
+    "size": 24727,
+    "sha256": "92d0e092bb0a531b165f4c5e8c2cbd50adbb6f6073a7dfeff12e8709036206b5",
+    "version": "v1.3.2",
+    "name": "HYWmusic_公益版",
+    "author": "Ryn",
+    "license": "MIT",
+    "hosts": [
+      "23.254.145.153",
+      "github.com",
+      "log.info",
+      "lxmusic.toside.cn",
+      "music-api.gdstudio.xyz"
+    ],
+    "capabilities": {
+      "search": false,
+      "musicUrl": true,
+      "lyric": true,
+      "sources_wy": true,
+      "sources_tx": true,
+      "sources_kw": true,
+      "sources_kg": true,
+      "sources_mg": true
+    },
+    "flags": {
+      "hardcoded_key": true,
+      "kajimi": true,
+      "vip": false,
+      "trial": false,
+      "obfuscated": true,
+      "base64": false,
+      "crypto_js": false
+    }
+  },
+  {
+    "id": "jiexiang",
+    "size": 85115,
+    "sha256": "6aa9009ad153c7e02f934955eca81ae6011a094f971f46648a8b42d05e8de94a",
+    "version": "2.4.8",
+    "name": "杰翔聚合音源",
+    "author": "https://qm.qq.com/<redacted-author-link>",
+    "license": "MIT",
+    "hosts": [
+      "103.79.184.97",
+      "175.27.166.236",
+      "animemusic.bzxhkj.com",
+      "api-v2.yuafeng.cn",
+      "api.bugpk.com",
+      "api.cenguigui.cn",
+      "api.chksz.top",
+      "api.music.lerd.dpdns.org",
+      "api.vkeys.cn",
+      "api.vsaa.cn",
+      "api.xunhuisi.store",
+      "api.yaohud.cn",
+      "api.yunmge.com",
+      "app.c.nf.migu.cn",
+      "c.wwwweb.top",
+      "cp.chksz.top",
+      "cyapi.top",
+      "dl.stream.qqmusic.qq.com",
+      "freetyst.nf.migu.cn",
+      "fsandroid.tx.kugou.com",
+      "github.com",
+      "interface3.music.163.com",
+      "isure.stream.qqmusic.qq.com",
+      "kuwo.cn",
+      "lxmusicapi.onrender.com",
+      "mcp.nianxinxz.com",
+      "mobi.kuwo.cn",
+      "music-api.gdstudio.xyz",
+      "music.126.net",
+      "music.163.com",
+      "music.gdstudio.xyz",
+      "music.haitangw.cc",
+      "music.lzmhhh.com",
+      "music.migu.cn",
+      "music.nxinxz.com",
+      "music.qishui.vip",
+      "musicapi.haitangw.net",
+      "musicserver.haitangw.cc",
+      "nmobi.kuwo.cn",
+      "oiapi.net",
+      "qm.qq.com",
+      "source.shiqianjiang.cn",
+      "tang.api.s01s.cn",
+      "u.y.qq.com",
+      "ut.y.qq.com",
+      "www.kugou.com",
+      "wwwapi.kugou.com",
+      "wyapi.toubiec.cn",
+      "y.qq.com",
+      "yy.zddyr.top",
+      "zrcdy.dpdns.org"
+    ],
+    "capabilities": {
+      "search": false,
+      "musicUrl": true,
+      "lyric": false,
+      "sources_wy": true,
+      "sources_tx": true,
+      "sources_kw": true,
+      "sources_kg": true,
+      "sources_mg": true
+    },
+    "flags": {
+      "hardcoded_key": true,
+      "kajimi": false,
+      "vip": true,
+      "trial": true,
+      "obfuscated": false,
+      "base64": false,
+      "crypto_js": false
+    }
+  },
+  {
+    "id": "juhe",
+    "size": 1000,
+    "sha256": "609bdfbe05555d20cf8e79a1a3eb9e61f550fe6e999af2f8a915769ecaf1479c",
+    "version": "3",
+    "name": "聚合API接口 (CF)",
+    "author": "lerd",
+    "license": "",
+    "hosts": [
+      "api.music.lerd.dpdns.org"
+    ],
+    "capabilities": {
+      "search": false,
+      "musicUrl": false,
+      "lyric": false,
+      "sources_wy": false,
+      "sources_tx": false,
+      "sources_kw": false,
+      "sources_kg": false,
+      "sources_mg": false
+    },
+    "flags": {
+      "hardcoded_key": false,
+      "kajimi": false,
+      "vip": false,
+      "trial": false,
+      "obfuscated": false,
+      "base64": false,
+      "crypto_js": false
+    }
+  },
+  {
+    "id": "qingliang",
+    "size": 26892,
+    "sha256": "7fb994262bc5e73911159d74ba99c9ebed409b87020583338c8d46e8241d2d18",
+    "version": "2.1.0",
+    "name": "轻量音源（四平台多源并行）",
+    "author": "本地定制",
+    "license": "MIT",
+    "hosts": [
+      "api.bileizhen.top",
+      "api.xunhuisi.store",
+      "api.yutangxiaowu.cn",
+      "c.wwwweb.top",
+      "event.info",
+      "ffapi.cn",
+      "m.kugou.com",
+      "metings.qjqq.cn",
+      "music-api.gdstudio.xyz",
+      "music.163.com",
+      "music.lzmhhh.com",
+      "ncm.kangqiovo.com",
+      "nmobi.kuwo.cn",
+      "search.kuwo.cn",
+      "www.kugou.com",
+      "wwwapi.kugou.com"
+    ],
+    "capabilities": {
+      "search": true,
+      "musicUrl": true,
+      "lyric": false,
+      "sources_wy": true,
+      "sources_tx": true,
+      "sources_kw": true,
+      "sources_kg": true,
+      "sources_mg": true
+    },
+    "flags": {
+      "hardcoded_key": false,
+      "kajimi": true,
+      "vip": false,
+      "trial": true,
+      "obfuscated": false,
+      "base64": false,
+      "crypto_js": false
+    }
+  },
+  {
+    "id": "suyin",
+    "size": 18238,
+    "sha256": "2f3a4181468f41bd602e7cbca25f06770bb08abd96ec9e802919b7aa11d32f3b",
+    "version": "v1",
+    "name": "溯音音源",
+    "author": "竹佀",
+    "license": "",
+    "hosts": [
+      "api.xcvts.cn",
+      "oiapi.net"
+    ],
+    "capabilities": {
+      "search": true,
+      "musicUrl": true,
+      "lyric": false,
+      "sources_wy": true,
+      "sources_tx": true,
+      "sources_kw": true,
+      "sources_kg": false,
+      "sources_mg": true
+    },
+    "flags": {
+      "hardcoded_key": true,
+      "kajimi": false,
+      "vip": false,
+      "trial": false,
+      "obfuscated": false,
+      "base64": false,
+      "crypto_js": false
+    }
+  },
+  {
+    "id": "xinghai",
+    "size": 26150,
+    "sha256": "9d6b0e095a9670ef44949efb14afac72cac07b41c00cedb49ade9cebdc689b47",
+    "version": "v3.2.23",
+    "name": "星海音乐源",
+    "author": "万去了了 / 科学大魔王",
+    "license": "仅供学习交流，请支持正版",
+    "hosts": [
+      "api.chksz.com",
+      "gc.kxwa.top",
+      "music-api.gdstudio.xyz",
+      "yy.kxwa.top",
+      "zddyr.top"
+    ],
+    "capabilities": {
+      "search": false,
+      "musicUrl": true,
+      "lyric": true,
+      "sources_wy": true,
+      "sources_tx": true,
+      "sources_kw": true,
+      "sources_kg": true,
+      "sources_mg": true
+    },
+    "flags": {
+      "hardcoded_key": true,
+      "kajimi": true,
+      "vip": false,
+      "trial": false,
+      "obfuscated": false,
+      "base64": false,
+      "crypto_js": false
+    }
+  },
+  {
+    "id": "xinglan",
+    "size": 76028,
+    "sha256": "a045c661d0e8e3ed54d4954df4fdd25275f3164e22b50833af4d3c17f363b665",
+    "version": "v4.0.2",
+    "name": "星澜聚合音源 (StellarWave)",
+    "author": "星澜团队",
+    "license": "MIT",
+    "hosts": [
+      "103.79.184.97",
+      "106.55.0.102",
+      "api.vkeys.cn",
+      "c.wwwweb.top",
+      "ffapi.cn",
+      "github.com",
+      "music.163.com",
+      "music.gdstudio.xyz",
+      "music.migu.cn",
+      "musicserver.haitangw.cc",
+      "qt.haitangw.net",
+      "www.kugou.com",
+      "www.kuwo.cn",
+      "y.qq.com",
+      "yy.zddyr.top",
+      "zrcdy.dpdns.org"
+    ],
+    "capabilities": {
+      "search": false,
+      "musicUrl": true,
+      "lyric": false,
+      "sources_wy": true,
+      "sources_tx": true,
+      "sources_kw": true,
+      "sources_kg": true,
+      "sources_mg": true
+    },
+    "flags": {
+      "hardcoded_key": true,
+      "kajimi": true,
+      "vip": true,
+      "trial": true,
+      "obfuscated": false,
+      "base64": false,
+      "crypto_js": false
+    }
+  },
+  {
+    "id": "yuningxi",
+    "size": 144647,
+    "sha256": "be5f3d96a2caa897cde7725915533d7dd13191fb4c7acbd3f7e2fd3128c61a6a",
+    "version": "v1.2.5",
+    "name": "lx-玉宁熙-Pro",
+    "author": "ynx(2363768762)",
+    "license": "",
+    "hosts": [],
+    "capabilities": {
+      "search": false,
+      "musicUrl": false,
+      "lyric": false,
+      "sources_wy": true,
+      "sources_tx": true,
+      "sources_kw": true,
+      "sources_kg": true,
+      "sources_mg": true
+    },
+    "flags": {
+      "hardcoded_key": false,
+      "kajimi": false,
+      "vip": false,
+      "trial": false,
+      "obfuscated": false,
+      "base64": false,
+      "crypto_js": false
+    }
+  },
+  {
+    "id": "qdy",
+    "size": 31141,
+    "sha256": "c2e495e0e1a5ebbfda1771f1723210b1c94ed679ddf30b67118b043a3ff42fa6",
+    "version": "9.7",
+    "name": "全豆要[聚合音源]",
+    "author": "全豆要 & Gemini & Toskysun & TZB679 & DeepSeek优化",
+    "license": "",
+    "hosts": [
+      "175.27.166.236",
+      "api.huibq.com",
+      "api.lingchuan.com",
+      "api.vsaa.cn",
+      "api.xcvts.cn",
+      "music-api.gdstudio.xyz",
+      "music-dl.sayqz.com",
+      "music.haitangw.cc",
+      "music.nxinxz.com",
+      "music.qishui.vip",
+      "musicapi.haitangw.net",
+      "oiapi.net",
+      "proxy.qishui.vsaa.cn"
+    ],
+    "capabilities": {
+      "search": true,
+      "musicUrl": true,
+      "lyric": true,
+      "sources_wy": true,
+      "sources_tx": true,
+      "sources_kw": true,
+      "sources_kg": true,
+      "sources_mg": true
+    },
+    "flags": {
+      "hardcoded_key": true,
+      "kajimi": false,
+      "vip": true,
+      "trial": false,
+      "obfuscated": false,
+      "base64": false,
+      "crypto_js": false
+    }
+  }
+]

@@ -1,0 +1,335 @@
+{
+  "schema": "k6-20-upstream-inventory/v1",
+  "generatedAt": "2026-12-23T05:10:54.420Z",
+  "rules": [
+    "多脚本同一 API 不算多来源",
+    "同运营方多域名不自动算多上游",
+    "同一底层接口被不同适配器/聚合二次代理只计 1 个上游"
+  ],
+  "usableUpstreams": [
+    "gdstudio-api-php",
+    "vkeys-api",
+    "xunhuisi-store",
+    "bileizhen-top",
+    "xinghai-kxwa"
+  ],
+  "newInK620": [
+    "xunhuisi-store",
+    "bileizhen-top",
+    "xinghai-kxwa"
+  ],
+  "tierA": [],
+  "defaultEnabled": [],
+  "entries": [
+    {
+      "upstreamKey": "gdstudio-api-php",
+      "apiHost": "music-api.gdstudio.xyz",
+      "operator": "music.gdstudio.xyz",
+      "forwardingLayer": "Cloudflare 前置（cf-cache-status: DYNAMIC）",
+      "audioHosts": [
+        "m701.music.126.net",
+        "m801.music.126.net"
+      ],
+      "sharedWithExisting": "stellarwave:gdstudio-wy / quandouya:qdy-gdstudio-wy / publicweb:gdstudio（同一 API，去重为 1）",
+      "resold": "星澜/全豆要/星海脚本均引用",
+      "disposition": "仅限低频（批量场景熔断）",
+      "tier": "B"
+    },
+    {
+      "upstreamKey": "vkeys-api",
+      "apiHost": "api.vkeys.cn",
+      "operator": "落月 API",
+      "forwardingLayer": "自建服务 + 业务层账号风控 code=110001",
+      "audioHosts": [
+        "ws.stream.qqmusic.qq.com"
+      ],
+      "sharedWithExisting": "stellarwave:vkeys-v3-tx / publicweb:vkeys（同一 API，去重为 1）",
+      "resold": "星澜 vkeys-v3-tx 直接调用",
+      "disposition": "仅限低频",
+      "tier": "B"
+    },
+    {
+      "upstreamKey": "xunhuisi-store",
+      "apiHost": "api.xunhuisi.store",
+      "operator": "巡回寺 API",
+      "forwardingLayer": "独立 API（nginx；api=巡回寺API / ck_info=车机版HD通道）",
+      "audioHosts": [
+        "isure6.stream.qqmusic.qq.com"
+      ],
+      "sharedWithExisting": "否（与 vkeys 不同运营方，最终同为 QQ CDN）",
+      "resold": "未发现被其他脚本二次代理",
+      "disposition": "注册不默认启用（publicweb:xunhuisi-qq）",
+      "tier": "B"
+    },
+    {
+      "upstreamKey": "bileizhen-top",
+      "apiHost": "api.bileizhen.top",
+      "operator": "北雷镇 API",
+      "forwardingLayer": "独立 API（Express/Edge）",
+      "audioHosts": [
+        "m701.music.126.net",
+        "m801.music.126.net"
+      ],
+      "sharedWithExisting": "否（与 gdstudio 不同运营方，最终同为网易云 CDN）",
+      "resold": "未发现被其他脚本二次代理",
+      "disposition": "注册不默认启用（publicweb:bileizhen-wy）",
+      "tier": "B"
+    },
+    {
+      "upstreamKey": "xinghai-kxwa",
+      "apiHost": "yy.kxwa.top",
+      "operator": "星海音乐源",
+      "forwardingLayer": "service=unified 统一聚合实现，具体上游构成未公开；notice 声明第三方调用受总体 QPS 限制",
+      "audioHosts": [
+        "m701.music.126.net",
+        "m801.music.126.net",
+        "fsandroid.tx.kugou.com"
+      ],
+      "sharedWithExisting": "脚本同时引用 gdstudio/chksz，但 yy.kxwa.top 为独立 API 域名；是否二次代理未公开 → 保守降权",
+      "resold": "存在聚合二次代理可能，独立性证据不足",
+      "disposition": "注册不默认启用（publicweb:xinghai-wy / xinghai-kg）",
+      "tier": "B（独立性存疑）"
+    },
+    {
+      "upstreamKey": "chksz",
+      "apiHost": "api.chksz.com / api.chksz.top",
+      "operator": "茶课山庄",
+      "forwardingLayer": "旧域名 404；新域名 401 需 apikey",
+      "audioHosts": [],
+      "sharedWithExisting": "否",
+      "resold": "被非常刀/杰翔/星海脚本引用",
+      "disposition": "隔离（DisabledNeedsCredential）",
+      "tier": "C"
+    },
+    {
+      "upstreamKey": "lzmhhh",
+      "apiHost": "music.lzmhhh.com",
+      "operator": "林志明 API",
+      "forwardingLayer": "401 NEED_PASS",
+      "audioHosts": [],
+      "sharedWithExisting": "否",
+      "resold": "被轻量音源/杰翔引用",
+      "disposition": "隔离（DisabledNeedsCredential）",
+      "tier": "C"
+    },
+    {
+      "upstreamKey": "yaohud",
+      "apiHost": "api.yaohud.cn",
+      "operator": "妖狐 API",
+      "forwardingLayer": "400 需 key",
+      "audioHosts": [],
+      "sharedWithExisting": "否",
+      "resold": "被杰翔引用",
+      "disposition": "隔离（DisabledNeedsCredential）",
+      "tier": "C"
+    },
+    {
+      "upstreamKey": "ikunshare",
+      "apiHost": "api.ikunshare.com",
+      "operator": "ikunshare",
+      "forwardingLayer": "需 X-Request-Key 卡密",
+      "audioHosts": [],
+      "sharedWithExisting": "否",
+      "resold": "被豆包/星澜引用",
+      "disposition": "隔离（DisabledNeedsCredential）",
+      "tier": "C"
+    },
+    {
+      "upstreamKey": "yuafeng",
+      "apiHost": "api-v2.yuafeng.cn",
+      "operator": "yuafeng",
+      "forwardingLayer": "脚本内嵌 apikey（值已脱敏）",
+      "audioHosts": [],
+      "sharedWithExisting": "否",
+      "resold": "被杰翔引用",
+      "disposition": "隔离（RejectedEmbeddedSecret）",
+      "tier": "E"
+    },
+    {
+      "upstreamKey": "huibq",
+      "apiHost": "lxmusicapi.onrender.com",
+      "operator": "huibq",
+      "forwardingLayer": "硬编码 API_KEY（值已脱敏）；onrender 休眠超时",
+      "audioHosts": [],
+      "sharedWithExisting": "否",
+      "resold": "被豆包/全豆要引用",
+      "disposition": "隔离（RejectedEmbeddedSecret）",
+      "tier": "E"
+    },
+    {
+      "upstreamKey": "hyw-music",
+      "apiHost": "（脚本内嵌）",
+      "operator": "HYWmusic",
+      "forwardingLayer": "脚本内嵌 secret key 与卡密（值已脱敏）",
+      "audioHosts": [],
+      "sharedWithExisting": "否",
+      "resold": "—",
+      "disposition": "隔离（RejectedEmbeddedSecret）",
+      "tier": "E"
+    },
+    {
+      "upstreamKey": "lerd",
+      "apiHost": "api.music.lerd.dpdns.org",
+      "operator": "lerd",
+      "forwardingLayer": "/init.conf 正常，POST 契约不匹配（400 source not match / 500）",
+      "audioHosts": [],
+      "sharedWithExisting": "否",
+      "resold": "被聚合API接口脚本使用",
+      "disposition": "隔离（DisabledUnverified）",
+      "tier": "E"
+    },
+    {
+      "upstreamKey": "qjqq",
+      "apiHost": "metings.qjqq.cn",
+      "operator": "qjqq",
+      "forwardingLayer": "success=true 但 data.url 恒空",
+      "audioHosts": [],
+      "sharedWithExisting": "否",
+      "resold": "被轻量音源引用",
+      "disposition": "隔离（DisabledUnverified）",
+      "tier": "E"
+    },
+    {
+      "upstreamKey": "bugpk",
+      "apiHost": "api.bugpk.com",
+      "operator": "bugpk",
+      "forwardingLayer": "返回网易外链跳转页 HTML（107KB text/html）",
+      "audioHosts": [],
+      "sharedWithExisting": "否",
+      "resold": "被杰翔引用",
+      "disposition": "隔离（DisabledUnverified）",
+      "tier": "E"
+    },
+    {
+      "upstreamKey": "yutang",
+      "apiHost": "api.yutangxiaowu.cn",
+      "operator": "雨棠小屋",
+      "forwardingLayer": "HTTP 500",
+      "audioHosts": [],
+      "sharedWithExisting": "否",
+      "resold": "被轻量音源引用",
+      "disposition": "隔离（DisabledUnreachable）",
+      "tier": "E"
+    },
+    {
+      "upstreamKey": "kangqiovo",
+      "apiHost": "ncm.kangqiovo.com",
+      "operator": "康桥",
+      "forwardingLayer": "超时",
+      "audioHosts": [],
+      "sharedWithExisting": "否",
+      "resold": "被轻量音源引用",
+      "disposition": "隔离（DisabledUnreachable）",
+      "tier": "E"
+    },
+    {
+      "upstreamKey": "xinghai-tx",
+      "apiHost": "yy.kxwa.top",
+      "operator": "星海音乐源",
+      "forwardingLayer": "tx 403 仅认证用户",
+      "audioHosts": [],
+      "sharedWithExisting": "同 xinghai-kxwa",
+      "resold": "—",
+      "disposition": "隔离（DisabledNeedsCredential）",
+      "tier": "C"
+    },
+    {
+      "upstreamKey": "xinghai-kw",
+      "apiHost": "yy.kxwa.top",
+      "operator": "星海音乐源",
+      "forwardingLayer": "kw 返回 .php 中转",
+      "audioHosts": [],
+      "sharedWithExisting": "同 xinghai-kxwa",
+      "resold": "—",
+      "disposition": "隔离（DisabledUnverified）",
+      "tier": "E"
+    },
+    {
+      "upstreamKey": "xinghai-mg",
+      "apiHost": "yy.kxwa.top",
+      "operator": "星海音乐源",
+      "forwardingLayer": "mg 502 upstream 404",
+      "audioHosts": [],
+      "sharedWithExisting": "同 xinghai-kxwa",
+      "resold": "—",
+      "disposition": "隔离（DisabledUnreachable）",
+      "tier": "E"
+    },
+    {
+      "upstreamKey": "audius",
+      "apiHost": "api.audius.co",
+      "operator": "Audius",
+      "forwardingLayer": "用户上传",
+      "audioHosts": [
+        "自有 CDN"
+      ],
+      "sharedWithExisting": "已存在 changqing-independent",
+      "resold": "否",
+      "disposition": "不新增",
+      "tier": "E（授权不明 + 重复）"
+    },
+    {
+      "upstreamKey": "jamendo",
+      "apiHost": "api.jamendo.com",
+      "operator": "Jamendo",
+      "forwardingLayer": "需 client_id",
+      "audioHosts": [
+        "自有 CDN"
+      ],
+      "sharedWithExisting": "已存在 provider/jamendo",
+      "resold": "否",
+      "disposition": "不新增",
+      "tier": "C（需凭据）"
+    },
+    {
+      "upstreamKey": "internet-archive",
+      "apiHost": "archive.org",
+      "operator": "Internet Archive",
+      "forwardingLayer": "馆藏",
+      "audioHosts": [
+        "archive.org"
+      ],
+      "sharedWithExisting": "已存在多个 IA Provider",
+      "resold": "否",
+      "disposition": "不新增",
+      "tier": "重复"
+    },
+    {
+      "upstreamKey": "wikimedia-commons",
+      "apiHost": "commons.wikimedia.org",
+      "operator": "Wikimedia",
+      "forwardingLayer": "馆藏",
+      "audioHosts": [
+        "upload.wikimedia.org"
+      ],
+      "sharedWithExisting": "已存在 tongyi-wikimedia",
+      "resold": "否",
+      "disposition": "不新增",
+      "tier": "重复"
+    },
+    {
+      "upstreamKey": "bilibili",
+      "apiHost": "api.bilibili.com",
+      "operator": "哔哩哔哩",
+      "forwardingLayer": "视频平台（不提取音频）",
+      "audioHosts": [],
+      "sharedWithExisting": "已存在 provider/bilibili",
+      "resold": "否",
+      "disposition": "仅官方跳转",
+      "tier": "D"
+    },
+    {
+      "upstreamKey": "navidrome-webdav-subsonic",
+      "apiHost": "用户自填",
+      "operator": "用户自有",
+      "forwardingLayer": "用户自有",
+      "audioHosts": [
+        "用户自有"
+      ],
+      "sharedWithExisting": "否",
+      "resold": "否",
+      "disposition": "可选高级（C 类）",
+      "tier": "C"
+    }
+  ]
+}
