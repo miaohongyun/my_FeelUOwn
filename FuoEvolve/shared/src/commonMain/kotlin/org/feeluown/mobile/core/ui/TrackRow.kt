@@ -21,6 +21,8 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.DynamicFeed
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Info
@@ -43,7 +45,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -211,6 +216,11 @@ fun TrackAction(
     roundButton: Boolean = false,
 ) {
     var expanded by remember { mutableStateOf(false) }
+    // K6.22-B/K：歌曲级收藏直接绑定统一录音身份，菜单状态来自真实持久化仓储。
+    val favoritesPort = LocalSongFavoritesUiPort.current
+    val favoriteKeys by favoritesPort.favoriteKeys.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    val isFavorite = LibraryTrackIdentityResolver.ofTrack(track).recordingKey in favoriteKeys
     Box {
         if (roundButton) {
             RoundControlButton(
@@ -239,6 +249,19 @@ fun TrackAction(
                     },
                 )
             }
+            DropdownMenuItem(
+                text = { Text(if (isFavorite) "取消收藏" else "收藏歌曲") },
+                leadingIcon = {
+                    Icon(
+                        if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                        contentDescription = null,
+                    )
+                },
+                onClick = {
+                    expanded = false
+                    scope.launch { favoritesPort.toggle(track) }
+                },
+            )
             DropdownMenuItem(
                 text = { Text("接下来播放") },
                 leadingIcon = { Icon(Icons.AutoMirrored.Filled.QueueMusic, contentDescription = null) },

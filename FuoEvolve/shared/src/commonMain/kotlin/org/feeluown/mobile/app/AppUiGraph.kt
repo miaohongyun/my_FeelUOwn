@@ -29,6 +29,9 @@ interface AppUiGraph {
     /** Community source discovery / review center (阶段 D). Null on platforms that do not wire it. */
     val communityDiscovery: CommunityDiscoveryController?
         get() = null
+    /** K6.22-K：歌曲级收藏 UI 契约，平台提供真实持久化仓储。 */
+    val songFavorites: SongFavoritesUiPort
+        get() = NoOpSongFavoritesUiPort
 }
 
 data class SearchRouteGraph(
@@ -74,6 +77,7 @@ fun createAppUiGraph(
     castController: CastControllerPort = NoOpCastControllerPort,
     playlistMigrationFeatureController: PlaylistMigrationFeatureController? = null,
     communityDiscoveryController: CommunityDiscoveryController? = null,
+    songFavorites: SongFavoritesUiPort = NoOpSongFavoritesUiPort,
 ): AppUiGraph = EagerAppUiGraph(
     playbackSession = playbackSession,
     playback = createPlaybackUiGraph(
@@ -120,6 +124,7 @@ fun createAppUiGraph(
     castController = castController,
     playlistMigration = playlistMigrationFeatureController,
     communityDiscovery = communityDiscoveryController,
+    songFavorites = songFavorites,
 )
 
 /**
@@ -145,6 +150,7 @@ internal fun createLazyAppUiGraph(
     castController: () -> CastControllerPort = { NoOpCastControllerPort },
     playlistMigration: () -> PlaylistMigrationFeatureController? = { null },
     communityDiscovery: () -> CommunityDiscoveryController? = { null },
+    songFavorites: () -> SongFavoritesUiPort = { NoOpSongFavoritesUiPort },
 ): AppUiGraph = LazyAppUiGraph(
     playbackSession = playbackSession,
     playback = playback,
@@ -164,6 +170,7 @@ internal fun createLazyAppUiGraph(
     castController = castController,
     playlistMigration = playlistMigration,
     communityDiscovery = communityDiscovery,
+    songFavorites = songFavorites,
 )
 
 private data class EagerAppUiGraph(
@@ -185,6 +192,7 @@ private data class EagerAppUiGraph(
     override val castController: CastControllerPort,
     override val playlistMigration: PlaylistMigrationFeatureController?,
     override val communityDiscovery: CommunityDiscoveryController?,
+    override val songFavorites: SongFavoritesUiPort,
 ) : AppUiGraph
 
 private class LazyAppUiGraph(
@@ -206,6 +214,7 @@ private class LazyAppUiGraph(
     castController: () -> CastControllerPort,
     playlistMigration: () -> PlaylistMigrationFeatureController?,
     communityDiscovery: () -> CommunityDiscoveryController?,
+    songFavorites: () -> SongFavoritesUiPort,
 ) : AppUiGraph {
     override val playbackSession: PlaybackSession by lazy(playbackSession)
     override val playback: PlaybackUiGraph by lazy(playback)
@@ -225,4 +234,5 @@ private class LazyAppUiGraph(
     override val castController: CastControllerPort by lazy(castController)
     override val playlistMigration: PlaylistMigrationFeatureController? by lazy(playlistMigration)
     override val communityDiscovery: CommunityDiscoveryController? by lazy(communityDiscovery)
+    override val songFavorites: SongFavoritesUiPort by lazy(songFavorites)
 }

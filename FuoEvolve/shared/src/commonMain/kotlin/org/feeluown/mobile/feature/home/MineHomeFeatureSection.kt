@@ -1,5 +1,6 @@
 package org.feeluown.mobile
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
@@ -33,12 +35,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -193,6 +197,16 @@ private fun MineOwnerPlaylists(home: HomeFeatureController, showFilter: Boolean,
     var createProvider by remember { mutableStateOf<String?>(null) }
     var name by remember { mutableStateOf("") }
     var playlistHistoryStats by remember { mutableStateOf<List<ListeningResourceStat>>(emptyList()) }
+    // K6.22-B/K：收藏的歌曲按统一身份保存快照，来源失效仍保留，取消收藏需二次确认。
+    val favoritesPort = LocalSongFavoritesUiPort.current
+    val playbackQueue = LocalPlaybackQueueUiPort.current
+    val favoriteKeys by favoritesPort.favoriteKeys.collectAsStateWithLifecycle()
+    var favoriteRecords by remember { mutableStateOf<List<FavoriteSongRecord>>(emptyList()) }
+    var pendingUnfavorite by remember { mutableStateOf<FavoriteSongRecord?>(null) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(favoritesPort, favoriteKeys) {
+        favoriteRecords = favoritesPort.records()
+    }
 
     val sections = when (state.playlistFilter) {
         PlaylistFilter.UserPlaylists, PlaylistFilter.All -> state.minePlaylistSections
@@ -311,6 +325,27 @@ private fun MineOwnerPlaylists(home: HomeFeatureController, showFilter: Boolean,
                 )
             }
             if (state.playlistFilter == PlaylistFilter.FavoritePlaylists) {
+                item("favorite-songs-head") {
+                    Text("收藏的歌曲 · ${favoriteRecords.size} 首", style = MaterialTheme.typography.titleLarge)
+                }
+                if (favoriteRecords.isEmpty()) {
+                    item("favorite-songs-empty") {
+                        ProviderContentMessage("暂无收藏歌曲，可在搜索结果或播放页点「收藏歌曲」")
+                    }
+                } else {
+                    items(favoriteRecords, key = { "fav-song:${it.recordingKey}" }) { record ->
+                        FavoriteSongRow(
+                            record = record,
+                            onPlay = {
+                                playbackQueue.playTracks(
+                                    listOf(record.toPlayableTrack()),
+                                    0,
+                                )
+                            },
+                            onUnfavorite = { pendingUnfavorite = record },
+                        )
+                    }
+                }
                 if (localFavoriteEntries.isNotEmpty()) {
                     item("local-favorites-head") {
                         Text("收藏的本地歌单", style = MaterialTheme.typography.titleLarge)
@@ -333,7 +368,7 @@ private fun MineOwnerPlaylists(home: HomeFeatureController, showFilter: Boolean,
                         onClick = { card -> local.playlists.firstOrNull { it.id == card.id }?.let(graph.localPlaylist::open) },
                     )
                 }
-                if (visible.isEmpty() && localFavoriteEntries.isEmpty() && locked.isEmpty()) {
+                if (visible.isEmpty() && localFavoriteEntries.isEmpty() && favoriteRecords.isEmpty() && locked.isEmpty()) {
                     item("favorites-empty") { ProviderContentMessage("暂无收藏，可在歌单中点击收藏") }
                 }
             }
@@ -385,7 +420,71 @@ private fun MineOwnerPlaylists(home: HomeFeatureController, showFilter: Boolean,
             dismissButton = { TextButton(onClick = graph.localPlaylist::cancelImport) { Text("取消") } },
         )
     }
+
+    pendingUnfavorite?.let { record ->
+        AlertDialog(
+            onDismissRequest = { pendingUnfavorite = null },
+            title = { Text("取消收藏？") },
+            text = { Text("将《${record.title}》从收藏中移除，不影响已下载文件与歌单。") },
+            confirmButton = {
+                TextButton(onClick = {
+                    val key = record.recordingKey
+                    pendingUnfavorite = null
+                    scope.launch { favoritesPort.unfavorite(key) }
+                }) { Text("确定取消收藏") }
+            },
+            dismissButton = { TextButton(onClick = { pendingUnfavorite = null }) { Text("取消") } },
+        )
+    }
 }
+
+/** K6.22-B/K：收藏歌曲行仅展示标题/歌手/专辑快照，不暴露内部 Provider、URI 或调试字段。 */
+@Composable
+private fun FavoriteSongRow(
+    record: FavoriteSongRecord,
+    onPlay: () -> Unit,
+    onUnfavorite: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .fuoInteractive()
+            .clickable(onClick = onPlay)
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(FuoSpacing.sm),
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = record.title.ifBlank { "未知歌曲" },
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            )
+            Text(
+                text = listOf(record.artists, record.album).filter { it.isNotBlank() }.joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            )
+        }
+        TextButton(onClick = onUnfavorite) { Text("取消收藏") }
+    }
+}
+
+/** 由收藏快照恢复可播放曲目；来源失效交由真实播放链路判定并明确反馈，绝不伪造成功。 */
+private fun FavoriteSongRecord.toPlayableTrack(): MusicTrack = MusicTrack(
+    id = sourceTrackId ?: recordingKey,
+    title = title,
+    artists = artists,
+    album = album,
+    source = sourceProviderId ?: "favorites",
+    sourceType = TrackSourceType.Provider,
+    providerId = sourceProviderId,
+    durationMs = durationMs,
+    coverUrl = coverUrl,
+)
 
 @Composable
 private fun PlaylistNameDialog(

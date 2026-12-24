@@ -105,6 +105,16 @@ fun CastDeviceSheet(onDismiss: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            // K6.22-F：向用户展示明确的投屏阶段与脱敏错误文案，不暴露设备控制地址或媒体 URL。
+            Text(
+                text = "当前状态：${state.userStatusText()}",
+                style = MaterialTheme.typography.bodySmall,
+                color = if (state.error != null) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+            )
 
             state.activeDevice?.let { device ->
                 HorizontalDivider()

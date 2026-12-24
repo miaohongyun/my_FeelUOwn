@@ -747,7 +747,7 @@ private fun PlaybackFeatureSettings(
         SettingsDivider(startPadding = FuoSpacing.lg)
         SettingsToggleRow(
             title = "仅 Wi-Fi 下预取",
-            supportingText = "避免移动网络下自动下载整首无损；关闭后移动网络也会预取",
+            supportingText = "开启后，移动网络下既不预取下一首也不对播放中歌曲启动后台无损增强下载，避免额外流量与首播等待；关闭后移动网络也会尝试增强",
             checked = settings.losslessPrefetchWifiOnly,
             enabled = !busy && settings.losslessEnhanceEnabled && settings.losslessPrefetchEnabled,
         ) { enabled -> settingsController.setLosslessPrefetchWifiOnly(enabled) }

@@ -539,6 +539,7 @@ internal class AndroidAppContainer(
             castController = castController,
             playlistMigrationFeatureController = playlistMigrationFeatureController,
             communityDiscoveryController = communityDiscoveryController,
+            songFavorites = DefaultSongFavoritesUiPort(createSongFavoritesRepository(context)),
         )
     }
 

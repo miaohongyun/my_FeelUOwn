@@ -12,6 +12,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -29,10 +31,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import org.feeluown.mobile.provider.core.network.currentTimeMillis
 
 private const val LISTENING_DAY_MS = 86_400_000L
@@ -115,6 +120,11 @@ internal fun ListeningHistoryMineContent(
     var recentResources by remember { mutableStateOf<List<ListeningResourceStat>>(emptyList()) }
     var topResources by remember { mutableStateOf<Map<ListeningResourceType, List<ListeningResourceStat>>>(emptyMap()) }
     var insights by remember { mutableStateOf(ListeningInsights()) }
+    // K6.22-D：单条删除与清空均需二次确认，删除后刷新真实持久化数据。
+    var pendingDeleteKey by remember { mutableStateOf<String?>(null) }
+    var pendingClearAll by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val playbackQueue = LocalPlaybackQueueUiPort.current
 
     LaunchedEffect(repository, rangePreset, recentType, refreshToken) {
         isLoading = true
@@ -177,6 +187,9 @@ internal fun ListeningHistoryMineContent(
                 )
             }
             TextButton(onClick = { refreshToken++ }) { Text("刷新") }
+            if (recentEvents.isNotEmpty()) {
+                TextButton(onClick = { pendingClearAll = true }) { Text("清空") }
+            }
         }
 
         if (tab != ListeningHistoryTab.Recent) {
@@ -204,6 +217,24 @@ internal fun ListeningHistoryMineContent(
                 recentType = recentType,
                 events = recentEvents,
                 resources = recentResources,
+                onDeleteSession = { pendingDeleteKey = it },
+                onReplay = { event ->
+                    val resource = event.primaryResource
+                    playbackQueue.playTracks(
+                        listOf(
+                            MusicTrack(
+                                id = resource.sourceResourceId,
+                                title = resource.title,
+                                artists = resource.subtitle,
+                                album = "",
+                                source = resource.sourceId,
+                                sourceType = TrackSourceType.Provider,
+                                providerId = resource.sourceId,
+                            ),
+                        ),
+                        0,
+                    )
+                },
                 modifier = Modifier.weight(1f).fillMaxWidth(),
             )
             ListeningHistoryTab.Frequent -> ListeningFrequentContent(
@@ -218,6 +249,41 @@ internal fun ListeningHistoryMineContent(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
             )
         }
+    }
+
+    pendingDeleteKey?.let { key ->
+        AlertDialog(
+            onDismissRequest = { pendingDeleteKey = null },
+            title = { Text("删除这条播放记录？") },
+            text = { Text("仅删除本次播放记录，不影响收藏与歌单。") },
+            confirmButton = {
+                TextButton(onClick = {
+                    pendingDeleteKey = null
+                    scope.launch {
+                        repository.deleteListeningSession(key)
+                        refreshToken++
+                    }
+                }) { Text("确定删除") }
+            },
+            dismissButton = { TextButton(onClick = { pendingDeleteKey = null }) { Text("取消") } },
+        )
+    }
+    if (pendingClearAll) {
+        AlertDialog(
+            onDismissRequest = { pendingClearAll = false },
+            title = { Text("清空播放记录？") },
+            text = { Text("将删除全部播放历史，此操作无法撤销；收藏与歌单不受影响。") },
+            confirmButton = {
+                TextButton(onClick = {
+                    pendingClearAll = false
+                    scope.launch {
+                        repository.clear()
+                        refreshToken++
+                    }
+                }) { Text("确定清空") }
+            },
+            dismissButton = { TextButton(onClick = { pendingClearAll = false }) { Text("取消") } },
+        )
     }
 }
 
@@ -252,6 +318,8 @@ private fun ListeningRecentContent(
     recentType: ListeningRecentType,
     events: List<ListeningHistoryEvent>,
     resources: List<ListeningResourceStat>,
+    onDeleteSession: (String) -> Unit,
+    onReplay: (ListeningHistoryEvent) -> Unit,
     modifier: Modifier,
 ) {
     if (recentType.type == null || recentType.type == ListeningResourceType.Track) {
@@ -262,7 +330,11 @@ private fun ListeningRecentContent(
                     Text(day, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 }
                 items(dayEvents, key = { it.sessionKey }) { event ->
-                    ListeningEventRow(event)
+                    ListeningEventRow(
+                        event = event,
+                        onDelete = { onDeleteSession(event.sessionKey) },
+                        onReplay = { onReplay(event) },
+                    )
                     HorizontalDivider()
                 }
             }
@@ -280,16 +352,41 @@ private fun ListeningRecentContent(
 }
 
 @Composable
-private fun ListeningEventRow(event: ListeningHistoryEvent) {
+private fun ListeningEventRow(
+    event: ListeningHistoryEvent,
+    onDelete: () -> Unit,
+    onReplay: () -> Unit,
+) {
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-        Text(event.primaryResource.title.ifBlank { "未知资源" }, style = MaterialTheme.typography.bodyLarge)
-        val details = buildList {
-            event.primaryResource.subtitle.takeIf { it.isNotBlank() }?.let(::add)
-            add("播放 ${formatListeningDuration(event.playedMs)}")
-            event.startReason.displayName().takeIf { it.isNotBlank() }?.let(::add)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(event.primaryResource.title.ifBlank { "未知资源" }, style = MaterialTheme.typography.bodyLarge)
+                val details = buildList {
+                    event.primaryResource.subtitle.takeIf { it.isNotBlank() }?.let(::add)
+                    add(ListeningHistoryIdentityAndStage.stageOf(event).displayLabel())
+                    add("播放 ${formatListeningDuration(event.playedMs)}")
+                    event.startReason.displayName().takeIf { it.isNotBlank() }?.let(::add)
+                }
+                Text(details.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+            }
+            TextButton(onClick = onReplay) { Text("再次播放") }
+            IconButton(onClick = onDelete) {
+                Icon(Icons.Filled.Delete, contentDescription = "删除这条记录")
+            }
         }
-        Text(details.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
     }
+}
+
+/** K6.22-D：明确区分「点过」「听过」「完整听完」「主动停止」「播放失败」，绝不把点击写成听过。 */
+private fun ListeningPlaybackStage.displayLabel(): String = when (this) {
+    ListeningPlaybackStage.CLICKED -> "仅点过，未播放"
+    ListeningPlaybackStage.PREPARED -> "已准备，未出声"
+    ListeningPlaybackStage.STREAM_READ -> "已读取音频流"
+    ListeningPlaybackStage.DECODED -> "已解码播放"
+    ListeningPlaybackStage.EFFECTIVE_PLAYBACK -> "有效播放"
+    ListeningPlaybackStage.COMPLETED -> "完整听完"
+    ListeningPlaybackStage.USER_STOPPED -> "主动停止"
+    ListeningPlaybackStage.FAILED -> "播放失败"
 }
 
 @Composable

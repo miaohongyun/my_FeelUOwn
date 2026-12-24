@@ -72,6 +72,8 @@ android {
         targetSdk = 35
         versionCode = gitVersionCode
         versionName = gitVersionName
+        // K6.22-G：Android 真实平台适配 Instrumentation 测试入口。
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
@@ -154,4 +156,8 @@ dependencies {
     testImplementation(kotlin("test-junit"))
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation("org.xerial:sqlite-jdbc:3.51.3.0")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test:core:1.6.1")
+    androidTestImplementation("androidx.test:rules:1.6.1")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
 }

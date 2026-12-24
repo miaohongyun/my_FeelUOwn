@@ -569,6 +569,7 @@ private class DesktopAppContainer(
         sharedResources = { sharedResourceActionPort },
         downloadQuality = { downloadActionPort },
         playlistMigration = { playlistMigrationFeatureController },
+        songFavorites = { DefaultSongFavoritesUiPort(createDesktopSongFavoritesRepository()) },
     )
 
     private val appBackCoordinator: AppBackCoordinator by lazy {

@@ -37,6 +37,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.RemoveCircleOutline
@@ -315,8 +317,24 @@ private fun RuntimePlayerHeader(currentTrack: MusicTrack?) {
                 Icon(Icons.AutoMirrored.Filled.QueueMusic, contentDescription = "播放队列")
             }
             RuntimeCastHeaderButton()
+            currentTrack?.let { RuntimeFavoriteHeaderButton(it) }
             currentTrack?.let { RuntimeNowPlayingTrackAction(it) }
         }
+    }
+}
+
+/** K6.22-B/K：播放页显式收藏按钮，状态来自统一身份的真实持久化收藏。 */
+@Composable
+private fun RuntimeFavoriteHeaderButton(track: MusicTrack) {
+    val favoritesPort = LocalSongFavoritesUiPort.current
+    val favoriteKeys by favoritesPort.favoriteKeys.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    val isFavorite = LibraryTrackIdentityResolver.ofTrack(track).recordingKey in favoriteKeys
+    IconButton(onClick = { scope.launch { favoritesPort.toggle(track) } }) {
+        Icon(
+            imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+            contentDescription = if (isFavorite) "取消收藏" else "收藏歌曲",
+        )
     }
 }
 

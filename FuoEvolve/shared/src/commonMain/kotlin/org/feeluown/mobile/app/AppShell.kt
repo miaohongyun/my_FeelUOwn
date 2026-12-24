@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -46,6 +47,8 @@ internal fun AppShell(
     val videoDetailState by uiGraph.providerDetail.owners.video.uiState.collectAsStateWithLifecycle()
     val homeState by uiGraph.home.home.uiState.collectAsStateWithLifecycle()
     val playback = uiGraph.playback
+    // K6.22-K：应用进入时从持久化仓储回读歌曲收藏，保证重启后按钮状态与列表一致。
+    LaunchedEffect(uiGraph.songFavorites) { uiGraph.songFavorites.refresh() }
     val isPlaybackLoading by remember(uiGraph.playbackSession) {
         uiGraph.playbackSession.state
             .map { it.status == PlaybackSessionStatus.Loading }
@@ -101,6 +104,7 @@ internal fun AppShell(
             LocalProviderDetailUiGraph provides uiGraph.providerDetail,
             LocalHomeFeatureUiGraph provides uiGraph.home,
             LocalShareHandler provides { platform.onShareText(it.text) },
+            LocalSongFavoritesUiPort provides uiGraph.songFavorites,
             LocalLocalPlaylistFileActions provides LocalPlaylistFileActions(
                 importFile = platform.onImportLocalPlaylistFile,
                 exportFile = platform.onExportLocalPlaylistFile,
