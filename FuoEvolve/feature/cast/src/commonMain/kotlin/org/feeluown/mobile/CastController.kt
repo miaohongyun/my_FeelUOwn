@@ -36,6 +36,10 @@ class DefaultCastController(
      * player-driven; the app passes [castPollTicker] so a finished track always moves the queue on.
      */
     private val ticker: Flow<Unit> = emptyFlow(),
+    /** 单曲因异常停止时允许的最大自动重推次数（重推当前曲而非切下一首）。 */
+    private val maxAutoRetries: Int = DEFAULT_MAX_AUTO_RETRIES,
+    /** 连续多少次轮询渲染器状态失败判定为设备已断开。 */
+    private val maxPollFailures: Int = DEFAULT_MAX_POLL_FAILURES,
 ) : CastControllerPort {
 
     private val mutableState = MutableStateFlow(CastState())
@@ -62,6 +66,24 @@ class DefaultCastController(
     /** True when the user paused the renderer, so a later track does not silently resume it. */
     private var remotePaused = false
 
+    /** 当前已推送给渲染器的曲目，用于失败重推同一首。 */
+    private var pushedTrack: MusicTrack? = null
+
+    /** 当前曲目已经自动重推的次数。 */
+    private var autoRetryCount = 0
+
+    /** 当前 STOPPED 片段是否已经处理过，避免轮询重复触发。 */
+    private var lastStoppedHandled = false
+
+    /** 重推耗尽后停止一切自动动作，直到下一次显式推送或停止投屏。 */
+    private var recoveryExhausted = false
+
+    /** 连续轮询快照失败的次数。 */
+    private var consecutivePollFailures = 0
+
+    /** 是否由用户主动调用了停止。 */
+    private var userStopRequested = false
+
     private var watchJob: Job? = null
     private var watchedDeviceId: String? = null
 
@@ -70,17 +92,25 @@ class DefaultCastController(
 
     override fun discover() {
         scope.launch {
-            mutableState.update { it.copy(discovering = true, errorMessage = null) }
+            mutableState.update {
+                it.copy(
+                    discovering = true,
+                    status = if (it.activeDevice != null) CastStatus.Casting else CastStatus.Discovering,
+                    stage = if (it.activeDevice != null) it.stage else CastStage.SearchingDevices,
+                    errorMessage = null,
+                    error = null,
+                )
+            }
             val devices = try {
                 discovery.discover()
             } catch (error: Exception) {
-                mutableState.update {
-                    it.copy(
-                        discovering = false,
-                        status = CastStatus.Error,
-                        errorMessage = error.message ?: "设备发现失败",
-                    )
-                }
+                fail(
+                    CastErrorMapper.fromException(
+                        error,
+                        context = CastErrorContext.Discovery,
+                    ),
+                    discovering = false,
+                )
                 return@launch
             }
             mutableState.update {
@@ -88,6 +118,11 @@ class DefaultCastController(
                     devices = devices,
                     discovering = false,
                     status = if (it.activeDevice != null) CastStatus.Casting else CastStatus.Idle,
+                    stage = when {
+                        it.activeDevice != null -> it.stage
+                        devices.isNotEmpty() -> CastStage.DeviceFound
+                        else -> CastStage.Idle
+                    },
                 )
             }
             probeCapabilities(devices)
@@ -134,16 +169,33 @@ class DefaultCastController(
 
     override fun stopCast() {
         scope.launch {
-            val device = mutableState.value.activeDevice
-            if (device != null) {
-                runCatching { transport.stop(device) }
+            userStopRequested = true
+            try {
+                val device = mutableState.value.activeDevice
+                if (device != null) {
+                    runCatching { transport.stop(device) }
+                }
+                releasePublished()
+                stopWatching()
+                pushedKey = null
+                pushedTrackId = null
+                pushedTrack = null
+                autoRetryCount = 0
+                lastStoppedHandled = false
+                recoveryExhausted = false
+                remotePaused = false
+                mutableState.update {
+                    it.copy(
+                        activeDevice = null,
+                        status = CastStatus.Idle,
+                        stage = CastStage.Idle,
+                        errorMessage = null,
+                        error = null,
+                    )
+                }
+            } finally {
+                userStopRequested = false
             }
-            releasePublished()
-            stopWatching()
-            pushedKey = null
-            pushedTrackId = null
-            remotePaused = false
-            mutableState.update { it.copy(activeDevice = null, status = CastStatus.Idle) }
         }
     }
 
@@ -155,12 +207,14 @@ class DefaultCastController(
                 if (state.contains("PAUSED", ignoreCase = true)) {
                     remotePaused = false
                     transport.play(device)
+                    mutableState.update { it.copy(stage = CastStage.Playing) }
                 } else {
                     remotePaused = true
                     transport.pause(device)
+                    mutableState.update { it.copy(stage = CastStage.Paused) }
                 }
             } catch (error: Exception) {
-                fail(error.message ?: "控制设备失败")
+                fail(CastErrorMapper.fromException(error, context = CastErrorContext.PushUri))
             }
         }
     }
@@ -189,13 +243,24 @@ class DefaultCastController(
      * leaves the device without a playable source. [force] re-pushes the same track, which is what
      * a repeat-one queue needs when the renderer reaches the end.
      */
-    private suspend fun pushTrack(device: CastDevice, track: MusicTrack, force: Boolean = false) {
-        pushMutex.withLock { pushTrackLocked(device, track, force) }
+    private suspend fun pushTrack(
+        device: CastDevice,
+        track: MusicTrack,
+        force: Boolean = false,
+        isRetry: Boolean = false,
+    ) {
+        pushMutex.withLock { pushTrackLocked(device, track, force, isRetry) }
     }
 
-    private suspend fun pushTrackLocked(device: CastDevice, track: MusicTrack, force: Boolean) {
+    private suspend fun pushTrackLocked(
+        device: CastDevice,
+        track: MusicTrack,
+        force: Boolean,
+        isRetry: Boolean,
+    ) {
         val key = "${device.id}|${track.id}"
         if (!force && key == pushedKey) return
+        mutableState.update { it.copy(stage = CastStage.Connecting) }
         val streamSource = source.resolveStream(track)
         if (streamSource == null) {
             fail("无法解析这首歌的播放地址")
@@ -204,7 +269,7 @@ class DefaultCastController(
         val url = try {
             stream.publish(streamSource)
         } catch (error: Exception) {
-            fail(error.message?.let { "代理流启动失败：$it" } ?: "代理流启动失败")
+            fail(CastErrorMapper.fromException(error, context = CastErrorContext.Playback))
             return
         }
         val metadata = DlnaProtocol.buildDidlItem(
@@ -215,6 +280,7 @@ class DefaultCastController(
             durationMs = streamSource.durationMs ?: track.durationMs,
             mimeType = streamSource.mimeType,
         )
+        mutableState.update { it.copy(stage = CastStage.SendingPlayUrl) }
         try {
             transport.setUri(device, url, metadata)
             // The user may have paused the cast; a new track must not start playing behind
@@ -222,17 +288,28 @@ class DefaultCastController(
             if (remotePaused) transport.pause(device) else transport.play(device)
         } catch (error: Exception) {
             runCatching { stream.release(url) }
-            fail(error.message?.let { "投屏失败：$it" } ?: "投屏失败")
+            fail(CastErrorMapper.fromException(error, context = CastErrorContext.PushUri))
             return
         }
         releasePublished()
         publishedUrl = url
         pushedKey = key
         pushedTrackId = track.id
+        pushedTrack = track
+        if (!isRetry) autoRetryCount = 0
+        lastStoppedHandled = false
+        recoveryExhausted = false
         rendererStarted = false
         lastObservedPositionMs = null
+        consecutivePollFailures = 0
         mutableState.update {
-            it.copy(activeDevice = device, status = CastStatus.Casting, errorMessage = null)
+            it.copy(
+                activeDevice = device,
+                status = CastStatus.Casting,
+                stage = if (remotePaused) CastStage.Paused else CastStage.Playing,
+                errorMessage = null,
+                error = null,
+            )
         }
         startWatching(device)
     }
@@ -265,12 +342,21 @@ class DefaultCastController(
     }
 
     private suspend fun inspectRenderer(device: CastDevice) {
-        val snapshot = runCatching { transport.transportSnapshot(device) }.getOrNull() ?: return
+        if (recoveryExhausted) return
+        if (mutableState.value.activeDevice?.id != device.id) return
+        val snapshot = try {
+            transport.transportSnapshot(device)
+        } catch (error: Exception) {
+            handlePollFailure(error)
+            return
+        }
+        consecutivePollFailures = 0
         if (snapshot.transportState.isBlank()) return
         if (snapshot.isRunning) {
             // A STOPPED answer right after SetAVTransportURI is normal, so the end of a track is
             // only trusted once the renderer has actually been seen playing it.
             rendererStarted = true
+            lastStoppedHandled = false
             val position = snapshot.positionMs
             // Some renderers keep saying PLAYING once the file runs out. They give themselves
             // away by parking the position at the end, which is only an end if it stops moving.
@@ -278,14 +364,88 @@ class DefaultCastController(
                 position != null &&
                 position == lastObservedPositionMs
             lastObservedPositionMs = position
+            if (!remotePaused && mutableState.value.stage != CastStage.Playing) {
+                mutableState.update { it.copy(stage = CastStage.Playing, error = null) }
+            }
             if (stuckAtEnd) moveToTheNextTrack(device)
             return
         }
         lastObservedPositionMs = null
+        if (snapshot.isPaused || remotePaused) {
+            if (snapshot.isPaused && mutableState.value.stage != CastStage.Paused) {
+                mutableState.update { it.copy(stage = CastStage.Paused) }
+            }
+            return
+        }
         if (!rendererStarted) return
-        if (snapshot.isPaused) return
-        if (!snapshot.isStopped) return
-        moveToTheNextTrack(device)
+        if (!snapshot.isStopped || lastStoppedHandled) return
+
+        // If the phone has already moved on to another track, syncing the renderer to the
+        // phone's track never advances the queue.
+        val current = source.currentTrack()
+        if (current != null && current.id != pushedTrackId) {
+            lastStoppedHandled = true
+            pushTrack(device, current)
+            return
+        }
+
+        when (val reason = snapshot.classifyStopReason(explicitlyStoppedByUser = userStopRequested)) {
+            CastStopReason.PlaybackCompleted -> {
+                lastStoppedHandled = true
+                moveToTheNextTrack(device)
+            }
+            CastStopReason.StoppedByUser,
+            CastStopReason.NoMediaLoaded -> {
+                // 用户停止、暂停与 NO_MEDIA 均不切歌也不重推。
+                lastStoppedHandled = true
+            }
+            CastStopReason.UnknownStopped,
+            CastStopReason.FormatUnsupported,
+            CastStopReason.UriFailed,
+            CastStopReason.DecodeFailed,
+            CastStopReason.NetworkInterrupted -> {
+                recoverFailedTrack(device, reason)
+            }
+        }
+    }
+
+    /** 对非播完异常停止进行有限次数的同曲重推；超过上限后停止自动动作并暴露可读错误。 */
+    private suspend fun recoverFailedTrack(device: CastDevice, reason: CastStopReason) {
+        lastStoppedHandled = true
+        val track = pushedTrack ?: source.currentTrack()?.takeIf { it.id == pushedTrackId }
+        if (track == null || autoRetryCount >= maxAutoRetries) {
+            recoveryExhausted = true
+            val castError = CastErrorMapper.forStopReason(reason)
+            mutableState.update {
+                it.copy(
+                    status = CastStatus.Error,
+                    stage = CastStage.Stopped,
+                    errorMessage = castError.userMessage,
+                    error = castError,
+                )
+            }
+            return
+        }
+        autoRetryCount += 1
+        pushTrack(device, track, force = true, isRetry = true)
+    }
+
+    private fun handlePollFailure(error: Exception) {
+        consecutivePollFailures += 1
+        if (consecutivePollFailures < maxPollFailures) return
+        recoveryExhausted = true
+        val castError = CastError(
+            code = CastErrorCode.DEVICE_DISCONNECTED,
+            detail = CastErrorMapper.redactSensitiveText(error.message),
+        )
+        mutableState.update {
+            it.copy(
+                status = CastStatus.Error,
+                stage = CastStage.Stopped,
+                errorMessage = castError.userMessage,
+                error = castError,
+            )
+        }
     }
 
     /**
@@ -326,12 +486,17 @@ class DefaultCastController(
         stopWatching()
         pushedKey = null
         pushedTrackId = null
+        pushedTrack = null
+        autoRetryCount = 0
+        lastStoppedHandled = false
         remotePaused = false
         mutableState.update {
             it.copy(
                 activeDevice = null,
                 status = CastStatus.Idle,
+                stage = CastStage.Idle,
                 errorMessage = "队列已经播完了",
+                error = null,
             )
         }
     }
@@ -353,12 +518,33 @@ class DefaultCastController(
     }
 
     private fun fail(message: String) {
-        mutableState.update { it.copy(status = CastStatus.Error, errorMessage = message) }
+        mutableState.update {
+            it.copy(
+                status = CastStatus.Error,
+                stage = if (it.activeDevice != null) CastStage.Stopped else it.stage,
+                errorMessage = message,
+                error = null,
+            )
+        }
+    }
+
+    private fun fail(error: CastError, discovering: Boolean? = null) {
+        mutableState.update {
+            it.copy(
+                discovering = discovering ?: it.discovering,
+                status = CastStatus.Error,
+                stage = if (it.activeDevice != null) CastStage.Stopped else it.stage,
+                errorMessage = error.userMessage,
+                error = error,
+            )
+        }
     }
 
     private companion object {
         const val TRACK_ADVANCE_ATTEMPTS = 60
         const val TRACK_ADVANCE_INTERVAL_MS = 50L
+        const val DEFAULT_MAX_AUTO_RETRIES = 2
+        const val DEFAULT_MAX_POLL_FAILURES = 3
     }
 }
 

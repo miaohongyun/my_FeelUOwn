@@ -47,6 +47,10 @@ data class CastState(
      * can be pushed to it at all.
      */
     val capabilities: Map<String, String> = emptyMap(),
+    /** 可追踪的投屏阶段，附带普通中文状态文案。 */
+    val stage: CastStage = CastStage.Idle,
+    /** 最近一次结构化投屏错误；成功或重新投屏时清空。 */
+    val error: CastError? = null,
 )
 
 /**

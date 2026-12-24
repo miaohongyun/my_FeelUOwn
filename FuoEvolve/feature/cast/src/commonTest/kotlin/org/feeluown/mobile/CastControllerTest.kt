@@ -284,6 +284,7 @@ class CastControllerTest {
         advanceUntilIdle()
 
         transport.state = "STOPPED"
+        transport.snapshot = CastTransportSnapshot("STOPPED", positionMs = 269_000, durationMs = 269_000)
         ticker.tryEmit(Unit)
         advanceUntilIdle()
 
@@ -431,6 +432,7 @@ class CastControllerTest {
         advanceUntilIdle()
 
         transport.state = "STOPPED"
+        transport.snapshot = CastTransportSnapshot("STOPPED", positionMs = 269_000, durationMs = 269_000)
         ticker.tryEmit(Unit)
         advanceUntilIdle()
 

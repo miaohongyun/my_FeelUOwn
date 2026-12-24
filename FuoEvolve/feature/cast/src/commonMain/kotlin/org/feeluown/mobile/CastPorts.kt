@@ -26,12 +26,14 @@ interface CastDiscoveryPort {
  *
  * A renderer only knows the one URI it was given, so the cast session has to notice on its own
  * that the track ran out. [transportState] is always available; the position fields are filled in
- * when the device answers `GetPositionInfo`, which most TVs do.
+ * when the device answers `GetPositionInfo`, which most TVs do. [transportStatus] carries the
+ * optional `CurrentTransportStatus` value (for example `OK` or an `ERROR...` signal).
  */
 data class CastTransportSnapshot(
     val transportState: String,
     val positionMs: Long? = null,
     val durationMs: Long? = null,
+    val transportStatus: String? = null,
 ) {
     private val normalized: String = transportState.trim().uppercase()
 
@@ -44,14 +46,104 @@ data class CastTransportSnapshot(
     val isRunning: Boolean
         get() = normalized.contains("PLAYING") || normalized.contains("TRANSITIONING")
 
-    /** True once the renderer has nothing left to play or has run past the end of the track. */
+    /**
+     * True when a running renderer has run near the end of the track.
+     *
+     * Bare `STOPPED`/`NO_MEDIA` 的历史行为仅为兼容保留；控制器对非运行态一律改用
+     * [classifyStopReason] 区分正常播完与播放失败，避免把中途停止误判为播完。
+     */
     fun indicatesEndOfTrack(toleranceMs: Long = 2_000L): Boolean {
         if (isStopped) return true
         if (!isRunning) return false
         val duration = durationMs?.takeIf { it > 0 } ?: return false
         val position = positionMs ?: return false
-        return position >= (duration - toleranceMs).coerceAtLeast(0L)
+        return position >= (duration - toleranceMs).coerceAtLeast(0L) ||
+            position.toDouble() / duration.toDouble() >= 0.98
     }
+
+    /** 纯逻辑分类当前停止状态的原因；只有 [CastStopReason.PlaybackCompleted] 代表正常播完。 */
+    fun classifyStopReason(
+        explicitlyStoppedByUser: Boolean = false,
+        toleranceMs: Long = 2_000L,
+    ): CastStopReason = CastStopClassifier.classify(this, explicitlyStoppedByUser, toleranceMs)
+}
+
+/** 渲染器停止或非运行状态的原因分类。 */
+enum class CastStopReason {
+    /** 正常播放完成。 */
+    PlaybackCompleted,
+
+    /** 用户主动停止。 */
+    StoppedByUser,
+
+    /** 渲染器未装载媒体（NO_MEDIA）。 */
+    NoMediaLoaded,
+
+    /** 媒体格式不受设备支持。 */
+    FormatUnsupported,
+
+    /** 媒体地址读取失败。 */
+    UriFailed,
+
+    /** 媒体解码失败。 */
+    DecodeFailed,
+
+    /** 网络连接中断或拉流超时。 */
+    NetworkInterrupted,
+
+    /** 原因不明的停止，不能视为正常播完。 */
+    UnknownStopped,
+}
+
+/** [CastStopReason] 的纯函数分类器。 */
+object CastStopClassifier {
+    fun classify(
+        snapshot: CastTransportSnapshot,
+        explicitlyStoppedByUser: Boolean = false,
+        toleranceMs: Long = 2_000L,
+    ): CastStopReason {
+        if (explicitlyStoppedByUser) return CastStopReason.StoppedByUser
+        val state = snapshot.transportState.trim().uppercase()
+        val status = snapshot.transportStatus?.trim()?.uppercase().orEmpty()
+
+        val statusHasError = status.contains("ERROR") ||
+            status.contains("CANNOT_PLAY") ||
+            status.contains("FAILED") ||
+            state.contains("ERROR")
+        if (statusHasError) {
+            val detail = "$status ${snapshot.transportState}".lowercase()
+            return when {
+                FORMAT_SIGNALS.any { detail.contains(it) } -> CastStopReason.FormatUnsupported
+                DECODE_SIGNALS.any { detail.contains(it) } -> CastStopReason.DecodeFailed
+                URI_SIGNALS.any { detail.contains(it) } -> CastStopReason.UriFailed
+                NETWORK_SIGNALS.any { detail.contains(it) } -> CastStopReason.NetworkInterrupted
+                else -> CastStopReason.UnknownStopped
+            }
+        }
+
+        if (state.contains("NO_MEDIA")) return CastStopReason.NoMediaLoaded
+
+        val duration = snapshot.durationMs
+        val position = snapshot.positionMs
+        if (duration != null && duration > 0 && position != null) {
+            val nearEnd = duration - position <= toleranceMs || position.toDouble() / duration.toDouble() >= 0.98
+            if (nearEnd) return CastStopReason.PlaybackCompleted
+        }
+
+        if (state.contains("STOPPED")) return CastStopReason.UnknownStopped
+        return CastStopReason.UnknownStopped
+    }
+
+    private val FORMAT_SIGNALS = listOf(
+        "format", "mime", "codec", "unsupported", "cannot_play", "not supported", "support",
+    )
+    private val DECODE_SIGNALS = listOf("decode", "decoder", "demux", "corrupt")
+    private val NETWORK_SIGNALS = listOf(
+        "network", "timeout", "timed out", "socket", "connection", "unreachable", "http_",
+    )
+    private val URI_SIGNALS = listOf(
+        "uri", "url", "resource", "not_found", "not found", "404", "403", "401", "access_denied", "location",
+    )
 }
 
 /** Sends AVTransport commands to a renderer. */
