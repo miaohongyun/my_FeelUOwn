@@ -35,6 +35,19 @@ object FavoriteCatalog {
                 )
             }
 
+    /** K6.22-B：歌曲收藏按统一录音键映射为收藏条目，不展示内部 Provider/API 字段。 */
+    fun songFavorites(records: List<FavoriteSongRecord>): List<FavoriteEntry> =
+        records
+            .distinctBy { it.recordingKey }
+            .map { record ->
+                FavoriteEntry(
+                    type = FavoriteResourceType.Song,
+                    id = record.recordingKey,
+                    title = record.title.ifBlank { "未知歌曲" },
+                    subtitle = record.artists.takeIf { it.isNotBlank() },
+                )
+            }
+
     /** 按资源类型分组，供首页收藏区域分区展示，禁止跨类型合并。 */
     fun groupByType(entries: List<FavoriteEntry>): Map<FavoriteResourceType, List<FavoriteEntry>> =
         entries.groupBy { it.type }

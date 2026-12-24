@@ -16,7 +16,15 @@ internal fun createDesktopLocalPlaylistRepository(): LocalPlaylistRepository =
         ),
     )
 
-private class DesktopLocalPlaylistFileStorage(
+/** K6.22-B：桌面端歌曲收藏与本地歌单共用同一安全目录。 */
+internal fun createDesktopSongFavoritesRepository(): SongFavoritesRepository =
+    FileBackedSongFavoritesRepository(
+        storage = DesktopLocalPlaylistFileStorage(
+            directory = DesktopAppDirectories.data().resolve("collections"),
+        ),
+    )
+
+internal class DesktopLocalPlaylistFileStorage(
     private val directory: Path,
 ) : LocalPlaylistFileStorage {
     override suspend fun listFileNames(): List<String> = withContext(Dispatchers.IO) {

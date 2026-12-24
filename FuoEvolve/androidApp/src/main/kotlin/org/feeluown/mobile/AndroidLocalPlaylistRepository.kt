@@ -6,20 +6,26 @@ import java.io.FileOutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+private const val COLLECTIONS_DIRECTORY = "collections"
+
 class AndroidLocalPlaylistRepository(
     context: Context,
 ) : LocalPlaylistRepository by FileBackedLocalPlaylistRepository(
     storage = AndroidLocalPlaylistFileStorage(
         directory = File(context.applicationContext.filesDir, COLLECTIONS_DIRECTORY),
     ),
-) {
-    private companion object {
-        const val COLLECTIONS_DIRECTORY = "collections"
-    }
-}
+)
+
+/** K6.22-B：复用同一 Android 私有目录，提供可跨重启恢复的歌曲级收藏仓储。 */
+fun createSongFavoritesRepository(context: Context): SongFavoritesRepository =
+    FileBackedSongFavoritesRepository(
+        storage = AndroidLocalPlaylistFileStorage(
+            directory = File(context.applicationContext.filesDir, COLLECTIONS_DIRECTORY),
+        ),
+    )
 
 /** Android owns filesystem mechanics; playlist semantics live in common code. */
-private class AndroidLocalPlaylistFileStorage(
+internal class AndroidLocalPlaylistFileStorage(
     private val directory: File,
 ) : LocalPlaylistFileStorage {
     override suspend fun listFileNames(): List<String> = withContext(Dispatchers.IO) {
