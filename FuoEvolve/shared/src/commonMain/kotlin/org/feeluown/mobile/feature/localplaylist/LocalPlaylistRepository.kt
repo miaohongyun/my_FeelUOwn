@@ -18,6 +18,10 @@ data class LocalPlaylistTrack(
     val durationMs: Long? = null,
     /** 本地文件曲目保存原始 localUri；在线来源为 null。 */
     val localUri: String? = null,
+    /** K6.22-C：统一录音级身份，旧歌单文件缺失时按元数据补齐，不影响反序列化。 */
+    val recordingKey: String? = null,
+    /** K6.22-C：区分试听与完整曲目资源身份。 */
+    val isPreview: Boolean = false,
 )
 
 data class LocalPlaylist(
@@ -149,8 +153,10 @@ object NoOpLocalPlaylistRepository : LocalPlaylistRepository {
 object LocalPlaylistFileCodec {
     private const val TOML_DELIMITER = "+++"
     private const val URI_PREFIX = "fuo://"
+    // K6.22-C：允许 providerId 含连字符（如 publicweb / stellarwave-aggregate / xinghai-aggregate），
+    // 严格排除 "." 与路径分隔符，从词法上杜绝 ".." 穿越与注入新行。
     private val songUriPattern = Regex(
-        "^fuo://([A-Za-z0-9_]+)/songs/([A-Za-z0-9_-]+)$",
+        "^fuo://([A-Za-z0-9_-]+)/songs/([A-Za-z0-9_-]+)$",
     )
 
     fun decode(fileName: String, raw: String): LocalPlaylistImportPreview {
@@ -233,6 +239,8 @@ object LocalPlaylistFileCodec {
                 album = fields.getOrNull(2).orEmpty(),
                 durationMs = fields.getOrNull(3)?.let(::parseDurationMs),
                 localUri = localUri,
+                recordingKey = fields.getOrNull(4)?.takeIf { it.isNotBlank() && it.startsWith("lib-rec-") },
+                isPreview = fields.getOrNull(5)?.equals("preview", ignoreCase = true) == true,
             )
         }
 
@@ -258,12 +266,22 @@ object LocalPlaylistFileCodec {
         appendLine(TOML_DELIMITER)
         playlist.tracks.distinctBy { normalizeSongUri(it.providerId, it.identifier) }.forEach { track ->
             append(normalizeSongUri(track.providerId, track.identifier))
-            val rawFields = listOf(track.title, track.artists, track.album, formatDuration(track.durationMs))
+            val rawFields = listOf(
+                track.title,
+                track.artists,
+                track.album,
+                formatDuration(track.durationMs),
+            ) + if (track.recordingKey != null || track.isPreview) {
+                listOf(track.recordingKey.orEmpty(), if (track.isPreview) "preview" else "")
+            } else {
+                emptyList()
+            }
+            val encodedFields = rawFields
                 .map(String::trim)
                 .dropLastWhile(String::isEmpty)
             if (rawFields.isNotEmpty()) {
                 append("\t# ")
-                append(rawFields.joinToString(" - ", transform = ::encodeSongField))
+                append(encodedFields.joinToString(" - ", transform = ::encodeSongField))
             }
             appendLine()
         }
@@ -272,6 +290,8 @@ object LocalPlaylistFileCodec {
     fun normalizeSongUri(providerId: String, identifier: String): String {
         val provider = providerId.trim()
         val id = identifier.trim()
+        require(provider.matches(Regex("[A-Za-z0-9_-]+"))) { "不合法的来源标识" }
+        require(id.matches(Regex("[A-Za-z0-9_-]+"))) { "不合法的曲目标识" }
         return "$URI_PREFIX$provider/songs/$id"
     }
 

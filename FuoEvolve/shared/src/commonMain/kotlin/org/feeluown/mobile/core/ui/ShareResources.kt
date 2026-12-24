@@ -184,9 +184,9 @@ fun ShareResourceRef.toProviderMediaItem(): ProviderMediaItem {
 
 const val FUO_EVOLVE_PAGES_BASE_URL = "https://feeluown.github.io/FuoEvolve/r"
 
-private val FUO_URI_REGEX = Regex("""fuo://([A-Za-z0-9_]+)/(?:(songs|playlists|artists|albums)/)?([A-Za-z0-9_-]+)""")
+private val FUO_URI_REGEX = Regex("""fuo://([A-Za-z0-9_-]+)/(?:(songs|playlists|artists|albums)/)?([A-Za-z0-9_-]+)""")
 private val FUO_EVOLVE_PAGES_REGEX =
-    Regex("""https://feeluown\.github\.io/FuoEvolve/r/([A-Za-z0-9_]+)/(songs|playlists|artists|albums)/([A-Za-z0-9_-]+)""")
+    Regex("""https://feeluown\.github\.io/FuoEvolve/r/([A-Za-z0-9_-]+)/(songs|playlists|artists|albums)/([A-Za-z0-9_-]+)""")
 private val HTTP_URL_REGEX = Regex("""https?://[^\s<>\"'，。！？、；]+""", RegexOption.IGNORE_CASE)
 private val NETEASE_RESOURCE_REGEX = Regex(
     """https?://(?:music\.163\.com|y\.music\.163\.com)/(?:#/)?(?:m/|f/)?(song|playlist|artist|album)(?:[/?#]|$)""",
