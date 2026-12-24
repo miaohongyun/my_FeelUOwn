@@ -7,7 +7,6 @@ import java.io.IOException
 import java.io.InputStream
 import java.net.URLEncoder
 import java.net.URLDecoder
-import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 import java.util.Locale
 
@@ -196,7 +195,7 @@ object DownloadFileNaming {
 }
 
 internal fun sha256Hex(value: String): String {
-    val digest = MessageDigest.getInstance("SHA-256").digest(value.toByteArray(StandardCharsets.UTF_8))
+    val digest = MessageDigest.getInstance("SHA-256").digest(value.toByteArray(Charsets.UTF_8))
     return digest.joinToString("") { byte -> (byte.toInt() and 0xFF).toString(16).padStart(2, '0') }
 }
 
@@ -369,12 +368,12 @@ data class DownloadResumeCheckpoint(
             )
         }.getOrNull()
 
-        private fun encode(value: String): String = URLEncoder.encode(value, StandardCharsets.UTF_8)
-        private fun decode(value: String): String = URLDecoder.decode(value, StandardCharsets.UTF_8)
+        private fun encode(value: String): String = URLEncoder.encode(value, "UTF-8")
+        private fun decode(value: String): String = URLDecoder.decode(value, "UTF-8")
     }
 }
 
-/** 默认同目录原子提交（优先 NIO ATOMIC_MOVE，旧系统退化为同目录 rename）。 */
+/** 默认同目录原子提交（优先反射调用 NIO ATOMIC_MOVE，API<26 退化为同目录 rename）。 */
 fun atomicMoveDownloadFile(source: File, target: File) {
     if (!source.isFile) throw IOException("临时文件不存在，无法提交")
     if (target.exists() && !target.isFile) throw IOException("提交目标不是普通文件")
@@ -382,32 +381,50 @@ fun atomicMoveDownloadFile(source: File, target: File) {
         NioAtomicMover.move(source, target)
         return
     }
+    // API 24/25 无 java.nio.file：同目录 rename 在 POSIX 上为原子替换；目标已存在时先移除避免失败。
+    if (target.exists() && !target.delete()) throw IOException("无法移除旧目标文件，拒绝非原子覆盖")
     if (!source.renameTo(target)) throw IOException("原子提交失败")
 }
 
+/**
+ * 以反射方式使用 java.nio.file.Files.move（API 26+），避免 minSdk 24 的 Lint NewApi 报错。
+ * 在 API<26 设备上 java.nio.file 类不存在，[available] 为 false，自动回退到同目录 rename。
+ */
 private object NioAtomicMover {
-    val available: Boolean by lazy {
-        runCatching { Class.forName("java.nio.file.Files") }.isSuccess
-    }
+    private val filesClass = runCatching { Class.forName("java.nio.file.Files") }.getOrNull()
+    private val pathsClass = runCatching { Class.forName("java.nio.file.Paths") }.getOrNull()
+    private val copyOptionClass = runCatching { Class.forName("java.nio.file.CopyOption") }.getOrNull()
+    private val standardCopyOptionClass = runCatching { Class.forName("java.nio.file.StandardCopyOption") }.getOrNull()
+    private val pathClass = runCatching { Class.forName("java.nio.file.Path") }.getOrNull()
+
+    val available: Boolean = filesClass != null && pathsClass != null &&
+        copyOptionClass != null && standardCopyOptionClass != null && pathClass != null
 
     fun move(source: File, target: File) {
-        val sourcePath = source.toPath()
-        val targetPath = target.toPath()
+        if (!available) throw IOException("当前系统不支持 NIO 原子提交")
+        val getPath = pathsClass!!.getMethod("get", String::class.java, Array<String>::class.java)
+        val sourcePath = getPath.invoke(null, source.absolutePath, emptyArray<String>())
+        val targetPath = getPath.invoke(null, target.absolutePath, emptyArray<String>())
+        val replaceExisting = standardCopyOptionClass!!.getField("REPLACE_EXISTING").get(null)
+        val atomicMove = standardCopyOptionClass.getField("ATOMIC_MOVE").get(null)
+        val optionArrayType = java.lang.reflect.Array.newInstance(copyOptionClass, 0).javaClass
+        val move = filesClass!!.getMethod("move", pathClass, pathClass, optionArrayType)
+        val atomicOptions = java.lang.reflect.Array.newInstance(copyOptionClass, 2)
+        java.lang.reflect.Array.set(atomicOptions, 0, replaceExisting)
+        java.lang.reflect.Array.set(atomicOptions, 1, atomicMove)
         try {
-            java.nio.file.Files.move(
-                sourcePath, targetPath,
-                java.nio.file.StandardCopyOption.REPLACE_EXISTING,
-                java.nio.file.StandardCopyOption.ATOMIC_MOVE,
-            )
-        } catch (_: UnsupportedOperationException) {
-            java.nio.file.Files.move(sourcePath, targetPath, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
-        } catch (primary: java.nio.file.AtomicMoveNotSupportedException) {
-            java.nio.file.Files.move(sourcePath, targetPath, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
-        } catch (primary: IOException) {
+            move.invoke(null, sourcePath, targetPath, atomicOptions)
+        } catch (primary: java.lang.reflect.InvocationTargetException) {
+            val cause = primary.targetException
+            val unsupported = cause is UnsupportedOperationException ||
+                cause.javaClass.simpleName == "AtomicMoveNotSupportedException"
+            if (!unsupported) throw cause
+            val fallbackOptions = java.lang.reflect.Array.newInstance(copyOptionClass, 1)
+            java.lang.reflect.Array.set(fallbackOptions, 0, replaceExisting)
             try {
-                java.nio.file.Files.move(sourcePath, targetPath, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
-            } catch (_: IOException) {
-                throw primary
+                move.invoke(null, sourcePath, targetPath, fallbackOptions)
+            } catch (_: java.lang.reflect.InvocationTargetException) {
+                throw cause
             }
         }
     }
