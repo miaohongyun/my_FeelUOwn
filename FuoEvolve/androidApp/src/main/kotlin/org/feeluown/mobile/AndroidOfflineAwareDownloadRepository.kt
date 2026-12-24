@@ -8,8 +8,11 @@ import kotlinx.coroutines.launch
 
 internal class AndroidOfflineAwareDownloadRepository(
     private val delegate: DownloadRepository,
-    private val assetStore: AndroidOfflineAssetStore,
+    private val assetStore: OfflineAssetStoreGateway,
     scope: CoroutineScope,
+    // K6.22-E：包装层同样执行 fail-closed 门禁，防止替换 delegate 实现时绕开逐曲许可。
+    override val downloadAuthorization: (MusicTrack) -> DownloadPermissionDecision = ::evaluateStrictDownloadPermission,
+    private val isOfflineUriAvailable: ((String) -> Boolean)? = null,
 ) : DownloadRepository {
     private val mutableTasks = MutableStateFlow(delegate.tasks.value)
     /** K6.16-F：仅移除任务但保留文件时，保留其离线资产关联，避免与保留的下载记录不一致。 */
@@ -34,19 +37,34 @@ internal class AndroidOfflineAwareDownloadRepository(
         mutableTasks.value = loadedTasks
     }
 
-    override suspend fun download(track: MusicTrack) = delegate.download(track)
+    override suspend fun download(track: MusicTrack) {
+        if (track.sourceType != TrackSourceType.Provider) return
+        if (!downloadAuthorization(track).allowed) return
+        delegate.download(track)
+    }
 
-    override suspend fun download(track: MusicTrack, payload: PlaybackPayload) =
+    override suspend fun download(track: MusicTrack, payload: PlaybackPayload) {
+        if (track.sourceType != TrackSourceType.Provider) return
+        if (!downloadAuthorization(track).allowed) return
         delegate.download(track, payload)
+    }
 
     override suspend fun updateParallelism(parallelism: Int) =
         delegate.updateParallelism(parallelism)
 
     override suspend fun pause(taskId: String) = delegate.pause(taskId)
 
-    override suspend fun resume(taskId: String) = delegate.resume(taskId)
+    override suspend fun resume(taskId: String) {
+        val task = delegate.tasks.value.firstOrNull { it.id == taskId } ?: return
+        if (!downloadAuthorization(task.track).allowed) return
+        delegate.resume(taskId)
+    }
 
-    override suspend fun retry(taskId: String) = delegate.retry(taskId)
+    override suspend fun retry(taskId: String) {
+        val task = delegate.tasks.value.firstOrNull { it.id == taskId } ?: return
+        if (!downloadAuthorization(task.track).allowed) return
+        delegate.retry(taskId)
+    }
 
     override suspend fun deleteTask(taskId: String, deleteFile: Boolean) {
         val targetTask = delegate.tasks.value.firstOrNull { it.id == taskId }
@@ -69,11 +87,17 @@ internal class AndroidOfflineAwareDownloadRepository(
     }
 
     private fun syncCompletedAssets(tasks: List<DownloadTask>) {
-        // K6.16-F：双向对账，清理已删除/失败任务或文件已缺失对应的残留离线资产，
-        // 避免下载记录与实体文件不一致；只按稳定 asset id 操作，不影响用户其它本地音乐。
+        // K6.16-F / K6.22-E：双向对账，清理已删除/失败任务或文件已缺失对应的残留离线资产；
+        // 配置了磁盘探针时严格按真实文件存在性对账（含全部文件被删除的空集场景）。
+        val uriProbe = isOfflineUriAvailable
+        val candidateUris = (tasks.mapNotNull { it.completedUri?.takeIf(String::isNotBlank) } +
+            assetStore.all().map { it.localUri }).toSet()
+        val availableUris = if (uriProbe != null) candidateUris.filter(uriProbe).toSet() else emptySet()
         val plan = OfflineAssetReconciliation.plan(
             tasks = tasks,
             existingAssets = assetStore.all(),
+            availableUris = availableUris,
+            checkAvailability = uriProbe != null,
         ) { task, localUri -> task.toOfflineAsset(localUri) }
         plan.toUpsert.forEach { asset ->
             if (assetStore.findById(asset.id) != asset) assetStore.upsert(asset)

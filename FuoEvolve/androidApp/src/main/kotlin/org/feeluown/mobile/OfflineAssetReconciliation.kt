@@ -16,8 +16,10 @@ internal object OfflineAssetReconciliation {
     fun plan(
         tasks: List<DownloadTask>,
         existingAssets: List<OfflineAsset>,
-        /** 实体文件真实存在的 localUri 集合；空集表示无法检查，此时仅按任务集合对账。 */
+        /** 实体文件真实存在的 localUri 集合；默认在空集且未开启 checkAvailability 时表示无法检查。 */
         availableUris: Set<String> = emptySet(),
+        /** 为 true 时即使 availableUris 为空集也严格按磁盘探测结果对账（用于「全部文件被删除」场景）。 */
+        checkAvailability: Boolean = false,
         assetIdOf: (MusicTrack) -> String = ::offlineAssetId,
         toAsset: (DownloadTask, String) -> OfflineAsset,
     ): Plan {
@@ -27,13 +29,14 @@ internal object OfflineAssetReconciliation {
             .toList()
         val activeIds = completed.mapTo(linkedSetOf()) { (task, _) -> assetIdOf(task.track) }
         val activeUris = completed.mapTo(linkedSetOf()) { (_, uri) -> uri }
+        val checkFiles = checkAvailability || availableUris.isNotEmpty()
         val toUpsert = completed.mapNotNull { (task, uri) ->
-            if (availableUris.isEmpty() || uri in availableUris) toAsset(task, uri) else null
+            if (!checkFiles || uri in availableUris) toAsset(task, uri) else null
         }
         val toRemoveIds = existingAssets
             .filterNot { asset ->
                 val matchesCompletedTask = asset.id in activeIds && asset.localUri in activeUris
-                val fileAvailable = availableUris.isEmpty() || asset.localUri in availableUris
+                val fileAvailable = !checkFiles || asset.localUri in availableUris
                 matchesCompletedTask && fileAvailable
             }
             .map { it.id }

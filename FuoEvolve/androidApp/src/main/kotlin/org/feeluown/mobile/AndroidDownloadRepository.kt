@@ -37,8 +37,8 @@ class AndroidDownloadRepository(
     private val context: Context,
     private val providerRepository: PlaybackProviderPort,
     private val onBackgroundWorkChanged: (List<DownloadTask>) -> Unit = {},
-    // K5-D.3 第二层门禁：默认走统一逐曲许可决策（fail-closed）；仅测试可显式注入。
-    override val downloadAuthorization: (MusicTrack) -> DownloadPermissionDecision = ::evaluateDownloadPermission,
+    // K5-D.3 / K6.22-E 第二层门禁：默认走严格逐曲许可与证据决策（fail-closed）；仅测试可显式注入。
+    override val downloadAuthorization: (MusicTrack) -> DownloadPermissionDecision = ::evaluateStrictDownloadPermission,
 ) : DownloadRepository {
     private val records = linkedMapOf<String, DownloadRecord>()
     private val taskRecords = linkedMapOf<String, DownloadTask>()
@@ -347,6 +347,7 @@ class AndroidDownloadRepository(
             }
 
             var written = start
+            var sessionRead = 0L
             var lastPublishedAt = 0L
             var lastPersistedAt = 0L
             connection.getInputStream().use { input ->
@@ -358,6 +359,7 @@ class AndroidDownloadRepository(
                         if (read < 0) break
                         output.write(buffer, 0, read)
                         written += read
+                        sessionRead += read
                         if (total != null) {
                             val now = System.currentTimeMillis()
                             val publish = now - lastPublishedAt >= DownloadCheckpointPolicy.progressPublishIntervalMs
@@ -376,6 +378,11 @@ class AndroidDownloadRepository(
                         }
                     }
                 }
+            }
+            val responseLength = connection.contentLengthLong
+            if (responseLength >= 0L && sessionRead != responseLength) {
+                runCatching { targetFile.delete() }
+                throw java.io.IOException("下载响应字节数与 Content-Length 不符")
             }
             if (total != null) {
                 checkpointProgress(
@@ -468,8 +475,11 @@ class AndroidDownloadRepository(
                 "FeelUOwn",
             )
             if (!dir.exists()) dir.mkdirs()
-            val file = File(dir, fileName)
-            DownloadTarget(Uri.fromFile(file), fileName, mimeType)
+            // 同名不同曲去重，避免旧系统直接写公共目录时互相覆盖。
+            val file = DownloadFileNaming.deduplicateFile(
+                dir, fileName, identity = "${track.source}:${track.id}",
+            )
+            DownloadTarget(Uri.fromFile(file), file.name, mimeType)
         }
     }
 
@@ -886,10 +896,8 @@ class AndroidDownloadRepository(
         )
     }
 
-    private fun sanitize(value: String): String {
-        val sanitized = value.replace(Regex("""[\\/:*?"<>|]"""), "_").trim()
-        return sanitized.ifBlank { "unknown" }.take(80)
-    }
+    private fun sanitize(value: String): String =
+        DownloadFileNaming.sanitizeBaseName(value, fallbackSeed = value.ifBlank { "unknown" })
 
     private fun extension(url: String): String {
         if (M4S_EXTENSION_PATTERN.containsMatchIn(url)) return "m4a"

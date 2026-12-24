@@ -3,45 +3,53 @@ package org.feeluown.mobile
 import android.content.Context
 import org.json.JSONObject
 
-internal class AndroidOfflineAssetStore(context: Context) {
+/** 离线资产存储端口：便于包装层与对账逻辑在 JVM 单测中注入纯内存实现。 */
+internal interface OfflineAssetStoreGateway : OfflineAssetIndexPort {
+    fun findById(assetId: String): OfflineAsset?
+    fun findByLocalUri(localUri: String): OfflineAsset?
+    fun findByTrack(track: MusicTrack): OfflineAsset?
+    override fun removeByLocalUri(localUri: String)
+}
+
+internal class AndroidOfflineAssetStore(context: Context) : OfflineAssetStoreGateway {
     private val preferences = context.applicationContext.getSharedPreferences(
         PREFERENCES_NAME,
         Context.MODE_PRIVATE,
     )
 
-    fun all(): List<OfflineAsset> {
+    override fun all(): List<OfflineAsset> {
         return preferences.all.entries.mapNotNull { (key, value) ->
             if (!key.startsWith(ASSET_KEY_PREFIX)) return@mapNotNull null
             (value as? String)?.let { raw -> runCatching { JSONObject(raw).toOfflineAsset() }.getOrNull() }
         }
     }
 
-    fun findById(assetId: String): OfflineAsset? {
+    override fun findById(assetId: String): OfflineAsset? {
         return read(assetId)
     }
 
-    fun findByLocalUri(localUri: String): OfflineAsset? {
+    override fun findByLocalUri(localUri: String): OfflineAsset? {
         return all().firstOrNull { it.localUri == localUri }
     }
 
-    fun findByTrack(track: MusicTrack): OfflineAsset? {
+    override fun findByTrack(track: MusicTrack): OfflineAsset? {
         track.localUri?.let(::findByLocalUri)?.let { return it }
         return read(offlineAssetId(track))
             ?: all().firstOrNull { it.providerTrackId == track.id && it.source == track.source }
     }
 
-    fun upsert(asset: OfflineAsset) {
+    override fun upsert(asset: OfflineAsset) {
         preferences.edit()
             .putString(assetKey(asset.id), asset.toJson().toString())
             // K6.15：下载完成后资产清单同步落盘，避免进程退出后出现“文件在、列表里没有”。
             .commit()
     }
 
-    fun remove(assetId: String) {
+    override fun remove(assetId: String) {
         preferences.edit().remove(assetKey(assetId)).commit()
     }
 
-    fun removeByLocalUri(localUri: String) {
+    override fun removeByLocalUri(localUri: String) {
         val editor = preferences.edit()
         var changed = false
         all().filter { it.localUri == localUri }.forEach { asset ->
