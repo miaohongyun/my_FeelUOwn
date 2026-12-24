@@ -46,7 +46,12 @@ data class SmartReplacementSelection(
 // The user's stated priority is maximum quality. Providers still fall back to the best
 // tier actually available for each track; Highest does not imply that every track is lossless.
 val DEFAULT_WIFI_AUDIO_QUALITY_POLICY = AudioQualityPolicy.Highest
-val DEFAULT_CELLULAR_AUDIO_QUALITY_POLICY = AudioQualityPolicy.Highest
+/**
+ * K6.22-J（12.2）移动网络默认音质：使用高音质（约 320k 上限）而非「最高可用」，
+ * 避免新安装用户在移动数据下默认拉取无损 FLAC 造成不可预期的大流量消耗。
+ * 已由用户持久化选择的移动网络音质不会被重置覆盖。
+ */
+val DEFAULT_CELLULAR_AUDIO_QUALITY_POLICY = AudioQualityPolicy.High
 val DEFAULT_UNAVAILABLE_PLAYBACK_POLICY = UnavailablePlaybackPolicy.SmartReplace
 const val DEFAULT_SMART_REPLACEMENT_MIN_SCORE = 0.55
 const val DEFAULT_PAUSE_ON_OTHER_APP_PLAYBACK = true

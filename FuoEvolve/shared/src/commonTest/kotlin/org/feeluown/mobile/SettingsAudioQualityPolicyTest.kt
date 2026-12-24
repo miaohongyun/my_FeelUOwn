@@ -6,9 +6,10 @@ import kotlin.test.assertEquals
 
 class SettingsAudioQualityPolicyTest {
     @Test
-    fun freshInstallDefaultsToHighestAvailableQualityOnBothNetworks() {
+    fun freshInstallDefaultsToHighestOnWifiAndHighOnCellular() {
         assertEquals(AudioQualityPolicy.Highest, AppSettings().wifiAudioQualityPolicy)
-        assertEquals(AudioQualityPolicy.Highest, AppSettings().cellularAudioQualityPolicy)
+        // K6.22-J（12.2）：移动网络默认使用高音质而非「最高可用」，避免默认拉取无损消耗大流量。
+        assertEquals(AudioQualityPolicy.High, AppSettings().cellularAudioQualityPolicy)
     }
 
     @Test

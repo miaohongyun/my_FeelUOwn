@@ -83,9 +83,31 @@ data class AudioQualityProfile(
     val evidence: AudioQualityEvidence = AudioQualityEvidence.ProviderDeclared,
     val rawLabel: String? = null,
 ) {
-    /** 播放器角标使用的短标签；未知时退回音源原始标签。 */
-    fun displayLabel(): String? =
-        tier?.shortLabel ?: rawLabel?.trim()?.takeIf(String::isNotEmpty)
+    /** 是否具备足以对用户宣称「无损」的证据（容器头/频谱/播放器真实格式回报）。 */
+    val hasVerifiedLosslessEvidence: Boolean
+        get() = isLossless && evidence in VERIFIED_LOSSLESS_EVIDENCE
+
+    /**
+     * 播放器角标使用的短标签；未知时退回音源原始标签。
+     *
+     * K6.22-J：仅有 Provider 声明（ProviderDeclared/AccountVerified）的 Lossless 不再直接
+     * 展示 SHQ 角标，改展示「未验证」，避免把 `flac` 标签当已核实无损。
+     */
+    fun displayLabel(): String? {
+        if (tier == AudioQualityTier.Lossless) {
+            return if (hasVerifiedLosslessEvidence) AudioQualityTier.Lossless.shortLabel else "未验证"
+        }
+        return tier?.shortLabel ?: rawLabel?.trim()?.takeIf(String::isNotEmpty)
+    }
+
+    /** 面向普通用户的四档音质说明：普通音质 / 高品质 / 无损 / 未验证。 */
+    fun userFacingQualityLabel(): String = when {
+        hasVerifiedLosslessEvidence -> "无损"
+        tier == AudioQualityTier.Lossless -> "未验证"
+        tier == AudioQualityTier.High -> "高品质"
+        tier == AudioQualityTier.Standard || tier == AudioQualityTier.Low -> "普通音质"
+        else -> "未验证"
+    }
 
     /** 例如 `FLAC 24bit/96kHz · 2ch` 或 `MP3 320kbps`。没有可展示信息时返回 null。 */
     fun technicalSummary(): String? {
@@ -106,6 +128,13 @@ data class AudioQualityProfile(
     }
 
     companion object {
+        /** 足以支撑已验证无损展示的证据级别；Provider 声明与仅拿到地址都不算。 */
+        val VERIFIED_LOSSLESS_EVIDENCE: Set<AudioQualityEvidence> = setOf(
+            AudioQualityEvidence.ContainerVerified,
+            AudioQualityEvidence.SpectralVerified,
+            AudioQualityEvidence.PlaybackEngine,
+        )
+
         fun of(
             tier: AudioQualityTier?,
             codec: String? = null,

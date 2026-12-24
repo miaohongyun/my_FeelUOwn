@@ -23,9 +23,23 @@ class AudioQualityLabelTest {
 
     @Test
     fun classifiesLosslessFormatsAsShq() {
-        assertEquals("SHQ", normalizedAudioQualityLabel("flac", null))
+        // K6.22-J：仅 Provider 字符串声明 flac 未经验证时显示「未验证」；
+        // 播放器输入格式回调（AudioFormatInfo）确认无损格式时才显示 SHQ。
+        assertEquals("未验证", normalizedAudioQualityLabel("flac", null))
         assertEquals("SHQ", normalizedAudioQualityLabel(null, AudioFormatInfo(format = "audio/flac")))
         assertEquals("SHQ", normalizedAudioQualityLabel("hq", AudioFormatInfo(codec = "alac")))
+    }
+
+    @Test
+    fun unverifiedLosslessCandidatesNeverShowShq() {
+        assertEquals("未验证", normalizedAudioQualityLabel("FLAC 候选 · 完整校验中", null))
+        assertEquals(
+            "未验证",
+            normalizedAudioQualityLabel(
+                rawQuality = "lossless",
+                formatInfo = AudioFormatInfo(format = "audio/mp4", codec = "mp4a.40.2"),
+            ),
+        )
     }
 
     @Test
@@ -56,8 +70,9 @@ class AudioQualityLabelTest {
 
     @Test
     fun structuredProfileOverridesStringSniffing() {
+        // K6.22-J：默认 evidence 为 ProviderDeclared，未验证无损只显示「未验证」。
         assertEquals(
-            "SHQ",
+            "未验证",
             normalizedAudioQualityLabel(
                 rawQuality = "hq",
                 formatInfo = null,
@@ -73,11 +88,24 @@ class AudioQualityLabelTest {
             ),
         )
         assertEquals(
-            "SHQ",
+            "未验证",
             normalizedAudioQualityLabel(
                 rawQuality = null,
                 formatInfo = null,
                 profile = AudioQualityProfile(isLossless = true),
+            ),
+        )
+        // 有容器/频谱/播放器证据时正常显示 SHQ。
+        assertEquals(
+            "SHQ",
+            normalizedAudioQualityLabel(
+                rawQuality = null,
+                formatInfo = null,
+                profile = AudioQualityProfile(
+                    tier = AudioQualityTier.Lossless,
+                    isLossless = true,
+                    evidence = AudioQualityEvidence.SpectralVerified,
+                ),
             ),
         )
     }

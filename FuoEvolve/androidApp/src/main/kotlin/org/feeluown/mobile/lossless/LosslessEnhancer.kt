@@ -94,9 +94,24 @@ class LosslessEnhancer(
     suspend fun enhanceForPlayback(track: MusicTrack, basePayload: PlaybackPayload?): PlaybackPayload? {
         if (!isEnabled() || track.localUri != null) return null
         val key = losslessTrackKey(track)
-        cache.find(key)?.let { entry ->
+        val cachedEntry = cache.find(key)
+        // K6.22-J（12.2）：播放期增强同样受仅 Wi-Fi 无损策略约束。
+        // 本地缓存命中零流量直接用；移动网络未命中缓存时立即返回 null（用原音源），
+        // 既不发起后台整首 FLAC 下载，也不让用户等待无损超时。
+        val gate = org.feeluown.mobile.LosslessEnhanceTrafficGate.evaluate(
+            enhanceEnabled = true,
+            isLocalTrack = false,
+            hasLocalVerifiedCache = cachedEntry != null,
+            prefetchWifiOnly = settings.losslessPrefetchWifiOnly,
+            isCellular = isCellularConnection(),
+        )
+        if (!gate.allowed) {
+            AppLogger.i(TAG, "跳过播放期无损增强：${gate.reason}")
+            return null
+        }
+        if (cachedEntry != null) {
             AppLogger.i(TAG, "命中无损缓存：${track.title}")
-            return buildPayload(track, basePayload, entry)
+            return buildPayload(track, basePayload, cachedEntry)
         }
         if (isBackingOff(key)) return null
         val session = sessionFor(track, key)

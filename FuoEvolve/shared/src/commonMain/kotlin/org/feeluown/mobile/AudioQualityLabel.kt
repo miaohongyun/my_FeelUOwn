@@ -2,6 +2,7 @@ package org.feeluown.mobile
 
 private const val AUDIO_QUALITY_LQ_MAX_BITRATE = 128_000L
 private const val AUDIO_QUALITY_HQ_MIN_BITRATE = 256_000L
+private const val UNVERIFIED_QUALITY_LABEL = "未验证"
 
 private val LOSSLESS_AUDIO_MARKERS = listOf(
     "flac",
@@ -55,14 +56,27 @@ fun normalizedAudioQualityLabel(
     // A structured profile wins over string sniffing: it was built by the provider or the
     // playback engine with an explicit tier and evidence, not inferred from a label.
     profile?.let { resolved ->
-        if (resolved.isLossless) return AudioQualityTier.Lossless.shortLabel
+        if (resolved.tier == AudioQualityTier.Lossless || resolved.isLossless) {
+            // K6.22-J：Provider 声明无损不等于已验证无损，必须有容器/频谱/播放器格式证据。
+            return if (resolved.hasVerifiedLosslessEvidence) {
+                AudioQualityTier.Lossless.shortLabel
+            } else {
+                UNVERIFIED_QUALITY_LABEL
+            }
+        }
         resolved.tier?.let { tier -> return tier.shortLabel }
     }
 
     val raw = rawQuality?.trim()?.takeIf(String::isNotEmpty)
     val normalizedRaw = raw?.lowercase()
 
-    if (isLosslessAudio(normalizedRaw, formatInfo)) return "SHQ"
+    if (isLosslessAudio(normalizedRaw, formatInfo)) {
+        // K6.22-J：只有真实流格式参数（AudioFormatInfo 来自播放器输入格式回调）确认无损时才给 SHQ；
+        // 仅凭 Provider 原始字符串或「候选/校验中」标签时不宣称 SHQ。
+        val confirmedByStreamFormat = formatInfo != null && isLosslessAudio(null, formatInfo)
+        if (confirmedByStreamFormat) return AudioQualityTier.Lossless.shortLabel
+        return UNVERIFIED_QUALITY_LABEL
+    }
 
     normalizedRaw?.let(PROVIDER_AUDIO_QUALITY_LABELS::get)?.let { return it }
 
