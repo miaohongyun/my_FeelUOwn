@@ -271,6 +271,11 @@ class AuthorizedCatalogImporterTest {
         bytes[6] = 0
         bytes[7] = 34
         val payload = 8
+        // K6.23：合法 FLAC STREAMINFO 必须带 16..65535 且 max >= min 的块大小。
+        bytes[payload] = 0x10
+        bytes[payload + 1] = 0x00
+        bytes[payload + 2] = 0x10
+        bytes[payload + 3] = 0x00
         val sampleRate = 44_100
         val channels = 2
         val bits = 24

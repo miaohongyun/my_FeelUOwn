@@ -67,7 +67,33 @@ class VerifiedDownloadPipelineTest {
         val bytes = ByteArray(size) { index -> ((index * 17 + 11) % 251).toByte() }
         when (format) {
             "mp3" -> return mp3Bytes(size)
-            "flac" -> "fLaC".encodeToByteArray().copyInto(bytes, 0)
+            "flac" -> {
+                // K6.23：合法 FLAC 必须带完整 STREAMINFO（含合法块大小、采样率与位深）。
+                "fLaC".encodeToByteArray().copyInto(bytes, 0)
+                bytes[4] = 0x80.toByte()
+                bytes[5] = 0
+                bytes[6] = 0
+                bytes[7] = 34
+                val payload = 8
+                bytes[payload] = 0x10
+                bytes[payload + 1] = 0x00
+                bytes[payload + 2] = 0x10
+                bytes[payload + 3] = 0x00
+                // min/maxFrameSize 置 0（FLAC 允许未知帧大小），避免随机填充造成 max < min。
+                for (offset in 4..9) bytes[payload + offset] = 0
+                val sampleRate = 44_100
+                val channels = 2
+                val bits = 24
+                val totalSamples = 441_000L
+                bytes[payload + 10] = ((sampleRate ushr 12) and 0xFF).toByte()
+                bytes[payload + 11] = ((sampleRate ushr 4) and 0xFF).toByte()
+                bytes[payload + 12] = (((sampleRate and 0x0F) shl 4) or (((channels - 1) and 0x07) shl 1) or (((bits - 1) ushr 4) and 0x01)).toByte()
+                bytes[payload + 13] = ((((bits - 1) and 0x0F) shl 4) or ((totalSamples ushr 32) and 0x0F).toInt()).toByte()
+                bytes[payload + 14] = ((totalSamples ushr 24) and 0xFF).toByte()
+                bytes[payload + 15] = ((totalSamples ushr 16) and 0xFF).toByte()
+                bytes[payload + 16] = ((totalSamples ushr 8) and 0xFF).toByte()
+                bytes[payload + 17] = (totalSamples and 0xFF).toByte()
+            }
             "m4a", "mp4" -> {
                 // 24 字节 box 头大小（大端 4 字节）+ ftyp + brand
                 bytes[0] = 0

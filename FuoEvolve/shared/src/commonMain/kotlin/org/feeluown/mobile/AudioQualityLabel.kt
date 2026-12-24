@@ -11,6 +11,9 @@ private val LOSSLESS_AUDIO_MARKERS = listOf(
     "audio/wav",
     "audio/x-wav",
     "audio/raw",
+    "aiff",
+    "aifc",
+    "audio/aif",
     "pcm",
     "lossless",
 )
@@ -69,6 +72,13 @@ fun normalizedAudioQualityLabel(
 
     val raw = rawQuality?.trim()?.takeIf(String::isNotEmpty)
     val normalizedRaw = raw?.lowercase()
+
+    // 本地容器头未证实（或仅扩展名/来源声称）无损时，上游已标记为「未验证」；
+    // 除非播放器输入格式回调确认无损，否则保持「未验证」，不得被当成普通字符串丢弃。
+    if (normalizedRaw == UNVERIFIED_QUALITY_LABEL) {
+        val confirmedByStreamFormat = formatInfo != null && isLosslessAudio(null, formatInfo)
+        return if (confirmedByStreamFormat) AudioQualityTier.Lossless.shortLabel else UNVERIFIED_QUALITY_LABEL
+    }
 
     if (isLosslessAudio(normalizedRaw, formatInfo)) {
         // K6.22-J：只有真实流格式参数（AudioFormatInfo 来自播放器输入格式回调）确认无损时才给 SHQ；

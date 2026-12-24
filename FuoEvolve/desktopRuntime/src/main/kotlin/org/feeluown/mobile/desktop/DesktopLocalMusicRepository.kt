@@ -94,8 +94,18 @@ internal class DesktopLocalMusicRepository(
     override suspend fun refreshDatabase(): List<MusicTrack> = withContext(Dispatchers.IO) {
         mutex.withLock {
             val overrides = readMetadataOverrides().toMutableMap()
-            val scanned = scanAudioFiles().mapNotNull { file ->
-                val metadata = runCatching { metadataReader(file.path) }.getOrNull() ?: return@mapNotNull null
+            val scanned = scanAudioFiles().map { file ->
+                // 标签读取失败（例如 AIFF/WMA 等 jaudiotagger 不支持的容器）时仍保留文件索引，
+                // 标题回退到文件名，音质只由容器头解析结果决定，绝不凭扩展名推断。
+                val metadata = runCatching { metadataReader(file.path) }.getOrNull()
+                    ?: DesktopAudioMetadata(
+                        title = file.path.nameWithoutExtension.ifBlank {
+                            file.path.fileName?.toString().orEmpty()
+                        },
+                        artists = "",
+                        album = "",
+                        durationMs = null,
+                    )
                 val uri = file.path.toUri().toString()
                 val override = overrides[uri]
                 val lyrics = readLyrics(file.path)

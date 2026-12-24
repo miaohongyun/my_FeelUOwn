@@ -3,6 +3,7 @@ package org.feeluown.mobile
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.nio.file.Files
+import kotlinx.coroutines.test.runTest
 import org.junit.After
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -85,6 +86,77 @@ class OfflinePlaybackResolverTest {
         val byLocalUri = resolver.resolve(withLocalUri, emptyList())
         assertEquals(OfflinePlaybackStatus.AVAILABLE, byLocalUri.status)
         assertEquals(file.toURI().toString(), byLocalUri.playableUri)
+    }
+
+    @Test
+    fun localFlacFileResolvesWithoutNetworkAndDeletionKeepsFavorites() = runTest {
+        val dir = newTempDir()
+        val file = File(dir, "local-lossless.flac").apply { writeBytes(validFlacBytes()) }
+        val localTrack = MusicTrack(
+            id = "local:flac-1",
+            title = "本地无损",
+            artists = "本地歌手",
+            album = "本地专辑",
+            source = "local",
+            sourceType = TrackSourceType.LocalMediaStore,
+            localUri = file.toURI().toString(),
+        )
+        val favorites = FileBackedSongFavoritesRepository(InMemoryFavoriteStorage()) { 1_000L }
+        assertTrue(favorites.favorite(localTrack).success)
+        val key = favorites.list().single().recordingKey
+
+        val resolver = OfflinePlaybackResolver()
+        // 断网语义：解析器只探测本地文件，不接收任何网络/HTTP 依赖；空资产列表也能命中 localUri。
+        val resolved = resolver.resolve(localTrack, emptyList())
+        assertEquals(OfflinePlaybackStatus.AVAILABLE, resolved.status)
+        assertEquals(file.toURI().toString(), resolved.playableUri)
+        assertEquals(TrackSourceType.Downloaded, resolved.localTrack?.sourceType)
+
+        // 文件被删除：解析失败，但收藏条目保留且不伪造成功。
+        assertTrue(file.delete())
+        val missing = resolver.resolve(localTrack, emptyList())
+        assertEquals(OfflinePlaybackStatus.NOT_DOWNLOADED, missing.status)
+        assertNull(missing.playableUri)
+        assertNotNull(missing.reason)
+        assertEquals(1, favorites.list().size)
+        assertTrue(favorites.isFavorite(key))
+        assertEquals("本地无损", favorites.list().single().title)
+    }
+
+    private class InMemoryFavoriteStorage : LocalPlaylistFileStorage {
+        private val files = linkedMapOf<String, String>()
+        override suspend fun listFileNames(): List<String> = files.keys.toList()
+        override suspend fun readText(fileName: String): String? = files[fileName]
+        override suspend fun writeTextAtomically(fileName: String, content: String) {
+            files[fileName] = content
+        }
+        override suspend fun delete(fileName: String): Boolean = files.remove(fileName) != null
+        override suspend fun exists(fileName: String): Boolean = fileName in files
+    }
+
+    private fun validFlacBytes(): ByteArray {
+        val bytes = ByteArray(42)
+        "fLaC".forEachIndexed { index, char -> bytes[index] = char.code.toByte() }
+        bytes[4] = 0x80.toByte()
+        bytes[7] = 34
+        val payload = 8
+        bytes[payload] = 0x10
+        bytes[payload + 1] = 0x00
+        bytes[payload + 2] = 0x10
+        bytes[payload + 3] = 0x00
+        val sampleRate = 44_100
+        val channels = 2
+        val bits = 24
+        val totalSamples = 441_000L
+        bytes[payload + 10] = ((sampleRate ushr 12) and 0xFF).toByte()
+        bytes[payload + 11] = ((sampleRate ushr 4) and 0xFF).toByte()
+        bytes[payload + 12] = (((sampleRate and 0x0F) shl 4) or (((channels - 1) and 0x07) shl 1) or (((bits - 1) ushr 4) and 0x01)).toByte()
+        bytes[payload + 13] = ((((bits - 1) and 0x0F) shl 4) or ((totalSamples ushr 32) and 0x0F).toInt()).toByte()
+        bytes[payload + 14] = ((totalSamples ushr 24) and 0xFF).toByte()
+        bytes[payload + 15] = ((totalSamples ushr 16) and 0xFF).toByte()
+        bytes[payload + 16] = ((totalSamples ushr 8) and 0xFF).toByte()
+        bytes[payload + 17] = (totalSamples and 0xFF).toByte()
+        return bytes
     }
 
     @Test

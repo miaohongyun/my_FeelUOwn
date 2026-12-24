@@ -234,7 +234,8 @@ object MediaFormatValidator {
         if (looksLikeMarkupOrTextError(header)) return false
         return when (normalizeFormat(format)) {
             "mp3" -> isMp3Header(header, totalSize)
-            "flac" -> header.startsWithAscii("fLaC")
+            // K6.23：FLAC 必须通过完整 STREAMINFO 字段校验，仅凭 fLaC 四字节不视为合法音频文件。
+            "flac" -> AudioFileQualityParser.detect(header)?.let { it.codec == "FLAC" && it.isLossless } == true
             "m4a", "mp4" -> isMp4Header(header, totalSize)
             "ogg" -> header.startsWithAscii("OggS")
             "wav" -> header.size >= 12 &&

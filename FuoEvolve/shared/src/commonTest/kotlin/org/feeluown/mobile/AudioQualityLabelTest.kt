@@ -43,6 +43,15 @@ class AudioQualityLabelTest {
     }
 
     @Test
+    fun keepsUnverifiedLabelAndRecognizesAiffStreamFormats() {
+        // 本地容器头未证实（或扩展名伪装）时上游给出「未验证」，归一化后不得被丢弃。
+        assertEquals("未验证", normalizedAudioQualityLabel("未验证", null))
+        assertEquals("SHQ", normalizedAudioQualityLabel("未验证", AudioFormatInfo(format = "audio/flac")))
+        assertEquals("SHQ", normalizedAudioQualityLabel(null, AudioFormatInfo(format = "audio/x-aiff")))
+        assertEquals("SHQ", normalizedAudioQualityLabel(null, AudioFormatInfo(codec = "pcm_s24be")))
+    }
+
+    @Test
     fun classifiesLossyBitrateUsingCommonTiers() {
         assertEquals("LQ", audioQualityLabelForBitrate(128_000))
         assertEquals("SQ", audioQualityLabelForBitrate(128_001))

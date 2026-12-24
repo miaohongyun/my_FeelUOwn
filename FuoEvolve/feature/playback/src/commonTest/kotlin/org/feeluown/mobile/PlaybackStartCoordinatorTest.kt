@@ -180,6 +180,68 @@ class PlaybackStartCoordinatorTest {
         assertEquals(PlaybackStartReason.RECOVERY, engine.preparedReason)
     }
 
+    @Test
+    fun localContainerVerifiedFlacPublishesShqAndUnverifiedClaimDoesNot() = runTest {
+        val flacEvidence = QualityEvidence(
+            codec = "FLAC",
+            container = "FLAC",
+            sampleRateHz = 44_100,
+            bitDepth = 24,
+            channels = 2,
+            verificationMethod = QualityVerificationMethod.CONTAINER_HEADER,
+        ).classified()
+        val localFlac = MusicTrack(
+            id = "local:flac-1",
+            title = "本地无损",
+            artists = "歌手",
+            album = "专辑",
+            source = "local",
+            sourceType = TrackSourceType.LocalMediaStore,
+            localUri = "file:///music/song.flac",
+            quality = flacEvidence,
+        )
+        val queue = PlaybackQueueController().apply {
+            mainQueue = listOf(localFlac)
+            mainQueueIndex = 0
+        }
+        val engine = FakePlaybackEngine()
+        val repository = FakePlaybackRepository(resolveError = IllegalStateException("local track must not hit network resolver"))
+        val fixture = fixture(queue, engine, repository)
+
+        fixture.coordinator.start(localFlac)
+        advanceUntilIdle()
+
+        assertEquals(0, repository.resolveCalls)
+        val payload = assertNotNull(engine.playedPayload)
+        assertEquals("file:///music/song.flac", payload.url)
+        assertEquals("SHQ", payload.audioQuality)
+        assertEquals(AudioQualityEvidence.ContainerVerified, payload.qualityProfile?.evidence)
+        assertEquals("SHQ", fixture.playbackState.audioQuality)
+
+        // 仅扩展名/来源声称 flac（无容器头证据）必须显示「未验证」。
+        val claimedFlac = localFlac.copy(
+            id = "local:flac-claim",
+            quality = QualityEvidence(
+                codec = "FLAC",
+                container = "FLAC",
+                verificationMethod = QualityVerificationMethod.DECLARED,
+            ).classified(),
+        )
+        val queue2 = PlaybackQueueController().apply {
+            mainQueue = listOf(claimedFlac)
+            mainQueueIndex = 0
+        }
+        val engine2 = FakePlaybackEngine()
+        val fixture2 = fixture(queue2, engine2, FakePlaybackRepository(resolveError = IllegalStateException("unused")))
+        fixture2.coordinator.start(claimedFlac)
+        advanceUntilIdle()
+
+        val claimedPayload = assertNotNull(engine2.playedPayload)
+        assertEquals("未验证", claimedPayload.audioQuality)
+        assertEquals("未验证", fixture2.playbackState.audioQuality)
+        assertTrue(claimedPayload.qualityProfile?.hasVerifiedLosslessEvidence != true)
+    }
+
     private fun TestScope.fixture(
         queue: PlaybackQueueController,
         engine: FakePlaybackEngine,

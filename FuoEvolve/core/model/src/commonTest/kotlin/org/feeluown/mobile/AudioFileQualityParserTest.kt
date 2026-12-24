@@ -95,6 +95,70 @@ class AudioFileQualityParserTest {
     }
 
     @Test
+    fun rejectsFlacMagicOnlyMalformedOrTruncatedStreamInfo() {
+        // 仅 fLaC 四字节或后续全 0：没有合法 STREAMINFO 块头/长度。
+        val magicOnly = ByteArray(42)
+        magicOnly.putAscii(0, "fLaC")
+        assertNull(AudioFileQualityParser.detect(magicOnly))
+        // 截断到 STREAMINFO 尚未完整。
+        assertNull(AudioFileQualityParser.detect(flacHeader().copyOf(41)))
+        // STREAMINFO 长度字段被篡改（34 → 33）。
+        val wrongLength = flacHeader().also { it[7] = 33 }
+        assertNull(AudioFileQualityParser.detect(wrongLength))
+        // 采样率为 0。
+        assertNull(AudioFileQualityParser.detect(flacHeader(sampleRate = 0)))
+        // 位深 3bit 低于 FLAC 规格下限 4bit。
+        assertNull(AudioFileQualityParser.detect(flacHeader(bits = 3)))
+        // 采样率越界（超过 655350Hz）。
+        assertNull(AudioFileQualityParser.detect(flacHeader(sampleRate = 700_000)))
+        // 最小块长度 0 非法。
+        assertNull(AudioFileQualityParser.detect(flacHeader().also { it[8] = 0; it[9] = 0 }))
+        // 扩展名伪装：MP3 字节改名为 .flac 只会按真实头识别为 MP3，绝不返回 FLAC。
+        val renamed = AudioFileQualityParser.detect(mp3Header())
+        assertNotNull(renamed)
+        assertEquals("MP3", renamed.codec)
+        assertTrue(!renamed.isLossless)
+    }
+
+    @Test
+    fun parsesAiffAndAifcContainers() {
+        val aiff = AudioFileQualityParser.detect(aiffHeader(formType = "AIFF", compression = null))
+        assertNotNull(aiff)
+        assertEquals("PCM", aiff.codec)
+        assertEquals("AIFF", aiff.container)
+        assertEquals(44_100, aiff.sampleRateHz)
+        assertEquals(24, aiff.bitDepth)
+        assertEquals(2, aiff.channels)
+        assertEquals(1_000L, aiff.durationMs)
+        assertTrue(aiff.isLossless)
+
+        val aifcFloat = AudioFileQualityParser.detect(
+            aiffHeader(formType = "AIFC", compression = "fl32", sampleRate = 48_000, bits = 32),
+        )
+        assertNotNull(aifcFloat)
+        assertEquals("IEEE_FLOAT", aifcFloat.codec)
+        assertEquals("AIFC", aifcFloat.container)
+        assertEquals(48_000, aifcFloat.sampleRateHz)
+        assertEquals(32, aifcFloat.bitDepth)
+        assertTrue(aifcFloat.isLossless)
+
+        val aifcLossy = AudioFileQualityParser.detect(
+            aiffHeader(formType = "AIFC", compression = "ulaw", bits = 8),
+        )
+        assertNotNull(aifcLossy)
+        assertEquals("MULAW", aifcLossy.codec)
+        assertTrue(!aifcLossy.isLossless)
+
+        // COMM 缺失或采样率非法时拒绝。
+        val noComm = ByteArray(20)
+        noComm.putAscii(0, "FORM")
+        noComm.putU32be(4, 12)
+        noComm.putAscii(8, "AIFF")
+        assertNull(AudioFileQualityParser.detect(noComm))
+        assertNull(AudioFileQualityParser.detect(aiffHeader(formType = "AIFF", compression = null, sampleRate = 0)))
+    }
+
+    @Test
     fun losslessExtensionAloneIsOnlyFormatEvidence() {
         val detected = AudioFileQualityParser.detect(flacHeader())!!
         val evidence = AudioFileQualityParser.toQualityEvidence(
@@ -175,7 +239,12 @@ class AudioFileQualityParserTest {
         return bytes
     }
 
-    private fun flacHeader(): ByteArray {
+    private fun flacHeader(
+        sampleRate: Int = 44_100,
+        bits: Int = 24,
+        channels: Int = 2,
+        totalSamples: Long = 441_000L,
+    ): ByteArray {
         val bytes = ByteArray(42)
         bytes.putAscii(0, "fLaC")
         bytes[4] = 0x80.toByte()
@@ -183,10 +252,8 @@ class AudioFileQualityParserTest {
         bytes[6] = 0
         bytes[7] = 34
         val payload = 8
-        val sampleRate = 44_100
-        val channels = 2
-        val bits = 24
-        val totalSamples = 441_000L
+        bytes.putU16be(payload, 4096)
+        bytes.putU16be(payload + 2, 4096)
         bytes[payload + 10] = ((sampleRate ushr 12) and 0xFF).toByte()
         bytes[payload + 11] = ((sampleRate ushr 4) and 0xFF).toByte()
         bytes[payload + 12] = (((sampleRate and 0x0F) shl 4) or (((channels - 1) and 0x07) shl 1) or (((bits - 1) ushr 4) and 0x01)).toByte()
@@ -196,6 +263,41 @@ class AudioFileQualityParserTest {
         bytes[payload + 16] = ((totalSamples ushr 8) and 0xFF).toByte()
         bytes[payload + 17] = (totalSamples and 0xFF).toByte()
         return bytes
+    }
+
+    private fun aiffHeader(
+        formType: String,
+        compression: String?,
+        sampleRate: Int = 44_100,
+        bits: Int = 24,
+        channels: Int = 2,
+        frames: Long = 44_100L,
+    ): ByteArray {
+        val isAifc = formType == "AIFC"
+        val commPayload = ByteArray(if (isAifc) 22 else 18)
+        commPayload.putU16be(0, channels)
+        commPayload.putU32be(2, frames)
+        commPayload.putU16be(6, bits)
+        val extended = extended80(sampleRate)
+        extended.copyInto(commPayload, 8)
+        if (isAifc && compression != null) {
+            commPayload.putAscii(18, compression)
+        }
+        val chunkSize = commPayload.size + (commPayload.size and 1)
+        val bytes = ByteArray(12 + 8 + chunkSize)
+        bytes.putAscii(0, "FORM")
+        bytes.putU32be(4, (bytes.size - 8).toLong())
+        bytes.putAscii(8, formType)
+        bytes.putAscii(12, "COMM")
+        bytes.putU32be(16, commPayload.size.toLong())
+        commPayload.copyInto(bytes, 20)
+        return bytes
+    }
+
+    private fun extended80(value: Int): ByteArray = when (value) {
+        44_100 -> byteArrayOf(0x40, 0x0E, 0xAC.toByte(), 0x44, 0, 0, 0, 0, 0, 0)
+        48_000 -> byteArrayOf(0x40, 0x0E, 0xBB.toByte(), 0x80.toByte(), 0, 0, 0, 0, 0, 0)
+        else -> ByteArray(10)
     }
 
     private fun mp3Header(): ByteArray {

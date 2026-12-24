@@ -805,6 +805,8 @@ class FuoPlaybackService : MediaSessionService() {
         coverUrl = coverUrl,
         durationMs = durationMs,
         lyrics = lyrics,
+        audioQuality = LocalPlaybackQuality.label(quality),
+        qualityProfile = LocalPlaybackQuality.profile(quality),
         providerName = providerName,
         isSmartReplacement = isSmartReplacement,
         originalId = originalId,
