@@ -395,7 +395,13 @@ private fun PlaybackContextSnapshot.toListeningRelation(): ListeningResourceRela
 private fun MusicTrack.logicalListeningResource(): ListeningResourceSnapshot {
     val logicalTrack = logicalPlaybackTrack()
     val sourceId = logicalTrack.logicalListeningSourceId()
+    val isPreview = logicalTrack.providerTags.any {
+        it.contains("试听", ignoreCase = true) || it.equals("preview", ignoreCase = true)
+    }
+    val identity = LibraryTrackIdentityResolver.ofTrack(logicalTrack, isPreview)
     return ListeningResourceSnapshot(
+        // 保持既有 resourceKey 格式，老数据库与历史投影完全兼容；
+        // 统一身份与版本信息写入 metadataJson，供跨来源归并而不改动原始事件。
         resourceKey = listeningResourceKey(ListeningResourceType.Track, sourceId, logicalTrack.id),
         type = ListeningResourceType.Track,
         sourceId = sourceId,
@@ -403,7 +409,25 @@ private fun MusicTrack.logicalListeningResource(): ListeningResourceSnapshot {
         title = logicalTrack.title,
         subtitle = logicalTrack.artists,
         coverUrl = logicalTrack.coverUrl,
+        metadataJson = listeningIdentityMetadataJson(logicalTrack, identity),
     )
+}
+
+private fun listeningIdentityMetadataJson(
+    track: MusicTrack,
+    identity: LibraryTrackIdentity,
+): String {
+    fun escape(value: String): String =
+        value.replace("\\", "\\\\").replace("\"", "\\\"")
+    return buildString {
+        append("{\"album\":\"").append(escape(track.album)).append('"')
+        append(",\"recordingKey\":\"").append(escape(identity.recordingKey)).append('"')
+        append(",\"playbackResourceKey\":\"").append(escape(identity.playbackResourceKey)).append('"')
+        append(",\"isPreview\":").append(identity.isPreview)
+        append(",\"versionKinds\":[")
+        append(identity.versionKinds.joinToString(",") { "\"${escape(it.name)}\"" })
+        append("]}")
+    }
 }
 
 private fun ResolvedPlaybackSource.toListeningResource(): ListeningResourceSnapshot {

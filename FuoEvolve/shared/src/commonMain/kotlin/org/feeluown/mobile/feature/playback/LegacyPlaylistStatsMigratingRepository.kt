@@ -17,7 +17,7 @@ internal class LegacyPlaylistStatsMigratingRepository(
     private val delegate: ListeningHistoryRepository,
     private val settingsRepository: AppSettingsRepository,
     scope: CoroutineScope,
-) : ListeningHistoryRepository {
+) : ListeningHistoryRepository, ListeningHistorySessionDeleter {
     private val migrationMutex = Mutex()
     private var migrationChecked = false
 
@@ -73,6 +73,11 @@ internal class LegacyPlaylistStatsMigratingRepository(
     ): ListeningPersonalization {
         ensureLegacyMigration()
         return delegate.personalization(range, seedLimit, overplayQualifiedThreshold, overplayLimit)
+    }
+
+    /** K6.22-D：单条删除穿透到底层持久仓储，不触发旧统计迁移副作用。 */
+    override suspend fun deleteSession(sessionKey: String) {
+        delegate.deleteListeningSession(sessionKey)
     }
 
     override suspend fun clear() {

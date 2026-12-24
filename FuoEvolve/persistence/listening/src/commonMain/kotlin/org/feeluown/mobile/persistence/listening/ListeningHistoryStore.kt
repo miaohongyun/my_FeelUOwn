@@ -17,6 +17,7 @@ import org.feeluown.mobile.ListeningResourceSnapshot
 import org.feeluown.mobile.ListeningResourceStat
 import org.feeluown.mobile.ListeningResourceType
 import org.feeluown.mobile.ListeningSourceShare
+import org.feeluown.mobile.ListeningHistorySessionDeleter
 import org.feeluown.mobile.ListeningStartReason
 import org.feeluown.mobile.ListeningTimeRange
 import org.feeluown.mobile.ListeningTrendPoint
@@ -34,7 +35,7 @@ interface ListeningHistoryDriverFactory {
 class SqlDelightListeningHistoryStore(
     driverFactory: ListeningHistoryDriverFactory,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
-) : ListeningHistoryRepository {
+) : ListeningHistoryRepository, ListeningHistorySessionDeleter {
     private val database = ListeningHistoryDatabase(driverFactory.createDriver())
     private val mutex = Mutex()
 
@@ -272,6 +273,19 @@ class SqlDelightListeningHistoryStore(
 
     suspend fun eventCount(): Long = withContext(dispatcher) {
         mutex.withLock { database.listeningHistoryQueries.countEvents().executeAsOne() }
+    }
+
+    /** K6.22-D：单条历史删除，先删关联关系再删事件，保持引用完整；幂等且不影响其他会话。 */
+    override suspend fun deleteSession(sessionKey: String) {
+        withContext(dispatcher) {
+            mutex.withLock {
+                database.transaction {
+                    val queries = database.listeningHistoryQueries
+                    queries.deleteEventRelations(sessionKey)
+                    queries.deleteEventBySessionKey(sessionKey)
+                }
+            }
+        }
     }
 
     override suspend fun clear() {

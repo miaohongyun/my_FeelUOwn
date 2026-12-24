@@ -108,6 +108,10 @@ deleteEventRelations:
 DELETE FROM listening_event_resource
 WHERE session_key = :sessionKey;
 
+deleteEventBySessionKey:
+DELETE FROM listening_event
+WHERE session_key = :sessionKey;
+
 insertEventRelation:
 INSERT OR REPLACE INTO listening_event_resource(
     session_key,
