@@ -85,6 +85,40 @@ class SongFavoritesRepositoryTest {
     }
 
     @Test
+    fun localFileFavoriteIsIdempotentAndUsesStrictTitleArtistIdentity() = runTest {
+        val storage = MemoryStorage()
+        var now = 500L
+        val repo = FileBackedSongFavoritesRepository(storage) { now }
+        val local = MusicTrack(
+            id = "local:file-hash",
+            title = "晴天",
+            artists = "周杰伦",
+            album = "叶惠美",
+            source = "local",
+            sourceType = TrackSourceType.LocalMediaStore,
+            localUri = "file:///music/qingtian.flac",
+            durationMs = 269_000L,
+        )
+        val first = repo.favorite(local)
+        assertTrue(first.success)
+        assertTrue(first.changed)
+        val key = first.record?.recordingKey
+        assertNotNull(key)
+        assertTrue(key.startsWith("lib-rec-meta-"), "本地文件无 ISRC 时应使用严格标题/歌手/专辑规则")
+        now = 900L
+        val second = repo.favorite(local)
+        assertTrue(second.success)
+        assertFalse(second.changed)
+        assertEquals(1, repo.list().size)
+        assertEquals(500L, repo.list().single().favoritedAtMillis)
+        assertEquals(key, repo.list().single().recordingKey)
+        // 重启后仍只有一条收藏记录。
+        val restarted = FileBackedSongFavoritesRepository(storage) { now }
+        assertEquals(1, restarted.list().size)
+        assertTrue(restarted.isFavorite(key))
+    }
+
+    @Test
     fun previewFavoriteUpgradesToFullTrackWithoutDuplicating() = runTest {
         val storage = MemoryStorage()
         var now = 10L

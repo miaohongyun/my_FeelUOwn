@@ -33,6 +33,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 data class LocalPlaylistFileActions(
     val importFile: (() -> Unit)? = null,
@@ -62,6 +63,7 @@ fun LocalPlaylistScreen(
     playlist: LocalPlaylist? = null,
 ) {
     val displayPlaylist = uiState.selectedPlaylist ?: playlist ?: return
+    val playbackMessage by actions.playbackMessage.collectAsStateWithLifecycle()
     val fileActions = LocalLocalPlaylistFileActions.current
     val playbackUiPort = LocalPlaybackUiPort.current
     val playbackQueue = LocalPlaybackQueueUiPort.current
@@ -162,9 +164,9 @@ fun LocalPlaylistScreen(
                         PlayAllButton(
                             onClick = {
                                 if (uiState.selectedTracks.isNotEmpty()) {
-                                    playbackQueue.playAllPlaylistTracks(
+                                    actions.playAll(
+                                        displayPlaylist,
                                         uiState.selectedTracks,
-                                        displayPlaylist.id,
                                         listeningContext,
                                     )
                                 }
@@ -177,6 +179,7 @@ fun LocalPlaylistScreen(
             content = {
                 LoadingIndicator(uiState.isLoading)
                 uiState.selectedError?.let { ProviderContentMessage(it) }
+                playbackMessage?.let { ProviderContentMessage(it) }
                 LazyColumn(
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(FuoSpacing.xs),
@@ -202,10 +205,10 @@ fun LocalPlaylistScreen(
                                     track = track,
                                     downloadState = downloads.downloadStates[track.id],
                                     onClick = {
-                                        playbackQueue.playPlaylistTracks(
+                                        actions.playTrack(
+                                            displayPlaylist,
                                             uiState.selectedTracks,
                                             index,
-                                            displayPlaylist.id,
                                             listeningContext,
                                         )
                                     },

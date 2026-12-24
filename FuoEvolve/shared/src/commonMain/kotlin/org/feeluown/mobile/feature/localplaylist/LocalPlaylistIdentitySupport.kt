@@ -1,5 +1,45 @@
 package org.feeluown.mobile
 
+/** 歌单条目替代线路的界面文案：本次播放使用严格替代候选时必须明确展示。 */
+const val LOCAL_PLAYLIST_SUBSTITUTE_LABEL = "正在使用替代线路"
+
+/** 标记当前播放对象是歌单来源失效后的严格替代候选；只用于本次播放，绝不写回歌单文件。 */
+const val LOCAL_PLAYLIST_SUBSTITUTE_TAG = "local-playlist-substitute"
+
+/**
+ * 替代候选重搜不得查询的 B/C 类灰色聚合、社区脚本、试听片段与历史零可播来源。
+ *
+ * 即使这些来源被用户显式启用，歌单自动重搜也不把它们当作替代线路候选；
+ * 不临时打开用户未启用的来源（候选查询只遍历启用集合）。
+ */
+val LOCAL_PLAYLIST_SUBSTITUTE_EXCLUDED_PROVIDER_IDS = setOf(
+    "stellarwave-aggregate",
+    "quandouya-aggregate",
+    "publicweb-aggregate",
+    "lxscript",
+    "xinghai-historical",
+    "yiyin-chinesepop",
+    "nianxin-preview",
+    "apple-music-preview",
+)
+
+/**
+ * 取曲目真正的 Provider ID，用于和用户启用集合比较。
+ *
+ * 生产搜索结果的 providerId 是 `providerId:trackId` 完整资源 ID，source 才是 Provider ID；
+ * 若直接拿完整资源 ID 去比对启用集合，严格候选会被全部误拒。
+ */
+fun MusicTrack.providerIdentity(): String {
+    val fromSource = source.trim()
+    if (fromSource.isNotBlank()) return fromSource
+    val resource = (providerId ?: id).trim()
+    return resource.substringBefore(':').trim().ifBlank { resource }
+}
+
+/** 当前曲目是否为歌单来源失效后选中的严格替代候选。 */
+fun MusicTrack.isLocalPlaylistSubstitute(): Boolean =
+    providerTags.any { it == LOCAL_PLAYLIST_SUBSTITUTE_TAG }
+
 /** 歌单条目的来源解析结果：原来源可用、严格身份替代候选，或明确暂不可播。 */
 sealed interface LocalPlaylistSourceResolution {
     data class OriginalAvailable(val uri: String) : LocalPlaylistSourceResolution
@@ -42,8 +82,9 @@ object LocalPlaylistIdentitySupport {
                 "原音乐来源暂不可用，且歌单条目缺少可用于严格匹配的歌曲信息",
             )
         val strict = candidates.firstOrNull { candidate ->
-            val provider = candidate.providerId ?: candidate.source
+            val provider = candidate.providerIdentity()
             provider in enabledProviderIds &&
+                provider !in LOCAL_PLAYLIST_SUBSTITUTE_EXCLUDED_PROVIDER_IDS &&
                 !isPreviewCandidate(candidate) &&
                 LibraryTrackIdentityResolver.ofTrack(candidate, isPreview = false).recordingKey == targetKey
         }
@@ -60,7 +101,7 @@ object LocalPlaylistIdentitySupport {
     fun canAddTrack(track: MusicTrack, enabledProviderIds: Set<String>): Boolean = when (track.sourceType) {
         TrackSourceType.LocalMediaStore, TrackSourceType.Downloaded -> true
         TrackSourceType.Provider -> {
-            val provider = track.providerId ?: track.source
+            val provider = track.providerIdentity()
             provider.isNotBlank() && provider in enabledProviderIds && !track.isUnavailable
         }
     }

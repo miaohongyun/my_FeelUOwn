@@ -278,12 +278,15 @@ internal class AndroidAppContainer(
         )
     }
 
-    private val localPlaylistFeatureController: LocalPlaylistFeatureOwner by lazy {
+    private val localPlaylistFeatureController: LocalPlaylistFeatureController by lazy {
         createLocalPlaylistFeatureController(
             repository = localPlaylistRepository,
             navigator = navigator,
             scope = appScope,
             providers = { providerCatalogFeatureController.uiState.value.providers },
+            enabledProviderIds = { settingsRepository.state.value.settings.effectiveEnabledProviderIds() },
+            providerSearch = providerGraph.search,
+            playbackQueue = playbackFeatureOwner.transport,
         )
     }
 

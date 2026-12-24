@@ -286,12 +286,15 @@ private class DesktopAppContainer(
         )
     }
 
-    private val localPlaylistFeatureController: LocalPlaylistFeatureOwner by lazy {
+    private val localPlaylistFeatureController: LocalPlaylistFeatureController by lazy {
         createLocalPlaylistFeatureController(
             repository = localPlaylistRepository,
             navigator = navigator,
             scope = scope,
             providers = { providerCatalogFeatureController.uiState.value.providers },
+            enabledProviderIds = { settingsRepository.state.value.settings.effectiveEnabledProviderIds() },
+            providerSearch = providerGraph.search,
+            playbackQueue = playbackFeatureOwner.transport,
         )
     }
 

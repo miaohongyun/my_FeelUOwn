@@ -15,7 +15,7 @@ typealias LocalPlaylistFeatureOwner = CoreLocalPlaylistFeatureOwner<
     LocalPlaylistFile,
     LocalPlaylistOperationResult
 >
-typealias LocalPlaylistFeatureController = LocalPlaylistFeatureOwner
+interface LocalPlaylistFeatureController : LocalPlaylistFeatureOwner, LocalPlaylistPlaybackEntry
 typealias LocalPlaylistController = LocalPlaylistFeatureOwner
 typealias LocalPlaylistUiState = LocalPlaylistFeatureState<MusicTrack, LocalPlaylist, LocalPlaylistImportPreview>
 
@@ -24,6 +24,9 @@ fun createLocalPlaylistFeatureController(
     navigator: AppNavigator,
     scope: CoroutineScope,
     providers: () -> List<ProviderInfo>,
+    enabledProviderIds: () -> Set<String> = { emptySet() },
+    providerSearch: ProviderSearchRepository? = null,
+    playbackQueue: PlaybackQueueUiPort? = null,
 ): LocalPlaylistFeatureController {
     val operations = object : LocalPlaylistFeatureOperations<
         MusicTrack,
@@ -159,10 +162,17 @@ fun createLocalPlaylistFeatureController(
         closePlaylist = { navigator.pop(AppRoute.LocalPlaylist) },
     )
     scope.launch { owner.loadForContent() }
-    return owner
+    return DefaultLocalPlaylistFeatureController(
+        owner = owner,
+        scope = scope,
+        providers = providers,
+        enabledProviderIds = enabledProviderIds,
+        providerSearch = providerSearch,
+        playbackQueue = playbackQueue,
+    )
 }
 
-private fun MusicTrack.toLocalPlaylistTrackForFeature(): LocalPlaylistTrack? {
+internal fun MusicTrack.toLocalPlaylistTrackForFeature(): LocalPlaylistTrack? {
     if (sourceType == TrackSourceType.LocalMediaStore) {
         val localUri = localUri?.takeIf { it.isNotBlank() } ?: return null
         val identifier = LocalPlaylistFileCodec.encodeLocalPlaylistIdentifier(localUri)

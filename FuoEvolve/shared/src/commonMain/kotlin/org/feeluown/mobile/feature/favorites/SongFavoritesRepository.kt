@@ -265,7 +265,7 @@ object SongFavoriteSourceRecovery {
             if (original != null) return SongFavoriteReplacement.Available(original)
         }
         val strictMatch = candidates.firstOrNull { candidate ->
-            val provider = candidate.providerId ?: candidate.source
+            val provider = candidate.providerIdentity()
             provider in enabledProviderIds &&
                 !isPreviewCandidate(candidate) &&
                 LibraryTrackIdentityResolver.ofTrack(candidate, isPreview = false).recordingKey == favorite.recordingKey

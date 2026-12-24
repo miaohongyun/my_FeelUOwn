@@ -26,6 +26,7 @@ fun sourceLabel(track: MusicTrack, downloadState: DownloadState?): String {
         // 只在带 cc: 标签时出现，普通商业来源不受影响。
         "开放曲库·非原曲".takeIf { licenseInfoFromTags(track.providerTags) != null },
         "智能替换".takeIf { track.isSmartReplacement },
+        LOCAL_PLAYLIST_SUBSTITUTE_LABEL.takeIf { track.isLocalPlaylistSubstitute() },
         "不可用".takeIf { track.isUnavailable },
         state,
     ).joinToString(" · ")
