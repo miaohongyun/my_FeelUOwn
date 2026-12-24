@@ -1,0 +1,25 @@
+{
+  "schema": "k6-22-build-artifacts/v1",
+  "debugApk": {
+    "path": "androidApp/build/outputs/apk/debug/androidApp-debug.apk",
+    "sizeBytes": 37977308
+  },
+  "releaseApk": {
+    "path": "androidApp/build/outputs/apk/release/androidApp-release.apk",
+    "sizeBytes": 10506146,
+    "sha256": "07735135720c17c2f2756b1b74813e656216b7db24ed13f1b251c393ef887f62",
+    "versionCode": 113,
+    "versionName": "36ba28c",
+    "applicationId": "org.feeluown.mobile",
+    "abi": ["arm64-v8a", "x86_64"],
+    "minifyEnabled": true,
+    "shrinkResources": true,
+    "signingTestKeystore": "CN=FuoEvolve K6.18 Test, OU=Local Test, O=FuoEvolve, L=Local, ST=Local, C=CN",
+    "signingKeyAlgorithm": "RSA 4096",
+    "apksignerV2Verifies": true,
+    "apksignerV1Verifies": false,
+    "apksignerV3Verifies": false
+  },
+  "lint": {"errors": 0, "warnings": 46},
+  "note": "Release 使用仓库外 K6.18 测试 keystore 签名（~/.fuo-signing/，未提交），仅用于本地验证；正式发布需替换正式签名。Lint 修复将 VerifiedDownloadPipeline.kt 中 API 26/33 的 java.nio.file 与 URLEncoder(Charset) 改为 API 24 兼容的反射 NIO + renameTo 回退与 Charsets.UTF_8，未放宽任何生产安全边界。"
+}

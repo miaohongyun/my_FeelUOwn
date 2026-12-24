@@ -1,0 +1,37 @@
+{
+  "suites": 652,
+  "tests": 3923,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "byTask": {
+    "desktopTest": {
+      "suites": 340,
+      "tests": 2013,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "test": {
+      "suites": 2,
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "testAndroidHostTest": {
+      "suites": 289,
+      "tests": 1761,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "testDebugUnitTest": {
+      "suites": 21,
+      "tests": 146,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  }
+}

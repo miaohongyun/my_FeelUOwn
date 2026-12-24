@@ -1,0 +1,98 @@
+{
+  "stage": "K6.22",
+  "generatedAt": "2026-12-24T12:25:36+08:00",
+  "gitHead": "28553ec8e675128c770736244b607b8e0400a45c",
+  "note": "SHA-256 覆盖 K6.22 七份指定报告与验收证据文件；200 首固定测试集沿用 K6.20（不删失败样本、不改成功标准、不重挑易播歌曲）。工程能力与曲库/授权能力分开验收；无设备输出证据只能 PLAYER_PLAYBACK_VERIFIED，不得 DEVICE_OUTPUT_VERIFIED；无真实 Android 实体设备、中国大陆家庭 Wi-Fi/移动数据、真实电视与听音人员时相关项如实标 NOT_RUN/RESOURCE_BLOCKED；桌面经代理出网不冒充中国大陆直连，技术可播放不冒充合法授权，A 类现代中文流行独立上游为 0 时曲库与整体产品 NO-GO。所有证据脱敏，不含客户端 IP、真实播放 URL 路径/query/vkey、Cookie、Token、卡密或脚本内嵌秘密；不包含任何 keystore、密码或 local.properties。",
+  "files": [
+    {
+      "path": "docs/evidence/k6-22/automated-regression-summary.json",
+      "sizeBytes": 656,
+      "sha256": "b0b00f5c050f7b2b5d8a0ce4ce08c0f0c7f994449c84312c9320cd6caa3152e7"
+    },
+    {
+      "path": "docs/evidence/k6-22/build-artifacts.json",
+      "sizeBytes": 1214,
+      "sha256": "6b051cf1696f1e6d51007b598fbefdede111fd07a6530d87a11cb182139279ff"
+    },
+    {
+      "path": "docs/evidence/k6-22/chinese-testset-supplement-40.csv",
+      "sizeBytes": 7852,
+      "sha256": "a3b0dd1f4ca1fa812713261b576c34c5a2ff3766360bedf047560147d89e4a47"
+    },
+    {
+      "path": "docs/evidence/k6-22/final-regression.log",
+      "sizeBytes": 121889,
+      "sha256": "aaba0a691a4b10e5cc9bedb5364dc4c64da9568da611abab751347ab221639ba"
+    },
+    {
+      "path": "docs/evidence/k6-22/fixed-chinese-testset-evidence.json",
+      "sizeBytes": 286162,
+      "sha256": "6fb73dadd2402d43c7b4f5ae9f7b1629d1e144fac781d4ea28cc500c0d821b55"
+    },
+    {
+      "path": "docs/evidence/k6-22/full-regression.log",
+      "sizeBytes": 169814,
+      "sha256": "f79889cac23631a3051b2f2ae0be51a689353065e978f21bbfa67a2d9106d3d1"
+    },
+    {
+      "path": "docs/evidence/k6-22/instrumentation-avd-info.txt",
+      "sizeBytes": 26,
+      "sha256": "55659741911de3bd312c39abb72c2fc028bc32a95cbb25fffa2b0c556c042ff2"
+    },
+    {
+      "path": "docs/evidence/k6-22/instrumentation-avd-run.txt",
+      "sizeBytes": 7028,
+      "sha256": "f4c0905e21995c0572d28b6a59000843fdc00a019d2ff019674f909c04ef7c46"
+    },
+    {
+      "path": "docs/evidence/k6-22/license-catalog.json",
+      "sizeBytes": 102060,
+      "sha256": "8668486b953056e8380f2fe09bbbb1074b5a67652a4b9c3f7b036ce0a1df8d90"
+    },
+    {
+      "path": "docs/evidence/k6-22/lint-release.log",
+      "sizeBytes": 68721,
+      "sha256": "eb89eea1cb3bd3553309ad98dda6d0db2f90742a6170620dd7d8225493be76bd"
+    },
+    {
+      "path": "docs/evidence/k6-22/playback-evidence-summary.json",
+      "sizeBytes": 2821,
+      "sha256": "0b82819c882e4f709e31b7a590c1ea87d449a81c9b60b9c0651e0381facb0b98"
+    },
+    {
+      "path": "docs/K6.22_ACCEPTANCE_MATRIX.md",
+      "sizeBytes": 4385,
+      "sha256": "1ed06e226948f9e1c5019e53a873412c7b861e20130518d6b4990bb111237fae"
+    },
+    {
+      "path": "docs/K6.22_BUILD_ARTIFACTS.md",
+      "sizeBytes": 1665,
+      "sha256": "53127d5766ebbbacc500715f59ce80befa66156e768c4e3bc8c137f80b295433"
+    },
+    {
+      "path": "docs/K6.22_IMPLEMENTATION_REPORT.md",
+      "sizeBytes": 6855,
+      "sha256": "f068be254e6eb1c0a27e7341c0ae5f39fdcaf65ce238dfeb266c037ad3f261cb"
+    },
+    {
+      "path": "docs/K6.22_LICENSE_CATALOG.md",
+      "sizeBytes": 3364,
+      "sha256": "f8390a500845a14888b66fe2d41e5e38636205a57e1fd1aa6782f53203537361"
+    },
+    {
+      "path": "docs/K6.22_PLAYBACK_EVIDENCE.md",
+      "sizeBytes": 3461,
+      "sha256": "f98e4a2500c186b662c6f46d11983b55b70dd6098fa9944ae160c6e0750d8529"
+    },
+    {
+      "path": "docs/K6.22_SECURITY_AUDIT.md",
+      "sizeBytes": 3698,
+      "sha256": "8de33f4cf04c53710af4af20ba5e58f922a05c3dd77226e6a4f308b943687073"
+    },
+    {
+      "path": "docs/K6.22_TEST_REPORT.md",
+      "sizeBytes": 4505,
+      "sha256": "17acb9a9c432b75db08667a674963f873b8251cee8483eeb354b3ca3c9027cbf"
+    }
+  ]
+}
