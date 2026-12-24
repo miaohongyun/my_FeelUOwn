@@ -1,0 +1,72 @@
+{
+  "schema": "k6-22-playback-evidence-summary/v1",
+  "environmentOfHistorical200": "K6.20 桌面真实网络探测（经本地代理出网，非中国大陆直连、非 Android 真机）；本阶段未重跑网络探测",
+  "stageDefinitions": [
+    "SEARCH_MATCHED",
+    "STREAM_URL_RESOLVED",
+    "STREAM_VERIFIED",
+    "DECODE_VERIFIED",
+    "PLAYER_PLAYBACK_VERIFIED",
+    "DEVICE_OUTPUT_VERIFIED",
+    "LOSSLESS_FORMAT_ONLY",
+    "LOSSLESS_VERIFIED"
+  ],
+  "noStageExtrapolation": "8 级指标逐级独立统计：有搜索命中不代表流可验证，有 STREAM_VERIFIED 不代表全流解码，更不代表播放器持续播放或设备出声；LOSSLESS_FORMAT_ONLY 不计 LOSSLESS_VERIFIED。",
+  "original200": {
+    "total": 200,
+    "rawSearchOkCount": 200,
+    "k620ReportedPlayableCount": 176,
+    "stageTrackCounts": {
+      "SEARCH_MATCHED": 179,
+      "STREAM_URL_RESOLVED": 177,
+      "STREAM_VERIFIED": 176,
+      "DECODE_VERIFIED": 2,
+      "PLAYER_PLAYBACK_VERIFIED": 0,
+      "DEVICE_OUTPUT_VERIFIED": 0,
+      "LOSSLESS_FORMAT_ONLY": 1,
+      "LOSSLESS_VERIFIED": 1
+    },
+    "losslessVerifiedReproducibleStableCount": 0,
+    "losslessVerifiedNote": "LOSSLESS_VERIFIED=1 仅为 vkeys quality=10 在 E1-001 平凡之路上的一次性单样本证据，K6.20 已明确不可稳定复现，因此稳定可复现 LOSSLESS_VERIFIED 与默认来源无损均为 0。",
+    "allVerifiedLinesFromBClassUnlicensedUpstreams": true,
+    "legallyAuthorizedVerifiedCompleteTrackCount": 0,
+    "defaultEnabledModernChineseCommercialLegallyPlayableCount": 0,
+    "categoryCounts": {
+      "华语流行经典": 20,
+      "近年中文流行": 20,
+      "男歌手": 22,
+      "女歌手": 23,
+      "组合乐队": 19,
+      "粤语方言民族": 29,
+      "搜索方式": 13,
+      "同名版本混淆": 12,
+      "近年华语流行": 18,
+      "近年中文网络流行": 16,
+      "经典华语": 8
+    },
+    "versionCounts": {
+      "studio": 176,
+      "any": 13,
+      "live": 5,
+      "cover": 4,
+      "remix": 2
+    },
+    "coverageByCategoryDimension": {
+      "流行": 74,
+      "经典": 28,
+      "摇滚": 10,
+      "民谣": 10,
+      "粤语": 29,
+      "翻唱": 4,
+      "纯音乐": 10,
+      "现场": 8,
+      "不同版本": 24
+    },
+    "original200CoverageGapNote": "原 200 首中 explicit 摇滚/民谣/纯音乐关键词均为 0（实测核查 CSV），本阶段原样保留 200 首保证基线可比，并新增 40 首固定补充集覆盖摇滚/民谣/纯音乐/版本差异；补充集本轮标记 NOT_RUN 未做网络探测，不冒充命中或播放证据。"
+  },
+  "supplement40": {
+    "total": 40,
+    "probeStatus": "NOT_RUN",
+    "reason": "本轮重点完成准入工作流与代码闭环；补充集样本已固定入 CSV，未伪造网络搜索或播放结果"
+  }
+}
