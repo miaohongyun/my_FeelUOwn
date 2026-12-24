@@ -289,8 +289,86 @@ class TvLyricsSessionTest {
     assertNull(manager.currentSnapshot(session.sessionId, grant.receiverToken))
   }
 
-  private fun manager(ttlMs: Long = 600_000L, clock: () -> Long): TvLyricsSessionManager =
-    TvLyricsSessionManager(ttlMs = ttlMs, clock = clock, random = Random(20261223L))
+  /** 会话 ID、一次性授权凭据与接收端凭据必须全部来自注入的随机源，不存在隐藏伪随机回退。 */
+  @Test
+  fun everyCredentialComesFromTheInjectedRandomSource() {
+    var now = 1_000L
+    val firstSource = RecordingRandomSource()
+    val first = TvLyricsSessionManager(clock = { now }, random = firstSource)
+    val session = first.createSession()
+    val grant = first.authorize(session.sessionId, session.authorizationToken)
+    assertTrue(grant is TvLyricsAuthorizationResult.Granted)
+    assertEquals(listOf(12, 24, 24), firstSource.callSizes)
+    assertEquals(firstSource.expectedHex(0), session.sessionId)
+    assertEquals(firstSource.expectedHex(1), session.authorizationToken)
+    assertEquals(firstSource.expectedHex(2), grant.receiverToken)
+
+    val repeated = TvLyricsSessionManager(clock = { now }, random = RecordingRandomSource())
+    val repeatedSession = repeated.createSession()
+    val repeatedGrant = repeated.authorize(repeatedSession.sessionId, repeatedSession.authorizationToken)
+    assertEquals(session.sessionId, repeatedSession.sessionId)
+    assertEquals(session.authorizationToken, repeatedSession.authorizationToken)
+    assertEquals(
+      grant.receiverToken,
+      (repeatedGrant as TvLyricsAuthorizationResult.Granted).receiverToken,
+    )
+  }
+
+  /** 向活跃会话发布快照必须先完成授权；失效活跃会话后不可再发布或读取。 */
+  @Test
+  fun publishActiveSnapshotRequiresGrantAndInvalidateActiveRevokes() {
+    var now = 1_000L
+    val manager = manager(ttlMs = 20_000L) { now }
+    val session = manager.createSession()
+    val snapshot = snapshot("track-1")
+
+    assertEquals(TvLyricsRejection.UnauthorizedReceiver, manager.publishActiveSnapshot(snapshot))
+
+    val grant = manager.authorize(session.sessionId, session.authorizationToken)
+    assertTrue(grant is TvLyricsAuthorizationResult.Granted)
+    val token = grant.receiverToken
+    assertNull(manager.publishActiveSnapshot(snapshot))
+    assertNotNull(manager.currentSnapshot(session.sessionId, token))
+
+    now += 20_000L
+    assertEquals(TvLyricsRejection.Expired, manager.publishActiveSnapshot(snapshot))
+
+    val fresh = manager.createSession()
+    assertTrue(manager.authorize(fresh.sessionId, fresh.authorizationToken) is TvLyricsAuthorizationResult.Granted)
+    assertNull(manager.publishActiveSnapshot(snapshot))
+    assertTrue(manager.invalidateActive())
+    assertFalse(manager.invalidateActive())
+    assertNull(manager.activeSession())
+    assertEquals(TvLyricsRejection.UnknownSession, manager.publishActiveSnapshot(snapshot))
+  }
+
+  private class RecordingRandomSource : TvLyricsRandomSource {
+    val callSizes = mutableListOf<Int>()
+    private val generated = mutableListOf<ByteArray>()
+    private var counter = 0
+
+    override fun nextBytes(bytes: ByteArray) {
+      callSizes += bytes.size
+      for (index in bytes.indices) {
+        counter = (counter + 1) and 0xff
+        val value = if (counter == 0) 1 else counter
+        bytes[index] = value.toByte()
+      }
+      generated += bytes.copyOf()
+    }
+
+    fun expectedHex(callIndex: Int): String =
+      generated[callIndex].joinToString("") { (it.toInt() and 0xff).toString(16).padStart(2, '0') }
+  }
+
+  private fun manager(ttlMs: Long = 600_000L, clock: () -> Long): TvLyricsSessionManager {
+    val random = Random(20261223L)
+    return TvLyricsSessionManager(
+      ttlMs = ttlMs,
+      clock = clock,
+      random = TvLyricsRandomSource { bytes -> random.nextBytes(bytes) },
+    )
+  }
 
   private fun snapshot(trackId: String, title: String = "晴天"): TvLyricsSnapshot = TvLyricsSnapshot(
     track = TvLyricsTrackIdentity(trackId = trackId, title = title, artists = "周杰伦"),

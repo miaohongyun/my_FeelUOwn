@@ -1,6 +1,5 @@
 package org.feeluown.mobile
 
-import kotlin.random.Random
 import kotlin.time.TimeSource
 
 /**
@@ -75,16 +74,27 @@ sealed interface TvLyricsRequestResult {
 }
 
 /**
+ * 可注入的随机字节源。
+ *
+ * commonMain 不直接依赖平台安全随机实现，由宿主注入：Android 侧使用
+ * `java.security.SecureRandom`，测试使用可控随机源。生产环境禁止回退到伪随机实现。
+ */
+fun interface TvLyricsRandomSource {
+  /** 用随机字节填满 [bytes]；实现必须使用密码学安全随机源。 */
+  fun nextBytes(bytes: ByteArray)
+}
+
+/**
  * 管理单个临时歌词会话及其授权状态。
  *
  * [clock] 返回单调时钟毫秒值，便于单元测试精确推进时间；默认使用系统单调时钟。
- * [random] 用于生成会话与 token，生产环境应注入平台安全随机源（如 SecureRandom），
- * 不可使用可预测的伪随机实现。
+ * [random] 用于生成会话与 token，必须由宿主注入平台安全随机源（如 SecureRandom）；
+ * 本类不提供任何伪随机默认值，避免生产环境静默回退到可预测随机源。
  */
 class TvLyricsSessionManager(
   private val ttlMs: Long = DEFAULT_TTL_MS,
   private val clock: () -> Long = { TimeSource.Monotonic.markNow().elapsedNow().inWholeMilliseconds },
-  private val random: Random = Random.Default,
+  private val random: TvLyricsRandomSource,
 ) {
   /** 会话内部状态；授权 token 只能被消费一次，快照仅保存最新一份。 */
   private class SessionEntry(
@@ -276,6 +286,26 @@ class TvLyricsSessionManager(
   }
 
   /**
+   * 向当前活跃且已授权的会话发布快照，供宿主在投屏期间直接调用。
+   *
+   * 手机侧无需持有接收端凭据：会话尚未授权、已过期或不存在时返回对应拒绝原因且不写入。
+   */
+  fun publishActiveSnapshot(
+    snapshot: TvLyricsSnapshot,
+    nowMs: Long = clock(),
+  ): TvLyricsRejection? {
+    val sessionId = activeSessionId ?: return TvLyricsRejection.UnknownSession
+    val entry = sessions[sessionId] ?: return TvLyricsRejection.UnknownSession
+    if (nowMs >= entry.expiresAtMs) {
+      purgeExpired(nowMs)
+      return TvLyricsRejection.Expired
+    }
+    val receiverToken = entry.receiverToken
+      ?: return TvLyricsRejection.UnauthorizedReceiver
+    return publishSnapshot(sessionId, receiverToken, snapshot, nowMs)
+  }
+
+  /**
    * 清理所有已过期的会话及其快照，返回被清理的会话数量。
    *
    * 过期清理同时释放活跃会话绑定，确保局域网不会残留可访问的歌词入口。
@@ -294,6 +324,12 @@ class TvLyricsSessionManager(
     val removed = sessions.remove(sessionId) != null
     if (activeSessionId == sessionId) activeSessionId = null
     return removed
+  }
+
+  /** 停止投屏时失效当前活跃会话；没有活跃会话时返回 false。 */
+  fun invalidateActive(): Boolean {
+    val sessionId = activeSessionId ?: return false
+    return invalidate(sessionId)
   }
 
   /** 解析白名单歌词路径，返回会话 ID 与对应资源类型。 */

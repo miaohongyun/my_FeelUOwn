@@ -443,6 +443,98 @@ class CastControllerTest {
     }
 
     @Test
+    fun aRendererStoppedMidTrackWithoutCompletionNeverAdvancesAndShowsUnsupportedMessage() = runTest {
+        val transport = FakeTransport().apply { state = "PLAYING" }
+        val stream = FakeStream()
+        val source = FakeSource().apply {
+            track = track()
+            resolved = CastStreamSource(url = "http://cdn/host/song.mp3")
+        }
+        val ticker = MutableSharedFlow<Unit>(extraBufferCapacity = 8)
+        val controller = watchedController(transport, stream, source, ticker)
+
+        controller.castTo(device())
+        advanceUntilIdle()
+        ticker.tryEmit(Unit)
+        advanceUntilIdle()
+
+        // 渲染器已 PLAYING 过，随后中途 STOPPED，位置不在结尾，状态里也没有完成信号。
+        transport.state = "STOPPED"
+        transport.snapshot = CastTransportSnapshot("STOPPED", positionMs = 1_000, durationMs = 269_000)
+        ticker.tryEmit(Unit)
+        advanceUntilIdle()
+        assertEquals(0, source.advanceCalls)
+        assertEquals(2, stream.published.size)
+
+        // 每次重推后渲染器再次 PLAYING 过再中途 STOPPED，直到同曲重推次数耗尽。
+        repeat(2) {
+            transport.state = "PLAYING"
+            transport.snapshot = CastTransportSnapshot("PLAYING", positionMs = 1_000, durationMs = 269_000)
+            ticker.tryEmit(Unit)
+            advanceUntilIdle()
+            transport.state = "STOPPED"
+            transport.snapshot = CastTransportSnapshot("STOPPED", positionMs = 1_000, durationMs = 269_000)
+            ticker.tryEmit(Unit)
+            advanceUntilIdle()
+        }
+
+        assertEquals(0, source.advanceCalls)
+        assertEquals(3, stream.published.size)
+        assertEquals(CastStatus.Error, controller.state.value.status)
+        assertEquals(CastErrorCode.MEDIA_FORMAT_UNSUPPORTED, controller.state.value.error?.code)
+        assertEquals("设备不支持该媒体", controller.state.value.errorMessage)
+
+        controller.stopCast()
+        advanceUntilIdle()
+    }
+
+    @Test
+    fun aRendererReportingFormatErrorMidTrackNeverAdvancesAndShowsUnsupportedMessage() = runTest {
+        val transport = FakeTransport().apply { state = "PLAYING" }
+        val stream = FakeStream()
+        val source = FakeSource().apply {
+            track = track()
+            resolved = CastStreamSource(url = "http://cdn/host/song.mp3")
+        }
+        val ticker = MutableSharedFlow<Unit>(extraBufferCapacity = 8)
+        val controller = watchedController(transport, stream, source, ticker)
+
+        controller.castTo(device())
+        advanceUntilIdle()
+        ticker.tryEmit(Unit)
+        advanceUntilIdle()
+
+        val formatError = CastTransportSnapshot(
+            transportState = "STOPPED",
+            positionMs = 1_000,
+            durationMs = 269_000,
+            transportStatus = "ERROR_FORMAT",
+        )
+        transport.state = "STOPPED"
+        transport.snapshot = formatError
+        ticker.tryEmit(Unit)
+        advanceUntilIdle()
+        repeat(2) {
+            transport.state = "PLAYING"
+            transport.snapshot = CastTransportSnapshot("PLAYING", positionMs = 1_000, durationMs = 269_000)
+            ticker.tryEmit(Unit)
+            advanceUntilIdle()
+            transport.state = "STOPPED"
+            transport.snapshot = formatError
+            ticker.tryEmit(Unit)
+            advanceUntilIdle()
+        }
+
+        assertEquals(0, source.advanceCalls)
+        assertEquals(CastStatus.Error, controller.state.value.status)
+        assertEquals(CastErrorCode.MEDIA_FORMAT_UNSUPPORTED, controller.state.value.error?.code)
+        assertEquals("设备不支持该媒体", controller.state.value.errorMessage)
+
+        controller.stopCast()
+        advanceUntilIdle()
+    }
+
+    @Test
     fun stoppingStopsWatchingTheRenderer() = runTest {
         val transport = FakeTransport().apply { state = "PLAYING" }
         val stream = FakeStream()
