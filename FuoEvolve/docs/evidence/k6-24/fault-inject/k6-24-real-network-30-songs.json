@@ -1,0 +1,6716 @@
+{
+  "stage": "K6.24-H",
+  "timestamp_local": "2026-12-25 10:26:29 +0800",
+  "network_environment": {
+    "proxy": "http://127.0.0.1:7897",
+    "exit_ip": "1.162.173.23",
+    "note": "经本机代理 http://127.0.0.1:7897 出网（非中国大陆家庭宽带直连、非实体手机网络）"
+  },
+  "evidence_levels": {
+    "definition": "stream_header_verified = 音频 URL Range 请求返回 200/206 且首字节匹配真实音频容器 magic，HTTP 200 要求 Content-Length >= 32768，206 要求 Content-Range 总长 >= 32768。",
+    "decode_definition": "decode_verified = 本机 ffmpeg 将首 64KB 片段解码为 >0 字节原始 s16le PCM（仅片段，非全曲）。",
+    "explicitly_not_proven": [
+      "全曲 DECODE_VERIFIED（未做全曲解码）",
+      "LOSSLESS_VERIFIED（无无损解码与频谱验证）",
+      "PLAYER_PLAYBACK_VERIFIED（未在 App/Media3 播放器播放）",
+      "DEVICE_OUTPUT_VERIFIED（无真机出声与听音验证）"
+    ]
+  },
+  "summary": {
+    "total": 30,
+    "mainstream_vip_total": 22,
+    "top3_original_matched": 26,
+    "stream_url_resolved_songs": 30,
+    "stream_header_verified_total": 30,
+    "multi_upstream_verified_total": 30,
+    "mainstream_vip_verified": 22,
+    "decode_verified_songs": 30,
+    "verified_resolve_latency_p50_ms": 3502,
+    "verified_resolve_latency_p95_ms": 7162,
+    "fault_inject_first_403": true,
+    "player_playback_verified": 0,
+    "device_output_verified": 0,
+    "elapsed_seconds": 136.7
+  },
+  "songs": [
+    {
+      "index": 1,
+      "title": "晴天",
+      "artist": "周杰伦",
+      "is_mainstream_pop": true,
+      "platform_ids_found": [
+        "netease",
+        "qq",
+        "kugou"
+      ],
+      "top3_original_matched": false,
+      "netease_top3": [
+        {
+          "title": "晴天 (原唱 周杰伦)",
+          "artist": "RyaVocal"
+        },
+        {
+          "title": "晴天",
+          "artist": "Jay"
+        },
+        {
+          "title": "晴天",
+          "artist": "舟子"
+        }
+      ],
+      "stream_header_verified_backends": [
+        "vkeys-v3-tx",
+        "xunhuisi-qq",
+        "bileizhen-wy",
+        "xinghai-wy",
+        "xinghai-kg"
+      ],
+      "resolved_but_not_stream_verified_backends": [
+        "gdstudio-wy"
+      ],
+      "decode_verified_backends_count": 5,
+      "playable_stream_header_verified": true,
+      "multi_upstream_available": true,
+      "details": [
+        {
+          "backend": "gdstudio-wy",
+          "ok": true,
+          "stage": "resolved",
+          "br": 320,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "52443ee7a036"
+          },
+          "stream_header_verified": false,
+          "injected_fault": "local_http_403",
+          "reason": "脚本层注入首线路 HTTP 403",
+          "resolve_latency_ms": 8784
+        },
+        {
+          "backend": "vkeys-v3-tx",
+          "ok": true,
+          "stage": "resolved",
+          "kbps": "320kbps",
+          "url_info": {
+            "host": "ws.stream.qqmusic.qq.com",
+            "sha256_12": "8592c30d711e"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10792943,
+          "content_range": "bytes 0-4095/10792943",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1943"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 2072
+        },
+        {
+          "backend": "xunhuisi-qq",
+          "ok": true,
+          "stage": "resolved",
+          "quality": "M4A高品质(320kbps AAC)",
+          "duration": null,
+          "url_info": {
+            "host": "isure6.stream.qqmusic.qq.com",
+            "sha256_12": "0954ff112c5c"
+          },
+          "stream_header_verified": true,
+          "container": "m4a",
+          "http_status": 206,
+          "content_length": 6519764,
+          "content_range": "bytes 0-4095/6519764",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "aac",
+                "sample_rate": "44100",
+                "bit_rate": "191799"
+              }
+            ],
+            "format": {
+              "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+              "bit_rate": "1943"
+            }
+          },
+          "decoded_frames": 50048,
+          "decoded_pcm_bytes": 100096,
+          "resolve_latency_ms": 1135
+        },
+        {
+          "backend": "bileizhen-wy",
+          "ok": true,
+          "stage": "resolved",
+          "redirected_to_cdn": true,
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "6fd2b153b2d0"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10831725,
+          "content_range": "bytes 0-4095/10831725",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "48000",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1936"
+            }
+          },
+          "decoded_frames": 96000,
+          "decoded_pcm_bytes": 192000,
+          "resolve_latency_ms": 3641
+        },
+        {
+          "backend": "xinghai-wy",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "320000",
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "053e8a6b3d1f"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10831725,
+          "content_range": "bytes 0-4095/10831725",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "48000",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1936"
+            }
+          },
+          "decoded_frames": 96000,
+          "decoded_pcm_bytes": 192000,
+          "resolve_latency_ms": 4608
+        },
+        {
+          "backend": "xinghai-kg",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "",
+          "url_info": {
+            "host": "fsandroid.tx.kugou.com",
+            "sha256_12": "8a77a8f74bd8"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 2145846,
+          "content_range": "bytes 0-4095/2145846",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "128000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "3911"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 4248
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "title": "七里香",
+      "artist": "周杰伦",
+      "is_mainstream_pop": true,
+      "platform_ids_found": [
+        "netease",
+        "qq",
+        "kugou"
+      ],
+      "top3_original_matched": false,
+      "netease_top3": [
+        {
+          "title": "七里香 (MV版)",
+          "artist": "王俊凯"
+        },
+        {
+          "title": "七里香 (女声版)",
+          "artist": "吉拉朵"
+        },
+        {
+          "title": "七里香",
+          "artist": "音屿"
+        }
+      ],
+      "stream_header_verified_backends": [
+        "vkeys-v3-tx",
+        "xunhuisi-qq",
+        "bileizhen-wy",
+        "xinghai-wy",
+        "xinghai-kg"
+      ],
+      "resolved_but_not_stream_verified_backends": [
+        "gdstudio-wy"
+      ],
+      "decode_verified_backends_count": 5,
+      "playable_stream_header_verified": true,
+      "multi_upstream_available": true,
+      "details": [
+        {
+          "backend": "gdstudio-wy",
+          "ok": true,
+          "stage": "resolved",
+          "br": 128,
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "e405093596e7"
+          },
+          "stream_header_verified": false,
+          "injected_fault": "local_http_403",
+          "reason": "脚本层注入首线路 HTTP 403",
+          "resolve_latency_ms": 9239
+        },
+        {
+          "backend": "vkeys-v3-tx",
+          "ok": true,
+          "stage": "resolved",
+          "kbps": "319kbps",
+          "url_info": {
+            "host": "ws.stream.qqmusic.qq.com",
+            "sha256_12": "798c73a34213"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 11970297,
+          "content_range": "bytes 0-4095/11970297",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1752"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 1539
+        },
+        {
+          "backend": "xunhuisi-qq",
+          "ok": true,
+          "stage": "resolved",
+          "quality": "M4A高品质(320kbps AAC)",
+          "duration": null,
+          "url_info": {
+            "host": "isure6.stream.qqmusic.qq.com",
+            "sha256_12": "0a44c073b49d"
+          },
+          "stream_header_verified": true,
+          "container": "m4a",
+          "http_status": 206,
+          "content_length": 7214942,
+          "content_range": "bytes 0-4095/7214942",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "aac",
+                "sample_rate": "44100",
+                "bit_rate": "191353"
+              }
+            ],
+            "format": {
+              "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+              "bit_rate": "1751"
+            }
+          },
+          "decoded_frames": 29568,
+          "decoded_pcm_bytes": 59136,
+          "resolve_latency_ms": 1117
+        },
+        {
+          "backend": "bileizhen-wy",
+          "ok": true,
+          "stage": "resolved",
+          "redirected_to_cdn": true,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "b014860118a5"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 4829229,
+          "content_range": "bytes 0-4095/4829229",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "48000",
+                "bit_rate": "128000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1737"
+            }
+          },
+          "decoded_frames": 96000,
+          "decoded_pcm_bytes": 192000,
+          "resolve_latency_ms": 4168
+        },
+        {
+          "backend": "xinghai-wy",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "128000",
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "1acf6fd961b2"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 4829229,
+          "content_range": "bytes 0-4095/4829229",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "48000",
+                "bit_rate": "128000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1737"
+            }
+          },
+          "decoded_frames": 96000,
+          "decoded_pcm_bytes": 192000,
+          "resolve_latency_ms": 6580
+        },
+        {
+          "backend": "xinghai-kg",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "",
+          "url_info": {
+            "host": "fsandroid.tx.kugou.com",
+            "sha256_12": "35adcb9c7608"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 4180566,
+          "content_range": "bytes 0-4095/4180566",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "128000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2007"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 3747
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "title": "夜曲",
+      "artist": "周杰伦",
+      "is_mainstream_pop": true,
+      "platform_ids_found": [
+        "netease",
+        "qq",
+        "kugou"
+      ],
+      "top3_original_matched": false,
+      "netease_top3": [
+        {
+          "title": "夜曲 (钢琴版) [原唱: 周杰伦]",
+          "artist": "纪钧瀚 (Bryan Chi)"
+        },
+        {
+          "title": "夜曲",
+          "artist": "提米FM"
+        },
+        {
+          "title": "夜曲",
+          "artist": "Favor"
+        }
+      ],
+      "stream_header_verified_backends": [
+        "vkeys-v3-tx",
+        "xunhuisi-qq",
+        "bileizhen-wy",
+        "xinghai-wy",
+        "xinghai-kg"
+      ],
+      "resolved_but_not_stream_verified_backends": [
+        "gdstudio-wy"
+      ],
+      "decode_verified_backends_count": 5,
+      "playable_stream_header_verified": true,
+      "multi_upstream_available": true,
+      "details": [
+        {
+          "backend": "gdstudio-wy",
+          "ok": true,
+          "stage": "resolved",
+          "br": 320,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "f5b70186bae8"
+          },
+          "stream_header_verified": false,
+          "injected_fault": "local_http_403",
+          "reason": "脚本层注入首线路 HTTP 403",
+          "resolve_latency_ms": 9833
+        },
+        {
+          "backend": "vkeys-v3-tx",
+          "ok": true,
+          "stage": "resolved",
+          "kbps": "320kbps",
+          "url_info": {
+            "host": "ws.stream.qqmusic.qq.com",
+            "sha256_12": "64e6532e760a"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 9075745,
+          "content_range": "bytes 0-4095/9075745",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2311"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 1029
+        },
+        {
+          "backend": "xunhuisi-qq",
+          "ok": true,
+          "stage": "resolved",
+          "quality": "M4A高品质(320kbps AAC)",
+          "duration": null,
+          "url_info": {
+            "host": "isure6.stream.qqmusic.qq.com",
+            "sha256_12": "45b1a1ed3863"
+          },
+          "stream_header_verified": true,
+          "container": "m4a",
+          "http_status": 206,
+          "content_length": 5499068,
+          "content_range": "bytes 0-4095/5499068",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "aac",
+                "sample_rate": "44100",
+                "bit_rate": "192361"
+              }
+            ],
+            "format": {
+              "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+              "bit_rate": "2310"
+            }
+          },
+          "decoded_frames": 78720,
+          "decoded_pcm_bytes": 157440,
+          "resolve_latency_ms": 1095
+        },
+        {
+          "backend": "bileizhen-wy",
+          "ok": true,
+          "stage": "resolved",
+          "redirected_to_cdn": true,
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "344b5b7baa24"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 9341805,
+          "content_range": "bytes 0-4095/9341805",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "48000",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2245"
+            }
+          },
+          "decoded_frames": 96000,
+          "decoded_pcm_bytes": 192000,
+          "resolve_latency_ms": 3975
+        },
+        {
+          "backend": "xinghai-wy",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "320000",
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "a75173c01090"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 9341805,
+          "content_range": "bytes 0-4095/9341805",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "48000",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2245"
+            }
+          },
+          "decoded_frames": 96000,
+          "decoded_pcm_bytes": 192000,
+          "resolve_latency_ms": 3494
+        },
+        {
+          "backend": "xinghai-kg",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "",
+          "url_info": {
+            "host": "fsandroid.tx.kugou.com",
+            "sha256_12": "4d2ee9cadccd"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 4345878,
+          "content_range": "bytes 0-4095/4345878",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "4828"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 4030
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "title": "告白气球",
+      "artist": "周杰伦",
+      "is_mainstream_pop": true,
+      "platform_ids_found": [
+        "netease",
+        "qq",
+        "kugou"
+      ],
+      "top3_original_matched": false,
+      "netease_top3": [
+        {
+          "title": "周杰伦“告白气球”hip--hop",
+          "artist": "WEICHENG-BEAT"
+        },
+        {
+          "title": "告白气球（原版）",
+          "artist": "沈幼楚"
+        },
+        {
+          "title": "告白气球 (Live)",
+          "artist": "孙焱彬"
+        }
+      ],
+      "stream_header_verified_backends": [
+        "vkeys-v3-tx",
+        "xunhuisi-qq",
+        "bileizhen-wy",
+        "xinghai-wy",
+        "xinghai-kg"
+      ],
+      "resolved_but_not_stream_verified_backends": [
+        "gdstudio-wy"
+      ],
+      "decode_verified_backends_count": 4,
+      "playable_stream_header_verified": true,
+      "multi_upstream_available": true,
+      "details": [
+        {
+          "backend": "gdstudio-wy",
+          "ok": true,
+          "stage": "resolved",
+          "br": 320,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "9d170d1dbac7"
+          },
+          "stream_header_verified": false,
+          "injected_fault": "local_http_403",
+          "reason": "脚本层注入首线路 HTTP 403",
+          "resolve_latency_ms": 9524
+        },
+        {
+          "backend": "vkeys-v3-tx",
+          "ok": true,
+          "stage": "resolved",
+          "kbps": "320kbps",
+          "url_info": {
+            "host": "ws.stream.qqmusic.qq.com",
+            "sha256_12": "c79342670f3e"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 8626883,
+          "content_range": "bytes 0-4095/8626883",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2431"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 1169
+        },
+        {
+          "backend": "xunhuisi-qq",
+          "ok": true,
+          "stage": "resolved",
+          "quality": "M4A高品质(320kbps AAC)",
+          "duration": null,
+          "url_info": {
+            "host": "isure6.stream.qqmusic.qq.com",
+            "sha256_12": "7935364ea5b7"
+          },
+          "stream_header_verified": true,
+          "container": "m4a",
+          "http_status": 206,
+          "content_length": 5215383,
+          "content_range": "bytes 0-4095/5215383",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "aac",
+                "sample_rate": "44100",
+                "bit_rate": "191938"
+              }
+            ],
+            "format": {
+              "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+              "bit_rate": "2431"
+            }
+          },
+          "decoded_frames": 84864,
+          "decoded_pcm_bytes": 169728,
+          "resolve_latency_ms": 1162
+        },
+        {
+          "backend": "bileizhen-wy",
+          "ok": true,
+          "stage": "resolved",
+          "redirected_to_cdn": true,
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "ef8892a844b1"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 8457448,
+          "content_range": "bytes 0-4095/8457448",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2480"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 6456
+        },
+        {
+          "backend": "xinghai-wy",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "320000",
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "5dd037ddae2a"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 8457448,
+          "content_range": "bytes 0-4095/8457448",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2480"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 3296
+        },
+        {
+          "backend": "xinghai-kg",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "",
+          "url_info": {
+            "host": "fsandroid.tx.kugou.com",
+            "sha256_12": "a94230e56e67"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 8792718,
+          "content_range": "bytes 0-4095/8792718",
+          "decode_probe_run": true,
+          "decode_verified": false,
+          "ffprobe": {},
+          "decoded_frames": 0,
+          "decoded_pcm_bytes": 0,
+          "resolve_latency_ms": 4642
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "title": "稻香",
+      "artist": "周杰伦",
+      "is_mainstream_pop": true,
+      "platform_ids_found": [
+        "netease",
+        "qq",
+        "kugou"
+      ],
+      "top3_original_matched": true,
+      "netease_top3": [
+        {
+          "title": "稻香(治愈版)",
+          "artist": "周杰伦./街道办GDC/欧阳耀莹."
+        },
+        {
+          "title": "稻香",
+          "artist": "Jay"
+        },
+        {
+          "title": "稻香(正式版)",
+          "artist": "沈幼楚"
+        }
+      ],
+      "stream_header_verified_backends": [
+        "vkeys-v3-tx",
+        "xunhuisi-qq",
+        "bileizhen-wy",
+        "xinghai-wy",
+        "xinghai-kg"
+      ],
+      "resolved_but_not_stream_verified_backends": [
+        "gdstudio-wy"
+      ],
+      "decode_verified_backends_count": 5,
+      "playable_stream_header_verified": true,
+      "multi_upstream_available": true,
+      "details": [
+        {
+          "backend": "gdstudio-wy",
+          "ok": true,
+          "stage": "resolved",
+          "br": 320,
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "62907a412223"
+          },
+          "stream_header_verified": false,
+          "injected_fault": "local_http_403",
+          "reason": "脚本层注入首线路 HTTP 403",
+          "resolve_latency_ms": 9135
+        },
+        {
+          "backend": "vkeys-v3-tx",
+          "ok": true,
+          "stage": "resolved",
+          "kbps": "320kbps",
+          "url_info": {
+            "host": "ws.stream.qqmusic.qq.com",
+            "sha256_12": "f67fd5019300"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 8941053,
+          "content_range": "bytes 0-4095/8941053",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2346"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 1794
+        },
+        {
+          "backend": "xunhuisi-qq",
+          "ok": true,
+          "stage": "resolved",
+          "quality": "M4A高品质(320kbps AAC)",
+          "duration": null,
+          "url_info": {
+            "host": "isure6.stream.qqmusic.qq.com",
+            "sha256_12": "808a71f0577f"
+          },
+          "stream_header_verified": true,
+          "container": "m4a",
+          "http_status": 206,
+          "content_length": 5431599,
+          "content_range": "bytes 0-4095/5431599",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "aac",
+                "sample_rate": "44100",
+                "bit_rate": "192886"
+              }
+            ],
+            "format": {
+              "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+              "bit_rate": "2345"
+            }
+          },
+          "decoded_frames": 78720,
+          "decoded_pcm_bytes": 157440,
+          "resolve_latency_ms": 1160
+        },
+        {
+          "backend": "bileizhen-wy",
+          "ok": true,
+          "stage": "resolved",
+          "redirected_to_cdn": true,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "678dc53d5452"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 4802925,
+          "content_range": "bytes 0-4095/4802925",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "48000",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "4368"
+            }
+          },
+          "decoded_frames": 96000,
+          "decoded_pcm_bytes": 192000,
+          "resolve_latency_ms": 3764
+        },
+        {
+          "backend": "xinghai-wy",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "320003",
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "d1fc693218e8"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 4802925,
+          "content_range": "bytes 0-4095/4802925",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "48000",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "4368"
+            }
+          },
+          "decoded_frames": 96000,
+          "decoded_pcm_bytes": 192000,
+          "resolve_latency_ms": 3408
+        },
+        {
+          "backend": "xinghai-kg",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "",
+          "url_info": {
+            "host": "fsandroid.tx.kugou.com",
+            "sha256_12": "0d8f4723202b"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 3179554,
+          "content_range": "bytes 0-4095/3179554",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "128000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2639"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 5237
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "title": "青花瓷",
+      "artist": "周杰伦",
+      "is_mainstream_pop": true,
+      "platform_ids_found": [
+        "netease",
+        "qq",
+        "kugou"
+      ],
+      "top3_original_matched": true,
+      "netease_top3": [
+        {
+          "title": "青花瓷（正式版）",
+          "artist": "周杰伦./街道办GDC/欧阳耀莹."
+        },
+        {
+          "title": "青花瓷",
+          "artist": "Jay"
+        },
+        {
+          "title": "青花瓷 (Live)",
+          "artist": "李文豹"
+        }
+      ],
+      "stream_header_verified_backends": [
+        "xunhuisi-qq",
+        "bileizhen-wy",
+        "xinghai-kg"
+      ],
+      "resolved_but_not_stream_verified_backends": [
+        "gdstudio-wy"
+      ],
+      "decode_verified_backends_count": 3,
+      "playable_stream_header_verified": true,
+      "multi_upstream_available": true,
+      "details": [
+        {
+          "backend": "gdstudio-wy",
+          "ok": true,
+          "stage": "resolved",
+          "br": 320,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "8eb701eef0bd"
+          },
+          "stream_header_verified": false,
+          "injected_fault": "local_http_403",
+          "reason": "脚本层注入首线路 HTTP 403",
+          "resolve_latency_ms": 10432
+        },
+        {
+          "backend": "vkeys-v3-tx",
+          "ok": false,
+          "stage": "resolve",
+          "reason": "code=110001",
+          "resolve_latency_ms": 427
+        },
+        {
+          "backend": "xunhuisi-qq",
+          "ok": true,
+          "stage": "resolved",
+          "quality": "M4A高品质(320kbps AAC)",
+          "duration": null,
+          "url_info": {
+            "host": "isure6.stream.qqmusic.qq.com",
+            "sha256_12": "06c21509c2fd"
+          },
+          "stream_header_verified": true,
+          "container": "m4a",
+          "http_status": 206,
+          "content_length": 5795439,
+          "content_range": "bytes 0-4095/5795439",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "aac",
+                "sample_rate": "44100",
+                "bit_rate": "192131"
+              }
+            ],
+            "format": {
+              "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+              "bit_rate": "2189"
+            }
+          },
+          "decoded_frames": 74624,
+          "decoded_pcm_bytes": 149248,
+          "resolve_latency_ms": 1177
+        },
+        {
+          "backend": "bileizhen-wy",
+          "ok": true,
+          "stage": "resolved",
+          "redirected_to_cdn": true,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "31640dd55011"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 3803565,
+          "content_range": "bytes 0-4095/3803565",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "48000",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "5516"
+            }
+          },
+          "decoded_frames": 96000,
+          "decoded_pcm_bytes": 192000,
+          "resolve_latency_ms": 3550
+        },
+        {
+          "backend": "xinghai-wy",
+          "ok": false,
+          "stage": "exception",
+          "reason": "URLError",
+          "resolve_latency_ms": 5883
+        },
+        {
+          "backend": "xinghai-kg",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "",
+          "url_info": {
+            "host": "fsandroid.tx.kugou.com",
+            "sha256_12": "80dfaf229778"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 708213,
+          "content_range": "bytes 0-4095/708213",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "128000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "11868"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 2747
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "title": "平凡之路",
+      "artist": "朴树",
+      "is_mainstream_pop": true,
+      "platform_ids_found": [
+        "netease",
+        "qq",
+        "kugou"
+      ],
+      "top3_original_matched": true,
+      "netease_top3": [
+        {
+          "title": "平凡之路",
+          "artist": "朴树"
+        },
+        {
+          "title": "平凡之路",
+          "artist": "朴树"
+        },
+        {
+          "title": "平凡之路 (Live)",
+          "artist": "朴树"
+        }
+      ],
+      "stream_header_verified_backends": [
+        "xunhuisi-qq",
+        "bileizhen-wy",
+        "xinghai-wy",
+        "xinghai-kg"
+      ],
+      "resolved_but_not_stream_verified_backends": [
+        "vkeys-v3-tx"
+      ],
+      "decode_verified_backends_count": 4,
+      "playable_stream_header_verified": true,
+      "multi_upstream_available": true,
+      "details": [
+        {
+          "backend": "gdstudio-wy",
+          "ok": false,
+          "stage": "exception",
+          "reason": "URLError",
+          "resolve_latency_ms": 8018
+        },
+        {
+          "backend": "vkeys-v3-tx",
+          "ok": true,
+          "stage": "resolved",
+          "kbps": "319kbps",
+          "url_info": {
+            "host": "ws.stream.qqmusic.qq.com",
+            "sha256_12": "67fe4e440939"
+          },
+          "stream_header_verified": false,
+          "injected_fault": "local_http_403",
+          "reason": "脚本层注入首线路 HTTP 403",
+          "resolve_latency_ms": 288
+        },
+        {
+          "backend": "xunhuisi-qq",
+          "ok": true,
+          "stage": "resolved",
+          "quality": "M4A高品质(320kbps AAC)",
+          "duration": null,
+          "url_info": {
+            "host": "isure6.stream.qqmusic.qq.com",
+            "sha256_12": "0bf8034e6038"
+          },
+          "stream_header_verified": true,
+          "container": "m4a",
+          "http_status": 206,
+          "content_length": 7275990,
+          "content_range": "bytes 0-4095/7275990",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "aac",
+                "sample_rate": "44100",
+                "bit_rate": "191831"
+              }
+            ],
+            "format": {
+              "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+              "bit_rate": "1741"
+            }
+          },
+          "decoded_frames": 27520,
+          "decoded_pcm_bytes": 55040,
+          "resolve_latency_ms": 1593
+        },
+        {
+          "backend": "bileizhen-wy",
+          "ok": true,
+          "stage": "resolved",
+          "redirected_to_cdn": true,
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "41c177d8c00c"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 12087507,
+          "content_range": "bytes 0-4095/12087507",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1735"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 3944
+        },
+        {
+          "backend": "xinghai-wy",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "320001",
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "3b71aae455fa"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 12087507,
+          "content_range": "bytes 0-4095/12087507",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1735"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 7607
+        },
+        {
+          "backend": "xinghai-kg",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "",
+          "url_info": {
+            "host": "fsandroid.tx.kugou.com",
+            "sha256_12": "63cdedaf1e13"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 2533871,
+          "content_range": "bytes 0-4095/2533871",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "128000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "3312"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 2511
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "title": "成都",
+      "artist": "赵雷",
+      "is_mainstream_pop": true,
+      "platform_ids_found": [
+        "netease",
+        "qq",
+        "kugou"
+      ],
+      "top3_original_matched": true,
+      "netease_top3": [
+        {
+          "title": "成都",
+          "artist": "赵雷"
+        },
+        {
+          "title": "成都 (Live)",
+          "artist": "赵雷"
+        },
+        {
+          "title": "成都 (Live版)",
+          "artist": "赵雷"
+        }
+      ],
+      "stream_header_verified_backends": [
+        "vkeys-v3-tx",
+        "xunhuisi-qq",
+        "bileizhen-wy",
+        "xinghai-wy",
+        "xinghai-kg"
+      ],
+      "resolved_but_not_stream_verified_backends": [
+        "gdstudio-wy"
+      ],
+      "decode_verified_backends_count": 5,
+      "playable_stream_header_verified": true,
+      "multi_upstream_available": true,
+      "details": [
+        {
+          "backend": "gdstudio-wy",
+          "ok": true,
+          "stage": "resolved",
+          "br": 320,
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "c1424b2adc18"
+          },
+          "stream_header_verified": false,
+          "injected_fault": "local_http_403",
+          "reason": "脚本层注入首线路 HTTP 403",
+          "resolve_latency_ms": 3024
+        },
+        {
+          "backend": "vkeys-v3-tx",
+          "ok": true,
+          "stage": "resolved",
+          "kbps": "319kbps",
+          "url_info": {
+            "host": "ws.stream.qqmusic.qq.com",
+            "sha256_12": "90959ca668a9"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 13124106,
+          "content_range": "bytes 0-4095/13124106",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1598"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 956
+        },
+        {
+          "backend": "xunhuisi-qq",
+          "ok": true,
+          "stage": "resolved",
+          "quality": "M4A高品质(320kbps AAC)",
+          "duration": null,
+          "url_info": {
+            "host": "isure6.stream.qqmusic.qq.com",
+            "sha256_12": "1a15ea64c1d7"
+          },
+          "stream_header_verified": true,
+          "container": "m4a",
+          "http_status": 206,
+          "content_length": 7902733,
+          "content_range": "bytes 0-4095/7902733",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "aac",
+                "sample_rate": "44100",
+                "bit_rate": "191189"
+              }
+            ],
+            "format": {
+              "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+              "bit_rate": "1597"
+            }
+          },
+          "decoded_frames": 17280,
+          "decoded_pcm_bytes": 34560,
+          "resolve_latency_ms": 5313
+        },
+        {
+          "backend": "bileizhen-wy",
+          "ok": true,
+          "stage": "resolved",
+          "redirected_to_cdn": true,
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "5d227be3e94f"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 13123962,
+          "content_range": "bytes 0-4095/13123962",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1598"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 3636
+        },
+        {
+          "backend": "xinghai-wy",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "320001",
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "2d1cfff16a90"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 13123962,
+          "content_range": "bytes 0-4095/13123962",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1598"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 3044
+        },
+        {
+          "backend": "xinghai-kg",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "",
+          "url_info": {
+            "host": "fsandroid.tx.kugou.com",
+            "sha256_12": "e2bdc6866abe"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 1831282,
+          "content_range": "bytes 0-4095/1831282",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "128000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "4583"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 2538
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "title": "演员",
+      "artist": "薛之谦",
+      "is_mainstream_pop": true,
+      "platform_ids_found": [
+        "netease",
+        "qq",
+        "kugou"
+      ],
+      "top3_original_matched": true,
+      "netease_top3": [
+        {
+          "title": "演员",
+          "artist": "薛之谦"
+        },
+        {
+          "title": "演员 (Live)",
+          "artist": "赵英俊/薛之谦"
+        },
+        {
+          "title": "演员",
+          "artist": "薛之谦"
+        }
+      ],
+      "stream_header_verified_backends": [
+        "vkeys-v3-tx",
+        "xunhuisi-qq",
+        "bileizhen-wy",
+        "xinghai-wy",
+        "xinghai-kg"
+      ],
+      "resolved_but_not_stream_verified_backends": [
+        "gdstudio-wy"
+      ],
+      "decode_verified_backends_count": 5,
+      "playable_stream_header_verified": true,
+      "multi_upstream_available": true,
+      "details": [
+        {
+          "backend": "gdstudio-wy",
+          "ok": true,
+          "stage": "resolved",
+          "br": 320,
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "100d8cd237c1"
+          },
+          "stream_header_verified": false,
+          "injected_fault": "local_http_403",
+          "reason": "脚本层注入首线路 HTTP 403",
+          "resolve_latency_ms": 3573
+        },
+        {
+          "backend": "vkeys-v3-tx",
+          "ok": true,
+          "stage": "resolved",
+          "kbps": "319kbps",
+          "url_info": {
+            "host": "ws.stream.qqmusic.qq.com",
+            "sha256_12": "8ccc3cf0b23a"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10452304,
+          "content_range": "bytes 0-4095/10452304",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2006"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 640
+        },
+        {
+          "backend": "xunhuisi-qq",
+          "ok": true,
+          "stage": "resolved",
+          "quality": "M4A高品质(320kbps AAC)",
+          "duration": null,
+          "url_info": {
+            "host": "isure6.stream.qqmusic.qq.com",
+            "sha256_12": "34246a6f5ea4"
+          },
+          "stream_header_verified": true,
+          "container": "m4a",
+          "http_status": 206,
+          "content_length": 6342802,
+          "content_range": "bytes 0-4095/6342802",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "aac",
+                "sample_rate": "44100",
+                "bit_rate": "192667"
+              }
+            ],
+            "format": {
+              "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+              "bit_rate": "2006"
+            }
+          },
+          "decoded_frames": 64384,
+          "decoded_pcm_bytes": 128768,
+          "resolve_latency_ms": 4586
+        },
+        {
+          "backend": "bileizhen-wy",
+          "ok": true,
+          "stage": "resolved",
+          "redirected_to_cdn": true,
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "bbd3b85fcfba"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10452158,
+          "content_range": "bytes 0-4095/10452158",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2006"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 3305
+        },
+        {
+          "backend": "xinghai-wy",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "320000",
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "9ce0081a2961"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10452158,
+          "content_range": "bytes 0-4095/10452158",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2006"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 3104
+        },
+        {
+          "backend": "xinghai-kg",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "",
+          "url_info": {
+            "host": "fsandroid.tx.kugou.com",
+            "sha256_12": "ff98d673e30a"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10452304,
+          "content_range": "bytes 0-4095/10452304",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2006"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 3701
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "title": "丑八怪",
+      "artist": "薛之谦",
+      "is_mainstream_pop": true,
+      "platform_ids_found": [
+        "netease",
+        "qq",
+        "kugou"
+      ],
+      "top3_original_matched": true,
+      "netease_top3": [
+        {
+          "title": "丑八怪",
+          "artist": "薛之谦"
+        },
+        {
+          "title": "演员",
+          "artist": "薛之谦"
+        },
+        {
+          "title": "丑八怪 + 演员",
+          "artist": "薛之谦"
+        }
+      ],
+      "stream_header_verified_backends": [
+        "xunhuisi-qq",
+        "bileizhen-wy",
+        "xinghai-wy",
+        "xinghai-kg"
+      ],
+      "resolved_but_not_stream_verified_backends": [
+        "gdstudio-wy"
+      ],
+      "decode_verified_backends_count": 4,
+      "playable_stream_header_verified": true,
+      "multi_upstream_available": true,
+      "details": [
+        {
+          "backend": "gdstudio-wy",
+          "ok": true,
+          "stage": "resolved",
+          "br": 320,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "eecc24323a9e"
+          },
+          "stream_header_verified": false,
+          "injected_fault": "local_http_403",
+          "reason": "脚本层注入首线路 HTTP 403",
+          "resolve_latency_ms": 3574
+        },
+        {
+          "backend": "vkeys-v3-tx",
+          "ok": false,
+          "stage": "resolve",
+          "reason": "code=110001",
+          "resolve_latency_ms": 871
+        },
+        {
+          "backend": "xunhuisi-qq",
+          "ok": true,
+          "stage": "resolved",
+          "quality": "M4A高品质(320kbps AAC)",
+          "duration": null,
+          "url_info": {
+            "host": "isure6.stream.qqmusic.qq.com",
+            "sha256_12": "240b0c07dac9"
+          },
+          "stream_header_verified": true,
+          "container": "m4a",
+          "http_status": 206,
+          "content_length": 6024196,
+          "content_range": "bytes 0-4095/6024196",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "aac",
+                "sample_rate": "44100",
+                "bit_rate": "192423"
+              }
+            ],
+            "format": {
+              "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+              "bit_rate": "2109"
+            }
+          },
+          "decoded_frames": 54144,
+          "decoded_pcm_bytes": 108288,
+          "resolve_latency_ms": 4385
+        },
+        {
+          "backend": "bileizhen-wy",
+          "ok": true,
+          "stage": "resolved",
+          "redirected_to_cdn": true,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "56d87a7dd60e"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10127085,
+          "content_range": "bytes 0-4095/10127085",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "48000",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2071"
+            }
+          },
+          "decoded_frames": 96000,
+          "decoded_pcm_bytes": 192000,
+          "resolve_latency_ms": 4084
+        },
+        {
+          "backend": "xinghai-wy",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "320001",
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "63c037b66c0e"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10127085,
+          "content_range": "bytes 0-4095/10127085",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "48000",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2071"
+            }
+          },
+          "decoded_frames": 96000,
+          "decoded_pcm_bytes": 192000,
+          "resolve_latency_ms": 1983
+        },
+        {
+          "backend": "xinghai-kg",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "",
+          "url_info": {
+            "host": "fsandroid.tx.kugou.com",
+            "sha256_12": "8d5d8bfefa16"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10129391,
+          "content_range": "bytes 0-4095/10129391",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "48000",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "342308"
+            }
+          },
+          "decoded_frames": 96000,
+          "decoded_pcm_bytes": 192000,
+          "resolve_latency_ms": 3502
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "title": "模特",
+      "artist": "李荣浩",
+      "is_mainstream_pop": true,
+      "platform_ids_found": [
+        "netease",
+        "qq",
+        "kugou"
+      ],
+      "top3_original_matched": true,
+      "netease_top3": [
+        {
+          "title": "模特",
+          "artist": "李荣浩"
+        },
+        {
+          "title": "模特 (Live)",
+          "artist": "李荣浩"
+        },
+        {
+          "title": "麻雀",
+          "artist": "李荣浩"
+        }
+      ],
+      "stream_header_verified_backends": [
+        "xunhuisi-qq",
+        "bileizhen-wy",
+        "xinghai-wy",
+        "xinghai-kg"
+      ],
+      "resolved_but_not_stream_verified_backends": [
+        "vkeys-v3-tx"
+      ],
+      "decode_verified_backends_count": 4,
+      "playable_stream_header_verified": true,
+      "multi_upstream_available": true,
+      "details": [
+        {
+          "backend": "gdstudio-wy",
+          "ok": false,
+          "stage": "exception",
+          "reason": "URLError",
+          "resolve_latency_ms": 8007
+        },
+        {
+          "backend": "vkeys-v3-tx",
+          "ok": true,
+          "stage": "resolved",
+          "kbps": "319kbps",
+          "url_info": {
+            "host": "ws.stream.qqmusic.qq.com",
+            "sha256_12": "e733a20ff5a7"
+          },
+          "stream_header_verified": false,
+          "injected_fault": "local_http_403",
+          "reason": "脚本层注入首线路 HTTP 403",
+          "resolve_latency_ms": 518
+        },
+        {
+          "backend": "xunhuisi-qq",
+          "ok": true,
+          "stage": "resolved",
+          "quality": "M4A高品质(320kbps AAC)",
+          "duration": null,
+          "url_info": {
+            "host": "isure6.stream.qqmusic.qq.com",
+            "sha256_12": "fb68b80c3250"
+          },
+          "stream_header_verified": true,
+          "container": "m4a",
+          "http_status": 206,
+          "content_length": 7411848,
+          "content_range": "bytes 0-4095/7411848",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "aac",
+                "sample_rate": "44100",
+                "bit_rate": "192067"
+              }
+            ],
+            "format": {
+              "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+              "bit_rate": "1711"
+            }
+          },
+          "decoded_frames": 27520,
+          "decoded_pcm_bytes": 55040,
+          "resolve_latency_ms": 6630
+        },
+        {
+          "backend": "bileizhen-wy",
+          "ok": true,
+          "stage": "resolved",
+          "redirected_to_cdn": true,
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "d3f084d3d34a"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 12252517,
+          "content_range": "bytes 0-4095/12252517",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1712"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 4798
+        },
+        {
+          "backend": "xinghai-wy",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "320000",
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "d9ed755569cf"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 12252517,
+          "content_range": "bytes 0-4095/12252517",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1712"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 2516
+        },
+        {
+          "backend": "xinghai-kg",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "",
+          "url_info": {
+            "host": "fsandroid.tx.kugou.com",
+            "sha256_12": "c297e6f339ac"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 4786322,
+          "content_range": "bytes 0-4095/4786322",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "128000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1753"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 7736
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "title": "年少有为",
+      "artist": "李荣浩",
+      "is_mainstream_pop": true,
+      "platform_ids_found": [
+        "netease",
+        "qq",
+        "kugou"
+      ],
+      "top3_original_matched": true,
+      "netease_top3": [
+        {
+          "title": "年少有为",
+          "artist": "李荣浩"
+        },
+        {
+          "title": "年少有为 (Live)",
+          "artist": "李荣浩/李荣浩战队12强"
+        },
+        {
+          "title": "爸爸妈妈",
+          "artist": "李荣浩"
+        }
+      ],
+      "stream_header_verified_backends": [
+        "bileizhen-wy",
+        "xinghai-wy",
+        "xinghai-kg"
+      ],
+      "resolved_but_not_stream_verified_backends": [
+        "vkeys-v3-tx"
+      ],
+      "decode_verified_backends_count": 3,
+      "playable_stream_header_verified": true,
+      "multi_upstream_available": true,
+      "details": [
+        {
+          "backend": "gdstudio-wy",
+          "ok": false,
+          "stage": "exception",
+          "reason": "URLError",
+          "resolve_latency_ms": 8029
+        },
+        {
+          "backend": "vkeys-v3-tx",
+          "ok": true,
+          "stage": "resolved",
+          "kbps": "319kbps",
+          "url_info": {
+            "host": "ws.stream.qqmusic.qq.com",
+            "sha256_12": "0a83a62762a8"
+          },
+          "stream_header_verified": false,
+          "injected_fault": "local_http_403",
+          "reason": "脚本层注入首线路 HTTP 403",
+          "resolve_latency_ms": 399
+        },
+        {
+          "backend": "xunhuisi-qq",
+          "ok": false,
+          "stage": "resolve",
+          "reason": "code=404",
+          "resolve_latency_ms": 5139
+        },
+        {
+          "backend": "bileizhen-wy",
+          "ok": true,
+          "stage": "resolved",
+          "redirected_to_cdn": true,
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "d6a0cbccf602"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 11170003,
+          "content_range": "bytes 0-4095/11170003",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1877"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 3448
+        },
+        {
+          "backend": "xinghai-wy",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "320000",
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "3baf4b0c5cd9"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 11170003,
+          "content_range": "bytes 0-4095/11170003",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1877"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 2720
+        },
+        {
+          "backend": "xinghai-kg",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "",
+          "url_info": {
+            "host": "fsandroid.tx.kugou.com",
+            "sha256_12": "1c5866e99634"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 11169112,
+          "content_range": "bytes 0-4095/11169112",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1878"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 2960
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "title": "孤勇者",
+      "artist": "陈奕迅",
+      "is_mainstream_pop": true,
+      "platform_ids_found": [
+        "netease",
+        "qq",
+        "kugou"
+      ],
+      "top3_original_matched": true,
+      "netease_top3": [
+        {
+          "title": "孤勇者",
+          "artist": "陈奕迅"
+        },
+        {
+          "title": "孤勇者 (Live版)",
+          "artist": "陈奕迅"
+        },
+        {
+          "title": "孤勇者 (童声版)",
+          "artist": "王静瑶"
+        }
+      ],
+      "stream_header_verified_backends": [
+        "vkeys-v3-tx",
+        "xunhuisi-qq",
+        "bileizhen-wy",
+        "xinghai-wy",
+        "xinghai-kg"
+      ],
+      "resolved_but_not_stream_verified_backends": [
+        "gdstudio-wy"
+      ],
+      "decode_verified_backends_count": 5,
+      "playable_stream_header_verified": true,
+      "multi_upstream_available": true,
+      "details": [
+        {
+          "backend": "gdstudio-wy",
+          "ok": true,
+          "stage": "resolved",
+          "br": 320,
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "a560a0ae8d08"
+          },
+          "stream_header_verified": false,
+          "injected_fault": "local_http_403",
+          "reason": "脚本层注入首线路 HTTP 403",
+          "resolve_latency_ms": 2597
+        },
+        {
+          "backend": "vkeys-v3-tx",
+          "ok": true,
+          "stage": "resolved",
+          "kbps": "319kbps",
+          "url_info": {
+            "host": "ws.stream.qqmusic.qq.com",
+            "sha256_12": "dc61ca244c2a"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10242283,
+          "content_range": "bytes 0-4095/10242283",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2048"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 1999
+        },
+        {
+          "backend": "xunhuisi-qq",
+          "ok": true,
+          "stage": "resolved",
+          "quality": "M4A高品质(320kbps AAC)",
+          "duration": null,
+          "url_info": {
+            "host": "isure6.stream.qqmusic.qq.com",
+            "sha256_12": "cbe4954f7c4c"
+          },
+          "stream_header_verified": true,
+          "container": "m4a",
+          "http_status": 206,
+          "content_length": 6195029,
+          "content_range": "bytes 0-4095/6195029",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "aac",
+                "sample_rate": "44100",
+                "bit_rate": "192028"
+              }
+            ],
+            "format": {
+              "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+              "bit_rate": "2047"
+            }
+          },
+          "decoded_frames": 62336,
+          "decoded_pcm_bytes": 124672,
+          "resolve_latency_ms": 7718
+        },
+        {
+          "backend": "bileizhen-wy",
+          "ok": true,
+          "stage": "resolved",
+          "redirected_to_cdn": true,
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "3343d7358016"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10242285,
+          "content_range": "bytes 0-4095/10242285",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "48000",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2048"
+            }
+          },
+          "decoded_frames": 96000,
+          "decoded_pcm_bytes": 192000,
+          "resolve_latency_ms": 4389
+        },
+        {
+          "backend": "xinghai-wy",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "320001",
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "5025d056a42c"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10242285,
+          "content_range": "bytes 0-4095/10242285",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "48000",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2048"
+            }
+          },
+          "decoded_frames": 96000,
+          "decoded_pcm_bytes": 192000,
+          "resolve_latency_ms": 7162
+        },
+        {
+          "backend": "xinghai-kg",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "",
+          "url_info": {
+            "host": "fsandroid.tx.kugou.com",
+            "sha256_12": "1d4fccf0b3b0"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 2858466,
+          "content_range": "bytes 0-4095/2858466",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "128000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2935"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 6316
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "title": "富士山下",
+      "artist": "陈奕迅",
+      "is_mainstream_pop": true,
+      "platform_ids_found": [
+        "netease",
+        "qq",
+        "kugou"
+      ],
+      "top3_original_matched": true,
+      "netease_top3": [
+        {
+          "title": "富士山下",
+          "artist": "陈奕迅"
+        },
+        {
+          "title": "富士山下(Live)",
+          "artist": "陈奕迅"
+        },
+        {
+          "title": "富士山下",
+          "artist": "陈奕迅"
+        }
+      ],
+      "stream_header_verified_backends": [
+        "vkeys-v3-tx",
+        "xunhuisi-qq",
+        "bileizhen-wy",
+        "xinghai-wy",
+        "xinghai-kg"
+      ],
+      "resolved_but_not_stream_verified_backends": [
+        "gdstudio-wy"
+      ],
+      "decode_verified_backends_count": 5,
+      "playable_stream_header_verified": true,
+      "multi_upstream_available": true,
+      "details": [
+        {
+          "backend": "gdstudio-wy",
+          "ok": true,
+          "stage": "resolved",
+          "br": 320,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "4ceaf4e292c1"
+          },
+          "stream_header_verified": false,
+          "injected_fault": "local_http_403",
+          "reason": "脚本层注入首线路 HTTP 403",
+          "resolve_latency_ms": 4827
+        },
+        {
+          "backend": "vkeys-v3-tx",
+          "ok": true,
+          "stage": "resolved",
+          "kbps": "319kbps",
+          "url_info": {
+            "host": "ws.stream.qqmusic.qq.com",
+            "sha256_12": "ac06aabb9a62"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10367705,
+          "content_range": "bytes 0-4095/10367705",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2023"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 7047
+        },
+        {
+          "backend": "xunhuisi-qq",
+          "ok": true,
+          "stage": "resolved",
+          "quality": "M4A高品质(320kbps AAC)",
+          "duration": null,
+          "url_info": {
+            "host": "isure6.stream.qqmusic.qq.com",
+            "sha256_12": "a0dbaf9613c6"
+          },
+          "stream_header_verified": true,
+          "container": "m4a",
+          "http_status": 206,
+          "content_length": 6206976,
+          "content_range": "bytes 0-4095/6206976",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "aac",
+                "sample_rate": "44100",
+                "bit_rate": "190057"
+              }
+            ],
+            "format": {
+              "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+              "bit_rate": "2022"
+            }
+          },
+          "decoded_frames": 52096,
+          "decoded_pcm_bytes": 104192,
+          "resolve_latency_ms": 2836
+        },
+        {
+          "backend": "bileizhen-wy",
+          "ok": true,
+          "stage": "resolved",
+          "redirected_to_cdn": true,
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "45b35ff3b532"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10359162,
+          "content_range": "bytes 0-4095/10359162",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2025"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 3297
+        },
+        {
+          "backend": "xinghai-wy",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "320000",
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "2c52fefd8311"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10359162,
+          "content_range": "bytes 0-4095/10359162",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2025"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 3252
+        },
+        {
+          "backend": "xinghai-kg",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "",
+          "url_info": {
+            "host": "fsandroid.tx.kugou.com",
+            "sha256_12": "3bd7799aad2c"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10367741,
+          "content_range": "bytes 0-4095/10367741",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2023"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 3658
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "title": "十年",
+      "artist": "陈奕迅",
+      "is_mainstream_pop": true,
+      "platform_ids_found": [
+        "netease",
+        "qq",
+        "kugou"
+      ],
+      "top3_original_matched": true,
+      "netease_top3": [
+        {
+          "title": "十年",
+          "artist": "陈奕迅"
+        },
+        {
+          "title": "十年",
+          "artist": "陈奕迅"
+        },
+        {
+          "title": "十年(Live)",
+          "artist": "韩红/陈奕迅"
+        }
+      ],
+      "stream_header_verified_backends": [
+        "vkeys-v3-tx",
+        "xunhuisi-qq",
+        "bileizhen-wy",
+        "xinghai-wy",
+        "xinghai-kg"
+      ],
+      "resolved_but_not_stream_verified_backends": [
+        "gdstudio-wy"
+      ],
+      "decode_verified_backends_count": 4,
+      "playable_stream_header_verified": true,
+      "multi_upstream_available": true,
+      "details": [
+        {
+          "backend": "gdstudio-wy",
+          "ok": true,
+          "stage": "resolved",
+          "br": 320,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "cbc5aa7639aa"
+          },
+          "stream_header_verified": false,
+          "injected_fault": "local_http_403",
+          "reason": "脚本层注入首线路 HTTP 403",
+          "resolve_latency_ms": 5936
+        },
+        {
+          "backend": "vkeys-v3-tx",
+          "ok": true,
+          "stage": "resolved",
+          "kbps": "320kbps",
+          "url_info": {
+            "host": "ws.stream.qqmusic.qq.com",
+            "sha256_12": "222675ea00a5"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 8219359,
+          "content_range": "bytes 0-4095/8219359",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2552"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 5971
+        },
+        {
+          "backend": "xunhuisi-qq",
+          "ok": true,
+          "stage": "resolved",
+          "quality": "M4A高品质(320kbps AAC)",
+          "duration": null,
+          "url_info": {
+            "host": "isure6.stream.qqmusic.qq.com",
+            "sha256_12": "162062eea45d"
+          },
+          "stream_header_verified": true,
+          "container": "m4a",
+          "http_status": 206,
+          "content_length": 4950408,
+          "content_range": "bytes 0-4095/4950408",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "aac",
+                "sample_rate": "44100",
+                "bit_rate": "191194"
+              }
+            ],
+            "format": {
+              "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+              "bit_rate": "2551"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 2640
+        },
+        {
+          "backend": "bileizhen-wy",
+          "ok": true,
+          "stage": "resolved",
+          "redirected_to_cdn": true,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "bdc20d7d76bf"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 8219211,
+          "content_range": "bytes 0-4095/8219211",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2552"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 3291
+        },
+        {
+          "backend": "xinghai-wy",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "320000",
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "be13c87bf958"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 8219211,
+          "content_range": "bytes 0-4095/8219211",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2552"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 5551
+        },
+        {
+          "backend": "xinghai-kg",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "",
+          "url_info": {
+            "host": "fsandroid.tx.kugou.com",
+            "sha256_12": "5ecb33bf01ae"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 8497012,
+          "content_range": "bytes 0-4095/8497012",
+          "decode_probe_run": true,
+          "decode_verified": false,
+          "ffprobe": {},
+          "decoded_frames": 0,
+          "decoded_pcm_bytes": 0,
+          "resolve_latency_ms": 3239
+        }
+      ]
+    },
+    {
+      "index": 16,
+      "title": "光年之外",
+      "artist": "邓紫棋",
+      "is_mainstream_pop": true,
+      "platform_ids_found": [
+        "netease",
+        "qq",
+        "kugou"
+      ],
+      "top3_original_matched": true,
+      "netease_top3": [
+        {
+          "title": "光年之外",
+          "artist": "G.E.M.邓紫棋"
+        },
+        {
+          "title": "光年之外 (热爱版)",
+          "artist": "G.E.M.邓紫棋/艾热 AIR"
+        },
+        {
+          "title": "光年之外 (G.E.M.重生版)",
+          "artist": "G.E.M.邓紫棋"
+        }
+      ],
+      "stream_header_verified_backends": [
+        "vkeys-v3-tx",
+        "xunhuisi-qq",
+        "bileizhen-wy",
+        "xinghai-wy",
+        "xinghai-kg"
+      ],
+      "resolved_but_not_stream_verified_backends": [
+        "gdstudio-wy"
+      ],
+      "decode_verified_backends_count": 5,
+      "playable_stream_header_verified": true,
+      "multi_upstream_available": true,
+      "details": [
+        {
+          "backend": "gdstudio-wy",
+          "ok": true,
+          "stage": "resolved",
+          "br": 320,
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "acac6df8a278"
+          },
+          "stream_header_verified": false,
+          "injected_fault": "local_http_403",
+          "reason": "脚本层注入首线路 HTTP 403",
+          "resolve_latency_ms": 4400
+        },
+        {
+          "backend": "vkeys-v3-tx",
+          "ok": true,
+          "stage": "resolved",
+          "kbps": "320kbps",
+          "url_info": {
+            "host": "ws.stream.qqmusic.qq.com",
+            "sha256_12": "453ce5e16cc1"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 9423101,
+          "content_range": "bytes 0-4095/9423101",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2226"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 4052
+        },
+        {
+          "backend": "xunhuisi-qq",
+          "ok": true,
+          "stage": "resolved",
+          "quality": "M4A高品质(320kbps AAC)",
+          "duration": null,
+          "url_info": {
+            "host": "isure6.stream.qqmusic.qq.com",
+            "sha256_12": "0f1cf3cf1b0b"
+          },
+          "stream_header_verified": true,
+          "container": "m4a",
+          "http_status": 206,
+          "content_length": 5700446,
+          "content_range": "bytes 0-4095/5700446",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "aac",
+                "sample_rate": "44100",
+                "bit_rate": "192073"
+              }
+            ],
+            "format": {
+              "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+              "bit_rate": "2225"
+            }
+          },
+          "decoded_frames": 70528,
+          "decoded_pcm_bytes": 141056,
+          "resolve_latency_ms": 3049
+        },
+        {
+          "backend": "bileizhen-wy",
+          "ok": true,
+          "stage": "resolved",
+          "redirected_to_cdn": true,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "151ca540caf2"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 9425023,
+          "content_range": "bytes 0-4095/9425023",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2225"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 5590
+        },
+        {
+          "backend": "xinghai-wy",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "320000",
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "051cba7f610c"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 9425023,
+          "content_range": "bytes 0-4095/9425023",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2225"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 3339
+        },
+        {
+          "backend": "xinghai-kg",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "",
+          "url_info": {
+            "host": "fsandroid.tx.kugou.com",
+            "sha256_12": "4ff96219851c"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 3770970,
+          "content_range": "bytes 0-4095/3770970",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "128000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2225"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 6738
+        }
+      ]
+    },
+    {
+      "index": 17,
+      "title": "泡沫",
+      "artist": "邓紫棋",
+      "is_mainstream_pop": true,
+      "platform_ids_found": [
+        "netease",
+        "qq",
+        "kugou"
+      ],
+      "top3_original_matched": true,
+      "netease_top3": [
+        {
+          "title": "泡沫",
+          "artist": "G.E.M.邓紫棋"
+        },
+        {
+          "title": "泡沫 (Live)",
+          "artist": "G.E.M.邓紫棋"
+        },
+        {
+          "title": "泡沫 (Live)",
+          "artist": "G.E.M.邓紫棋"
+        }
+      ],
+      "stream_header_verified_backends": [
+        "vkeys-v3-tx",
+        "xunhuisi-qq",
+        "bileizhen-wy",
+        "xinghai-wy",
+        "xinghai-kg"
+      ],
+      "resolved_but_not_stream_verified_backends": [
+        "gdstudio-wy"
+      ],
+      "decode_verified_backends_count": 5,
+      "playable_stream_header_verified": true,
+      "multi_upstream_available": true,
+      "details": [
+        {
+          "backend": "gdstudio-wy",
+          "ok": true,
+          "stage": "resolved",
+          "br": 320,
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "20d04472a01a"
+          },
+          "stream_header_verified": false,
+          "injected_fault": "local_http_403",
+          "reason": "脚本层注入首线路 HTTP 403",
+          "resolve_latency_ms": 6417
+        },
+        {
+          "backend": "vkeys-v3-tx",
+          "ok": true,
+          "stage": "resolved",
+          "kbps": "320kbps",
+          "url_info": {
+            "host": "ws.stream.qqmusic.qq.com",
+            "sha256_12": "f35e5139cfe3"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10357226,
+          "content_range": "bytes 0-4095/10357226",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2025"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 2233
+        },
+        {
+          "backend": "xunhuisi-qq",
+          "ok": true,
+          "stage": "resolved",
+          "quality": "M4A高品质(320kbps AAC)",
+          "duration": null,
+          "url_info": {
+            "host": "isure6.stream.qqmusic.qq.com",
+            "sha256_12": "cb6906d9156f"
+          },
+          "stream_header_verified": true,
+          "container": "m4a",
+          "http_status": 206,
+          "content_length": 6250183,
+          "content_range": "bytes 0-4095/6250183",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "aac",
+                "sample_rate": "44100",
+                "bit_rate": "191598"
+              }
+            ],
+            "format": {
+              "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+              "bit_rate": "2024"
+            }
+          },
+          "decoded_frames": 74624,
+          "decoded_pcm_bytes": 149248,
+          "resolve_latency_ms": 3974
+        },
+        {
+          "backend": "bileizhen-wy",
+          "ok": true,
+          "stage": "resolved",
+          "redirected_to_cdn": true,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "775fe179d384"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10357072,
+          "content_range": "bytes 0-4095/10357072",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2025"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 5200
+        },
+        {
+          "backend": "xinghai-wy",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "320000",
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "193d2152ac9c"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10357072,
+          "content_range": "bytes 0-4095/10357072",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2025"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 5173
+        },
+        {
+          "backend": "xinghai-kg",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "",
+          "url_info": {
+            "host": "fsandroid.tx.kugou.com",
+            "sha256_12": "969766eeeefa"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10357226,
+          "content_range": "bytes 0-4095/10357226",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2025"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 2861
+        }
+      ]
+    },
+    {
+      "index": 18,
+      "title": "倒数",
+      "artist": "邓紫棋",
+      "is_mainstream_pop": true,
+      "platform_ids_found": [
+        "netease",
+        "qq",
+        "kugou"
+      ],
+      "top3_original_matched": true,
+      "netease_top3": [
+        {
+          "title": "倒数",
+          "artist": "G.E.M.邓紫棋"
+        },
+        {
+          "title": "倒数 (Live)",
+          "artist": "G.E.M.邓紫棋"
+        },
+        {
+          "title": "倒数 (Live)",
+          "artist": "G.E.M.邓紫棋"
+        }
+      ],
+      "stream_header_verified_backends": [
+        "vkeys-v3-tx",
+        "xunhuisi-qq",
+        "bileizhen-wy",
+        "xinghai-wy",
+        "xinghai-kg"
+      ],
+      "resolved_but_not_stream_verified_backends": [
+        "gdstudio-wy"
+      ],
+      "decode_verified_backends_count": 5,
+      "playable_stream_header_verified": true,
+      "multi_upstream_available": true,
+      "details": [
+        {
+          "backend": "gdstudio-wy",
+          "ok": true,
+          "stage": "resolved",
+          "br": 320,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "d5c249c488ea"
+          },
+          "stream_header_verified": false,
+          "injected_fault": "local_http_403",
+          "reason": "脚本层注入首线路 HTTP 403",
+          "resolve_latency_ms": 4221
+        },
+        {
+          "backend": "vkeys-v3-tx",
+          "ok": true,
+          "stage": "resolved",
+          "kbps": "319kbps",
+          "url_info": {
+            "host": "ws.stream.qqmusic.qq.com",
+            "sha256_12": "492baa82088b"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 9176504,
+          "content_range": "bytes 0-4095/9176504",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2286"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 1159
+        },
+        {
+          "backend": "xunhuisi-qq",
+          "ok": true,
+          "stage": "resolved",
+          "quality": "M4A高品质(320kbps AAC)",
+          "duration": null,
+          "url_info": {
+            "host": "isure6.stream.qqmusic.qq.com",
+            "sha256_12": "d5463aa5da67"
+          },
+          "stream_header_verified": true,
+          "container": "m4a",
+          "http_status": 206,
+          "content_length": 5534660,
+          "content_range": "bytes 0-4095/5534660",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "aac",
+                "sample_rate": "44100",
+                "bit_rate": "191483"
+              }
+            ],
+            "format": {
+              "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+              "bit_rate": "2285"
+            }
+          },
+          "decoded_frames": 76672,
+          "decoded_pcm_bytes": 153344,
+          "resolve_latency_ms": 2118
+        },
+        {
+          "backend": "bileizhen-wy",
+          "ok": true,
+          "stage": "resolved",
+          "redirected_to_cdn": true,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "5b3be4511bb4"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 9178427,
+          "content_range": "bytes 0-4095/9178427",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2285"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 3113
+        },
+        {
+          "backend": "xinghai-wy",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "320000",
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "e97d67f97673"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 9178427,
+          "content_range": "bytes 0-4095/9178427",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2285"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 5851
+        },
+        {
+          "backend": "xinghai-kg",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "",
+          "url_info": {
+            "host": "fsandroid.tx.kugou.com",
+            "sha256_12": "7d3c63001343"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 3174444,
+          "content_range": "bytes 0-4095/3174444",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "6612"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 4400
+        }
+      ]
+    },
+    {
+      "index": 19,
+      "title": "后来",
+      "artist": "刘若英",
+      "is_mainstream_pop": true,
+      "platform_ids_found": [
+        "netease",
+        "qq",
+        "kugou"
+      ],
+      "top3_original_matched": true,
+      "netease_top3": [
+        {
+          "title": "后来",
+          "artist": "刘若英"
+        },
+        {
+          "title": "后来 (Live)",
+          "artist": "刘若英"
+        },
+        {
+          "title": "后来 (伴奏)",
+          "artist": "刘若英"
+        }
+      ],
+      "stream_header_verified_backends": [
+        "vkeys-v3-tx",
+        "xunhuisi-qq",
+        "bileizhen-wy",
+        "xinghai-wy",
+        "xinghai-kg"
+      ],
+      "resolved_but_not_stream_verified_backends": [
+        "gdstudio-wy"
+      ],
+      "decode_verified_backends_count": 5,
+      "playable_stream_header_verified": true,
+      "multi_upstream_available": true,
+      "details": [
+        {
+          "backend": "gdstudio-wy",
+          "ok": true,
+          "stage": "resolved",
+          "br": 320,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "5d027f9acb1e"
+          },
+          "stream_header_verified": false,
+          "injected_fault": "local_http_403",
+          "reason": "脚本层注入首线路 HTTP 403",
+          "resolve_latency_ms": 5684
+        },
+        {
+          "backend": "vkeys-v3-tx",
+          "ok": true,
+          "stage": "resolved",
+          "kbps": "319kbps",
+          "url_info": {
+            "host": "ws.stream.qqmusic.qq.com",
+            "sha256_12": "510c48387372"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 13659098,
+          "content_range": "bytes 0-4095/13659098",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1535"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 794
+        },
+        {
+          "backend": "xunhuisi-qq",
+          "ok": true,
+          "stage": "resolved",
+          "quality": "M4A高品质(320kbps AAC)",
+          "duration": null,
+          "url_info": {
+            "host": "isure6.stream.qqmusic.qq.com",
+            "sha256_12": "c28180962dae"
+          },
+          "stream_header_verified": true,
+          "container": "m4a",
+          "http_status": 206,
+          "content_length": 8193903,
+          "content_range": "bytes 0-4095/8193903",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "aac",
+                "sample_rate": "44100",
+                "bit_rate": "190465"
+              }
+            ],
+            "format": {
+              "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+              "bit_rate": "1535"
+            }
+          },
+          "decoded_frames": 33664,
+          "decoded_pcm_bytes": 67328,
+          "resolve_latency_ms": 1066
+        },
+        {
+          "backend": "bileizhen-wy",
+          "ok": true,
+          "stage": "resolved",
+          "redirected_to_cdn": true,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "e4d6dd7b3caf"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 13658950,
+          "content_range": "bytes 0-4095/13658950",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1535"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 5487
+        },
+        {
+          "backend": "xinghai-wy",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "320000",
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "2d9872c26149"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 13658950,
+          "content_range": "bytes 0-4095/13658950",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1535"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 2676
+        },
+        {
+          "backend": "xinghai-kg",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "",
+          "url_info": {
+            "host": "fsandroid.tx.kugou.com",
+            "sha256_12": "f3a79c239aa6"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 13659098,
+          "content_range": "bytes 0-4095/13659098",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1535"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 8760
+        }
+      ]
+    },
+    {
+      "index": 20,
+      "title": "倔强",
+      "artist": "五月天",
+      "is_mainstream_pop": true,
+      "platform_ids_found": [
+        "netease",
+        "qq",
+        "kugou"
+      ],
+      "top3_original_matched": true,
+      "netease_top3": [
+        {
+          "title": "倔强",
+          "artist": "五月天"
+        },
+        {
+          "title": "倔强",
+          "artist": "五月天"
+        },
+        {
+          "title": "倔强",
+          "artist": "五月天"
+        }
+      ],
+      "stream_header_verified_backends": [
+        "vkeys-v3-tx",
+        "xunhuisi-qq",
+        "bileizhen-wy",
+        "xinghai-wy",
+        "xinghai-kg"
+      ],
+      "resolved_but_not_stream_verified_backends": [
+        "gdstudio-wy"
+      ],
+      "decode_verified_backends_count": 5,
+      "playable_stream_header_verified": true,
+      "multi_upstream_available": true,
+      "details": [
+        {
+          "backend": "gdstudio-wy",
+          "ok": true,
+          "stage": "resolved",
+          "br": 320,
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "53c9ca82f402"
+          },
+          "stream_header_verified": false,
+          "injected_fault": "local_http_403",
+          "reason": "脚本层注入首线路 HTTP 403",
+          "resolve_latency_ms": 8949
+        },
+        {
+          "backend": "vkeys-v3-tx",
+          "ok": true,
+          "stage": "resolved",
+          "kbps": "320kbps",
+          "url_info": {
+            "host": "ws.stream.qqmusic.qq.com",
+            "sha256_12": "0cf7cc3c0254"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10467989,
+          "content_range": "bytes 0-4095/10467989",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2004"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 2791
+        },
+        {
+          "backend": "xunhuisi-qq",
+          "ok": true,
+          "stage": "resolved",
+          "quality": "M4A高品质(320kbps AAC)",
+          "duration": null,
+          "url_info": {
+            "host": "isure6.stream.qqmusic.qq.com",
+            "sha256_12": "3766d040c389"
+          },
+          "stream_header_verified": true,
+          "container": "m4a",
+          "http_status": 206,
+          "content_length": 6323727,
+          "content_range": "bytes 0-4095/6323727",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "aac",
+                "sample_rate": "44100",
+                "bit_rate": "191808"
+              }
+            ],
+            "format": {
+              "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+              "bit_rate": "2003"
+            }
+          },
+          "decoded_frames": 62336,
+          "decoded_pcm_bytes": 124672,
+          "resolve_latency_ms": 3281
+        },
+        {
+          "backend": "bileizhen-wy",
+          "ok": true,
+          "stage": "resolved",
+          "redirected_to_cdn": true,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "6b3cee3166b0"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10467831,
+          "content_range": "bytes 0-4095/10467831",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2004"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 3195
+        },
+        {
+          "backend": "xinghai-wy",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "320000",
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "9bf3f489ae66"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10467831,
+          "content_range": "bytes 0-4095/10467831",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2004"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 4387
+        },
+        {
+          "backend": "xinghai-kg",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "",
+          "url_info": {
+            "host": "fsandroid.tx.kugou.com",
+            "sha256_12": "ee6aba8d26ff"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 4484955,
+          "content_range": "bytes 0-4095/4484955",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "128000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1870"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 4214
+        }
+      ]
+    },
+    {
+      "index": 21,
+      "title": "知足",
+      "artist": "五月天",
+      "is_mainstream_pop": true,
+      "platform_ids_found": [
+        "netease",
+        "qq",
+        "kugou"
+      ],
+      "top3_original_matched": true,
+      "netease_top3": [
+        {
+          "title": "知足",
+          "artist": "五月天"
+        },
+        {
+          "title": "知足 (Live)",
+          "artist": "五月天"
+        },
+        {
+          "title": "知足",
+          "artist": "五月天"
+        }
+      ],
+      "stream_header_verified_backends": [
+        "vkeys-v3-tx",
+        "bileizhen-wy",
+        "xinghai-wy",
+        "xinghai-kg"
+      ],
+      "resolved_but_not_stream_verified_backends": [
+        "gdstudio-wy"
+      ],
+      "decode_verified_backends_count": 4,
+      "playable_stream_header_verified": true,
+      "multi_upstream_available": true,
+      "details": [
+        {
+          "backend": "gdstudio-wy",
+          "ok": true,
+          "stage": "resolved",
+          "br": 320,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "b3aa63f7ef89"
+          },
+          "stream_header_verified": false,
+          "injected_fault": "local_http_403",
+          "reason": "脚本层注入首线路 HTTP 403",
+          "resolve_latency_ms": 9213
+        },
+        {
+          "backend": "vkeys-v3-tx",
+          "ok": true,
+          "stage": "resolved",
+          "kbps": "320kbps",
+          "url_info": {
+            "host": "ws.stream.qqmusic.qq.com",
+            "sha256_12": "2143e9d9a20f"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10270494,
+          "content_range": "bytes 0-4095/10270494",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2042"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 1532
+        },
+        {
+          "backend": "xunhuisi-qq",
+          "ok": false,
+          "stage": "resolve",
+          "reason": "code=404",
+          "resolve_latency_ms": 5393
+        },
+        {
+          "backend": "bileizhen-wy",
+          "ok": true,
+          "stage": "resolved",
+          "redirected_to_cdn": true,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "0416a32d67e1"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10270346,
+          "content_range": "bytes 0-4095/10270346",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2042"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 2614
+        },
+        {
+          "backend": "xinghai-wy",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "320000",
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "ca03b6d798a0"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10270346,
+          "content_range": "bytes 0-4095/10270346",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2042"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 5243
+        },
+        {
+          "backend": "xinghai-kg",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "",
+          "url_info": {
+            "host": "fsandroid.tx.kugou.com",
+            "sha256_12": "c416a182516e"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10270494,
+          "content_range": "bytes 0-4095/10270494",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2042"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 6637
+        }
+      ]
+    },
+    {
+      "index": 22,
+      "title": "小幸运",
+      "artist": "田馥甄",
+      "is_mainstream_pop": true,
+      "platform_ids_found": [
+        "netease",
+        "qq",
+        "kugou"
+      ],
+      "top3_original_matched": true,
+      "netease_top3": [
+        {
+          "title": "小幸运",
+          "artist": "田馥甄的小迷妹"
+        },
+        {
+          "title": "小幸运",
+          "artist": "允儿"
+        },
+        {
+          "title": "小幸运",
+          "artist": "Jessica"
+        }
+      ],
+      "stream_header_verified_backends": [
+        "vkeys-v3-tx",
+        "xunhuisi-qq",
+        "bileizhen-wy",
+        "xinghai-wy",
+        "xinghai-kg"
+      ],
+      "resolved_but_not_stream_verified_backends": [
+        "gdstudio-wy"
+      ],
+      "decode_verified_backends_count": 5,
+      "playable_stream_header_verified": true,
+      "multi_upstream_available": true,
+      "details": [
+        {
+          "backend": "gdstudio-wy",
+          "ok": true,
+          "stage": "resolved",
+          "br": 320,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "fb66def53f53"
+          },
+          "stream_header_verified": false,
+          "injected_fault": "local_http_403",
+          "reason": "脚本层注入首线路 HTTP 403",
+          "resolve_latency_ms": 5437
+        },
+        {
+          "backend": "vkeys-v3-tx",
+          "ok": true,
+          "stage": "resolved",
+          "kbps": "320kbps",
+          "url_info": {
+            "host": "ws.stream.qqmusic.qq.com",
+            "sha256_12": "b4fe0644bb61"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10555771,
+          "content_range": "bytes 0-4095/10555771",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1987"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 1926
+        },
+        {
+          "backend": "xunhuisi-qq",
+          "ok": true,
+          "stage": "resolved",
+          "quality": "M4A高品质(320kbps AAC)",
+          "duration": null,
+          "url_info": {
+            "host": "isure6.stream.qqmusic.qq.com",
+            "sha256_12": "6f0b060a1983"
+          },
+          "stream_header_verified": true,
+          "container": "m4a",
+          "http_status": 206,
+          "content_length": 6366626,
+          "content_range": "bytes 0-4095/6366626",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "aac",
+                "sample_rate": "44100",
+                "bit_rate": "191493"
+              }
+            ],
+            "format": {
+              "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+              "bit_rate": "1986"
+            }
+          },
+          "decoded_frames": 52096,
+          "decoded_pcm_bytes": 104192,
+          "resolve_latency_ms": 3107
+        },
+        {
+          "backend": "bileizhen-wy",
+          "ok": true,
+          "stage": "resolved",
+          "redirected_to_cdn": true,
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "f89e3fb24073"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10555603,
+          "content_range": "bytes 0-4095/10555603",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1987"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 9034
+        },
+        {
+          "backend": "xinghai-wy",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "320000",
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "61345b3b3fe2"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10555603,
+          "content_range": "bytes 0-4095/10555603",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1987"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 4388
+        },
+        {
+          "backend": "xinghai-kg",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "",
+          "url_info": {
+            "host": "fsandroid.tx.kugou.com",
+            "sha256_12": "e7129994fdf4"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 3007853,
+          "content_range": "bytes 0-4095/3007853",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "128000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "128062"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 7481
+        }
+      ]
+    },
+    {
+      "index": 23,
+      "title": "起风了",
+      "artist": "买辣椒也用券",
+      "is_mainstream_pop": false,
+      "platform_ids_found": [
+        "netease",
+        "qq",
+        "kugou"
+      ],
+      "top3_original_matched": true,
+      "netease_top3": [
+        {
+          "title": "起风了",
+          "artist": "冯沁苑(买辣椒也用券)"
+        },
+        {
+          "title": "起风了 (Acoustic)",
+          "artist": "冯沁苑(买辣椒也用券)"
+        },
+        {
+          "title": "买辣椒也用券-起风了（小7 remix）",
+          "artist": "小7"
+        }
+      ],
+      "stream_header_verified_backends": [
+        "vkeys-v3-tx",
+        "xunhuisi-qq",
+        "bileizhen-wy",
+        "xinghai-wy",
+        "xinghai-kg"
+      ],
+      "resolved_but_not_stream_verified_backends": [
+        "gdstudio-wy"
+      ],
+      "decode_verified_backends_count": 5,
+      "playable_stream_header_verified": true,
+      "multi_upstream_available": true,
+      "details": [
+        {
+          "backend": "gdstudio-wy",
+          "ok": true,
+          "stage": "resolved",
+          "br": 320,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "7c258083a1ab"
+          },
+          "stream_header_verified": false,
+          "injected_fault": "local_http_403",
+          "reason": "脚本层注入首线路 HTTP 403",
+          "resolve_latency_ms": 3256
+        },
+        {
+          "backend": "vkeys-v3-tx",
+          "ok": true,
+          "stage": "resolved",
+          "kbps": "320kbps",
+          "url_info": {
+            "host": "ws.stream.qqmusic.qq.com",
+            "sha256_12": "1081a608993c"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 12519132,
+          "content_range": "bytes 0-4095/12519132",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1675"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 2638
+        },
+        {
+          "backend": "xunhuisi-qq",
+          "ok": true,
+          "stage": "resolved",
+          "quality": "M4A高品质(320kbps AAC)",
+          "duration": null,
+          "url_info": {
+            "host": "isure6.stream.qqmusic.qq.com",
+            "sha256_12": "232226008981"
+          },
+          "stream_header_verified": true,
+          "container": "m4a",
+          "http_status": 206,
+          "content_length": 7574372,
+          "content_range": "bytes 0-4095/7574372",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "aac",
+                "sample_rate": "44100",
+                "bit_rate": "192101"
+              }
+            ],
+            "format": {
+              "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+              "bit_rate": "1675"
+            }
+          },
+          "decoded_frames": 33664,
+          "decoded_pcm_bytes": 67328,
+          "resolve_latency_ms": 3158
+        },
+        {
+          "backend": "bileizhen-wy",
+          "ok": true,
+          "stage": "resolved",
+          "redirected_to_cdn": true,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "d85c76957885"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 13037236,
+          "content_range": "bytes 0-4095/13037236",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1608"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 3812
+        },
+        {
+          "backend": "xinghai-wy",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "320000",
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "9f3d7ec43060"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 13037236,
+          "content_range": "bytes 0-4095/13037236",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1608"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 2822
+        },
+        {
+          "backend": "xinghai-kg",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "",
+          "url_info": {
+            "host": "fsandroid.tx.kugou.com",
+            "sha256_12": "337dd9937093"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 3145755,
+          "content_range": "bytes 0-4095/3145755",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "128000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2667"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 2988
+        }
+      ]
+    },
+    {
+      "index": 24,
+      "title": "云烟成雨",
+      "artist": "房东的猫",
+      "is_mainstream_pop": false,
+      "platform_ids_found": [
+        "netease",
+        "qq",
+        "kugou"
+      ],
+      "top3_original_matched": true,
+      "netease_top3": [
+        {
+          "title": "云烟成雨",
+          "artist": "房东的猫"
+        },
+        {
+          "title": "云烟成雨",
+          "artist": "房东的猫"
+        },
+        {
+          "title": "所念皆星河",
+          "artist": "房东的猫"
+        }
+      ],
+      "stream_header_verified_backends": [
+        "vkeys-v3-tx",
+        "bileizhen-wy",
+        "xinghai-wy",
+        "xinghai-kg"
+      ],
+      "resolved_but_not_stream_verified_backends": [
+        "gdstudio-wy"
+      ],
+      "decode_verified_backends_count": 4,
+      "playable_stream_header_verified": true,
+      "multi_upstream_available": true,
+      "details": [
+        {
+          "backend": "gdstudio-wy",
+          "ok": true,
+          "stage": "resolved",
+          "br": 320,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "64e1146a5d99"
+          },
+          "stream_header_verified": false,
+          "injected_fault": "local_http_403",
+          "reason": "脚本层注入首线路 HTTP 403",
+          "resolve_latency_ms": 4436
+        },
+        {
+          "backend": "vkeys-v3-tx",
+          "ok": true,
+          "stage": "resolved",
+          "kbps": "320kbps",
+          "url_info": {
+            "host": "ws.stream.qqmusic.qq.com",
+            "sha256_12": "c3a61896d241"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 9634159,
+          "content_range": "bytes 0-4095/9634159",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2177"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 1890
+        },
+        {
+          "backend": "xunhuisi-qq",
+          "ok": false,
+          "stage": "resolve",
+          "reason": "code=404",
+          "resolve_latency_ms": 5390
+        },
+        {
+          "backend": "bileizhen-wy",
+          "ok": true,
+          "stage": "resolved",
+          "redirected_to_cdn": true,
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "3ba1d8e63943"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 9634003,
+          "content_range": "bytes 0-4095/9634003",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2177"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 4115
+        },
+        {
+          "backend": "xinghai-wy",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "320000",
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "8821b2741f3b"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 9634003,
+          "content_range": "bytes 0-4095/9634003",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2177"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 4470
+        },
+        {
+          "backend": "xinghai-kg",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "",
+          "url_info": {
+            "host": "fsandroid.tx.kugou.com",
+            "sha256_12": "209cd0d18ab8"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 3624782,
+          "content_range": "bytes 0-4095/3624782",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "128000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2315"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 4443
+        }
+      ]
+    },
+    {
+      "index": 25,
+      "title": "漠河舞厅",
+      "artist": "柳爽",
+      "is_mainstream_pop": false,
+      "platform_ids_found": [
+        "netease",
+        "qq",
+        "kugou"
+      ],
+      "top3_original_matched": true,
+      "netease_top3": [
+        {
+          "title": "漠河舞厅",
+          "artist": "柳爽"
+        },
+        {
+          "title": "漠河舞厅·2022",
+          "artist": "柳爽"
+        },
+        {
+          "title": "漠河舞厅live",
+          "artist": "柳爽"
+        }
+      ],
+      "stream_header_verified_backends": [
+        "xunhuisi-qq",
+        "bileizhen-wy",
+        "xinghai-wy",
+        "xinghai-kg"
+      ],
+      "resolved_but_not_stream_verified_backends": [
+        "gdstudio-wy"
+      ],
+      "decode_verified_backends_count": 4,
+      "playable_stream_header_verified": true,
+      "multi_upstream_available": true,
+      "details": [
+        {
+          "backend": "gdstudio-wy",
+          "ok": true,
+          "stage": "resolved",
+          "br": 320,
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "7f7afd84060d"
+          },
+          "stream_header_verified": false,
+          "injected_fault": "local_http_403",
+          "reason": "脚本层注入首线路 HTTP 403",
+          "resolve_latency_ms": 4226
+        },
+        {
+          "backend": "vkeys-v3-tx",
+          "ok": false,
+          "stage": "resolve",
+          "reason": "code=110001",
+          "resolve_latency_ms": 840
+        },
+        {
+          "backend": "xunhuisi-qq",
+          "ok": true,
+          "stage": "resolved",
+          "quality": "M4A高品质(320kbps AAC)",
+          "duration": null,
+          "url_info": {
+            "host": "isure6.stream.qqmusic.qq.com",
+            "sha256_12": "5d832b488004"
+          },
+          "stream_header_verified": true,
+          "container": "m4a",
+          "http_status": 206,
+          "content_length": 8079818,
+          "content_range": "bytes 0-4095/8079818",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "aac",
+                "sample_rate": "44100",
+                "bit_rate": "191841"
+              }
+            ],
+            "format": {
+              "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+              "bit_rate": "1568"
+            }
+          },
+          "decoded_frames": 7040,
+          "decoded_pcm_bytes": 14080,
+          "resolve_latency_ms": 1584
+        },
+        {
+          "backend": "bileizhen-wy",
+          "ok": true,
+          "stage": "resolved",
+          "redirected_to_cdn": true,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "548c15c4e619"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 13372648,
+          "content_range": "bytes 0-4095/13372648",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1568"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 5855
+        },
+        {
+          "backend": "xinghai-wy",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "320000",
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "f4e65c32b585"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 13372648,
+          "content_range": "bytes 0-4095/13372648",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1568"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 4050
+        },
+        {
+          "backend": "xinghai-kg",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "",
+          "url_info": {
+            "host": "fsandroid.tx.kugou.com",
+            "sha256_12": "a7b72ae0e503"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 1083131,
+          "content_range": "bytes 0-4095/1083131",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "128000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "7750"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 4823
+        }
+      ]
+    },
+    {
+      "index": 26,
+      "title": "如愿",
+      "artist": "王菲",
+      "is_mainstream_pop": false,
+      "platform_ids_found": [
+        "netease",
+        "qq",
+        "kugou"
+      ],
+      "top3_original_matched": true,
+      "netease_top3": [
+        {
+          "title": "如愿",
+          "artist": "王菲"
+        },
+        {
+          "title": "如愿",
+          "artist": "王菲菲"
+        },
+        {
+          "title": "如愿",
+          "artist": "张天宇/王菲儿"
+        }
+      ],
+      "stream_header_verified_backends": [
+        "xunhuisi-qq",
+        "bileizhen-wy",
+        "xinghai-wy",
+        "xinghai-kg"
+      ],
+      "resolved_but_not_stream_verified_backends": [
+        "vkeys-v3-tx"
+      ],
+      "decode_verified_backends_count": 4,
+      "playable_stream_header_verified": true,
+      "multi_upstream_available": true,
+      "details": [
+        {
+          "backend": "gdstudio-wy",
+          "ok": false,
+          "stage": "exception",
+          "reason": "URLError",
+          "resolve_latency_ms": 8004
+        },
+        {
+          "backend": "vkeys-v3-tx",
+          "ok": true,
+          "stage": "resolved",
+          "kbps": "319kbps",
+          "url_info": {
+            "host": "ws.stream.qqmusic.qq.com",
+            "sha256_12": "3d34962a7c8e"
+          },
+          "stream_header_verified": false,
+          "injected_fault": "local_http_403",
+          "reason": "脚本层注入首线路 HTTP 403",
+          "resolve_latency_ms": 665
+        },
+        {
+          "backend": "xunhuisi-qq",
+          "ok": true,
+          "stage": "resolved",
+          "quality": "M4A高品质(320kbps AAC)",
+          "duration": null,
+          "url_info": {
+            "host": "isure6.stream.qqmusic.qq.com",
+            "sha256_12": "255036f4752b"
+          },
+          "stream_header_verified": true,
+          "container": "m4a",
+          "http_status": 206,
+          "content_length": 6414581,
+          "content_range": "bytes 0-4095/6414581",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "aac",
+                "sample_rate": "44100",
+                "bit_rate": "191807"
+              }
+            ],
+            "format": {
+              "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+              "bit_rate": "1975"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 2180
+        },
+        {
+          "backend": "bileizhen-wy",
+          "ok": true,
+          "stage": "resolved",
+          "redirected_to_cdn": true,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "17a38cb72e1a"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10617645,
+          "content_range": "bytes 0-4095/10617645",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "48000",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1975"
+            }
+          },
+          "decoded_frames": 96000,
+          "decoded_pcm_bytes": 192000,
+          "resolve_latency_ms": 5578
+        },
+        {
+          "backend": "xinghai-wy",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "320000",
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "bde4589b826c"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10617645,
+          "content_range": "bytes 0-4095/10617645",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "48000",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1975"
+            }
+          },
+          "decoded_frames": 96000,
+          "decoded_pcm_bytes": 192000,
+          "resolve_latency_ms": 4829
+        },
+        {
+          "backend": "xinghai-kg",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "",
+          "url_info": {
+            "host": "fsandroid.tx.kugou.com",
+            "sha256_12": "b7a964f34b5d"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 3610920,
+          "content_range": "bytes 0-4095/3610920",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "128000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2324"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 3190
+        }
+      ]
+    },
+    {
+      "index": 27,
+      "title": "红豆",
+      "artist": "王菲",
+      "is_mainstream_pop": false,
+      "platform_ids_found": [
+        "netease",
+        "qq",
+        "kugou"
+      ],
+      "top3_original_matched": true,
+      "netease_top3": [
+        {
+          "title": "红豆",
+          "artist": "王菲"
+        },
+        {
+          "title": "红豆",
+          "artist": "王菲"
+        },
+        {
+          "title": "红豆",
+          "artist": "王菲"
+        }
+      ],
+      "stream_header_verified_backends": [
+        "vkeys-v3-tx",
+        "xunhuisi-qq",
+        "bileizhen-wy",
+        "xinghai-wy",
+        "xinghai-kg"
+      ],
+      "resolved_but_not_stream_verified_backends": [
+        "gdstudio-wy"
+      ],
+      "decode_verified_backends_count": 5,
+      "playable_stream_header_verified": true,
+      "multi_upstream_available": true,
+      "details": [
+        {
+          "backend": "gdstudio-wy",
+          "ok": true,
+          "stage": "resolved",
+          "br": 320,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "f20abcfe2a28"
+          },
+          "stream_header_verified": false,
+          "injected_fault": "local_http_403",
+          "reason": "脚本层注入首线路 HTTP 403",
+          "resolve_latency_ms": 7319
+        },
+        {
+          "backend": "vkeys-v3-tx",
+          "ok": true,
+          "stage": "resolved",
+          "kbps": "319kbps",
+          "url_info": {
+            "host": "ws.stream.qqmusic.qq.com",
+            "sha256_12": "ed4ac4c9111b"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10244367,
+          "content_range": "bytes 0-4095/10244367",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2047"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 1551
+        },
+        {
+          "backend": "xunhuisi-qq",
+          "ok": true,
+          "stage": "resolved",
+          "quality": "M4A高品质(320kbps AAC)",
+          "duration": null,
+          "url_info": {
+            "host": "isure6.stream.qqmusic.qq.com",
+            "sha256_12": "7fbe71123012"
+          },
+          "stream_header_verified": true,
+          "container": "m4a",
+          "http_status": 206,
+          "content_length": 6206765,
+          "content_range": "bytes 0-4095/6206765",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "aac",
+                "sample_rate": "44100",
+                "bit_rate": "192377"
+              }
+            ],
+            "format": {
+              "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+              "bit_rate": "2047"
+            }
+          },
+          "decoded_frames": 66432,
+          "decoded_pcm_bytes": 132864,
+          "resolve_latency_ms": 1705
+        },
+        {
+          "backend": "bileizhen-wy",
+          "ok": true,
+          "stage": "resolved",
+          "redirected_to_cdn": true,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "1b961eca3943"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10246313,
+          "content_range": "bytes 0-4095/10246313",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2047"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 2604
+        },
+        {
+          "backend": "xinghai-wy",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "320001",
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "a31247dc7cf8"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 10246313,
+          "content_range": "bytes 0-4095/10246313",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2047"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 4790
+        },
+        {
+          "backend": "xinghai-kg",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "",
+          "url_info": {
+            "host": "fsandroid.tx.kugou.com",
+            "sha256_12": "4ac11ddba9e5"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 4631449,
+          "content_range": "bytes 0-4095/4631449",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "128000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "1811"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 6071
+        }
+      ]
+    },
+    {
+      "index": 28,
+      "title": "岁月神偷",
+      "artist": "金玟岐",
+      "is_mainstream_pop": false,
+      "platform_ids_found": [
+        "netease",
+        "qq",
+        "kugou"
+      ],
+      "top3_original_matched": true,
+      "netease_top3": [
+        {
+          "title": "岁月神偷",
+          "artist": "金玟岐"
+        },
+        {
+          "title": "岁月神偷 (伴奏)",
+          "artist": "王源/金玟岐"
+        },
+        {
+          "title": "岁月神偷 (Live版)",
+          "artist": "王源/金玟岐"
+        }
+      ],
+      "stream_header_verified_backends": [
+        "xunhuisi-qq",
+        "bileizhen-wy",
+        "xinghai-wy"
+      ],
+      "resolved_but_not_stream_verified_backends": [
+        "gdstudio-wy"
+      ],
+      "decode_verified_backends_count": 3,
+      "playable_stream_header_verified": true,
+      "multi_upstream_available": true,
+      "details": [
+        {
+          "backend": "gdstudio-wy",
+          "ok": true,
+          "stage": "resolved",
+          "br": 320,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "838f56015a21"
+          },
+          "stream_header_verified": false,
+          "injected_fault": "local_http_403",
+          "reason": "脚本层注入首线路 HTTP 403",
+          "resolve_latency_ms": 8173
+        },
+        {
+          "backend": "vkeys-v3-tx",
+          "ok": false,
+          "stage": "resolve",
+          "reason": "code=110001",
+          "resolve_latency_ms": 882
+        },
+        {
+          "backend": "xunhuisi-qq",
+          "ok": true,
+          "stage": "resolved",
+          "quality": "M4A高品质(320kbps AAC)",
+          "duration": null,
+          "url_info": {
+            "host": "isure6.stream.qqmusic.qq.com",
+            "sha256_12": "87bd15227b57"
+          },
+          "stream_header_verified": true,
+          "container": "m4a",
+          "http_status": 206,
+          "content_length": 6014760,
+          "content_range": "bytes 0-4095/6014760",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "aac",
+                "sample_rate": "44100",
+                "bit_rate": "192264"
+              }
+            ],
+            "format": {
+              "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+              "bit_rate": "2111"
+            }
+          },
+          "decoded_frames": 62336,
+          "decoded_pcm_bytes": 124672,
+          "resolve_latency_ms": 4939
+        },
+        {
+          "backend": "bileizhen-wy",
+          "ok": true,
+          "stage": "resolved",
+          "redirected_to_cdn": true,
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "d115a83fe3ec"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 9781333,
+          "content_range": "bytes 0-4095/9781333",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2144"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 3273
+        },
+        {
+          "backend": "xinghai-wy",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "320000",
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "c585862faed4"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 9781333,
+          "content_range": "bytes 0-4095/9781333",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2144"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 3246
+        },
+        {
+          "backend": "xinghai-kg",
+          "ok": false,
+          "stage": "exception",
+          "reason": "URLError",
+          "resolve_latency_ms": 5012
+        }
+      ]
+    },
+    {
+      "index": 29,
+      "title": "慢慢喜欢你",
+      "artist": "莫文蔚",
+      "is_mainstream_pop": false,
+      "platform_ids_found": [
+        "netease",
+        "qq",
+        "kugou"
+      ],
+      "top3_original_matched": true,
+      "netease_top3": [
+        {
+          "title": "慢慢喜欢你",
+          "artist": "莫文蔚"
+        },
+        {
+          "title": "慢慢喜欢你",
+          "artist": "莫文蔚"
+        },
+        {
+          "title": "如果没有你",
+          "artist": "莫文蔚"
+        }
+      ],
+      "stream_header_verified_backends": [
+        "vkeys-v3-tx",
+        "xunhuisi-qq",
+        "bileizhen-wy",
+        "xinghai-wy",
+        "xinghai-kg"
+      ],
+      "resolved_but_not_stream_verified_backends": [
+        "gdstudio-wy"
+      ],
+      "decode_verified_backends_count": 5,
+      "playable_stream_header_verified": true,
+      "multi_upstream_available": true,
+      "details": [
+        {
+          "backend": "gdstudio-wy",
+          "ok": true,
+          "stage": "resolved",
+          "br": 320,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "7e3b10b3895b"
+          },
+          "stream_header_verified": false,
+          "injected_fault": "local_http_403",
+          "reason": "脚本层注入首线路 HTTP 403",
+          "resolve_latency_ms": 7103
+        },
+        {
+          "backend": "vkeys-v3-tx",
+          "ok": true,
+          "stage": "resolved",
+          "kbps": "320kbps",
+          "url_info": {
+            "host": "ws.stream.qqmusic.qq.com",
+            "sha256_12": "575ce6147376"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 8842132,
+          "content_range": "bytes 0-4095/8842132",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2372"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 1060
+        },
+        {
+          "backend": "xunhuisi-qq",
+          "ok": true,
+          "stage": "resolved",
+          "quality": "M4A高品质(320kbps AAC)",
+          "duration": null,
+          "url_info": {
+            "host": "isure6.stream.qqmusic.qq.com",
+            "sha256_12": "0d72ea897225"
+          },
+          "stream_header_verified": true,
+          "container": "m4a",
+          "http_status": 206,
+          "content_length": 5340544,
+          "content_range": "bytes 0-4095/5340544",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "aac",
+                "sample_rate": "44100",
+                "bit_rate": "191755"
+              }
+            ],
+            "format": {
+              "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+              "bit_rate": "2371"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 4753
+        },
+        {
+          "backend": "bileizhen-wy",
+          "ok": true,
+          "stage": "resolved",
+          "redirected_to_cdn": true,
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "ba7984f457c4"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 8859885,
+          "content_range": "bytes 0-4095/8859885",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "48000",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2367"
+            }
+          },
+          "decoded_frames": 96000,
+          "decoded_pcm_bytes": 192000,
+          "resolve_latency_ms": 7043
+        },
+        {
+          "backend": "xinghai-wy",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "320000",
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "389dbee61c68"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 8859885,
+          "content_range": "bytes 0-4095/8859885",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "48000",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2367"
+            }
+          },
+          "decoded_frames": 96000,
+          "decoded_pcm_bytes": 192000,
+          "resolve_latency_ms": 3522
+        },
+        {
+          "backend": "xinghai-kg",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "",
+          "url_info": {
+            "host": "fsandroid.tx.kugou.com",
+            "sha256_12": "caa3f3bd6fe6"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 1004534,
+          "content_range": "bytes 0-4095/1004534",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "128000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "8362"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 4474
+        }
+      ]
+    },
+    {
+      "index": 30,
+      "title": "遇见",
+      "artist": "孙燕姿",
+      "is_mainstream_pop": false,
+      "platform_ids_found": [
+        "netease",
+        "qq",
+        "kugou"
+      ],
+      "top3_original_matched": true,
+      "netease_top3": [
+        {
+          "title": "遇见",
+          "artist": "孙燕姿"
+        },
+        {
+          "title": "遇见",
+          "artist": "孙燕姿"
+        },
+        {
+          "title": "遇见 (Live)",
+          "artist": "孙燕姿"
+        }
+      ],
+      "stream_header_verified_backends": [
+        "vkeys-v3-tx",
+        "xunhuisi-qq",
+        "bileizhen-wy",
+        "xinghai-wy",
+        "xinghai-kg"
+      ],
+      "resolved_but_not_stream_verified_backends": [
+        "gdstudio-wy"
+      ],
+      "decode_verified_backends_count": 5,
+      "playable_stream_header_verified": true,
+      "multi_upstream_available": true,
+      "details": [
+        {
+          "backend": "gdstudio-wy",
+          "ok": true,
+          "stage": "resolved",
+          "br": 320,
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "1a920ee06964"
+          },
+          "stream_header_verified": false,
+          "injected_fault": "local_http_403",
+          "reason": "脚本层注入首线路 HTTP 403",
+          "resolve_latency_ms": 5467
+        },
+        {
+          "backend": "vkeys-v3-tx",
+          "ok": true,
+          "stage": "resolved",
+          "kbps": "320kbps",
+          "url_info": {
+            "host": "ws.stream.qqmusic.qq.com",
+            "sha256_12": "eab2743ccece"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 8426263,
+          "content_range": "bytes 0-4095/8426263",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000",
+                "side_data_list": [
+                  {}
+                ]
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2489"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 981
+        },
+        {
+          "backend": "xunhuisi-qq",
+          "ok": true,
+          "stage": "resolved",
+          "quality": "M4A高品质(320kbps AAC)",
+          "duration": null,
+          "url_info": {
+            "host": "isure6.stream.qqmusic.qq.com",
+            "sha256_12": "0fb832b19c71"
+          },
+          "stream_header_verified": true,
+          "container": "m4a",
+          "http_status": 206,
+          "content_length": 5040259,
+          "content_range": "bytes 0-4095/5040259",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "aac",
+                "sample_rate": "44100",
+                "bit_rate": "189892"
+              }
+            ],
+            "format": {
+              "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+              "bit_rate": "2488"
+            }
+          },
+          "decoded_frames": 82816,
+          "decoded_pcm_bytes": 165632,
+          "resolve_latency_ms": 4547
+        },
+        {
+          "backend": "bileizhen-wy",
+          "ok": true,
+          "stage": "resolved",
+          "redirected_to_cdn": true,
+          "url_info": {
+            "host": "m801.music.126.net",
+            "sha256_12": "b1b10820622e"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 8392664,
+          "content_range": "bytes 0-4095/8392664",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2499"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 4089
+        },
+        {
+          "backend": "xinghai-wy",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "320000",
+          "url_info": {
+            "host": "m701.music.126.net",
+            "sha256_12": "1ffb2da6b5bb"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 8392664,
+          "content_range": "bytes 0-4095/8392664",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2499"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 3968
+        },
+        {
+          "backend": "xinghai-kg",
+          "ok": true,
+          "stage": "resolved",
+          "format": "mp3",
+          "br": "",
+          "url_info": {
+            "host": "fsandroid.tx.kugou.com",
+            "sha256_12": "ab9ff7fb9261"
+          },
+          "stream_header_verified": true,
+          "container": "mp3",
+          "http_status": 206,
+          "content_length": 8200552,
+          "content_range": "bytes 0-4095/8200552",
+          "decode_probe_run": true,
+          "decode_verified": true,
+          "ffprobe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "mp3",
+                "sample_rate": "44100",
+                "bit_rate": "320000"
+              }
+            ],
+            "format": {
+              "format_name": "mp3",
+              "bit_rate": "2558"
+            }
+          },
+          "decoded_frames": 88200,
+          "decoded_pcm_bytes": 176400,
+          "resolve_latency_ms": 2541
+        }
+      ]
+    }
+  ]
+}

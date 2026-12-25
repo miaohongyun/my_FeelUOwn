@@ -41,8 +41,8 @@ class K68CommunityProviderRegistrationTest {
             assertTrue(id !in DEFAULT_ENABLED_PROVIDER_IDS, "$id 权利隔离后真实可播放为 0，新安装不得默认启用")
             assertTrue(id in DEFAULT_PROVIDER_ORDER_IDS, "$id 必须保留默认顺序，便于用户显式开启")
         }
-        assertEquals(17, DEFAULT_ENABLED_PROVIDER_IDS.size)
-        assertEquals(21, DEFAULT_PROVIDER_ORDER_IDS.size)
+        assertEquals(4, DEFAULT_ENABLED_PROVIDER_IDS.size, "K6.24 收敛为 4 个中文有效来源")
+        assertEquals(24, DEFAULT_PROVIDER_ORDER_IDS.size)
         val orderIndex = DEFAULT_PROVIDER_ORDER_IDS.withIndex().associate { it.value to it.index }
         assertEquals(listOf("yiyin-chinesepop", "xinghai-historical"), v5Ids.sortedBy { orderIndex[it] })
         val earlierMax = (DEFAULT_ENABLED_PROVIDER_IDS - v5Ids - PROVIDER_DEFAULTS_ADDED_IN_V6)

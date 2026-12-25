@@ -80,6 +80,7 @@ internal class PlaybackStartCoordinator(
     private val onStartFailure: (Long, MusicTrack, Int, SmartReplacementSelection?, Throwable) -> Unit,
     private val prefetchQueue: () -> Unit,
     private val playbackDiagnostic: (String) -> Unit = {},
+    private val userPauseRequested: () -> Boolean = { false },
 ) : PlaybackStartFailureSource {
     private val _startFailure = MutableStateFlow<PlaybackStartFailure?>(null)
     override val startFailure: StateFlow<PlaybackStartFailure?> = _startFailure.asStateFlow()
@@ -92,6 +93,10 @@ internal class PlaybackStartCoordinator(
         rollbackTrack: MusicTrack? = null,
         messageAfterStart: String? = null,
         suppressPlaybackRecovery: Boolean = false,
+        isLineRecovery: Boolean = false,
+        excludedBackendKeys: Set<String> = emptySet(),
+        excludedCandidateTrackIds: Set<String> = emptySet(),
+        startPositionMs: Long = 0L,
     ) {
         val logicalTrack = track.logicalPlaybackTrack()
         prepareSleepTimer(logicalTrack.id)
@@ -200,10 +205,19 @@ internal class PlaybackStartCoordinator(
                 requestedPartIndex = requestedPartIndex,
                 manualSelection = manualSelection,
                 messageAfterStart = messageAfterStart,
+                isLineRecovery = isLineRecovery,
+                excludedBackendKeys = excludedBackendKeys,
+                excludedCandidateTrackIds = excludedCandidateTrackIds,
+                startPositionMs = startPositionMs,
             )
             return
         }
 
+        if (isLineRecovery && (userPauseRequested() || playbackEngine.state.value.status == PlayerStatus.Paused)) {
+            publishPlaybackState(currentPlaybackState().copy(status = PlayerStatus.Paused))
+            setLoading(false)
+            return
+        }
         playbackEngine.play(
             PlaybackPlan(
                 generation = transaction.id,
@@ -220,6 +234,9 @@ internal class PlaybackStartCoordinator(
                             smartReplacementUseOriginalMetadata = true,
                             smartReplacementUseOriginalLyrics = true,
                             resolveOnlySelectedReplacement = manualSelection != null,
+                            excludedBackendKeys = excludedBackendKeys,
+                            excludedCandidateTrackIds = excludedCandidateTrackIds,
+                            startPositionMs = startPositionMs,
                         )
                     )
                     playbackQueueEntries
@@ -255,6 +272,10 @@ internal class PlaybackStartCoordinator(
         requestedPartIndex: Int?,
         manualSelection: SmartReplacementSelection?,
         messageAfterStart: String?,
+        isLineRecovery: Boolean,
+        excludedBackendKeys: Set<String>,
+        excludedCandidateTrackIds: Set<String>,
+        startPositionMs: Long,
     ) {
         scope.launch playRequest@{
             playbackDiagnostic(
@@ -270,13 +291,16 @@ internal class PlaybackStartCoordinator(
                             smartReplacementProviderIds(),
                         )
                     } else {
-                        playbackRepository.resolve(
+                        playbackRepository.resolveExcluding(
                             resolveTrack,
                             unavailablePlaybackPolicy(),
                             smartReplacementProviderIds(),
                             smartReplacementMinScore(),
                             true,
                             true,
+                            excludedBackendKeys = excludedBackendKeys,
+                            excludedCandidateTrackIds = excludedCandidateTrackIds,
+                            startPositionMs = startPositionMs,
                         )
                     }
                 playbackDiagnostic(
@@ -311,15 +335,23 @@ internal class PlaybackStartCoordinator(
                     resolveTrack = resolveTrack,
                     selectedReplacement = manualSelection != null,
                 )
+                if (isLineRecovery && (userPauseRequested() || playbackEngine.state.value.status == PlayerStatus.Paused)) {
+                    publishPlaybackState(currentPlaybackState().copy(status = PlayerStatus.Paused))
+                    return@playRequest
+                }
+                val effectivePayload = payload.copy(
+                    startPositionMs = startPositionMs.takeIf { it > 0L } ?: payload.startPositionMs,
+                    lineAttemptKey = payload.lineAttemptKey ?: "${logicalTrack.id}:$serial",
+                )
                 val sourceAwareEngine = playbackEngine as? ResolvedPlaybackSourceAwareEngine
                 if (sourceAwareEngine != null) {
                     sourceAwareEngine.playResolved(
                         logicalTrack = logicalTrack,
                         resolveTrack = resolveTrack,
-                        payload = payload,
+                        payload = effectivePayload,
                     )
                 } else {
-                    playbackEngine.play(logicalTrack, payload)
+                    playbackEngine.play(logicalTrack, effectivePayload)
                 }
                 publishPlaybackState(
                     currentPlaybackState().copy(
@@ -334,6 +366,8 @@ internal class PlaybackStartCoordinator(
                         currentPartIndex = currentPartIndex(),
                         playbackGeneration = transaction.id,
                         playbackQueueEntryId = queueEntryId,
+                        activeLineAttemptKey = effectivePayload.lineAttemptKey,
+                        activeBackendId = effectivePayload.backendId,
                     )
                 )
                 maybeLoadLyrics(logicalTrack)

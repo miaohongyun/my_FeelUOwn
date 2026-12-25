@@ -34,6 +34,9 @@ private fun PlaybackRequest.toJsonObject(): JSONObject = JSONObject()
     .put("use_original_metadata", true)
     .put("use_original_lyrics", true)
     .put("resolve_only_selected_replacement", resolveOnlySelectedReplacement)
+    .put("start_position_ms", startPositionMs)
+    .put("excluded_backend_keys", JSONArray(excludedBackendKeys.toList()))
+    .put("excluded_candidate_track_ids", JSONArray(excludedCandidateTrackIds.toList()))
 
 private fun JSONObject.toPlaybackRequest(): PlaybackRequest = PlaybackRequest(
     track = getJSONObject("track").toMusicTrack(),
@@ -49,6 +52,13 @@ private fun JSONObject.toPlaybackRequest(): PlaybackRequest = PlaybackRequest(
     smartReplacementUseOriginalMetadata = true,
     smartReplacementUseOriginalLyrics = true,
     resolveOnlySelectedReplacement = optBoolean("resolve_only_selected_replacement", false),
+    startPositionMs = optLong("start_position_ms", 0L).coerceAtLeast(0L),
+    excludedBackendKeys = optJSONArray("excluded_backend_keys")
+        ?.let { ids -> buildSet { for (index in 0 until ids.length()) add(ids.getString(index)) } }
+        .orEmpty(),
+    excludedCandidateTrackIds = optJSONArray("excluded_candidate_track_ids")
+        ?.let { ids -> buildSet { for (index in 0 until ids.length()) add(ids.getString(index)) } }
+        .orEmpty(),
 )
 
 internal fun MusicTrack.toJsonObject(): JSONObject = JSONObject()

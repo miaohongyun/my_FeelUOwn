@@ -48,11 +48,13 @@ class K610CommunityProviderRegistrationTest {
     fun k610DefaultEnabledProvidersMatchFreshInstallSet() {
         val m = K610TargetProgressMatrix
         // 矩阵只登记 13 个目标的替代 Provider，不含 netease/qqmusic/bilibili/modeb/jamendo 五个基础源。
+        // K6.24 收敛后历史 CC 默认源移出新装默认启用集，保留默认顺序；矩阵为历史快照不改写。
         assertEquals(
+            setOf(PRIMARY_CHINESE_AGGREGATE_PROVIDER_ID),
             DEFAULT_ENABLED_PROVIDER_IDS - LEGACY_DEFAULT_ENABLED_PROVIDER_IDS - PROVIDER_DEFAULTS_ADDED_IN_V1,
-            m.defaultEnabledProviderIds(),
         )
-        assertEquals(17, DEFAULT_ENABLED_PROVIDER_IDS.size)
+        assertTrue(DEFAULT_PROVIDER_ORDER_IDS.containsAll(m.defaultEnabledProviderIds()))
+        assertEquals(4, DEFAULT_ENABLED_PROVIDER_IDS.size, "K6.24 收敛为 4 个中文有效来源")
         assertTrue(m.registeredProviderIds().containsAll(zeroPlayableIds))
         assertTrue(zeroPlayableIds.none { it in DEFAULT_ENABLED_PROVIDER_IDS })
         assertEquals(zeroPlayableIds, DEFAULT_SEARCH_DEPRIORITIZED_PROVIDER_IDS)

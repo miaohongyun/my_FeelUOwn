@@ -120,6 +120,13 @@ private fun desktopAppVersionInfo(): String? = runCatching {
 private class DesktopAppContainer(
     private val audioCaptureApi: DesktopAudioCaptureApi,
 ) {
+    init {
+        // K6.24-A：桌面端同样注入系统 DNS 解析，确保聚合 URL 校验覆盖解析后私网 IP。
+        org.feeluown.mobile.provider.core.aggregate.AggregateUrlPolicy.dnsResolver = { host ->
+            runCatching { java.net.InetAddress.getAllByName(host).mapNotNull { it.hostAddress } }
+                .getOrDefault(emptyList())
+        }
+    }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val providerCredentialStore = createDesktopProviderCredentialStore()
     private val sourceCatalogRuntime by lazy {
@@ -220,10 +227,10 @@ private class DesktopAppContainer(
             localRepository = localRepository,
             scope = scope,
             providerIdsForSearch = {
-                val active = providerSessionRepository.state.value.authStates.keys
-                settingsRepository.state.value.settings.searchProviderIdsForFeature().filter(active::contains)
+                val registered = providerGraph.registry.availableProviderIds()
+                settingsRepository.state.value.settings.searchProviderIdsForFeature().filter(registered::contains)
             },
-            providerExists = { it in providerSessionRepository.state.value.authStates },
+            providerExists = { it in providerGraph.registry.availableProviderIds() },
             openSearch = { navigator.navigate(AppRoute.Search) },
             onPreferencesChanged = { searchScope, selectedProviderId ->
                 scope.launch {
@@ -249,8 +256,8 @@ private class DesktopAppContainer(
             capabilities = createProductionSourceCapabilityRegistry(),
             scope = scope,
             providerIdsForSearch = {
-                val active = providerSessionRepository.state.value.authStates.keys
-                settingsRepository.state.value.settings.searchProviderIdsForFeature().filter(active::contains)
+                val registered = providerGraph.registry.availableProviderIds()
+                settingsRepository.state.value.settings.searchProviderIdsForFeature().filter(registered::contains)
             },
             enabledProviderIds = { settingsRepository.state.value.settings.effectiveEnabledProviderIds() },
         )

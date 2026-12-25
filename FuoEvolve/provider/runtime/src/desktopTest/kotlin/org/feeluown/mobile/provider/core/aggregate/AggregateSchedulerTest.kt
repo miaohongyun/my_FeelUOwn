@@ -384,4 +384,108 @@ class AggregateSchedulerTest {
         assertTrue(result is AggregateResolutionResult.Failure)
         assertEquals(AggregateFailureKind.RejectedByPolicy, result.failure.failureKind)
     }
+
+    @Test
+    fun `K6_24 跨平台 platformIds 按后端支持平台直解并透出线路标识`() {
+        val seen = mutableListOf<Pair<String, String>>()
+        val wySpec = spec("gdstudio-wy", 1, upstreamKey = "gdstudio-api-php").copy(
+            platform = AggregatePlatform.Netease,
+            supportedPlatforms = setOf(AggregatePlatform.Netease),
+        )
+        val txSpec = spec("vkeys-v3-tx", 2, upstreamKey = "vkeys-api").copy(
+            platform = AggregatePlatform.QQMusic,
+            supportedPlatforms = setOf(AggregatePlatform.QQMusic),
+        )
+        val scheduler = AggregateBackendScheduler(specs = listOf(wySpec, txSpec)) { s, req, _ ->
+            seen += s.backendId to req.songId
+            AggregateBackendOutcome.Failure(AggregateFailureKind.Network, "down")
+        }
+        val req = AggregateResolveRequest(
+            sourceId = "stellarwave-aggregate",
+            platform = AggregatePlatform.Kugou,
+            songId = "KG-HASH",
+            durationMs = 302_000L,
+            platformIds = mapOf(
+                AggregatePlatform.Netease to "347230",
+                AggregatePlatform.QQMusic to "0039MnYb0qxYhV",
+            ),
+        )
+        val result = runBlocking { scheduler.resolve(req) }
+        assertTrue(result is AggregateResolutionResult.Failure)
+        assertEquals(
+            setOf("gdstudio-wy" to "347230", "vkeys-v3-tx" to "0039MnYb0qxYhV"),
+            seen.toSet(),
+        )
+        // 只支持酷狗的后端不会被误调度，也不会把酷狗 hash 当网易 ID 发给 gdstudio。
+        assertFalse(seen.any { it.second == "KG-HASH" })
+    }
+
+    @Test
+    fun `K6_24 跨平台命中时透出 resolvedPlatform sourceIdUsed 并清洗 CDN 凭据头`() {
+        val spec = spec("gdstudio-wy", 1, upstreamKey = "gdstudio-api-php").copy(
+            platform = AggregatePlatform.Netease,
+            supportedPlatforms = setOf(AggregatePlatform.Netease),
+        )
+        val scheduler = AggregateBackendScheduler(specs = listOf(spec)) { _, req, _ ->
+            assertEquals("347230", req.songId)
+            AggregateBackendOutcome.Success(
+                url = "https://m701.music.126.net/2026/a.mp3?vkey=SECRET",
+                headers = mapOf(
+                    "Referer" to "https://music.163.com/",
+                    "User-Agent" to "TestAgent",
+                    "Cookie" to "MUSIC_U=TOP_SECRET",
+                    "Authorization" to "Bearer TOP_SECRET",
+                ),
+                declaredQuality = "320k",
+                declaredBitrateKbps = 320,
+                declaredSizeBytes = 12_087_507L,
+            )
+        }
+        val req = AggregateResolveRequest(
+            sourceId = "stellarwave-aggregate",
+            platform = AggregatePlatform.Kugou,
+            songId = "KG-HASH",
+            durationMs = 302_000L,
+            platformIds = mapOf(AggregatePlatform.Netease to "347230"),
+        )
+        val result = runBlocking { scheduler.resolve(req) }
+        assertTrue(result is AggregateResolutionResult.Success)
+        assertEquals(AggregatePlatform.Netease, result.audio.resolvedPlatform)
+        assertEquals("347230", result.audio.sourceIdUsed)
+        assertEquals(setOf("referer", "user-agent"), result.audio.cdnHeaders.keys.map { it.lowercase() }.toSet())
+        assertFalse(result.audio.cdnHeaders.values.any { it.contains("TOP_SECRET") })
+    }
+
+    @Test
+    fun `K6_24 DNS 解析到私网 IP 被拒绝且重定向链逐跳校验`() {
+        val previous = AggregateUrlPolicy.dnsResolver
+        try {
+            AggregateUrlPolicy.dnsResolver = { listOf("10.0.0.5") }
+            assertNotNull(AggregateUrlPolicy.dangerousTargetReason("https://cdn.example.com/a.mp3", httpsOnly = true))
+            assertNull(AggregateUrlPolicy.validateOrUpgradeAudioUrl("https://cdn.example.com/a.mp3"))
+            AggregateUrlPolicy.dnsResolver = { listOf("52.1.2.3") }
+            assertNull(AggregateUrlPolicy.dangerousTargetReason("https://cdn.example.com/a.mp3", httpsOnly = true))
+        } finally {
+            AggregateUrlPolicy.dnsResolver = previous
+        }
+        assertEquals(
+            "https://m701.music.126.net/2026/a.mp3",
+            AggregateUrlPolicy.validateRedirectChain(
+                "https://api.example.com/resolve",
+                listOf("https://m701.music.126.net/2026/a.mp3"),
+            ),
+        )
+        assertNull(
+            AggregateUrlPolicy.validateRedirectChain(
+                "https://api.example.com/resolve",
+                listOf("http://106.55.0.102/baimusic/qqhoturl.php"),
+            ),
+        )
+        assertNull(
+            AggregateUrlPolicy.validateRedirectChain(
+                "https://api.example.com/resolve",
+                List(6) { "https://m701.music.126.net/$it.mp3" },
+            ),
+        )
+    }
 }

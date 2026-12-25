@@ -26,11 +26,10 @@ class K65ProviderDefaultsRepositoryTest {
         val settings = repository.awaitSettings()
 
         assertEquals(DEFAULT_ENABLED_PROVIDER_IDS, settings.enabledProviderIds)
-        assertTrue(settings.enabledProviderIds.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V2))
-        assertTrue(settings.enabledProviderIds.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V3))
-        assertTrue(settings.enabledProviderIds.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V4))
+        assertTrue(PRIMARY_CHINESE_AGGREGATE_PROVIDER_ID in settings.enabledProviderIds)
         assertTrue("nianxin-preview" !in settings.enabledProviderIds, "试听源不随首次安装默认启用")
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, settings.providerDefaultsMigrationVersion)
+        assertEquals(PROVIDER_PRESET_MIGRATION_VERSION, settings.providerPresetMigrationVersion)
         assertFalse(settings.providerSelectionUserControlled, "首次安装尚未由用户显式控制")
         assertTrue(settings.userDisabledProviderIds.isEmpty())
         assertEquals(1, store.writes, "首次安装应写入带最新迁移版本的默认快照")
@@ -43,6 +42,7 @@ class K65ProviderDefaultsRepositoryTest {
                 PersistedSettingsV1(
                     enabledProviderIds = v0Defaults,
                     providerDefaultsMigrationVersion = 0,
+                    providerPresetMigrationVersion = PROVIDER_PRESET_MIGRATION_VERSION, // 隔离 K6.24 收敛
                 ),
             ),
         )
@@ -80,6 +80,7 @@ class K65ProviderDefaultsRepositoryTest {
                 PersistedSettingsV1(
                     enabledProviderIds = v1Defaults,
                     providerDefaultsMigrationVersion = 1,
+                    providerPresetMigrationVersion = PROVIDER_PRESET_MIGRATION_VERSION, // 隔离 K6.24 收敛
                 ),
             ),
         )
@@ -102,6 +103,7 @@ class K65ProviderDefaultsRepositoryTest {
                     enabledProviderIds = v1Defaults,
                     userDisabledProviderIds = setOf("stellarwave-independent"),
                     providerDefaultsMigrationVersion = 1,
+                    providerPresetMigrationVersion = PROVIDER_PRESET_MIGRATION_VERSION, // 隔离 K6.24 收敛
                 ),
             ),
         )
@@ -124,6 +126,7 @@ class K65ProviderDefaultsRepositoryTest {
                     providerSelectionUserControlled = true,
                     userDisabledProviderIds = DEFAULT_ENABLED_PROVIDER_IDS,
                     providerDefaultsMigrationVersion = 1,
+                    providerPresetMigrationVersion = PROVIDER_PRESET_MIGRATION_VERSION, // 隔离 K6.24 收敛
                 ),
             ),
         )
@@ -143,6 +146,7 @@ class K65ProviderDefaultsRepositoryTest {
                 PersistedSettingsV1(
                     enabledProviderIds = setOf("netease", "qqmusic"),
                     providerDefaultsMigrationVersion = 1,
+                    providerPresetMigrationVersion = PROVIDER_PRESET_MIGRATION_VERSION, // 隔离 K6.24 收敛
                 ),
             ),
         )
@@ -164,6 +168,7 @@ class K65ProviderDefaultsRepositoryTest {
             enabledProviderIds = v1Defaults,
             providerSelectionUserControlled = false,
             providerDefaultsMigrationVersion = 0,
+            providerPresetMigrationVersion = PROVIDER_PRESET_MIGRATION_VERSION, // 隔离 K6.24 收敛
         )
         val settings = PersistentAppSettingsRepository(
             store = store,

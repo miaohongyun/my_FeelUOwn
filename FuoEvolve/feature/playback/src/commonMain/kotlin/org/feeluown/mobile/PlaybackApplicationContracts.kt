@@ -32,6 +32,12 @@ data class PlaybackRequest(
     val smartReplacementUseOriginalMetadata: Boolean = true,
     val smartReplacementUseOriginalLyrics: Boolean = true,
     val resolveOnlySelectedReplacement: Boolean = false,
+    /** K6.24-E：本次起播需排除的聚合后端/线路键（仅作用于当前请求）。 */
+    val excludedBackendKeys: Set<String> = emptySet(),
+    /** K6.24-E：本次起播需排除的跨源候选 track.id（仅作用于当前请求）。 */
+    val excludedCandidateTrackIds: Set<String> = emptySet(),
+    /** K6.24-E：起播期望位置（毫秒），0 表示从头播放。 */
+    val startPositionMs: Long = 0L,
 )
 
 /**
@@ -64,6 +70,14 @@ data class PlaybackState(
     val playbackGeneration: Long = 0,
     val playbackQueueEntryId: Long? = null,
     val errorMessage: String? = null,
+    /** K6.24-E：结构化播放错误分类，用于同曲换线决策，避免仅靠文案猜测。 */
+    val errorKind: PlaybackErrorKind? = null,
+    val errorBackendId: String? = null,
+    val errorUpstreamKey: String? = null,
+    val errorLineAttemptKey: String? = null,
+    /** 当前引擎活动线路实例键与后端 ID，供迟到回调匹配。 */
+    val activeLineAttemptKey: String? = null,
+    val activeBackendId: String? = null,
 )
 
 data class PlaybackQueueSnapshot(

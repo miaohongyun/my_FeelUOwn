@@ -138,12 +138,47 @@ class PersistentAppSettingsRepository(
                 // 从旧存储迁移来的用户保留其版本，交给 applyProviderDefaultsMigration 补新增源。
                 val migrated = legacy ?: AppSettings().copy(
                     providerDefaultsMigrationVersion = CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION,
+                    providerPresetMigrationVersion = PROVIDER_PRESET_MIGRATION_VERSION,
                 )
                 store.write(migrated.toPersistedSettings())
                 LoadedSettings(migrated)
             }
         }
-        return loaded.copy(settings = applyProviderDefaultsMigration(loaded.settings))
+        val afterDefaults = applyProviderDefaultsMigration(loaded.settings)
+        return loaded.copy(settings = applyProviderPresetMigration(afterDefaults))
+    }
+
+    /**
+     * K6.24 一次性默认源收敛迁移：把老用户的启用集合收敛到以中文有效来源为主的新默认形态。
+     *
+     * 用户显式全关空集保持空集；已显式控制的用户只追加一次新的主中文聚合源，
+     * 不强制打开用户已关闭的其他源，也不把用户关闭的聚合源加回。
+     */
+    private suspend fun applyProviderPresetMigration(settings: AppSettings): AppSettings {
+        val migrated = migrateProviderPreset(
+            enabledProviderIds = settings.enabledProviderIds,
+            fromVersion = settings.providerPresetMigrationVersion,
+            userControlled = settings.providerSelectionUserControlled,
+            userDisabledProviderIds = settings.userDisabledProviderIds,
+        )
+        if (migrated.enabledProviderIds == settings.enabledProviderIds &&
+            migrated.migrationVersion == settings.providerPresetMigrationVersion &&
+            migrated.userDisabledProviderIds == settings.userDisabledProviderIds
+        ) {
+            return settings
+        }
+        AppLogger.i(
+            "AppSettings",
+            "Migrating provider preset to v${migrated.migrationVersion}: " +
+                "added=${migrated.enabledProviderIds - settings.enabledProviderIds}",
+        )
+        val updated = settings.copy(
+            enabledProviderIds = migrated.enabledProviderIds,
+            providerPresetMigrationVersion = migrated.migrationVersion,
+            userDisabledProviderIds = migrated.userDisabledProviderIds,
+        ).withoutProviderCredentials()
+        store.write(updated.toPersistedSettings())
+        return updated
     }
 
     /**
@@ -302,6 +337,7 @@ internal fun AppSettings.toPersistedSettings(): PersistedSettingsV1 = PersistedS
         PersistedPlaylistPlaybackStat(stat.playCount, stat.lastPlayedAtMillis)
     },
     providerDefaultsMigrationVersion = providerDefaultsMigrationVersion,
+    providerPresetMigrationVersion = providerPresetMigrationVersion,
     providerSelectionUserControlled = providerSelectionUserControlled,
     // K6.2.3：始终写入（含空集）。空集表示「用户没有明确关闭任何来源」，
     // 与老快照的 null（没有这个信息、需要推断）区分开，避免每次启动重新推断。
@@ -410,6 +446,8 @@ internal fun PersistedSettingsV1.toAppSettings(): AppSettings {
             ?: defaults.playlistPlaybackStats,
         providerDefaultsMigrationVersion = providerDefaultsMigrationVersion
             ?: defaults.providerDefaultsMigrationVersion,
+        providerPresetMigrationVersion = providerPresetMigrationVersion
+            ?: defaults.providerPresetMigrationVersion,
         providerSelectionUserControlled = providerSelectionUserControlled ?: inferredControlled,
         userDisabledProviderIds = resolvedDisabled,
         settingsRecoveryOutcome = settingsRecoveryOutcome

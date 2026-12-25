@@ -106,6 +106,8 @@ data class PersistedSettingsV1(
     val playlistPlaybackStats: Map<String, PersistedPlaylistPlaybackStat>? = null,
     /** 音源默认集一次性迁移版本；老快照为 null，按 0 处理。 */
     val providerDefaultsMigrationVersion: Int? = null,
+    /** K6.24 零配置中文默认源收敛一次性迁移版本；老快照为 null，按 0 处理。 */
+    val providerPresetMigrationVersion: Int? = null,
     /**
      * 用户是否显式控制过音源启用集合。
      *

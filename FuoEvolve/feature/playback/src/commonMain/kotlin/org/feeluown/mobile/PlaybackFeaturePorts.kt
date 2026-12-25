@@ -8,6 +8,11 @@ import kotlinx.coroutines.flow.StateFlow
  */
 interface PlaybackProviderSourcePort {
     suspend fun resolveTrack(track: MusicTrack): PlaybackPayload?
+
+    /** K6.24-E：带后端排除的解析默认回退到普通解析，保持既有 fake/实现零破坏兼容。 */
+    suspend fun resolveTrackExcluding(track: MusicTrack, excludedBackendKeys: Set<String>): PlaybackPayload? =
+        resolveTrack(track)
+
     suspend fun lyrics(track: MusicTrack): String? = null
     suspend fun lyricsSearchKeyword(track: MusicTrack): String? = null
 }
@@ -22,6 +27,29 @@ interface PlaybackResolutionPort {
         smartReplacementUseOriginalMetadata: Boolean = true,
         smartReplacementUseOriginalLyrics: Boolean = true,
     ): PlaybackPayload
+
+    /**
+     * K6.24-E：同曲换线恢复专用解析入口；默认参数保证所有旧实现无需改动即可编译。
+     * 默认实现回退到 [resolve]，主播放端口覆写以真正排除已失败的后端与候选。
+     */
+    suspend fun resolveExcluding(
+        track: MusicTrack,
+        unavailablePolicy: UnavailablePlaybackPolicy = DEFAULT_UNAVAILABLE_PLAYBACK_POLICY,
+        smartReplacementProviderIds: Set<String> = emptySet(),
+        smartReplacementMinScore: Double = DEFAULT_SMART_REPLACEMENT_MIN_SCORE,
+        smartReplacementUseOriginalMetadata: Boolean = true,
+        smartReplacementUseOriginalLyrics: Boolean = true,
+        excludedBackendKeys: Set<String> = emptySet(),
+        excludedCandidateTrackIds: Set<String> = emptySet(),
+        startPositionMs: Long = 0L,
+    ): PlaybackPayload = resolve(
+        track = track,
+        unavailablePolicy = unavailablePolicy,
+        smartReplacementProviderIds = smartReplacementProviderIds,
+        smartReplacementMinScore = smartReplacementMinScore,
+        smartReplacementUseOriginalMetadata = smartReplacementUseOriginalMetadata,
+        smartReplacementUseOriginalLyrics = smartReplacementUseOriginalLyrics,
+    )
 
     suspend fun resolveSelectedReplacement(
         track: MusicTrack,

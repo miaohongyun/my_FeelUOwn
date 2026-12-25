@@ -63,11 +63,10 @@ class UnifiedPlaybackRoutePlanner(
             val capability = capabilities.resolve(providerId)
             val isLocal = track.localUri != null || track.sourceType != TrackSourceType.Provider
             val isPreferred = preferredTracks.any { it.id == track.id }
-            val fullTrack = if (capability.providerId in KNOWN_PREVIEW_PROVIDER_IDS) {
-                false
-            } else {
-                capability.canProvideFullTrack || isLocal
-            }
+            // K6.24-D 候选级完整曲目判定：不再用来源级 capability.canProvideFullTrack 一刀切
+            // （未注册或保守声明为 false 的真实来源会被误杀）。按试听来源名单、显式 preview 标签与
+            // 相对原曲的时长护栏判定；正常完整曲目即使未注册也保持可播。
+            val fullTrack = candidateIsFullTrack(track, capability, original.durationMs) || isLocal
             val version = RecordingVersion(SongVersionMatcher.kindsOf(track.title, track.album))
             CatalogTrackCandidate(
                 title = track.title,
@@ -75,7 +74,7 @@ class UnifiedPlaybackRoutePlanner(
                 album = track.album.takeIf(String::isNotBlank),
                 durationMs = track.durationMs,
                 version = version,
-                isrc = null,
+                isrc = extractIsrc(track),
                 source = SourceTrackRef(
                     providerId = providerId,
                     trackId = track.id,
@@ -119,11 +118,34 @@ class UnifiedPlaybackRoutePlanner(
                         ?.let { add(it) }
             }
         }
-        // 身份/完整曲目/启用/重复是硬门禁；策略关闭的 rights/capability/health 不应阻断既有播放链。
-        if (ordered.isEmpty()) {
-            return Result(sourceCandidates, routePlan.exclusions)
-        }
+        // K6.24-D：移除 fail-open 兜底。身份/版本/完整曲目/来源启用/去重门禁未通过的候选绝不放回，
+        // 否则当所有候选都是试听或串歌版本时，会把不兼容曲目塞回播放列表造成「同名串歌」。
         return Result(ordered, routePlan.exclusions)
+    }
+
+    private fun candidateIsFullTrack(
+        track: MusicTrack,
+        capability: SourceCapabilityDeclaration,
+        originalDurationMs: Long?,
+    ): Boolean {
+        if (capability.providerId in KNOWN_PREVIEW_PROVIDER_IDS) return false
+        if (track.providerTags.any { tag ->
+                tag.equals("preview", ignoreCase = true) ||
+                    tag.equals("trial", ignoreCase = true) ||
+                    tag.equals("试听")
+            }
+        ) return false
+        val originMs = originalDurationMs?.takeIf { it > 0 } ?: return true
+        val candidateMs = track.durationMs?.takeIf { it > 0 } ?: return true
+        return !(candidateMs < originMs * 0.6 && originMs - candidateMs > 20_000L)
+    }
+
+    private fun extractIsrc(track: MusicTrack): String? {
+        val raw = track.providerTags.firstOrNull { it.startsWith("isrc:", ignoreCase = true) }
+            ?.substringAfter(':')?.trim()
+            ?.uppercase()
+            ?: return null
+        return raw.takeIf { it.matches(Regex("[A-Z]{2}[A-Z0-9]{3}[0-9]{7}")) }
     }
 
     private fun routeKey(track: MusicTrack): String =

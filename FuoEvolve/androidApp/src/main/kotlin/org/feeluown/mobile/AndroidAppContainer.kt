@@ -37,6 +37,11 @@ internal class AndroidAppContainer(
     private var bluetoothLyricsPublisher: BluetoothLyricsPublisher? = null
 
     init {
+        // K6.24-A：生产注入系统 DNS 解析，供 AggregateUrlPolicy 拦截解析到私网/回环的域名（防 DNS 重绑定）。
+        org.feeluown.mobile.provider.core.aggregate.AggregateUrlPolicy.dnsResolver = { host ->
+            runCatching { java.net.InetAddress.getAllByName(host).mapNotNull { it.hostAddress } }
+                .getOrDefault(emptyList())
+        }
         // MediaSessionService can be the process entry point after process recreation. When the
         // compatibility feature was already enabled, restore the process-scoped playback runtime
         // after the current service/activity initialization stack has completed.
@@ -201,10 +206,10 @@ internal class AndroidAppContainer(
             localRepository = localRepository,
             scope = appScope,
             providerIdsForSearch = {
-                val activeProviderIds = providerSessionRepository.state.value.authStates.keys
-                settingsRepository.state.value.settings.searchProviderIdsForFeature().filter(activeProviderIds::contains)
+                val registeredProviderIds = providerGraph.registry.availableProviderIds()
+                settingsRepository.state.value.settings.searchProviderIdsForFeature().filter(registeredProviderIds::contains)
             },
-            providerExists = { it in providerSessionRepository.state.value.authStates },
+            providerExists = { it in providerGraph.registry.availableProviderIds() },
             openSearch = { navigator.navigate(AppRoute.Search) },
             onPreferencesChanged = { searchScope, selectedProviderId ->
                 appScope.launch {
@@ -227,8 +232,8 @@ internal class AndroidAppContainer(
             capabilities = createProductionSourceCapabilityRegistry(),
             scope = appScope,
             providerIdsForSearch = {
-                val activeProviderIds = providerSessionRepository.state.value.authStates.keys
-                settingsRepository.state.value.settings.searchProviderIdsForFeature().filter(activeProviderIds::contains)
+                val registeredProviderIds = providerGraph.registry.availableProviderIds()
+                settingsRepository.state.value.settings.searchProviderIdsForFeature().filter(registeredProviderIds::contains)
             },
             enabledProviderIds = { settingsRepository.state.value.settings.effectiveEnabledProviderIds() },
             scopeProvider = { searchController.uiState.value.searchScope },

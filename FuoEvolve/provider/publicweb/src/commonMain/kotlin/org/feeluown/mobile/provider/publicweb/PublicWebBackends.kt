@@ -193,7 +193,7 @@ object PublicWebBackends {
             request: AggregateResolveRequest,
             quality: String,
         ): AggregateBackendOutcome = when (spec.backendId) {
-            "xunhuisi-qq" -> resolveXunhuisi(request.songId)
+            "xunhuisi-qq" -> resolveXunhuisi(request.songId, request)
             "bileizhen-wy" -> resolveBileizhen(request.songId, quality)
             "xinghai-wy" -> resolveXinghai(request.songId, "netease", quality)
             "xinghai-kg" -> resolveXinghai(request.songId, "kugou", quality)
@@ -203,7 +203,10 @@ object PublicWebBackends {
             )
         }
 
-        private suspend fun resolveXunhuisi(songMid: String): AggregateBackendOutcome {
+        private suspend fun resolveXunhuisi(
+            songMid: String,
+            request: AggregateResolveRequest,
+        ): AggregateBackendOutcome {
             val url = "https://$XUNHUISI_HOST/API/QQMusic/Song.php?mid=$songMid&type=json"
             AggregateUrlPolicy.apiRejectionReason(url, setOf(XUNHUISI_HOST))?.let {
                 return AggregateBackendOutcome.Failure(AggregateFailureKind.RejectedByPolicy, it)
@@ -226,11 +229,18 @@ object PublicWebBackends {
             if (isTrialUrl(audioUrl)) {
                 return AggregateBackendOutcome.Failure(AggregateFailureKind.PreviewOnly, "xunhuisi 返回试听片段")
             }
-            val kbps = Regex("""(\d{3})\s*kbps""", RegexOption.IGNORE_CASE)
-                .find(root["quality"]?.jsonPrimitive?.contentOrNull.orEmpty())
-                ?.groupValues?.getOrNull(1)?.toIntOrNull()
-            if (kbps != null && kbps < 256) {
-                return AggregateBackendOutcome.Failure(AggregateFailureKind.PreviewOnly, "xunhuisi 声明码率过低（疑似试听）")
+            // K6.24-A：试听判定以「后端明确标记 + 实际时长特征」为准，码率只影响音质档位。
+            // 192kbps AAC-LC 是完整曲目真实码率，不得再因 kbps < 256 判成试听。
+            val declaredTrial = root["trial"]?.jsonPrimitive?.contentOrNull?.equals("true", ignoreCase = true) == true ||
+                root["is_trial"]?.jsonPrimitive?.contentOrNull?.equals("1", ignoreCase = true) == true
+            if (declaredTrial) {
+                return AggregateBackendOutcome.Failure(AggregateFailureKind.PreviewOnly, "xunhuisi 明确标记为试听")
+            }
+            val declaredDurationSec = root["duration"]?.jsonPrimitive?.contentOrNull?.toLongOrNull()
+            val shortClip = declaredDurationSec != null && declaredDurationSec in 1..45 &&
+                (request.durationMs == null || declaredDurationSec * 1_000L < (request.durationMs ?: 0L) * 0.6)
+            if (shortClip) {
+                return AggregateBackendOutcome.Failure(AggregateFailureKind.PreviewOnly, "xunhuisi 返回短于 45s 的试听片段")
             }
             return AggregateBackendOutcome.Success(
                 url = audioUrl,

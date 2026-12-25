@@ -24,6 +24,7 @@ import kotlin.test.assertTrue
 class ProviderSelectionIntentTest {
 
     private val available = listOf(
+        "stellarwave-aggregate", "quandouya-aggregate", "publicweb-aggregate",
         "netease", "qqmusic", "bilibili", "modeb", "jamendo", "lxscript",
         "changqing-independent", "stellarwave-independent", "yuanli-independent",
         "changqing-fma", "nianxin-scottbuckley", "qdy-opengameart",

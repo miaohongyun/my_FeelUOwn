@@ -1,6 +1,8 @@
 package org.feeluown.mobile
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.supervisorScope
 
 /** 播放候选来源；UI/报告必须区分原曲、用户已选替换和跨来源搜索。 */
 enum class PlaybackCandidateOrigin {
@@ -94,6 +96,10 @@ class CrossProviderPlaybackFailover(
         preferPreferredTracks: Boolean = false,
         /** K6.14：统一路由已规划好的搜索候选；非空时不再重复搜索。 */
         preRankedCandidates: List<PlaybackCandidate> = emptyList(),
+        /** K6.24-E：同曲换线已失败的后端键与候选 track.id，绝不重复选回。 */
+        excludedBackendKeys: Set<String> = emptySet(),
+        excludedCandidateTrackIds: Set<String> = emptySet(),
+        resolveOverride: (suspend (MusicTrack, Set<String>) -> PlaybackPayload?)? = null,
     ): PlaybackFailoverResult {
         val attempts = mutableListOf<PlaybackFailoverAttempt>()
         val seen = HashSet<String>()
@@ -101,6 +107,13 @@ class CrossProviderPlaybackFailover(
 
         suspend fun tryCandidates(candidates: List<PlaybackCandidate>): PlaybackFailoverResult? {
             for (candidate in candidates) {
+                if (candidate.track.id in excludedCandidateTrackIds) {
+                    attempts += PlaybackFailoverAttempt(
+                        candidate.track.id, candidate.providerId, candidate.origin,
+                        PlaybackFailoverAttemptOutcome.SKIPPED_DUPLICATE,
+                    )
+                    continue
+                }
                 if (!seen.add(candidate.track.id)) {
                     attempts += PlaybackFailoverAttempt(
                         candidate.track.id, candidate.providerId, candidate.origin,
@@ -117,7 +130,11 @@ class CrossProviderPlaybackFailover(
                 }
                 var attemptFailure: Throwable? = null
                 val payload = try {
-                    resolve(candidate.track)
+                    if (resolveOverride != null) {
+                        resolveOverride.invoke(candidate.track, excludedBackendKeys)
+                    } else {
+                        resolve(candidate.track)
+                    }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (error: Exception) {
@@ -192,35 +209,53 @@ class CrossProviderPlaybackFailover(
             .take(maxCandidates.coerceAtLeast(1))
     }
 
+    /**
+     * K6.24-D：跨源候选发现改为有界并发（最多 [maxCandidates] 个来源同时搜），
+     * 仅在对原曲解析失败后才调用（原曲播放零串行预搜）；单源异常只记 SEARCH_FAILED，
+     * 不吞 CancellationException。并发完成后的列表保持输入来源顺序，打分排序稳定可复现。
+     */
     private suspend fun buildSearchCandidates(
         original: MusicTrack,
         providerIds: List<String>,
         minScore: Double,
         attempts: MutableList<PlaybackFailoverAttempt>,
-    ): List<PlaybackCandidate> {
+    ): List<PlaybackCandidate> = supervisorScope {
         val keyword = "${original.title} ${original.artists}".trim()
+        val concurrencyLimit = maxCandidates.coerceAtLeast(1)
+        val distinctProviders = providerIds
+            .distinct()
+            .filter { it != original.playbackProviderId() }
+            .take(concurrencyLimit)
+        data class SourceSearch(val hits: List<MusicTrack>, val failed: Boolean)
+        val results = distinctProviders.map { providerId ->
+            async {
+                try {
+                    SourceSearch(search(keyword, providerId), failed = false)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    SourceSearch(emptyList(), failed = true)
+                }
+            }
+        }.map { it.await() }
+
         val searched = mutableListOf<MusicTrack>()
-        providerIds.forEach { providerId ->
-            if (providerId == original.playbackProviderId()) return@forEach
-            val found = try {
-                search(keyword, providerId)
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (error: Exception) {
+        results.forEachIndexed { index, result ->
+            val providerId = distinctProviders[index]
+            if (result.failed) {
                 attempts += PlaybackFailoverAttempt(
                     providerId, providerId, PlaybackCandidateOrigin.PROVIDER_SEARCH,
                     PlaybackFailoverAttemptOutcome.SEARCH_FAILED,
                 )
-                return@forEach
             }
-            searched += found.filter { candidate ->
+            result.hits.filter { candidate ->
                 candidate.id != original.id &&
                     candidate.sourceType == TrackSourceType.Provider &&
                     !isPreviewLike(original, candidate) &&
                     isReplacementCompatible(original, candidate)
-            }
+            }.forEach { searched += it }
         }
-        return sortReplacementScoreTies(
+        sortReplacementScoreTies(
             origin = original,
             ranked = rankReplacementCandidates(
                 candidates = searched,

@@ -195,7 +195,15 @@ data class AggregateBackendSpec(
     val transport: String = "https",
     val supportsFullTrack: Boolean = true,
     val notes: String = "",
-)
+    /**
+     * K6.24-A：该后端实际支持的平台集合（用于跨平台 ID 调度）。
+     * 为空时回退为单元素集合 [platform]，保持既有单平台后端与旧测试向后兼容。
+     */
+    val supportedPlatforms: Set<AggregatePlatform> = emptySet(),
+) {
+    /** 参与候选匹配的有效平台集合。 */
+    val effectivePlatforms: Set<AggregatePlatform> get() = supportedPlatforms.ifEmpty { setOf(platform) }
+}
 
 /** 后端运行时健康状态（D1 的 healthStatus / lastSuccessAt / lastFailureReason）。 */
 data class AggregateBackendHealth(
@@ -251,6 +259,12 @@ data class AggregateResolvedAudio(
     val attempts: List<AggregateBackendAttempt>,
     val degradedFromRequest: Boolean = false,
     val coalesced: Boolean = false,
+    /** K6.24-A：实际命中后端的平台；与请求 platform 可能不同（跨平台 ID 映射）。 */
+    val resolvedPlatform: AggregatePlatform = platform,
+    /** K6.24-A：该后端实际使用的平台歌曲 ID。 */
+    val sourceIdUsed: String = songId,
+    /** K6.24-A：仅音频 CDN 必需的 Referer/User-Agent，绝不含 Cookie/Authorization。 */
+    val cdnHeaders: Map<String, String> = headers,
 )
 
 /** 统一解析结果（失败），带完整尝试轨迹，不伪造播放地址。 */
@@ -282,6 +296,9 @@ sealed interface AggregateBackendOutcome {
         val declaredSizeBytes: Long? = null,
         val isLosslessClaim: Boolean = false,
         val note: String = "",
+        /** K6.24-A：后端实际命中的平台与使用的 ID，供跨平台 ID 调度透出。 */
+        val resolvedPlatform: AggregatePlatform? = null,
+        val sourceIdUsed: String? = null,
     ) : AggregateBackendOutcome
 
     data class Failure(
@@ -305,7 +322,19 @@ data class AggregateResolveRequest(
     val allowedBackendIds: Set<String> = emptySet(),
     /** K6.20：用户显式关闭的后端集合；永不参与调度，也不允许健康探测重新启用。 */
     val disabledBackendIds: Set<String> = emptySet(),
-)
+    /**
+     * K6.24-A：同一逻辑曲目在多平台的 ID 映射（如 `NETEASE to "347230"`、`QQMusic to "0039MnYb0qxYhV"`）。
+     * 为空时回退为单元素 `mapOf(platform to songId)`，向后兼容旧调用与旧测试。
+     */
+    val platformIds: Map<AggregatePlatform, String> = emptyMap(),
+    /** K6.24-A：逗号分隔的歌手列表，供后端按元数据匹配或多平台 ID 补搜。 */
+    val artists: String = "",
+) {
+    /** 有效平台 ID 映射，保证至少包含请求主平台与 songId。 */
+    val effectivePlatformIds: Map<AggregatePlatform, String>
+        get() = platformIds.ifEmpty { mapOf(platform to songId) } +
+            (if (platform !in platformIds) mapOf(platform to songId) else emptyMap())
+}
 
 /** 平台搜索命中（统一歌曲身份 = "$platform:$songId"）。 */
 data class AggregateSongHit(

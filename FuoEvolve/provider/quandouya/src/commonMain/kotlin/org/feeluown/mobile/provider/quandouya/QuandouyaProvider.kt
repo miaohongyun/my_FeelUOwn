@@ -153,7 +153,7 @@ class QuandouyaProvider(
 
     companion object {
         const val ID = QuandouyaSourceChain.SOURCE_ID
-        const val NAME = "全豆要 Quandouya（合规聚合）"
+        const val NAME = "全豆要"
         val INFO = ProviderInfo(
             providerId = ID,
             providerName = NAME,

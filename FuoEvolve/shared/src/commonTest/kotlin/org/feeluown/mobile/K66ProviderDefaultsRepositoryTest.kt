@@ -25,18 +25,13 @@ class K66ProviderDefaultsRepositoryTest {
             .awaitSettings()
 
         assertEquals(DEFAULT_ENABLED_PROVIDER_IDS, settings.enabledProviderIds)
-        assertTrue(settings.enabledProviderIds.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V3))
-        assertTrue(settings.enabledProviderIds.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V4))
-        // K6.10：v5 两个来源真实可播放为 0，新安装不再默认启用；v5 迁移常量仍保留给老用户。
-        assertTrue(PROVIDER_DEFAULTS_ADDED_IN_V5.none { it in settings.enabledProviderIds })
-        assertTrue(settings.enabledProviderIds.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V6))
-        assertEquals(17, settings.enabledProviderIds.size)
+        assertTrue(PRIMARY_CHINESE_AGGREGATE_PROVIDER_ID in settings.enabledProviderIds)
         assertTrue("nianxin-preview" !in settings.enabledProviderIds)
-        assertTrue("changqing-internetarchive" in settings.enabledProviderIds)
-        assertTrue("tongyi-wikimedia" in settings.enabledProviderIds)
         assertTrue("fish-music-openverse" !in settings.enabledProviderIds, "匿名检索空结果来源不默认启用")
+        assertEquals(4, settings.enabledProviderIds.size, "K6.24 收敛为 4 个中文有效来源")
         assertEquals(6, settings.providerDefaultsMigrationVersion)
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, settings.providerDefaultsMigrationVersion)
+        assertEquals(PROVIDER_PRESET_MIGRATION_VERSION, settings.providerPresetMigrationVersion)
         assertFalse(settings.providerSelectionUserControlled)
         assertEquals(1, store.writes)
     }
@@ -48,6 +43,7 @@ class K66ProviderDefaultsRepositoryTest {
                 PersistedSettingsV1(
                     enabledProviderIds = v2Defaults,
                     providerDefaultsMigrationVersion = 2,
+                    providerPresetMigrationVersion = PROVIDER_PRESET_MIGRATION_VERSION, // 隔离 K6.24 收敛
                 ),
             ),
         )
@@ -68,6 +64,7 @@ class K66ProviderDefaultsRepositoryTest {
                 PersistedSettingsV1(
                     enabledProviderIds = v3Defaults,
                     providerDefaultsMigrationVersion = 3,
+                    providerPresetMigrationVersion = PROVIDER_PRESET_MIGRATION_VERSION, // 隔离 K6.24 收敛
                 ),
             ),
         )
@@ -89,6 +86,7 @@ class K66ProviderDefaultsRepositoryTest {
                     enabledProviderIds = v3Defaults,
                     userDisabledProviderIds = setOf("yuningxi-incompetech"),
                     providerDefaultsMigrationVersion = 3,
+                    providerPresetMigrationVersion = PROVIDER_PRESET_MIGRATION_VERSION, // 隔离 K6.24 收敛
                 ),
             ),
         )
@@ -109,6 +107,7 @@ class K66ProviderDefaultsRepositoryTest {
                     enabledProviderIds = v2Defaults,
                     userDisabledProviderIds = setOf("qdy-opengameart"),
                     providerDefaultsMigrationVersion = 2,
+                    providerPresetMigrationVersion = PROVIDER_PRESET_MIGRATION_VERSION, // 隔离 K6.24 收敛
                 ),
             ),
         )
@@ -131,6 +130,7 @@ class K66ProviderDefaultsRepositoryTest {
                     userDisabledProviderIds = setOf("stellarwave-independent"),
                     providerSelectionUserControlled = false,
                     providerDefaultsMigrationVersion = 2,
+                    providerPresetMigrationVersion = PROVIDER_PRESET_MIGRATION_VERSION, // 隔离 K6.24 收敛
                 ),
             ),
         )
@@ -151,6 +151,7 @@ class K66ProviderDefaultsRepositoryTest {
                     providerSelectionUserControlled = true,
                     userDisabledProviderIds = DEFAULT_ENABLED_PROVIDER_IDS,
                     providerDefaultsMigrationVersion = 2,
+                    providerPresetMigrationVersion = PROVIDER_PRESET_MIGRATION_VERSION, // 隔离 K6.24 收敛
                 ),
             ),
         )
@@ -173,6 +174,7 @@ class K66ProviderDefaultsRepositoryTest {
                 PersistedSettingsV1(
                     enabledProviderIds = setOf("netease", "qqmusic"),
                     providerDefaultsMigrationVersion = 2,
+                    providerPresetMigrationVersion = PROVIDER_PRESET_MIGRATION_VERSION, // 隔离 K6.24 收敛
                 ),
             ),
         )
@@ -193,6 +195,7 @@ class K66ProviderDefaultsRepositoryTest {
             enabledProviderIds = v2Defaults,
             providerSelectionUserControlled = false,
             providerDefaultsMigrationVersion = 2,
+            providerPresetMigrationVersion = PROVIDER_PRESET_MIGRATION_VERSION, // 隔离 K6.24 收敛
         )
         val settings = PersistentAppSettingsRepository(
             store = store,
@@ -211,6 +214,7 @@ class K66ProviderDefaultsRepositoryTest {
             enabledProviderIds = setOf("netease", "jamendo"),
             providerSelectionUserControlled = true,
             providerDefaultsMigrationVersion = 2,
+            providerPresetMigrationVersion = PROVIDER_PRESET_MIGRATION_VERSION, // 隔离 K6.24 收敛
         )
         val settings = PersistentAppSettingsRepository(
             store = store,

@@ -270,28 +270,30 @@ class LocalPlaylistPlaybackEntryTest {
     }
 
     @Test
-    fun candidateSearchOnlyQueriesEnabledNonGrayProviders() = runTest {
+    fun candidateSearchAllowsEnabledAggregateAndStillExcludesScripts() = runTest {
         val repository = FileBackedLocalPlaylistRepository(MemoryStorage())
         val queue = FakeQueue()
-        val aggregate = ProviderInfo(providerId = "stellarwave-aggregate", providerName = "星澜聚合")
+        val aggregate = ProviderInfo(providerId = "stellarwave-aggregate", providerName = "在线音乐")
+        val script = ProviderInfo(providerId = "lxscript", providerName = "脚本源")
         val search = FakeSearch(
             mapOf(
                 "qqmusic" to listOf(candidate("qqmusic", "cand-1")),
-                "stellarwave-aggregate" to listOf(candidate("stellarwave-aggregate", "gray-1")),
+                "stellarwave-aggregate" to listOf(candidate("stellarwave-aggregate", "agg-1")),
+                "lxscript" to listOf(candidate("lxscript", "script-1")),
             ),
         )
         val controller = createLocalPlaylistFeatureController(
             repository = repository,
             navigator = AppNavigator(),
             scope = backgroundScope,
-            providers = { listOf(qqmusic, aggregate) },
-            // 即使灰色聚合来源被显式启用，也不得被候选重搜查询或选中。
-            enabledProviderIds = { setOf("qqmusic", "stellarwave-aggregate") },
+            providers = { listOf(qqmusic, aggregate, script) },
+            // K6.24-E：启用的主中文聚合源允许查询；脚本源即使被启用仍不参与歌单自动替代重搜。
+            enabledProviderIds = { setOf("qqmusic", "stellarwave-aggregate", "lxscript") },
             providerSearch = search,
             playbackQueue = queue,
         )
         runCurrent()
-        controller.create("灰源歌单")
+        controller.create("聚合替代歌单")
         runCurrent()
         val created = controller.uiState.value.playlists.single()
         assertTrue(controller.addTrack(created, onlineTrack("netease", "1001")).success)
@@ -302,9 +304,55 @@ class LocalPlaylistPlaybackEntryTest {
         controller.playTrack(playlist, controller.uiState.value.selectedTracks, 0)
         runCurrent()
 
-        assertEquals(listOf<Pair<String, String?>>("平凡之路 朴树" to "qqmusic"), search.queries)
+        assertEquals(
+            setOf<Pair<String, String?>>("平凡之路 朴树" to "qqmusic", "平凡之路 朴树" to "stellarwave-aggregate"),
+            search.queries.toSet(),
+        )
+        assertFalse(search.queries.any { it.second == "lxscript" })
         val played = queue.playlistCalls.single().tracks.single()
         assertEquals("qqmusic:cand-1", played.id)
+    }
+
+    @Test
+    fun clickFirstTrackDoesNotSearchOrWaitForOtherSlowPlaylistItems() = runTest {
+        val repository = FileBackedLocalPlaylistRepository(MemoryStorage())
+        val queue = FakeQueue()
+        val hangingSearch = object : ProviderSearchRepository {
+            override suspend fun search(keyword: String, providerId: String?): List<MusicTrack> =
+                throw AssertionError("点击可用来源单曲时绝不应发起其它条目的搜索")
+
+            override suspend fun searchAll(keyword: String, providerId: String?): ProviderSearchResults =
+                throw AssertionError("不应调用 searchAll")
+        }
+        val controller = createLocalPlaylistFeatureController(
+            repository = repository,
+            navigator = AppNavigator(),
+            scope = backgroundScope,
+            providers = { listOf(qqmusic, netease) },
+            enabledProviderIds = { setOf("qqmusic", "netease") },
+            providerSearch = hangingSearch,
+            playbackQueue = queue,
+        )
+        runCurrent()
+        val tracks = buildList {
+            add(onlineTrack("qqmusic", "first"))
+            // 第 2~20 首全部来自未启用的 netease 来源，按旧实现会串行搜索 19 次。
+            for (index in 1 until 20) add(onlineTrack("netease", "item-$index"))
+        }
+        val playlist = LocalPlaylist(
+            id = "large",
+            fileName = "large.fuo",
+            title = "长歌单",
+            tracks = tracks.map { it.toLocalPlaylistTrackForFeature()!! },
+        )
+        controller.open(playlist)
+        controller.playTrack(playlist, tracks, 0)
+        runCurrent()
+
+        val call = queue.playlistCalls.single()
+        assertEquals(0, call.index)
+        assertEquals("qqmusic:first", call.tracks[call.index].id)
+        assertEquals(20, call.tracks.size)
     }
 
     @Test
@@ -339,14 +387,21 @@ class LocalPlaylistPlaybackEntryTest {
         )
         assertIs<LocalPlaylistSourceResolution.TemporarilyUnplayable>(wrongEnabled)
 
-        // 灰色聚合来源即使出现在候选与启用集合中也不得被选中。
-        val gray = LocalPlaylistIdentitySupport.resolveMissingSourceCandidate(
+        // K6.24-E：启用的主中文聚合源允许作为严格替代候选；脚本与纯试听来源仍排除。
+        val aggregateChoice = LocalPlaylistIdentitySupport.resolveMissingSourceCandidate(
             item = entry,
             sourceStillAvailable = false,
             enabledProviderIds = setOf("stellarwave-aggregate"),
-            candidates = listOf(candidate("stellarwave-aggregate", "gray-1")),
+            candidates = listOf(candidate("stellarwave-aggregate", "agg-1")),
         )
-        assertIs<LocalPlaylistSourceResolution.TemporarilyUnplayable>(gray)
+        assertIs<LocalPlaylistSourceResolution.StrictCandidate>(aggregateChoice)
+        val scriptChoice = LocalPlaylistIdentitySupport.resolveMissingSourceCandidate(
+            item = entry,
+            sourceStillAvailable = false,
+            enabledProviderIds = setOf("lxscript"),
+            candidates = listOf(candidate("lxscript", "script-1")),
+        )
+        assertIs<LocalPlaylistSourceResolution.TemporarilyUnplayable>(scriptChoice)
 
         assertTrue(
             LocalPlaylistIdentitySupport.canAddTrack(

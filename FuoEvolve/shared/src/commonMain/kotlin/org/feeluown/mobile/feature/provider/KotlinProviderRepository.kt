@@ -5,6 +5,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.feeluown.mobile.provider.core.InMemoryProviderCredentialStore
@@ -38,6 +39,8 @@ class KotlinProviderRepository :
     private val isCellularConnection: () -> Boolean
     private val providerMap: Map<String, Lazy<KotlinMusicProvider>>
     private val dynamicProviders: DynamicProviderDependencies
+    /** 单源搜索超时（K6.24）：任一源挂起也不拖垮整体并发搜索。 */
+    private val searchTimeoutMillis: Long
     private var enabledProviderIds: Set<String> = DEFAULT_ENABLED_PROVIDER_IDS
     private var initialized = false
     private var wifiAudioQualityPolicy = DEFAULT_WIFI_AUDIO_QUALITY_POLICY
@@ -51,11 +54,12 @@ class KotlinProviderRepository :
         http.client.config { followRedirects = false }
     }
 
-    constructor() {
+    constructor(searchTimeoutMillis: Long = DEFAULT_SEARCH_TIMEOUT_MILLIS) {
         http = ProviderHttpClient()
         credentials = InMemoryProviderCredentialStore()
         isCellularConnection = { false }
         dynamicProviders = DynamicProviderDependencies()
+        this.searchTimeoutMillis = searchTimeoutMillis
         providerMap = createProviderMap(http, credentials, dynamicProviders)
     }
 
@@ -64,13 +68,18 @@ class KotlinProviderRepository :
         credentials: ProviderCredentialStore,
         isCellularConnection: () -> Boolean = { false },
         dynamicProviders: DynamicProviderDependencies = DynamicProviderDependencies(),
+        searchTimeoutMillis: Long = DEFAULT_SEARCH_TIMEOUT_MILLIS,
     ) {
         this.http = http
         this.credentials = credentials
         this.isCellularConnection = isCellularConnection
         this.dynamicProviders = dynamicProviders
+        this.searchTimeoutMillis = searchTimeoutMillis
         providerMap = createProviderMap(http, credentials, dynamicProviders)
     }
+
+    /** K6.24：同步返回全部已注册 Provider ID，供组合根判断搜索源可用性，不依赖异步 session。 */
+    override fun availableProviderIds(): Set<String> = providerMap.keys
 
     override suspend fun initialize() {
         stateMutex.withLock {
@@ -131,21 +140,38 @@ class KotlinProviderRepository :
         val results = supervisorScope {
             selectedProviders(providerId).map { provider ->
                 async {
-                    try {
-                        provider.search(keyword)
-                    } catch (cancelled: CancellationException) {
-                        throw cancelled
-                    } catch (error: Exception) {
-                        val knownFailure = (error as? ProviderOperationException)?.failure
-                        ProviderSearchResults(
-                            failure = knownFailure?.copy(providerId = knownFailure.providerId ?: provider.info.providerId)
-                                ?: ProviderFailure(
+                    val singleSearch: suspend () -> ProviderSearchResults = {
+                        try {
+                            provider.search(keyword)
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (error: Exception) {
+                            val knownFailure = (error as? ProviderOperationException)?.failure
+                            ProviderSearchResults(
+                                failure = knownFailure?.copy(
+                                    providerId = knownFailure.providerId ?: provider.info.providerId,
+                                ) ?: ProviderFailure(
                                     kind = ProviderFailureKind.Unknown,
                                     providerId = provider.info.providerId,
                                     technicalMessage = error.message,
                                 ),
-                        )
+                            )
+                        }
                     }
+                    // 单源超时：返回带超时失败信息的空结果，其余正常源照常合并；取消正常上抛。
+                    // searchTimeoutMillis <= 0 表示禁用超时（供 runTest 虚拟时钟 + MockEngine 的确定性测试使用）。
+                    val outcome = if (searchTimeoutMillis > 0) {
+                        withTimeoutOrNull(searchTimeoutMillis) { singleSearch() }
+                    } else {
+                        singleSearch()
+                    }
+                    outcome ?: ProviderSearchResults(
+                        failure = ProviderFailure(
+                            kind = ProviderFailureKind.Network,
+                            providerId = provider.info.providerId,
+                            technicalMessage = "search timed out",
+                        ),
+                    )
                 }
             }.awaitAll()
         }
@@ -169,10 +195,18 @@ class KotlinProviderRepository :
         ) ?: error("track not found: $trackId")
     }
 
-    override suspend fun resolveTrack(track: MusicTrack): PlaybackPayload? {
+    override suspend fun resolveTrack(track: MusicTrack): PlaybackPayload? =
+        resolveTrackExcluding(track, emptySet())
+
+    override suspend fun resolveTrackExcluding(track: MusicTrack, excludedBackendKeys: Set<String>): PlaybackPayload? {
         initialize()
         val quality = if (isCellularConnection()) cellularAudioQualityPolicy.policy else wifiAudioQualityPolicy.policy
-        val payload = providerMap[providerIdFor(track)]?.value?.resolve(track, quality) ?: return null
+        val provider = providerMap[providerIdFor(track)]?.value ?: return null
+        val payload = if (provider is BackendExcludingPlaybackProvider && excludedBackendKeys.isNotEmpty()) {
+            provider.resolveWithExcludedBackends(track, quality, excludedBackendKeys)
+        } else {
+            provider.resolve(track, quality)
+        } ?: return null
         // K6.10：实际播放边界再次经受控网络层逐跳校验并固定 Internet Archive 最终地址；
         // 校验失败直接返回 null，不把未验证重定向链交给播放器。
         return resolveInternetArchivePlaybackUrl(internetArchivePlaybackClient, payload)
@@ -420,16 +454,21 @@ private fun searchHitKey(hit: ProviderSearchHit): String = when (hit) {
 private const val NETEASE_PROVIDER_ID = "netease"
 private const val NETEASE_LEGACY_TOP_ARTISTS_FEATURE_ID = "netease_top_artists"
 
+/** K6.24 单源搜索默认超时（毫秒）；通过构造参数可覆盖，默认值不破坏既有测试。 */
+const val DEFAULT_SEARCH_TIMEOUT_MILLIS = 4_500L
+
 fun createKotlinProviderRepository(
     credentials: ProviderCredentialStore,
     persistentCache: ProviderPersistentCache? = null,
     isCellularConnection: () -> Boolean = { false },
     dynamicProviders: DynamicProviderDependencies = DynamicProviderDependencies(),
+    searchTimeoutMillis: Long = DEFAULT_SEARCH_TIMEOUT_MILLIS,
 ): KotlinProviderRepository = createKotlinProviderRepository(
     http = ProviderHttpClient(persistentCache = persistentCache),
     credentials = credentials,
     isCellularConnection = isCellularConnection,
     dynamicProviders = dynamicProviders,
+    searchTimeoutMillis = searchTimeoutMillis,
 )
 
 internal fun createKotlinProviderRepository(
@@ -437,9 +476,11 @@ internal fun createKotlinProviderRepository(
     credentials: ProviderCredentialStore,
     isCellularConnection: () -> Boolean = { false },
     dynamicProviders: DynamicProviderDependencies = DynamicProviderDependencies(),
+    searchTimeoutMillis: Long = DEFAULT_SEARCH_TIMEOUT_MILLIS,
 ): KotlinProviderRepository = KotlinProviderRepository(
     http = http,
     credentials = credentials,
     isCellularConnection = isCellularConnection,
     dynamicProviders = dynamicProviders,
+    searchTimeoutMillis = searchTimeoutMillis,
 )

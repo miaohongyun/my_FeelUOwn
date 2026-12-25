@@ -1010,7 +1010,7 @@ class ProviderPlaylistFeatureTest {
                 }
             },
         )
-        val repository = KotlinProviderRepository(client, InMemoryProviderCredentialStore())
+        val repository = KotlinProviderRepository(client, InMemoryProviderCredentialStore(), searchTimeoutMillis = 0L)
         val track = MusicTrack(
             id = "netease:456",
             title = "人间芳菲",
@@ -1079,7 +1079,7 @@ class ProviderPlaylistFeatureTest {
                 }
             },
         )
-        val repository = KotlinProviderRepository(client, InMemoryProviderCredentialStore())
+        val repository = KotlinProviderRepository(client, InMemoryProviderCredentialStore(), searchTimeoutMillis = 0L)
         val persisted = MusicTrack(
             id = "netease:456",
             title = "人间芳菲",

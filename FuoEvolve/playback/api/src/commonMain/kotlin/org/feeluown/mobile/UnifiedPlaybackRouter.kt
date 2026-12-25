@@ -250,12 +250,14 @@ class UnifiedPlaybackRouter(
             return PlaybackRouteFailureKind.SOURCE_DISABLED
         }
         val match = RecordingIdentityMatcher.compare(request.target, RecordingIdentityMatcher.identityOf(candidate))
+        // K6.24-D：完整曲目/试听拦截优先于版本与时长相似度判定，
+        // 确保 20s 短试听片段明确归类为 PREVIEW_NOT_FULL_TRACK，而非笼统的 VERSION_MISMATCH。
+        if (!candidate.isFullTrack) return PlaybackRouteFailureKind.PREVIEW_NOT_FULL_TRACK
         if (match.status != RecordingMatchStatus.SAME_RECORDING &&
             match.status != RecordingMatchStatus.LIKELY_SAME_RECORDING
         ) {
             return PlaybackRouteFailureKind.VERSION_MISMATCH
         }
-        if (!candidate.isFullTrack) return PlaybackRouteFailureKind.PREVIEW_NOT_FULL_TRACK
         val isLocal = routeCandidate.isUserSelectedLocal || candidate.trustTier == SourceTrustTier.LOCAL_USER_SELECTED
         if (!isLocal) {
             if (policy.enforceRights && !candidate.rights.isPlayAllowed) {

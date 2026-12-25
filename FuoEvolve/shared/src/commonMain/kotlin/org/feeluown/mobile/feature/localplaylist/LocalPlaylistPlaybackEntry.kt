@@ -1,11 +1,15 @@
 package org.feeluown.mobile
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * 本地歌单播放入口（K6.23）：点击歌曲、播放整张歌单与后续自动切歌共用同一份来源解析结果。
@@ -36,6 +40,10 @@ interface LocalPlaylistPlaybackEntry {
 
     fun clearPlaybackMessage()
 }
+
+private const val PLAYLIST_SOURCE_SEARCH_TIMEOUT_MS = 4_000L
+private const val PLAYLIST_SINGLE_TRACK_BUDGET_MS = 6_000L
+private const val PLAYLIST_ITEM_TOTAL_BUDGET_MS = 5_500L
 
 private data class ResolvedPlaylistEntry(
     val originalTrack: MusicTrack,
@@ -103,16 +111,38 @@ internal class DefaultLocalPlaylistFeatureController(
     ) {
         playbackJob?.cancel()
         playbackJob = scope.launch {
-            val entries = resolveEntries(tracks)
+            val queue = playbackQueue
+            if (queue == null) {
+                publishMessage("当前环境暂不支持播放本地歌单")
+                return@launch
+            }
             if (!playAll) {
-                val clicked = entries.getOrNull(index)
-                val clickedReason = (clicked?.resolution as? LocalPlaylistSourceResolution.TemporarilyUnplayable)?.reason
+                // K6.24-E（计划书 E.4 方案 2）：只对点击项立即解析起播，其余队列项保留原曲交由主播放链换线容错。
+                // 点击第 1 首时第 50 首的慢搜索完全不发起、绝不阻塞起播。
+                val clicked = resolveEntryWithBudget(tracks[index], timeoutMillis = PLAYLIST_SINGLE_TRACK_BUDGET_MS)
+                val clickedReason = (clicked.resolution as? LocalPlaylistSourceResolution.TemporarilyUnplayable)?.reason
                 if (clickedReason != null) {
-                    // 点击的条目暂不可播：不调用播放、不当作已播放去切下一首，只展示原因。
                     publishMessage(clickedReason)
                     return@launch
                 }
+                val playableTracks = tracks.mapIndexed { itemIndex, track ->
+                    if (itemIndex == index) clicked.playableTrack ?: track else track
+                }
+                if (clicked.resolution is LocalPlaylistSourceResolution.StrictCandidate) {
+                    publishMessage(LOCAL_PLAYLIST_SUBSTITUTE_LABEL)
+                } else {
+                    clearPlaybackMessage()
+                }
+                if (context != null) {
+                    queue.playPlaylistTracks(playableTracks, index, playlist.id, context)
+                } else {
+                    queue.playPlaylistTracks(playableTracks, index, playlist.id)
+                }
+                return@launch
             }
+
+            // playAll：所有来源失效条目并发解析（单源 4s、单条目与整单总预算 6s），不再全表 for 串行搜索。
+            val entries = resolveEntriesConcurrently(tracks)
             val playableTracks = entries.mapNotNull { it.playableTrack }
             if (playableTracks.isEmpty()) {
                 val reason = entries.firstNotNullOfOrNull { entry ->
@@ -121,13 +151,7 @@ internal class DefaultLocalPlaylistFeatureController(
                 publishMessage(reason)
                 return@launch
             }
-            val queue = playbackQueue
-            if (queue == null) {
-                publishMessage("当前环境暂不支持播放本地歌单")
-                return@launch
-            }
             val skipped = entries.filter { it.playableTrack == null }
-            val playableIndex = if (playAll) 0 else entries.take(index).count { it.playableTrack != null }
             if (skipped.isNotEmpty()) {
                 val first = skipped.first()
                 val reason = (first.resolution as? LocalPlaylistSourceResolution.TemporarilyUnplayable)?.reason
@@ -139,90 +163,110 @@ internal class DefaultLocalPlaylistFeatureController(
                         "已跳过 ${skipped.size} 首暂不可播歌曲：$reason"
                     },
                 )
-            } else if (!playAll && entries.getOrNull(index)?.resolution is LocalPlaylistSourceResolution.StrictCandidate) {
-                publishMessage(LOCAL_PLAYLIST_SUBSTITUTE_LABEL)
             } else {
                 clearPlaybackMessage()
             }
             // 只把本次解析后的队列交给播放器；绝不改写歌单文件，写入替代 URI 必须等用户明确确认。
-            if (playAll) {
-                if (context != null) {
-                    queue.playAllPlaylistTracks(playableTracks, playlist.id, context)
-                } else {
-                    queue.playAllPlaylistTracks(playableTracks, playlist.id)
-                }
+            if (context != null) {
+                queue.playAllPlaylistTracks(playableTracks, playlist.id, context)
             } else {
-                if (context != null) {
-                    queue.playPlaylistTracks(playableTracks, playableIndex, playlist.id, context)
-                } else {
-                    queue.playPlaylistTracks(playableTracks, playableIndex, playlist.id)
-                }
+                queue.playAllPlaylistTracks(playableTracks, playlist.id)
             }
         }
     }
 
-    private suspend fun resolveEntries(tracks: List<MusicTrack>): List<ResolvedPlaylistEntry> {
+    private suspend fun resolveEntryWithBudget(
+        track: MusicTrack,
+        timeoutMillis: Long,
+    ): ResolvedPlaylistEntry = withTimeoutOrNull(timeoutMillis) {
+        resolveEntry(track)
+    } ?: unavailableTimeoutEntry(track)
+
+    private suspend fun resolveEntriesConcurrently(tracks: List<MusicTrack>): List<ResolvedPlaylistEntry> {
         val enabled = enabledProviderIds()
         val availableProviderIds = providers().mapTo(mutableSetOf()) { it.providerId }
-        return tracks.map { track ->
-            if (track.sourceType != TrackSourceType.Provider) {
-                return@map ResolvedPlaylistEntry(track, null, track)
-            }
-            val item = track.toLocalPlaylistTrackForFeature()
-            if (item == null) {
-                val missingReason = LocalPlaylistIdentitySupport.resolveMissingSourceCandidate(
-                    item = LocalPlaylistTrack(
-                        uri = track.id,
-                        providerId = track.providerIdentity(),
-                        identifier = track.id,
-                        title = "",
-                        artists = "",
-                    ),
-                    sourceStillAvailable = false,
-                    enabledProviderIds = enabled,
-                    candidates = emptyList(),
-                )
-                return@map ResolvedPlaylistEntry(track, missingReason, null)
-            }
-            val sourceStillAvailable = item.providerId in enabled && item.providerId in availableProviderIds
-            if (sourceStillAvailable) {
-                val resolution = LocalPlaylistIdentitySupport.resolveMissingSourceCandidate(
-                    item = item,
-                    sourceStillAvailable = true,
-                    enabledProviderIds = enabled,
-                    candidates = emptyList(),
-                )
-                return@map ResolvedPlaylistEntry(track, resolution, track)
-            }
-            val hasIdentity = !LocalPlaylistIdentitySupport.enrichTrack(item).recordingKey.isNullOrBlank()
-            val candidates = if (hasIdentity) {
-                searchCandidates(item, enabled, availableProviderIds)
-            } else {
-                emptyList()
-            }
-            when (val resolution = LocalPlaylistIdentitySupport.resolveMissingSourceCandidate(
-                item = item,
+        return supervisorScope {
+            tracks.map { track ->
+                async {
+                    withTimeoutOrNull(PLAYLIST_ITEM_TOTAL_BUDGET_MS) {
+                        resolveEntry(track, enabled, availableProviderIds)
+                    } ?: unavailableTimeoutEntry(track)
+                }
+            }.map { it.await() }
+        }
+    }
+
+    private fun unavailableTimeoutEntry(track: MusicTrack): ResolvedPlaylistEntry {
+        val reason = LocalPlaylistIdentitySupport.TEMPORARY_UNPLAYABLE_REASON
+        return ResolvedPlaylistEntry(
+            originalTrack = track,
+            resolution = LocalPlaylistSourceResolution.TemporarilyUnplayable(reason),
+            playableTrack = null,
+        )
+    }
+
+    private suspend fun resolveEntry(
+        track: MusicTrack,
+        enabled: Set<String> = enabledProviderIds(),
+        availableProviderIds: Set<String> = providers().mapTo(mutableSetOf()) { it.providerId },
+    ): ResolvedPlaylistEntry {
+        if (track.sourceType != TrackSourceType.Provider) {
+            return ResolvedPlaylistEntry(track, null, track)
+        }
+        val item = track.toLocalPlaylistTrackForFeature()
+        if (item == null) {
+            val missingReason = LocalPlaylistIdentitySupport.resolveMissingSourceCandidate(
+                item = LocalPlaylistTrack(
+                    uri = track.id,
+                    providerId = track.providerIdentity(),
+                    identifier = track.id,
+                    title = "",
+                    artists = "",
+                ),
                 sourceStillAvailable = false,
                 enabledProviderIds = enabled,
-                candidates = candidates,
-            )) {
-                is LocalPlaylistSourceResolution.StrictCandidate -> {
-                    val substitute = resolution.track.copy(
-                        providerTags = (resolution.track.providerTags + LOCAL_PLAYLIST_SUBSTITUTE_TAG).distinct(),
-                    )
-                    ResolvedPlaylistEntry(track, resolution, substitute)
-                }
-                is LocalPlaylistSourceResolution.TemporarilyUnplayable ->
-                    ResolvedPlaylistEntry(track, resolution, null)
-                is LocalPlaylistSourceResolution.OriginalAvailable ->
-                    ResolvedPlaylistEntry(track, resolution, track)
+                candidates = emptyList(),
+            )
+            return ResolvedPlaylistEntry(track, missingReason, null)
+        }
+        val sourceStillAvailable = item.providerId in enabled && item.providerId in availableProviderIds
+        if (sourceStillAvailable) {
+            val resolution = LocalPlaylistIdentitySupport.resolveMissingSourceCandidate(
+                item = item,
+                sourceStillAvailable = true,
+                enabledProviderIds = enabled,
+                candidates = emptyList(),
+            )
+            return ResolvedPlaylistEntry(track, resolution, track)
+        }
+        val hasIdentity = !LocalPlaylistIdentitySupport.enrichTrack(item).recordingKey.isNullOrBlank()
+        val candidates = if (hasIdentity) {
+            searchCandidates(item, enabled, availableProviderIds)
+        } else {
+            emptyList()
+        }
+        return when (val resolution = LocalPlaylistIdentitySupport.resolveMissingSourceCandidate(
+            item = item,
+            sourceStillAvailable = false,
+            enabledProviderIds = enabled,
+            candidates = candidates,
+        )) {
+            is LocalPlaylistSourceResolution.StrictCandidate -> {
+                val substitute = resolution.track.copy(
+                    providerTags = (resolution.track.providerTags + LOCAL_PLAYLIST_SUBSTITUTE_TAG).distinct(),
+                )
+                ResolvedPlaylistEntry(track, resolution, substitute)
             }
+            is LocalPlaylistSourceResolution.TemporarilyUnplayable ->
+                ResolvedPlaylistEntry(track, resolution, null)
+            is LocalPlaylistSourceResolution.OriginalAvailable ->
+                ResolvedPlaylistEntry(track, resolution, track)
         }
     }
 
     /**
-     * 只在用户启用且已注册的来源中重搜候选，并排除 B/C 类灰色聚合、脚本、试听与历史零可播来源；
-     * 不临时打开任何未启用来源。
+     * 只在用户启用且已注册的来源中重搜候选（含允许启用的中文聚合源，排除脚本与纯试听源）；
+     * 各来源并发搜索且单源超时 4s，不临时打开任何未启用来源。
      */
     private suspend fun searchCandidates(
         item: LocalPlaylistTrack,
@@ -238,11 +282,20 @@ internal class DefaultLocalPlaylistFeatureController(
             providerId in availableProviderIds &&
                 providerId !in LOCAL_PLAYLIST_SUBSTITUTE_EXCLUDED_PROVIDER_IDS
         }
-        return buildList {
-            for (providerId in queryProviderIds) {
-                val found = runCatching { search.search(keyword, providerId) }.getOrElse { emptyList() }
-                addAll(found)
-            }
+        return supervisorScope {
+            queryProviderIds.map { providerId ->
+                async {
+                    withTimeoutOrNull(PLAYLIST_SOURCE_SEARCH_TIMEOUT_MS) {
+                        try {
+                            search.search(keyword, providerId)
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            emptyList()
+                        }
+                    }.orEmpty()
+                }
+            }.map { deferred -> deferred.await() }.flatten()
         }
     }
 

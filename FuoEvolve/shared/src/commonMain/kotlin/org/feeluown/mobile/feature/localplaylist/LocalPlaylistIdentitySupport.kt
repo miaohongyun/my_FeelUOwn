@@ -7,15 +7,13 @@ const val LOCAL_PLAYLIST_SUBSTITUTE_LABEL = "正在使用替代线路"
 const val LOCAL_PLAYLIST_SUBSTITUTE_TAG = "local-playlist-substitute"
 
 /**
- * 替代候选重搜不得查询的 B/C 类灰色聚合、社区脚本、试听片段与历史零可播来源。
+ * 替代候选重搜不得查询的社区脚本、纯试听片段与历史零可播来源。
  *
- * 即使这些来源被用户显式启用，歌单自动重搜也不把它们当作替代线路候选；
+ * K6.24-E（计划书 E.4）：用户已启用的中文聚合源（stellarwave/quandouya/publicweb）允许作为歌单替代候选，
+ * 是否真正可选仍由严格录音身份/版本门禁与播放链预检决定；排除项只保留脚本与纯试听/零可播历史来源。
  * 不临时打开用户未启用的来源（候选查询只遍历启用集合）。
  */
 val LOCAL_PLAYLIST_SUBSTITUTE_EXCLUDED_PROVIDER_IDS = setOf(
-    "stellarwave-aggregate",
-    "quandouya-aggregate",
-    "publicweb-aggregate",
     "lxscript",
     "xinghai-historical",
     "yiyin-chinesepop",
@@ -49,6 +47,8 @@ sealed interface LocalPlaylistSourceResolution {
 
 /** K6.22-C：歌单统一身份绑定、来源失效严格重搜与跨来源混排准入。 */
 object LocalPlaylistIdentitySupport {
+    const val TEMPORARY_UNPLAYABLE_REASON = "原音乐来源暂不可用，未找到身份严格匹配的替代线路，歌曲已保留在歌单中"
+
     /** 为旧歌单条目补齐统一录音键；标题或歌手缺失时保持 null，绝不臆造全局键。 */
     fun enrichTrack(track: LocalPlaylistTrack): LocalPlaylistTrack {
         if (!track.recordingKey.isNullOrBlank() && track.recordingKey.startsWith("lib-rec-")) return track
@@ -91,9 +91,7 @@ object LocalPlaylistIdentitySupport {
         return if (strict != null) {
             LocalPlaylistSourceResolution.StrictCandidate(strict)
         } else {
-            LocalPlaylistSourceResolution.TemporarilyUnplayable(
-                "原音乐来源暂不可用，未找到身份严格匹配的替代线路，歌曲已保留在歌单中",
-            )
+            LocalPlaylistSourceResolution.TemporarilyUnplayable(TEMPORARY_UNPLAYABLE_REASON)
         }
     }
 

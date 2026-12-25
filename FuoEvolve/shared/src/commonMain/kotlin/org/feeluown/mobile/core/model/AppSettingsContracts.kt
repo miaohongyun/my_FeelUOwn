@@ -155,6 +155,11 @@ data class AppSettings(
      */
     val providerDefaultsMigrationVersion: Int = 0,
     /**
+     * K6.24 零配置中文默认源收敛的一次性迁移版本；默认 0 代表尚未执行。
+     * 目标版本见 [PROVIDER_PRESET_MIGRATION_VERSION]，迁移规则见 [migrateProviderPreset]。
+     */
+    val providerPresetMigrationVersion: Int = 0,
+    /**
      * 用户是否显式控制过音源启用集合（K6.2.2）。
      *
      * - `false`：从未显式设置过，首次安装允许用默认集初始化；
@@ -264,36 +269,31 @@ const val MAX_SOURCE_UPDATE_INTERVAL_HOURS = 168
  *
  * "ytmusic" stays opt-in because availability and network reachability vary by region.
  */
+/**
+ * K6.24 零配置中文默认源收敛：新装用户只启用少而精的中文有效来源。
+ *
+ * - `stellarwave-aggregate`（用户可见名「在线音乐」）：承载统一中文后端池的主中文聚合源；
+ * - `netease`、`qqmusic`：保留原生歌单、歌词、已登录 Cookie 时的官方高音质与免费曲直连；
+ * - `bilibili`：排序靠后，仅作特殊补充。
+ *
+ * 原先默认启用的 `modeb`、`jamendo` 及 12 个 CC 开放目录替代源不再默认启用，
+ * 但保留生产注册、默认顺序与老用户既有启用配置，用户可在来源设置里手动开启。
+ * v1..v6 的分段迁移常量保持不变，老用户的既有启用集合由新的
+ * [migrateProviderPreset] 一次性收敛，不被逐段迁移改写。
+ */
 val DEFAULT_ENABLED_PROVIDER_IDS = setOf(
-    "netease", "qqmusic", "bilibili", "modeb", "jamendo",
-    // K6.5：已通过真实搜索 / URL 重取 / 音频响应验证的独立替代 Provider。
-    // 它们使用彼此不同且可解释的公开接口（Audius / ccMixter / open.audio），
-    // 不是把 Jamendo 复制成多个来源。试听片段 Provider 不在此列。
-    "changqing-independent", "stellarwave-independent", "yuanli-independent",
-    // K6.6：长青第二来源 FMA、念心完整曲目替代 Scott Buckley、全豆要替代 OpenGameArt。
-    "changqing-fma", "nianxin-scottbuckley", "qdy-opengameart",
-    // K6.7：长青中文增强 Internet Archive、统一音乐源替代 Wikimedia Commons、
-    // 玉宁熙替代 Incompetech（CC BY 4.0，含中国民族器乐）、Fish-Music 替代 Open Music Archive。
-    // 四者均已完成桌面真实搜索 / 重取 / Range 206 / 本机解码验证（后两者为本机直连，
-    // 前两者经由本机代理，remote=127.0.0.1，未写成直连或中国大陆网络）。
-    "changqing-internetarchive", "tongyi-wikimedia",
-    "yuningxi-incompetech", "fish-music-openmusicarchive",
-    // K6.10：K6.8 的忆音/星海替代源在新权利准入规则下真实可播放为 0：
-    // 《余生》4 个文件均为 RIGHTS_UNVERIFIED，78rpm 馆藏仅录音制品 PD 依据、底层作品未核验。
-    // 新安装不再默认启用这两个零可播放来源；Provider 与默认顺序保留，用户可显式开启。
-    // 注意：v1..v6 的分段迁移常量保持不变，老用户既有启用配置不被改写（见下方迁移说明）。
-    // K6.9：溯音替代（Internet Archive audio_music 公有领域馆藏）与音乐下载器 V6 合法下载路径
-    // （Internet Archive opensource_audio 公有领域单曲逐曲下载），两者馆藏与功能不同。
-    "suyin-audiomusic", "music-downloader-v6-legal",
+    "stellarwave-aggregate", "netease", "qqmusic", "bilibili",
 )
 val DEFAULT_PROVIDER_ORDER_IDS = listOf(
-    "netease", "qqmusic", "bilibili", "lxscript", "ytmusic", "modeb", "jamendo",
+    "stellarwave-aggregate", "netease", "qqmusic", "bilibili",
+    "lxscript", "ytmusic", "modeb", "jamendo",
     "changqing-independent", "stellarwave-independent", "yuanli-independent",
     "changqing-fma", "nianxin-scottbuckley", "qdy-opengameart",
     "changqing-internetarchive", "tongyi-wikimedia",
     "yuningxi-incompetech", "fish-music-openmusicarchive",
     "yiyin-chinesepop", "xinghai-historical",
     "suyin-audiomusic", "music-downloader-v6-legal",
+    "quandouya-aggregate", "publicweb-aggregate",
 )
 
 /**
@@ -476,6 +476,61 @@ data class MigratedProviderDefaults(
     val userDisabledProviderIds: Set<String> = emptySet(),
 )
 
+/**
+ * K6.24 零配置中文默认源收敛的一次性迁移目标版本。
+ *
+ * 与旧的 [CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION]（v1..v6 逐段补入 CC 源）正交：
+ * 本迁移只负责把老用户的启用集合收敛到以中文有效来源为主的新默认形态，且只执行一次。
+ */
+const val PROVIDER_PRESET_MIGRATION_VERSION = 2
+
+/** K6.24 唯一内置中文聚合主源；显示名「在线音乐」，承载统一后端池。 */
+const val PRIMARY_CHINESE_AGGREGATE_PROVIDER_ID = "stellarwave-aggregate"
+
+/**
+ * K6.24 一次性默认源收敛迁移（幂等，只执行一次）。
+ *
+ * - `providerSelectionUserControlled == false`（从未显式设置过）：启用集合直接更新为新默认启用集
+ *   （经 [availableProviderIds] 过滤，缺省不过滤）；
+ * - `providerSelectionUserControlled == true`（用户显式控制过）：
+ *   - 启用集合非空：仅追加新的主中文聚合源 [PRIMARY_CHINESE_AGGREGATE_PROVIDER_ID] 一次，
+ *     不强制打开用户已关闭的其他源，也不把用户关闭的聚合源加回；
+ *   - 启用集合为空（用户显式全关）：保持空集，绝不回退默认集。
+ *
+ * 迁移完成即写入 [PROVIDER_PRESET_MIGRATION_VERSION]，再次启动不重复追加；
+ * 即使迁移后用户手动关掉 `stellarwave-aggregate`，也不会在重启时被强行加回。
+ */
+fun migrateProviderPreset(
+    enabledProviderIds: Set<String>,
+    fromVersion: Int,
+    userControlled: Boolean,
+    userDisabledProviderIds: Set<String> = emptySet(),
+    availableProviderIds: Set<String>? = null,
+): MigratedProviderDefaults {
+    if (fromVersion >= PROVIDER_PRESET_MIGRATION_VERSION) {
+        return MigratedProviderDefaults(enabledProviderIds, fromVersion, userDisabledProviderIds - enabledProviderIds)
+    }
+    val available = availableProviderIds
+    val nextEnabled = if (!userControlled) {
+        val fresh = DEFAULT_ENABLED_PROVIDER_IDS - userDisabledProviderIds
+        if (available != null) fresh intersect available else fresh
+    } else if (enabledProviderIds.isEmpty()) {
+        // 用户显式全关：保持空集，绝不回退默认集。
+        emptySet()
+    } else {
+        // 只追加这一个新主中文聚合源一次；若用户明确禁用过则尊重其选择。
+        val addMain = PRIMARY_CHINESE_AGGREGATE_PROVIDER_ID !in enabledProviderIds &&
+            PRIMARY_CHINESE_AGGREGATE_PROVIDER_ID !in userDisabledProviderIds &&
+            (available == null || PRIMARY_CHINESE_AGGREGATE_PROVIDER_ID in available)
+        if (addMain) enabledProviderIds + PRIMARY_CHINESE_AGGREGATE_PROVIDER_ID else enabledProviderIds
+    }
+    return MigratedProviderDefaults(
+        enabledProviderIds = nextEnabled,
+        migrationVersion = PROVIDER_PRESET_MIGRATION_VERSION,
+        userDisabledProviderIds = userDisabledProviderIds - nextEnabled,
+    )
+}
+
 /** 老版本存储（SharedPreferences 等）迁移出的一组启用意图。 */
 data class LegacyProviderSelection(
     val enabledProviderIds: Set<String>,
@@ -511,7 +566,7 @@ fun legacyProviderSelectionFrom(saved: Set<String>?): LegacyProviderSelection {
         )
     }
     val normalized = saved.filter { it.isNotBlank() }.toSet()
-    if (normalized in LEGACY_DEFAULT_ENABLED_PROVIDER_SETS) {
+    if (normalized == DEFAULT_ENABLED_PROVIDER_IDS || normalized in LEGACY_DEFAULT_ENABLED_PROVIDER_SETS) {
         // 与某个历史默认集完全一致：不认定用户显式操作过，也不推断任何禁用项。
         return LegacyProviderSelection(
             enabledProviderIds = normalized,
@@ -576,6 +631,7 @@ fun conservativeRecoverySettings(): AppSettings = AppSettings().copy(
     providerSelectionUserControlled = true,
     userDisabledProviderIds = DEFAULT_ENABLED_PROVIDER_IDS,
     providerDefaultsMigrationVersion = CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION,
+    providerPresetMigrationVersion = PROVIDER_PRESET_MIGRATION_VERSION,
     sourceAutoUpdateEnabled = false,
     settingsRecoveryOutcome = SettingsRecoveryOutcome.RESET_CONSERVATIVE,
     settingsRecoveryVersion = CURRENT_SETTINGS_RECOVERY_VERSION,

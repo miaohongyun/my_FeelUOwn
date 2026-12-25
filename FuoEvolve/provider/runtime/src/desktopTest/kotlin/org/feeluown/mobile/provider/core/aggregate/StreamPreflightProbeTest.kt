@@ -1,0 +1,229 @@
+package org.feeluown.mobile.provider.core.aggregate
+
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import kotlinx.coroutines.runBlocking
+import kotlin.time.Duration.Companion.seconds
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/**
+ * K6.24-C 流预检测试：magic bytes 识别、错误页/短内容拒绝、有界读取与凭据头不泄露。
+ *
+ * 预检只证明“流地址返回了像音频的字节”，不冒充解码或播放器播放验证。
+ */
+class StreamPreflightProbeTest {
+
+    private val mp3Head = byteArrayOf('I'.code.toByte(), 'D'.code.toByte(), '3'.code.toByte(), 3, 0, 0, 0, 0)
+    private val mp3FrameHead = byteArrayOf(0xFF.toByte(), 0xFB.toByte(), 0x90.toByte(), 0x00.toByte())
+    private val flacHead = byteArrayOf('f'.code.toByte(), 'L'.code.toByte(), 'a'.code.toByte(), 'C'.code.toByte())
+    private val m4aHead = byteArrayOf(0, 0, 0, 0x20, 'f'.code.toByte(), 't'.code.toByte(), 'y'.code.toByte(), 'p'.code.toByte(), 'M'.code.toByte(), '4'.code.toByte(), 'A'.code.toByte(), ' '.code.toByte())
+    private val oggHead = byteArrayOf('O'.code.toByte(), 'g'.code.toByte(), 'g'.code.toByte(), 'S'.code.toByte())
+    private val wavHead = byteArrayOf('R'.code.toByte(), 'I'.code.toByte(), 'F'.code.toByte(), 'F'.code.toByte(), 0, 0, 0, 0, 'W'.code.toByte(), 'A'.code.toByte(), 'V'.code.toByte(), 'E'.code.toByte())
+    private val hlsHead = "#EXTM3U\n#EXT-X-VERSION:3".toByteArray()
+
+    private fun bigAudioBody(head: ByteArray, size: Int = 64 * 1024): ByteArray =
+        ByteArray(size) { index -> if (index < head.size) head[index] else 0x55.toByte() }
+
+    private fun probeWith(
+        status: HttpStatusCode = HttpStatusCode.OK,
+        body: ByteArray,
+        contentType: String = "audio/mpeg",
+        contentLength: String? = null,
+        contentRange: String? = null,
+        maxBytes: Int = 8_192,
+        seenHeaders: MutableList<String>? = null,
+    ): KtorStreamPreflightProbe {
+        val engine = MockEngine { request ->
+            seenHeaders?.add(request.headers[HttpHeaders.Range].orEmpty())
+            val responseHeaders = io.ktor.http.headers {
+                append(HttpHeaders.ContentType, contentType)
+                if (contentLength != null) append(HttpHeaders.ContentLength, contentLength)
+                if (contentRange != null) append(HttpHeaders.ContentRange, contentRange)
+            }
+            respond(body, status, responseHeaders)
+        }
+        return KtorStreamPreflightProbe(HttpClient(engine), maxBytes = maxBytes)
+    }
+
+    @Test
+    fun detectsAllSupportedAudioContainers() {
+        assertEquals("mp3", detectAudioContainer(mp3Head))
+        assertEquals("mp3", detectAudioContainer(mp3FrameHead))
+        assertEquals("flac", detectAudioContainer(flacHead))
+        assertEquals("m4a", detectAudioContainer(m4aHead))
+        assertEquals("ogg", detectAudioContainer(oggHead))
+        assertEquals("wav", detectAudioContainer(wavHead))
+        assertEquals("hls", detectAudioContainer(hlsHead))
+        assertNull(detectAudioContainer("<html>error</html>".toByteArray()))
+        assertNull(detectAudioContainer("{\"code\":403}".toByteArray()))
+    }
+
+    @Test
+    fun acceptsValidAudioWithMagicBytesAndRangeHeader() {
+        val seen = mutableListOf<String>()
+        val probe = probeWith(body = bigAudioBody(mp3Head), seenHeaders = seen)
+        val result = runBlocking {
+            probe.probe(
+                "https://cdn.example.com/song.mp3",
+                mapOf("Referer" to "https://music.example.com/", "Cookie" to "TOP_SECRET", "Authorization" to "TOKEN"),
+            )
+        }
+        assertTrue(result.ok)
+        assertEquals("mp3", result.container)
+        assertEquals(HttpStatusCode.OK.value, result.httpStatus)
+        assertEquals(8_192, result.bytesRead, "只读前 8KB 即关闭响应流，不下载整曲")
+        assertTrue(seen.all { it == "bytes=0-4095" })
+    }
+
+    @Test
+    fun acceptsPartialContentAndPlainTextWithValidMp3Magic() {
+        val partial = runBlocking {
+            probeWith(status = HttpStatusCode.PartialContent, body = bigAudioBody(mp3FrameHead))
+                .probe("https://cdn.example.com/song.mp3", emptyMap())
+        }
+        assertTrue(partial.ok)
+        assertEquals("mp3", partial.container)
+
+        val plainText = runBlocking {
+            probeWith(body = bigAudioBody(flacHead), contentType = "text/plain")
+                .probe("https://cdn.example.com/song.flac", emptyMap())
+        }
+        assertTrue(plainText.ok, "text/plain 但内容是合法音频头时按 magic 放行")
+        assertEquals("flac", plainText.container)
+    }
+
+    @Test
+    fun rejectsHtmlJsonErrorPagesAndShortContent() {
+        val html = probeWith(body = bigAudioBody("<html>403 Forbidden</html>".toByteArray()), contentType = "text/html")
+        assertFalse(runBlocking { html.probe("https://cdn.example.com/a.mp3", emptyMap()) }.ok)
+
+        val json = probeWith(body = bigAudioBody("{\"code\":403,\"msg\":\"expired\"}".toByteArray()), contentType = "application/json")
+        assertFalse(runBlocking { json.probe("https://cdn.example.com/a.mp3", emptyMap()) }.ok)
+
+        val short = probeWith(body = mp3Head, contentType = "audio/mpeg", contentLength = "512")
+        assertFalse(runBlocking { short.probe("https://cdn.example.com/a.mp3", emptyMap()) }.ok)
+
+        val forbidden = probeWith(status = HttpStatusCode.Forbidden, body = bigAudioBody(mp3Head))
+        assertFalse(runBlocking { forbidden.probe("https://cdn.example.com/a.mp3", emptyMap()) }.ok)
+
+        val notFound = probeWith(status = HttpStatusCode.NotFound, body = bigAudioBody(mp3Head))
+        assertFalse(runBlocking { notFound.probe("https://cdn.example.com/a.mp3", emptyMap()) }.ok)
+    }
+
+    @Test
+    fun rejectsUnsafeUrlAndStripsCredentialHeaders() {
+        val unsafe = runBlocking {
+            probeWith(body = bigAudioBody(mp3Head))
+                .probe("http://127.0.0.1/secret.mp3", emptyMap())
+        }
+        assertFalse(unsafe.ok, "环回地址必须被 SSRF 策略拒绝")
+        assertTrue(unsafe.reason?.contains("SSRF") == true)
+    }
+
+    @Test
+    fun acceptsPartial206WithSegmentLength4096AndContentRangeTotal() {
+        val segment = bigAudioBody(mp3Head, size = 4_096)
+        val result = runBlocking {
+            probeWith(
+                status = HttpStatusCode.PartialContent,
+                body = segment,
+                contentLength = "4096",
+                contentRange = "bytes 0-4095/5234567",
+            ).probe("https://m701.music.126.net/song.mp3", emptyMap())
+        }
+        assertTrue(result.ok, "206 分段响应的 Content-Length 只是本段 4096，总长度须从 Content-Range 取")
+        assertEquals("mp3", result.container)
+        assertEquals(5_234_567L, result.contentLength)
+        assertEquals(4_096, result.bytesRead)
+
+        val tiny = runBlocking {
+            probeWith(
+                status = HttpStatusCode.PartialContent,
+                body = segment,
+                contentLength = "4096",
+                contentRange = "bytes 0-4095/10000",
+            ).probe("https://m701.music.126.net/short.mp3", emptyMap())
+        }
+        assertFalse(tiny.ok, "206 声明整曲仅 10000 字节须判为短片段")
+    }
+
+    @Test
+    fun followsSafeHttpsRedirectDuringPreflight() {
+        var hops = 0
+        val engine = MockEngine { request ->
+            hops++
+            if (request.url.toString().contains("redirect")) {
+                respond(
+                    byteArrayOf(),
+                    HttpStatusCode.Found,
+                    io.ktor.http.headers { append(HttpHeaders.Location, "https://m701.music.126.net/final.mp3") },
+                )
+            } else {
+                respond(
+                    bigAudioBody(mp3Head),
+                    HttpStatusCode.PartialContent,
+                    io.ktor.http.headers {
+                        append(HttpHeaders.ContentRange, "bytes 0-4095/4000000")
+                        append(HttpHeaders.ContentLength, "4096")
+                    },
+                )
+            }
+        }
+        val result = runBlocking {
+            KtorStreamPreflightProbe(HttpClient(engine))
+                .probe("https://cdn.example.com/redirect.mp3", emptyMap())
+        }
+        assertTrue(result.ok)
+        assertEquals(2, hops)
+    }
+
+    @Test
+    fun schedulerFallsBackWhenPreflightRejectsFirstBackend() {
+        val specs = listOf(
+            AggregateBackendSpec(
+                sourceId = "test", backendId = "bad-html", upstreamKey = "up-bad", priority = 0,
+                platform = AggregatePlatform.Netease,
+                qualitySupport = setOf("320k"), timeout = 2.seconds,
+            ),
+            AggregateBackendSpec(
+                sourceId = "test", backendId = "good-mp3", upstreamKey = "up-good", priority = 1,
+                platform = AggregatePlatform.Netease,
+                qualitySupport = setOf("320k"), timeout = 2.seconds,
+            ),
+        )
+        var badCalled = false
+        var goodCalled = false
+        val probe = object : StreamPreflightProbe {
+            override suspend fun probe(url: String, headers: Map<String, String>): StreamPreflightResult =
+                if (url.contains("bad")) StreamPreflightResult(false, reason = "HTML 错误页")
+                else StreamPreflightResult(true, container = "mp3", httpStatus = 200)
+        }
+        val scheduler = AggregateBackendScheduler(
+            specs = specs,
+            executor = { spec, _, _ ->
+                if (spec.backendId == "bad-html") {
+                    badCalled = true
+                    AggregateBackendOutcome.Success("https://cdn.example.com/bad.mp3", declaredQuality = "320k")
+                } else {
+                    goodCalled = true
+                    AggregateBackendOutcome.Success("https://cdn.example.com/good.mp3", declaredQuality = "320k")
+                }
+            },
+            preflight = probe,
+        )
+        val result = runBlocking {
+            scheduler.resolve(AggregateResolveRequest(sourceId = "test", platform = AggregatePlatform.Netease, songId = "1"))
+        }
+        assertTrue(badCalled && goodCalled, "首个后端预检失败后须自动尝试下一个后端")
+        assertTrue(result is AggregateResolutionResult.Success)
+        assertEquals("good-mp3", (result as AggregateResolutionResult.Success).audio.backendId)
+    }
+}

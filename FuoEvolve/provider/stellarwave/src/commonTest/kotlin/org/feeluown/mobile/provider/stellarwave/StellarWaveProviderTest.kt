@@ -6,7 +6,6 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.headersOf
 import kotlinx.coroutines.runBlocking
-import org.feeluown.mobile.AudioQualityEvidence
 import org.feeluown.mobile.MusicTrack
 import org.feeluown.mobile.TrackSourceType
 import org.feeluown.mobile.provider.core.InMemoryProviderCredentialStore
@@ -14,6 +13,7 @@ import org.feeluown.mobile.provider.core.ProviderRuntimeDependencies
 import org.feeluown.mobile.provider.core.aggregate.AggregateBackendDisposition
 import org.feeluown.mobile.provider.core.aggregate.AggregateCredentialRequirement
 import org.feeluown.mobile.provider.core.aggregate.AggregateFailureKind
+import org.feeluown.mobile.provider.core.aggregate.AggregatePlatform
 import org.feeluown.mobile.provider.core.aggregate.AggregateResolutionResult
 import org.feeluown.mobile.provider.core.network.ProviderHttpClient
 import kotlin.test.Test
@@ -55,6 +55,11 @@ class StellarWaveProviderTest {
             url.contains("api.vkeys.cn") -> respond(
                 """{"code":0,"message":"访问成功","data":{"kbps":"319kbps","url":"http://ws.stream.qqmusic.qq.com/M800.mp3?guid=0&vkey=SECRET"}}""",
                 headers = headersOf(HttpHeaders.ContentType, "application/json"),
+            )
+            // K6.24-C：流预检需要真实音频 magic bytes；模拟 CDN 返回带 ID3 头的音频流。
+            url.contains("m701.music.126.net") || url.contains("ws.stream.qqmusic.qq.com") -> respond(
+                ByteArray(64 * 1024) { index -> if (index < 3) "ID3"[index].code.toByte() else 0x55 },
+                headers = headersOf(HttpHeaders.ContentType, "audio/mpeg"),
             )
             else -> respond("{}", headers = headersOf(HttpHeaders.ContentType, "application/json"))
         }
@@ -98,6 +103,14 @@ class StellarWaveProviderTest {
         assertTrue(StellarWaveBackends.AUDITED_BACKENDS.any {
             it.disposition == AggregateBackendDisposition.RejectedPreviewOnly
         })
+        // K6.24-A：统一后端池覆盖网易/QQ/酷狗，upstreamKey 唯一且无重复底层接口。
+        val pool = org.feeluown.mobile.provider.core.aggregate.ChineseAggregateBackendPool.UNIFIED_BACKEND_SPECS
+        assertEquals(6, pool.size)
+        assertEquals(pool.size, pool.map { it.upstreamKey }.toSet().size)
+        assertTrue(pool.any { AggregatePlatform.Netease in it.effectivePlatforms })
+        assertTrue(pool.any { AggregatePlatform.QQMusic in it.effectivePlatforms })
+        assertTrue(pool.any { AggregatePlatform.Kugou in it.effectivePlatforms })
+        assertEquals("在线音乐", StellarWaveProvider.NAME)
     }
 
     @Test
@@ -110,33 +123,78 @@ class StellarWaveProviderTest {
 
     @Test
     fun `gdstudio 解析不把声明当成真实无损证据`() = runBlocking {
-        val p = provider()
-        val detailed = p.resolveDetailed(track("wy:28815250"), "320k")
+        // K6.24-A：限定单一后端，避免 6 后端并发竞速导致胜出线路不确定。
+        val detailed = provider().resolveDetailed(
+            track("wy:28815250"), "320k", allowedBackendIds = setOf("gdstudio-wy"),
+        )
         assertIs<AggregateResolutionResult.Success>(detailed)
-        val payload = p.resolve(track("wy:28815250"), "320k")
-        assertIs<org.feeluown.mobile.PlaybackPayload>(payload)
-        assertEquals(StellarWaveProvider.ID, payload.source)
-        assertTrue(payload.url.startsWith("https://m701.music.126.net/"))
-        assertTrue(payload.url.contains("vkey=SECRET"))
-        assertFalse(org.feeluown.mobile.provider.core.aggregate.AggregateUrlPolicy.redact(payload.url).contains("SECRET"))
-        assertEquals(AudioQualityEvidence.ProviderDeclared, payload.qualityProfile?.evidence)
-        assertFalse(payload.qualityProfile?.isLossless == true)
+        val audio = detailed.audio
+        assertEquals("gdstudio-wy", audio.backendId)
+        assertTrue(audio.url.startsWith("https://m701.music.126.net/"))
+        assertTrue(audio.url.contains("vkey=SECRET"))
+        assertFalse(org.feeluown.mobile.provider.core.aggregate.AggregateUrlPolicy.redact(audio.url).contains("SECRET"))
+        // 元数据自洽时可升为 MetadataVerified，但绝不达到 Stream/Decode/Lossless 证据等级。
+        assertTrue(audio.quality.evidenceLevel.rank <
+            org.feeluown.mobile.provider.core.aggregate.AggregateQualityEvidenceLevel.StreamVerified.rank)
+        assertFalse(audio.quality.isLosslessClaim)
     }
 
     @Test
     fun `vkeys 明文音频地址在审核 CDN 白名单内升级 HTTPS`() = runBlocking {
-        val payload = provider().resolve(track("tx:000T1Ws32MWrUj"), "320k")
-        assertIs<org.feeluown.mobile.PlaybackPayload>(payload)
-        assertTrue(payload.url.startsWith("https://ws.stream.qqmusic.qq.com/"))
-        assertTrue(payload.url.contains("vkey=SECRET"))
-        assertFalse(org.feeluown.mobile.provider.core.aggregate.AggregateUrlPolicy.redact(payload.url).contains("SECRET"))
+        val detailed = provider().resolveDetailed(
+            track("tx:000T1Ws32MWrUj"), "320k", allowedBackendIds = setOf("vkeys-v3-tx"),
+        )
+        assertIs<AggregateResolutionResult.Success>(detailed)
+        val audio = detailed.audio
+        assertEquals("vkeys-v3-tx", audio.backendId)
+        assertTrue(audio.url.startsWith("https://ws.stream.qqmusic.qq.com/"))
+        assertTrue(audio.url.contains("vkey=SECRET"))
+        assertFalse(org.feeluown.mobile.provider.core.aggregate.AggregateUrlPolicy.redact(audio.url).contains("SECRET"))
     }
 
     @Test
     fun `无合规后端的平台明确失败而不伪造播放结果`() = runBlocking {
-        val result = provider().resolveDetailed(track("kw:5960811"), "320k")
+        // K6.24-C：纯酷狗 ID 且没有任何跨平台 ID 映射时，调度器不会把它派给网易/QQ 后端，明确失败。
+        val result = provider().scheduler.resolve(
+            org.feeluown.mobile.provider.core.aggregate.AggregateResolveRequest(
+                sourceId = StellarWaveProvider.ID,
+                platform = AggregatePlatform.Kuwo,
+                songId = "5960811",
+            ),
+        )
         assertIs<AggregateResolutionResult.Failure>(result)
         assertEquals(AggregateFailureKind.UnsupportedPlatform, result.failure.failureKind)
+    }
+
+    @Test
+    fun `跨平台 ID 直解不锁死请求来源平台`() = runBlocking {
+        val p = provider()
+        // 模拟歌单里的酷狗曲目，已缓存网易 ID：平台请求仍为 Kuwo，但实际用 Netease ID 直解成功。
+        p.resolveDetailed(
+            MusicTrack(
+                id = "${StellarWaveProvider.ID}:wy:28815250",
+                title = "平凡之路",
+                artists = "朴树",
+                album = "猎户星座",
+                source = StellarWaveProvider.ID,
+                sourceType = TrackSourceType.Provider,
+            ),
+            "320k",
+        )
+        val result = p.scheduler.resolve(
+            org.feeluown.mobile.provider.core.aggregate.AggregateResolveRequest(
+                sourceId = StellarWaveProvider.ID,
+                platform = AggregatePlatform.Kuwo,
+                songId = "5960811",
+                platformIds = mapOf(
+                    AggregatePlatform.Kuwo to "5960811",
+                    AggregatePlatform.Netease to "28815250",
+                ),
+            ),
+        )
+        assertIs<AggregateResolutionResult.Success>(result)
+        assertEquals("28815250", result.audio.sourceIdUsed)
+        assertEquals(AggregatePlatform.Netease, result.audio.resolvedPlatform)
     }
 
     @Test

@@ -1,5 +1,8 @@
 package org.feeluown.mobile
 
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.supervisorScope
 import kotlin.math.abs
 
 /**
@@ -60,6 +63,7 @@ private class DefaultPlaybackProviderPort(
 
     private val routeDiagnostics = MutablePlaybackUnifiedRouteDiagnostic()
     override val unifiedRouteSnapshot = routeDiagnostics.unifiedRouteSnapshot
+    private var lineAttemptSequence: Long = 0L
 
     private fun recordRoute(
         original: MusicTrack,
@@ -103,11 +107,20 @@ private class DefaultPlaybackProviderPort(
         val original = track.asOriginalMediaTrack()
         val originalProviderId = original.providerSourceId()
         val providerIds = allowedProviderIds(smartReplacementProviderIds)
-        val candidates = buildList {
-            for (providerId in providerIds) {
-                if (providerId == originalProviderId) continue
-                addAll(search.search("${original.title} ${original.artists}", providerId))
-            }
+        // K6.24-D：候选发现并发执行，单源失败不影响其他来源。
+        val candidates = supervisorScope {
+            providerIds.map { providerId ->
+                async {
+                    if (providerId == originalProviderId) return@async emptyList()
+                    try {
+                        search.search("${original.title} ${original.artists}", providerId)
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (error: Exception) {
+                        emptyList()
+                    }
+                }
+            }.map { deferred -> deferred.await() }.flatten()
         }.filter { candidate -> isReplacementCompatible(original, candidate) }
         val ranked = sortReplacementScoreTies(
             origin = original,
@@ -129,47 +142,56 @@ private class DefaultPlaybackProviderPort(
         smartReplacementMinScore: Double,
         smartReplacementUseOriginalMetadata: Boolean,
         smartReplacementUseOriginalLyrics: Boolean,
+    ): PlaybackPayload = resolveExcluding(
+        track = track,
+        unavailablePolicy = unavailablePolicy,
+        smartReplacementProviderIds = smartReplacementProviderIds,
+        smartReplacementMinScore = smartReplacementMinScore,
+        smartReplacementUseOriginalMetadata = smartReplacementUseOriginalMetadata,
+        smartReplacementUseOriginalLyrics = smartReplacementUseOriginalLyrics,
+        excludedBackendKeys = emptySet(),
+        excludedCandidateTrackIds = emptySet(),
+        startPositionMs = 0L,
+    )
+
+    override suspend fun resolveExcluding(
+        track: MusicTrack,
+        unavailablePolicy: UnavailablePlaybackPolicy,
+        smartReplacementProviderIds: Set<String>,
+        smartReplacementMinScore: Double,
+        smartReplacementUseOriginalMetadata: Boolean,
+        smartReplacementUseOriginalLyrics: Boolean,
+        excludedBackendKeys: Set<String>,
+        excludedCandidateTrackIds: Set<String>,
+        startPositionMs: Long,
     ): PlaybackPayload {
         val original = track.asOriginalMediaTrack()
         val replacementTrack = track.asReplacementMediaTrack()
         val providerIds = allowedProviderIds(smartReplacementProviderIds)
         val allowSearch = unavailablePolicy == UnavailablePlaybackPolicy.SmartReplace
-        val preRankedCandidates = if (allowSearch) {
-            val searched = buildList {
-                for (providerId in providerIds) {
-                    if (providerId == original.providerSourceId()) continue
-                    addAll(search.search("${original.title} ${original.artists}", providerId))
-                }
-            }
-            val ranked = sortReplacementScoreTies(
-                origin = original,
-                ranked = rankReplacementCandidates(
-                    candidates = searched,
-                    minScore = smartReplacementMinScore,
-                    scoreOf = { candidate -> replacementScore(original, candidate) },
-                ),
-            )
-            val planned = recordRoute(original, ranked.map { it.track }, listOfNotNull(replacementTrack))
-            planned.orderedTracks
-                .filter { track -> track.id != original.id && track.id != replacementTrack?.id }
-                .map { track -> PlaybackCandidate(track, PlaybackCandidateOrigin.PROVIDER_SEARCH, replacementScore(original, track)) }
-        } else {
-            val planned = recordRoute(original, emptyList(), listOfNotNull(replacementTrack))
-            planned.orderedTracks
-                .filter { track -> track.id != original.id && track.id != replacementTrack?.id }
-                .map { track -> PlaybackCandidate(track, PlaybackCandidateOrigin.PROVIDER_SEARCH, replacementScore(original, track)) }
-        }
+        // K6.24-D：起播零串行——删除原曲解析前的跨源串行预搜索。
+        // 原曲与用户已选替换先直接解析（点击即播）；只有原曲不可播且策略允许 SmartReplace 时，
+        // 才由 failover 内部有界并发发现跨来源候选。
+        // K6.24-E：同曲换线传入 excludedBackendKeys / excludedCandidateTrackIds，把排除下发到解析层。
+        recordRoute(original, emptyList(), listOfNotNull(replacementTrack))
         val result = try {
             failover.resolveWithCandidates(
                 original = original,
                 preferredTracks = listOfNotNull(replacementTrack),
                 providerIds = providerIds,
                 minScore = smartReplacementMinScore,
-                // 统一路由已预排序时仍允许“搜索候选阶段”，但 failover 会直接使用 preRankedCandidates，
-                // 不会再次调用搜索；这里不能因为预排序非空而关闭整个候选阶段。
                 allowProviderSearch = allowSearch,
                 preferPreferredTracks = replacementTrack != null,
-                preRankedCandidates = preRankedCandidates,
+                preRankedCandidates = emptyList(),
+                excludedBackendKeys = excludedBackendKeys,
+                excludedCandidateTrackIds = excludedCandidateTrackIds,
+                resolveOverride = { candidateTrack, excluded ->
+                    if (candidateTrack.id in excludedCandidateTrackIds) {
+                        null
+                    } else {
+                        source.resolveTrackExcluding(candidateTrack, excluded)
+                    }
+                },
             )
         } catch (failure: CrossProviderPlaybackFailure) {
             // 用户选择“跳过”时保持原有错误文案，让上层继续走跳过队列逻辑，不伪造替换结果。
@@ -182,25 +204,33 @@ private class DefaultPlaybackProviderPort(
         routeDiagnostics.unifiedRouteSnapshot.value?.let { snapshot ->
             routeDiagnostics.update(snapshot.copy(selectedProviderId = candidate.providerId))
         }
-        if (candidate.origin == PlaybackCandidateOrigin.ORIGINAL) return result.payload
-        val score = when {
-            candidate.origin == PlaybackCandidateOrigin.USER_SELECTED_REPLACEMENT ->
-                track.replacementScore ?: 1.0
-            else -> candidate.score
+        val basePayload = if (candidate.origin == PlaybackCandidateOrigin.ORIGINAL) {
+            result.payload
+        } else {
+            val score = when (candidate.origin) {
+                PlaybackCandidateOrigin.USER_SELECTED_REPLACEMENT -> track.replacementScore ?: 1.0
+                else -> candidate.score
+            }
+            annotateSmartReplacement(
+                payload = result.payload,
+                original = original,
+                candidate = candidate.track,
+                score = score,
+                useOriginalMetadata = smartReplacementUseOriginalMetadata,
+                useOriginalLyrics = smartReplacementUseOriginalLyrics,
+            ).copy(
+                replacementStrategy = if (candidate.origin == PlaybackCandidateOrigin.USER_SELECTED_REPLACEMENT) {
+                    track.replacementStrategy ?: "user_selected"
+                } else {
+                    candidate.origin.strategyLabel
+                },
+            )
         }
-        return annotateSmartReplacement(
-            payload = result.payload,
-            original = original,
-            candidate = candidate.track,
-            score = score,
-            useOriginalMetadata = smartReplacementUseOriginalMetadata,
-            useOriginalLyrics = smartReplacementUseOriginalLyrics,
-        ).copy(
-            replacementStrategy = if (candidate.origin == PlaybackCandidateOrigin.USER_SELECTED_REPLACEMENT) {
-                track.replacementStrategy ?: "user_selected"
-            } else {
-                candidate.origin.strategyLabel
-            },
+        val effectiveBackend = basePayload.backendId
+        return basePayload.copy(
+            lineAttemptKey = basePayload.lineAttemptKey
+                ?: "${effectiveBackend ?: candidate.providerId}:${++lineAttemptSequence}",
+            startPositionMs = startPositionMs.takeIf { it > 0L },
         )
     }
 

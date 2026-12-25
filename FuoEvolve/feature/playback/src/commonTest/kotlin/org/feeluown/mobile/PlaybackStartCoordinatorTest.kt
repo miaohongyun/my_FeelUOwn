@@ -32,7 +32,12 @@ class PlaybackStartCoordinatorTest {
 
         assertEquals(track, engine.preparedTrack)
         assertEquals(1, repository.resolveCalls)
-        assertEquals(payload, engine.playedPayload)
+        val played = assertNotNull(engine.playedPayload)
+        assertEquals(payload.url, played.url)
+        assertEquals(payload.title, played.title)
+        assertEquals(payload.source, played.source)
+        assertEquals(payload.headers, played.headers)
+        assertTrue(played.lineAttemptKey?.startsWith("${track.id}:") == true)
         assertEquals(track, engine.playedTrack)
         assertEquals(track, queue.currentTrack())
         assertEquals(PlayerStatus.Loading, fixture.playbackState.status)

@@ -23,10 +23,12 @@ class ChangqingIndependentProviderRegistrationTest {
     }
 
     @Test
-    fun defaultEnabledAfterK65Acceptance() {
-        assertTrue(providerId in DEFAULT_ENABLED_PROVIDER_IDS, "通过真实搜索/解析/音频响应验收后必须默认启用")
-        assertTrue(providerId in DEFAULT_PROVIDER_ORDER_IDS, "默认启用源必须进入默认搜索顺序")
-        assertTrue(providerId in PROVIDER_DEFAULTS_ADDED_IN_V2, "老用户 v2 迁移需要补入该默认源")
+    fun registeredAndOrderedAfterK624Convergence() {
+        // K6.24：CC 开放目录源移出新装默认启用集，保留生产注册、默认顺序与老用户迁移常量。
+        assertTrue(providerId in K624_OPT_IN_OPEN_CATALOG_PROVIDER_IDS)
+        assertTrue(providerId !in DEFAULT_ENABLED_PROVIDER_IDS)
+        assertTrue(providerId in DEFAULT_PROVIDER_ORDER_IDS, "保留默认顺序，用户可手动开启")
+        assertTrue(providerId in PROVIDER_DEFAULTS_ADDED_IN_V2, "老用户 v2 迁移常量保留")
     }
 
     @Test

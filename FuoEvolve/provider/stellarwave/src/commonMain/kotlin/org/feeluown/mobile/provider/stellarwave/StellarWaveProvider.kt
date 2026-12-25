@@ -1,8 +1,14 @@
 package org.feeluown.mobile.provider.stellarwave
 
+import kotlin.concurrent.Volatile
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import org.feeluown.mobile.AudioQualityEvidence
+import org.feeluown.mobile.BackendExcludingPlaybackProvider
 import org.feeluown.mobile.AudioQualityProfile
 import org.feeluown.mobile.AudioQualityTier
+import org.feeluown.mobile.LibraryTrackIdentityResolver
 import org.feeluown.mobile.MusicTrack
 import org.feeluown.mobile.PlaybackPayload
 import org.feeluown.mobile.ProviderCapabilities
@@ -16,6 +22,7 @@ import org.feeluown.mobile.provider.core.KotlinProviderFactory
 import org.feeluown.mobile.provider.core.ProviderCredentialStore
 import org.feeluown.mobile.provider.core.ProviderRuntimeDependencies
 import org.feeluown.mobile.provider.core.aggregate.AggregateBackendScheduler
+import org.feeluown.mobile.provider.core.aggregate.ChineseAggregateBackendPool
 import org.feeluown.mobile.provider.core.aggregate.AggregateFailureKind
 import org.feeluown.mobile.provider.core.aggregate.AggregatePlatform
 import org.feeluown.mobile.provider.core.aggregate.AggregatePlatformSearch
@@ -23,6 +30,8 @@ import org.feeluown.mobile.provider.core.aggregate.AggregateQualityEvidenceLevel
 import org.feeluown.mobile.provider.core.aggregate.AggregateResolveRequest
 import org.feeluown.mobile.provider.core.aggregate.AggregateResolutionResult
 import org.feeluown.mobile.provider.core.aggregate.AggregateSchedulerConfig
+import org.feeluown.mobile.provider.core.aggregate.AggregateSongHit
+import org.feeluown.mobile.provider.core.aggregate.KtorStreamPreflightProbe
 
 /**
  * K6.19 星澜（StellarWave）聚合音源 FuoEvolve 适配器。
@@ -44,28 +53,36 @@ class StellarWaveProvider(
     info = INFO,
     capabilities = CAPABILITIES,
     features = emptyList(),
-) {
+), BackendExcludingPlaybackProvider {
     private val searchClient = AggregatePlatformSearch(dependencies.http.client, schedulerConfig)
-    private val backendExecutor = StellarWaveBackends.Executor(dependencies.http.client)
+    // K6.24-C：搜索命中的逻辑曲目 → 多平台 ID 映射缓存（keyed by 稳定 track.id），
+    // 解析时优先读缓存，cold start / 歌单冷启动 miss 时用 title+artists 快速补搜。
+    private val platformIdsCacheMutex = Mutex()
+    private val platformIdsCache = LinkedHashMap<String, Map<AggregatePlatform, String>>()
+    // K6.24-A：统一中文后端池（gdstudio/vkeys/巡回寺/北雷镇/星海），由单一主源承载。
+    private val backendExecutor = ChineseAggregateBackendPool.Executor(dependencies.http.client)
+    // K6.24-C：流预检作为竞速胜出条件；只带清洗后的 CDN 头与 Range，不下载整曲。
+    private val preflightProbe = KtorStreamPreflightProbe(dependencies.http.client.config { followRedirects = false })
     val scheduler = AggregateBackendScheduler(
-        specs = StellarWaveBackends.ENABLED_BACKENDS,
+        specs = ChineseAggregateBackendPool.UNIFIED_BACKEND_SPECS,
         config = schedulerConfig,
         executor = backendExecutor::execute,
+        preflight = preflightProbe,
     )
 
     override suspend fun search(keyword: String): ProviderSearchResults {
         val outcomes = searchClient.search(keyword)
-        val tracks = outcomes.flatMap { outcome ->
-            outcome.hits.map { hit ->
-                track(
-                    identifier = hit.identity,
-                    title = hit.title,
-                    artists = hit.artist,
-                    album = hit.album,
-                    coverUrl = hit.coverUrl,
-                    durationMs = hit.durationMs,
-                )
-            }
+        val hits = outcomes.flatMap { it.hits }
+        cachePlatformIds(hits)
+        val tracks = hits.map { hit ->
+            track(
+                identifier = hit.identity,
+                title = hit.title,
+                artists = hit.artist,
+                album = hit.album,
+                coverUrl = hit.coverUrl,
+                durationMs = hit.durationMs,
+            )
         }
         val failure = outcomes.firstNotNullOfOrNull { it.failureKind }?.let { kind ->
             ProviderFailure(
@@ -76,14 +93,25 @@ class StellarWaveProvider(
                     else -> ProviderFailureKind.Network
                 },
                 providerId = ID,
-                technicalMessage = "星澜搜索：${outcomes.firstOrNull { it.failureKind != null }?.reason}",
+                technicalMessage = "在线音乐搜索：${outcomes.firstOrNull { it.failureKind != null }?.reason}",
             )
         }
         return ProviderSearchResults(tracks = tracks, failure = failure)
     }
 
-    override suspend fun resolve(track: MusicTrack, qualityPolicy: String): PlaybackPayload? {
-        val result = resolveDetailed(track, qualityPolicy)
+    override suspend fun resolve(track: MusicTrack, qualityPolicy: String): PlaybackPayload? =
+        resolveWithExcludedBackends(track, qualityPolicy, emptySet())
+
+    override suspend fun resolveWithExcludedBackends(
+        track: MusicTrack,
+        qualityPolicy: String,
+        excludedBackendKeys: Set<String>,
+    ): PlaybackPayload? {
+        val result = resolveDetailed(
+            track = track,
+            qualityPolicy = qualityPolicy,
+            excludedBackendIds = excludedBackendKeys,
+        )
         return (result as? AggregateResolutionResult.Success)?.let { success ->
             val audio = success.audio
             val provenLevel = audio.quality.evidenceLevel.rank >= AggregateQualityEvidenceLevel.DecodeVerified.rank
@@ -93,7 +121,7 @@ class StellarWaveProvider(
                 artists = track.artists,
                 album = track.album,
                 source = ID,
-                headers = audio.headers,
+                headers = audio.cdnHeaders.ifEmpty { audio.headers },
                 coverUrl = track.coverUrl,
                 durationMs = track.durationMs,
                 audioQuality = audio.quality.declaredQuality,
@@ -105,7 +133,42 @@ class StellarWaveProvider(
                     rawLabel = audio.quality.declaredQuality,
                 ),
                 providerName = NAME,
+                backendId = audio.backendId,
+                upstreamKey = audio.upstreamKey,
+                lineAttemptKey = "$ID:${audio.backendId}:${++lineAttemptSequence}",
             )
+        }
+    }
+
+    @Volatile
+    private var lineAttemptSequence: Long = 0L
+
+    /**
+     * K6.24-C：把同一逻辑录音在各平台搜到的 ID 汇总为 [platformIds] 映射，
+     * 以稳定 track.id 为键缓存，供解析时跨平台直解（网易 ID 给 gdstudio、QQ mid 给 vkeys 等）。
+     * 使用与 [LibraryTrackIdentityResolver] 一致的录音键，避免把 Live/伴奏/翻唱混并。
+     */
+    private suspend fun cachePlatformIds(hits: List<AggregateSongHit>) {
+        if (hits.isEmpty()) return
+        val byRecording = hits.groupBy {
+            LibraryTrackIdentityResolver.recordingKeyFor(it.title, it.artist, it.album)
+        }
+        platformIdsCacheMutex.withLock {
+            byRecording.values.forEach { group ->
+                val mapping = group.associate { it.platform to it.songId }
+                group.forEach { hit -> platformIdsCache[hit.identity] = mapping }
+            }
+            // 有界缓存，避免长会话无限增长。
+            if (platformIdsCache.size > 2_000) {
+                val excess = platformIdsCache.size - 1_000
+                val iterator = platformIdsCache.keys.iterator()
+                repeat(excess) {
+                    if (iterator.hasNext()) {
+                        iterator.next()
+                        iterator.remove()
+                    }
+                }
+            }
         }
     }
 
@@ -114,6 +177,7 @@ class StellarWaveProvider(
         track: MusicTrack,
         qualityPolicy: String,
         allowedBackendIds: Set<String> = emptySet(),
+        excludedBackendIds: Set<String> = emptySet(),
     ): AggregateResolutionResult {
         val identifier = (track.providerId ?: track.id).removePrefix("$ID:")
         val parts = identifier.split(':', limit = 2)
@@ -124,6 +188,10 @@ class StellarWaveProvider(
         if (songId.isBlank()) return failedResult(
             track, qualityPolicy, AggregateFailureKind.EmptyResult, "缺少平台歌曲 ID",
         )
+        // K6.24-C：优先读搜索缓存的跨平台 ID；刷新 App / 歌单冷启动 cache miss 时
+        // 用 title+artists 在 ≤2s 预算内快速补搜对应平台 ID，保证解析路由不锁死单一平台。
+        val cachedIds = platformIdsCacheMutex.withLock { platformIdsCache[identifier] }
+        val platformIds = cachedIds ?: recoverPlatformIds(track)
         return scheduler.resolve(
             AggregateResolveRequest(
                 sourceId = ID,
@@ -132,10 +200,26 @@ class StellarWaveProvider(
                 requestedQuality = qualityPolicy,
                 title = track.title,
                 artist = track.artists,
+                artists = track.artists,
                 durationMs = track.durationMs,
+                platformIds = platformIds,
                 allowedBackendIds = allowedBackendIds,
+                disabledBackendIds = excludedBackendIds,
             ),
         )
+    }
+
+    /** 缓存未命中时的 ≤2s 快速补搜，返回同曲多平台 ID 映射。 */
+    private suspend fun recoverPlatformIds(track: MusicTrack): Map<AggregatePlatform, String> {
+        val query = listOf(track.title, track.artists).filter { it.isNotBlank() }.joinToString(" ")
+        if (query.isBlank()) return emptyMap()
+        val outcomes = withTimeoutOrNull(2_000L) { searchClient.search(query, limit = 10) } ?: return emptyMap()
+        val hits = outcomes.flatMap { it.hits }
+        cachePlatformIds(hits)
+        val key = LibraryTrackIdentityResolver.recordingKeyFor(track.title, track.artists, track.album)
+        return hits.filter {
+            LibraryTrackIdentityResolver.recordingKeyFor(it.title, it.artist, it.album) == key
+        }.associate { it.platform to it.songId }
     }
 
     private fun failedResult(
@@ -157,7 +241,8 @@ class StellarWaveProvider(
 
     companion object {
         const val ID = StellarWaveBackends.SOURCE_ID
-        const val NAME = "星澜 StellarWave（合规聚合）"
+        // K6.24-B：普通用户可见名称，去除「星澜 / 合规聚合」等内部术语。
+        const val NAME = "在线音乐"
         val INFO = ProviderInfo(
             providerId = ID,
             providerName = NAME,

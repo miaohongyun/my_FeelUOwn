@@ -31,11 +31,11 @@ class K69CommunityProviderRegistrationTest {
     @Test
     fun onlyVerifiedK69ProvidersAreDefaultEnabledAndOrderedAfterEarlierOnes() {
         v6Ids.forEach { id ->
-            assertTrue(id in DEFAULT_ENABLED_PROVIDER_IDS)
-            assertTrue(id in DEFAULT_PROVIDER_ORDER_IDS)
+            assertTrue(id !in DEFAULT_ENABLED_PROVIDER_IDS, "K6.24 收敛后历史 CC 源移出新装默认启用集")
+            assertTrue(id in DEFAULT_PROVIDER_ORDER_IDS, "保留默认顺序，便于用户显式开启")
         }
-        assertEquals(17, DEFAULT_ENABLED_PROVIDER_IDS.size, "K6.10 移除忆音/星海零可播放来源后保留 17 个默认源")
-        assertEquals(21, DEFAULT_PROVIDER_ORDER_IDS.size)
+        assertEquals(4, DEFAULT_ENABLED_PROVIDER_IDS.size, "K6.24 收敛为 4 个中文有效来源")
+        assertEquals(24, DEFAULT_PROVIDER_ORDER_IDS.size)
         val order = DEFAULT_PROVIDER_ORDER_IDS.withIndex().associate { it.value to it.index }
         val earlierMax = (DEFAULT_ENABLED_PROVIDER_IDS - v6Ids).maxOf { order.getValue(it) }
         assertTrue(earlierMax < v6Ids.minOf { order.getValue(it) })

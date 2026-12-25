@@ -113,6 +113,7 @@ class AppSettingsRepositoryTest {
             providerSelectionUserControlled = true,
             userDisabledProviderIds = DEFAULT_ENABLED_PROVIDER_IDS,
             providerDefaultsMigrationVersion = CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION,
+            providerPresetMigrationVersion = PROVIDER_PRESET_MIGRATION_VERSION,
             themeMode = ThemeMode.Dark,
         )
         val store = FakeSettingsSnapshotStore(
@@ -141,6 +142,7 @@ class AppSettingsRepositoryTest {
             enabledProviderIds = setOf("netease"),
             providerSelectionUserControlled = true,
             userDisabledProviderIds = setOf("qqmusic"),
+            providerPresetMigrationVersion = PROVIDER_PRESET_MIGRATION_VERSION,
         )
         val repository = PersistentAppSettingsRepository(
             store = store,
@@ -173,6 +175,7 @@ class AppSettingsRepositoryTest {
             providerSelectionUserControlled = true,
             userDisabledProviderIds = setOf("qqmusic"),
             providerDefaultsMigrationVersion = CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION,
+            providerPresetMigrationVersion = PROVIDER_PRESET_MIGRATION_VERSION,
         )
         val repository = PersistentAppSettingsRepository(
             store = store,
@@ -232,8 +235,8 @@ class AppSettingsRepositoryTest {
     }
 
     @Test
-    fun upgradingUserGetsJamendoEnabledAutomaticallyOnce() = runTest {
-        // 历史默认集快照：v0（字段缺失），无法证明用户改过，按默认策略补入 jamendo。
+    fun upgradingLegacyDefaultSnapshotConvergesToK624PresetOnce() = runTest {
+        // 历史默认集快照：v0（字段缺失），无法证明用户改过，K6.24 收敛到新中文默认集。
         val store = FakeSettingsSnapshotStore(
             SettingsSnapshotReadResult.Loaded(
                 PersistedSettingsV1(
@@ -244,21 +247,23 @@ class AppSettingsRepositoryTest {
         )
         val repo = PersistentAppSettingsRepository(store, legacyLoader = null, scope = backgroundScope)
         val settings = repo.awaitSettings()
-        assertTrue("jamendo" in settings.enabledProviderIds,
-            "历史默认集升级后应自动补入 jamendo")
+        assertEquals(DEFAULT_ENABLED_PROVIDER_IDS, settings.enabledProviderIds,
+            "历史默认集升级后应一次性收敛到 K6.24 中文默认集")
         assertFalse(settings.providerSelectionUserControlled, "历史默认集不得推断为用户显式控制")
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, settings.providerDefaultsMigrationVersion)
+        assertEquals(PROVIDER_PRESET_MIGRATION_VERSION, settings.providerPresetMigrationVersion)
 
-        // 迁移结果已回写；用户随后主动关闭 jamendo，重启后不应再被补回。
-        repo.update { it.copy(enabledProviderIds = it.enabledProviderIds - "jamendo") }
+        // 迁移结果已回写；用户随后主动关闭主中文聚合源，重启后不应再被补回。
+        repo.update { it.copy(enabledProviderIds = it.enabledProviderIds - PRIMARY_CHINESE_AGGREGATE_PROVIDER_ID) }
         val reopened = PersistentAppSettingsRepository(store, legacyLoader = null, scope = backgroundScope)
-        assertTrue("jamendo" !in reopened.awaitSettings().enabledProviderIds,
+        assertTrue(PRIMARY_CHINESE_AGGREGATE_PROVIDER_ID !in reopened.awaitSettings().enabledProviderIds,
             "用户主动关闭后不得再被迁移补回")
     }
 
     @Test
-    fun customSnapshotNeverGetsJamendoAutomatically() = runTest {
-        // K6.2.3.1：非空且不等于历史默认集的旧快照是用户自定义，升级不得塞入 jamendo。
+    fun customSnapshotOnlyGetsPrimaryChineseAggregateOnce() = runTest {
+        // K6.2.3.1 + K6.24：非空且不等于历史默认集的旧快照是用户自定义，
+        // 只追加一次新的主中文聚合源，不塞入 jamendo 或其他已关闭的 CC 源。
         val store = FakeSettingsSnapshotStore(
             SettingsSnapshotReadResult.Loaded(
                 PersistedSettingsV1(
@@ -273,11 +278,12 @@ class AppSettingsRepositoryTest {
             scope = backgroundScope,
         ).awaitSettings()
 
-        assertEquals(setOf("netease", "qqmusic"), settings.enabledProviderIds)
+        assertEquals(setOf("netease", "qqmusic", PRIMARY_CHINESE_AGGREGATE_PROVIDER_ID), settings.enabledProviderIds)
         assertTrue(settings.providerSelectionUserControlled)
         assertFalse("jamendo" in settings.enabledProviderIds)
         assertFalse("jamendo" in settings.userDisabledProviderIds)
         assertEquals(CURRENT_PROVIDER_DEFAULTS_MIGRATION_VERSION, settings.providerDefaultsMigrationVersion)
+        assertEquals(PROVIDER_PRESET_MIGRATION_VERSION, settings.providerPresetMigrationVersion)
     }
 
     @Test

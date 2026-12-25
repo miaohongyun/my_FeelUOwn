@@ -137,6 +137,15 @@ class PublicWebProviderTest {
         assertIs<AggregateResolutionResult.Failure>(trial)
         assertTrue(trial.failure.attempts.any { it.failureKind == AggregateFailureKind.PreviewOnly })
         assertEquals(AggregatePlaybackFailure.PREVIEW_ONLY, trial.failure.playbackFailure)
+
+        // K6.24-A：上游显式声明 192kbps 但为完整曲目时不因码率 < 256 判成试听。
+        val lowBitrateFull = provider(
+            mockClient(
+                xunhuisiBody = """{"code":200,"msg":"ok","quality":"192kbps","music_url":"https://isure6.stream.qqmusic.qq.com/C400.m4a?guid=1"}""",
+            ),
+        ).resolveDetailed(track("tx:000T1Ws32MWrUj"), "320k")
+        assertIs<AggregateResolutionResult.Success>(lowBitrateFull)
+        assertEquals("192k", lowBitrateFull.audio.quality.declaredQuality)
     }
 
     @Test

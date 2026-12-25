@@ -34,11 +34,12 @@ class K65CommunityProviderRegistrationTest {
     }
 
     @Test
-    fun verifiedProvidersAreDefaultEnabledAndOrdered() {
+    fun verifiedProvidersAreRegisteredAndOrderedAfterK624Convergence() {
         verifiedIds.forEach { id ->
-            assertTrue(id in DEFAULT_ENABLED_PROVIDER_IDS, "$id 必须默认启用")
-            assertTrue(id in DEFAULT_PROVIDER_ORDER_IDS, "$id 必须进入默认搜索顺序")
-            assertTrue(id in PROVIDER_DEFAULTS_ADDED_IN_V2, "$id 必须进入 v2 迁移新增集合")
+            assertTrue(id in K624_OPT_IN_OPEN_CATALOG_PROVIDER_IDS, "$id 移出默认启用集但保留手动开启")
+            assertTrue(id !in DEFAULT_ENABLED_PROVIDER_IDS, "K6.24 CC 开放目录源不默认启用")
+            assertTrue(id in DEFAULT_PROVIDER_ORDER_IDS, "$id 必须保留默认搜索顺序")
+            assertTrue(id in PROVIDER_DEFAULTS_ADDED_IN_V2, "$id 必须保留 v2 迁移新增集合常量")
         }
         assertFalse(previewId in DEFAULT_ENABLED_PROVIDER_IDS, "30 秒试听不是完整播放，不默认启用")
         assertFalse(previewId in PROVIDER_DEFAULTS_ADDED_IN_V2)
@@ -80,6 +81,6 @@ class K65CommunityProviderRegistrationTest {
             "矩阵里声明的已注册 Provider 必须真实存在于生产组合",
         )
         assertEquals(verifiedIds, PROVIDER_DEFAULTS_ADDED_IN_V2)
-        assertTrue(DEFAULT_ENABLED_PROVIDER_IDS.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V2))
+        assertTrue(DEFAULT_PROVIDER_ORDER_IDS.containsAll(PROVIDER_DEFAULTS_ADDED_IN_V2))
     }
 }

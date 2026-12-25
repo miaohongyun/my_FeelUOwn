@@ -234,6 +234,8 @@ class AggregatePlatformSearch(
             AggregatePlatform.Kuwo,
             AggregatePlatform.Kugou,
         )
-        const val SEARCH_TIMEOUT_MS = 8_000L
+        // K6.24-C：单平台搜索超时从 8s 收紧到 5.5s，四平台并发取先返回者合并，
+        // 空结果或超时的平台不阻塞其余平台（每平台独立 try/withTimeoutOrNull）。
+        const val SEARCH_TIMEOUT_MS = 5_500L
     }
 }

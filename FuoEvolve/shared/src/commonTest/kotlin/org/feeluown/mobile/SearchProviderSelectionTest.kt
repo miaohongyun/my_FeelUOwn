@@ -8,15 +8,9 @@ import kotlin.test.assertTrue
 class SearchProviderSelectionTest {
     @Test
     fun freshInstallSearchesAllEnabledChineseDiscoverySources() {
+        // K6.24：新装默认收敛为少而精的中文有效来源，主中文聚合源排首位。
         assertEquals(
-            listOf(
-                "netease", "qqmusic", "bilibili", "modeb", "jamendo",
-                "changqing-independent", "stellarwave-independent", "yuanli-independent",
-                "changqing-fma", "nianxin-scottbuckley", "qdy-opengameart",
-                "changqing-internetarchive", "tongyi-wikimedia",
-                "yuningxi-incompetech", "fish-music-openmusicarchive",
-                "suyin-audiomusic", "music-downloader-v6-legal",
-            ),
+            listOf("stellarwave-aggregate", "netease", "qqmusic", "bilibili"),
             AppSettings().searchProviderIdsForFeature(),
         )
     }

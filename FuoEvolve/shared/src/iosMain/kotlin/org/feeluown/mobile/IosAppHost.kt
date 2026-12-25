@@ -199,10 +199,10 @@ private class IosAppContainer(
             localRepository = localRepository,
             scope = scope,
             providerIdsForSearch = {
-                val active = providerSessionRepository.state.value.authStates.keys
-                settingsRepository.state.value.settings.searchProviderIdsForFeature().filter(active::contains)
+                val registered = providerGraph.registry.availableProviderIds()
+                settingsRepository.state.value.settings.searchProviderIdsForFeature().filter(registered::contains)
             },
-            providerExists = { it in providerSessionRepository.state.value.authStates },
+            providerExists = { it in providerGraph.registry.availableProviderIds() },
             openSearch = { navigator.navigate(AppRoute.Search) },
             onPreferencesChanged = { searchScope, selectedProviderId ->
                 scope.launch {
@@ -225,8 +225,8 @@ private class IosAppContainer(
             capabilities = createProductionSourceCapabilityRegistry(),
             scope = scope,
             providerIdsForSearch = {
-                val active = providerSessionRepository.state.value.authStates.keys
-                settingsRepository.state.value.settings.searchProviderIdsForFeature().filter(active::contains)
+                val registered = providerGraph.registry.availableProviderIds()
+                settingsRepository.state.value.settings.searchProviderIdsForFeature().filter(registered::contains)
             },
             enabledProviderIds = { settingsRepository.state.value.settings.effectiveEnabledProviderIds() },
         )

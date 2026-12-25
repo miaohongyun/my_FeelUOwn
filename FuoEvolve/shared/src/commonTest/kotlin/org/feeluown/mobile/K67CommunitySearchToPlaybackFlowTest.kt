@@ -134,6 +134,7 @@ class K67CommunitySearchToPlaybackFlowTest {
             http = ProviderHttpClient(raw),
             credentials = InMemoryProviderCredentialStore(),
             dynamicProviders = DynamicProviderDependencies(jamendoClientId = { "test-client" }),
+            searchTimeoutMillis = 0L, // runTest 虚拟时钟 + MockEngine：禁用单源超时避免误触发
         )
         return repo to raw
     }
@@ -200,6 +201,7 @@ class K67CommunitySearchToPlaybackFlowTest {
             http = ProviderHttpClient(raw),
             credentials = InMemoryProviderCredentialStore(),
             dynamicProviders = DynamicProviderDependencies(jamendoClientId = { "test-client" }),
+            searchTimeoutMillis = 0L, // runTest 虚拟时钟 + MockEngine：禁用单源超时避免误触发
         )
         try {
             repo.updateEnabledProviders(setOf("changqing-internetarchive"))

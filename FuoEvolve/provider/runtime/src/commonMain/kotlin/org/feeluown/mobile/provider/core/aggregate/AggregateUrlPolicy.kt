@@ -1,5 +1,7 @@
 package org.feeluown.mobile.provider.core.aggregate
 
+import kotlin.concurrent.Volatile
+
 /**
  * K6.19 聚合源统一 URL 安全策略（任务 D3）。
  *
@@ -22,9 +24,18 @@ object AggregateUrlPolicy {
         "p2.music.126.net",
         "ws.stream.qqmusic.qq.com",
         "isure.stream.qqmusic.qq.com",
+        "isure6.stream.qqmusic.qq.com",
         // K6.20：星海酷狗后端返回 http://fsandroid.tx.kugou.com/*.mp3，实测升级 https 后 Range 206 audio/mpeg。
         "fsandroid.tx.kugou.com",
     )
+
+    /**
+     * K6.24-A：可注入的 DNS 解析器，返回域名解析出的全部 IP 字面量。
+     * 生产由平台层注入系统 DNS；测试注入 fake 以确定性验证解析后私网 IP 拦截。
+     * 默认返回空列表（无法解析时不做额外判定，仍由字面量检查守住）。
+     */
+    @Volatile
+    var dnsResolver: (String) -> List<String> = { emptyList() }
 
     /** 校验出站 API 请求地址；返回 null 表示允许，否则返回拒绝原因。 */
     fun apiRejectionReason(rawUrl: String, allowedHosts: Set<String>): String? {
@@ -32,6 +43,7 @@ object AggregateUrlPolicy {
         val parsed = parse(rawUrl) ?: return "URL 无法解析"
         if (!parsed.scheme.equals("https", ignoreCase = true)) return "仅允许 HTTPS 协议"
         return commonRejectionReason(parsed, allowedHosts)
+            ?: dangerousTargetReason(rawUrl, httpsOnly = true)
     }
 
     /**
@@ -67,7 +79,48 @@ object AggregateUrlPolicy {
         if (host.startsWith("[")) return "禁止访问 IPv6 字面量地址"
         val normalized = normalizeIpv4(host)
         if (normalized != null && isUnsafeIpv4(normalized)) return "禁止访问私网/回环/保留地址"
+        // K6.24-A：对域名解析后的全部 IP 逐一校验，防 DNS 重绑定 / 内网域名解析。
+        if (normalized == null) {
+            for (resolved in dnsResolver(host)) {
+                val ip = normalizeIpv4(resolved.trim().lowercase())
+                if (ip != null && isUnsafeIpv4(ip)) return "域名解析到私网/回环/保留地址"
+            }
+        }
         return null
+    }
+
+    /**
+     * K6.24-A：受控重定向链逐跳校验。
+     * 最多 [maxRedirects] 跳；每一跳都必须通过 HTTPS/SSRF 与解析后 IP 校验；
+     * 禁止 HTTPS → HTTP 降级；返回最终固定后的安全 URL，或 null（拒绝）。
+     */
+    fun validateRedirectChain(
+        initialUrl: String,
+        locations: List<String>,
+        maxRedirects: Int = 5,
+    ): String? {
+        var current = validateOrUpgradeAudioUrl(initialUrl) ?: return null
+        if (locations.size > maxRedirects) return null
+        var wasHttps = current.startsWith("https://", ignoreCase = true)
+        for (location in locations) {
+            val resolved = if (location.startsWith("http://", ignoreCase = true) ||
+                location.startsWith("https://", ignoreCase = true)
+            ) {
+                location
+            } else {
+                val base = parse(current) ?: return null
+                val prefix = "${base.scheme}://${base.host}"
+                prefix + (if (location.startsWith("/")) "" else "/") + location
+            }
+            // 显式 http Location 视为降级企图，禁止先升级再放行（白名单升级只用于初始音频地址）。
+            if (wasHttps && resolved.startsWith("http://", ignoreCase = true)) return null
+            val safe = validateOrUpgradeAudioUrl(resolved) ?: return null
+            val isHttps = safe.startsWith("https://", ignoreCase = true)
+            if (wasHttps && !isHttps) return null
+            current = safe
+            wasHttps = isHttps
+        }
+        return current
     }
 
     /** 脱敏：保留 scheme://host[:port]/path，移除 query/fragment/userinfo，路径截断 120 字符。 */

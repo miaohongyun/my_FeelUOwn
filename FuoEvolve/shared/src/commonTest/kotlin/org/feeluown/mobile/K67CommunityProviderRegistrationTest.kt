@@ -52,8 +52,9 @@ class K67CommunityProviderRegistrationTest {
     @Test
     fun onlyVerifiedK67ProvidersAreDefaultEnabledAndOrderedAfterEarlierOnes() {
         v4Ids.forEach { id ->
-            assertTrue(id in DEFAULT_ENABLED_PROVIDER_IDS, "$id 已通过桌面验收，必须默认启用")
-            assertTrue(id in DEFAULT_PROVIDER_ORDER_IDS, "$id 必须进入默认搜索顺序")
+            assertTrue(id in K624_OPT_IN_OPEN_CATALOG_PROVIDER_IDS, "$id 移出默认启用集但保留手动开启")
+            assertTrue(id !in DEFAULT_ENABLED_PROVIDER_IDS, "K6.24 CC 源不默认启用")
+            assertTrue(id in DEFAULT_PROVIDER_ORDER_IDS, "$id 必须保留默认搜索顺序")
         }
         registeredOnlyIds.forEach { id ->
             assertFalse(id in DEFAULT_ENABLED_PROVIDER_IDS, "$id 未通过验收，不得默认启用")
@@ -61,8 +62,7 @@ class K67CommunityProviderRegistrationTest {
             assertFalse(id in PROVIDER_DEFAULTS_ADDED_IN_V4, "$id 不得进入 v4 迁移新增集合")
         }
         assertFalse(previewId in DEFAULT_ENABLED_PROVIDER_IDS, "30 秒试听不是完整播放，不默认启用")
-        assertEquals(17, DEFAULT_ENABLED_PROVIDER_IDS.size, "K6.10 移除两个零可播放来源后保留 17 个默认源")
-        assertEquals(21, DEFAULT_PROVIDER_ORDER_IDS.size)
+        assertEquals(4, DEFAULT_ENABLED_PROVIDER_IDS.size, "K6.24 收敛为 4 个中文有效来源")
 
         val orderIndex = DEFAULT_PROVIDER_ORDER_IDS.withIndex().associate { it.value to it.index }
         val orderedEarlier = earlierIds.sortedBy { orderIndex[it] ?: Int.MAX_VALUE }
@@ -137,7 +137,10 @@ class K67CommunityProviderRegistrationTest {
             compositionIds.containsAll(K67TargetProgressMatrix.registeredProviderIds()),
             "矩阵声明的已注册 Provider 必须真实存在于生产组合",
         )
-        assertTrue(DEFAULT_ENABLED_PROVIDER_IDS.containsAll(K67TargetProgressMatrix.defaultEnabledProviderIds()))
+        assertTrue(DEFAULT_PROVIDER_ORDER_IDS.containsAll(K67TargetProgressMatrix.defaultEnabledProviderIds()),
+            "K6.7 历史默认源保留默认顺序，便于用户显式开启")
+        assertTrue(K67TargetProgressMatrix.defaultEnabledProviderIds().none { it in DEFAULT_ENABLED_PROVIDER_IDS },
+            "K6.24 收敛后历史 CC 源移出新装默认启用集")
         assertFalse(previewId in K67TargetProgressMatrix.defaultEnabledProviderIds())
         assertTrue(registeredOnlyIds.none { it in K67TargetProgressMatrix.defaultEnabledProviderIds() })
     }

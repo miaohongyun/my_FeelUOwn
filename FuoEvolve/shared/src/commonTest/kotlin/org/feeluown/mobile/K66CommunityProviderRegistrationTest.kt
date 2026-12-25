@@ -49,13 +49,15 @@ class K66CommunityProviderRegistrationTest {
     @Test
     fun k66ProvidersAreDefaultEnabledAndOrderedAfterK65Providers() {
         k66Ids.forEach { id ->
-            assertTrue(id in DEFAULT_ENABLED_PROVIDER_IDS, "$id 必须默认启用")
-            assertTrue(id in DEFAULT_PROVIDER_ORDER_IDS, "$id 必须进入默认搜索顺序")
-            assertTrue(id in PROVIDER_DEFAULTS_ADDED_IN_V3, "$id 必须进入 v3 迁移新增集合")
+            assertTrue(id in K624_OPT_IN_OPEN_CATALOG_PROVIDER_IDS, "$id 移出默认启用集但保留手动开启")
+            assertTrue(id in DEFAULT_PROVIDER_ORDER_IDS, "$id 必须保留默认搜索顺序")
+            assertTrue(id in PROVIDER_DEFAULTS_ADDED_IN_V3, "$id 必须保留 v3 迁移新增集合")
         }
         assertEquals(k66Ids, PROVIDER_DEFAULTS_ADDED_IN_V3)
-        assertTrue(DEFAULT_ENABLED_PROVIDER_IDS.containsAll(k65Ids))
-        assertTrue(DEFAULT_ENABLED_PROVIDER_IDS.containsAll(k66Ids))
+        assertTrue(DEFAULT_PROVIDER_ORDER_IDS.containsAll(k65Ids))
+        assertTrue(DEFAULT_PROVIDER_ORDER_IDS.containsAll(k66Ids))
+        assertTrue(k65Ids.none { it in DEFAULT_ENABLED_PROVIDER_IDS }, "K6.24 CC 源不默认启用")
+        assertTrue(k66Ids.none { it in DEFAULT_ENABLED_PROVIDER_IDS }, "K6.24 CC 源不默认启用")
         assertFalse(previewId in DEFAULT_ENABLED_PROVIDER_IDS, "30 秒试听不是完整播放，不默认启用")
         assertFalse(previewId in DEFAULT_PROVIDER_ORDER_IDS, "未默认启用的试听源不占用默认搜索顺序")
         assertFalse(previewId in PROVIDER_DEFAULTS_ADDED_IN_V3)
@@ -121,7 +123,7 @@ class K66CommunityProviderRegistrationTest {
             PROVIDER_DEFAULTS_ADDED_IN_V2 + PROVIDER_DEFAULTS_ADDED_IN_V3,
             K66TargetProgressMatrix.defaultEnabledProviderIds(),
         )
-        assertTrue(DEFAULT_ENABLED_PROVIDER_IDS.containsAll(K66TargetProgressMatrix.defaultEnabledProviderIds()))
+        assertTrue(DEFAULT_PROVIDER_ORDER_IDS.containsAll(K66TargetProgressMatrix.defaultEnabledProviderIds()))
         assertFalse(
             previewId in K66TargetProgressMatrix.defaultEnabledProviderIds(),
             "试听 Provider 不得出现在默认启用集合中",

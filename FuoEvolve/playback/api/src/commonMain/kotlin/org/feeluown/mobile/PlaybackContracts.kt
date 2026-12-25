@@ -105,7 +105,27 @@ data class PlaybackPayload(
     val replacementScore: Double? = null,
     val parts: List<PlaybackPart> = emptyList(),
     val currentPartIndex: Int = -1,
+    /** K6.24-E：具体聚合后端 ID（非聚合源可为 null），用于线路级冷却与换线排除。 */
+    val backendId: String? = null,
+    /** K6.24-E：底层上游标识，便于按 upstream 冷却而非误伤整个 Provider。 */
+    val upstreamKey: String? = null,
+    /** K6.24-E：本次线路实例唯一键，用于匹配过期错误回调与隔离播放器缓存。 */
+    val lineAttemptKey: String? = null,
+    /** K6.24-E：断点续播起播位置（毫秒）；null 或 <=0 表示从头播放。 */
+    val startPositionMs: Long? = null,
 )
+
+/**
+ * K6.24-E：支持按聚合 backendId 排除失败线路的 Provider 能力接口。
+ * 由主中文聚合 Provider 实现；组合根通过能力类型判断调用，不耦合具体 Provider 模块。
+ */
+interface BackendExcludingPlaybackProvider {
+    suspend fun resolveWithExcludedBackends(
+        track: MusicTrack,
+        qualityPolicy: String,
+        excludedBackendKeys: Set<String>,
+    ): PlaybackPayload?
+}
 
 enum class PlayerStatus {
     Idle,

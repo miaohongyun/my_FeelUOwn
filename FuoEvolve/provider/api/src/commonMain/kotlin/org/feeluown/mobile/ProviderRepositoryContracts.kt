@@ -73,6 +73,14 @@ data class ProviderMediaItemDetail(
 
 /** Registry/lifecycle capability independent from catalog and playback behavior. */
 interface ProviderRegistryRepository {
+    /**
+     * 同步返回全部已注册可用 Provider ID 集合（K6.24）。
+     *
+     * 组合根据此判断搜索源可用性，不再依赖异步初始化的 `authStates.keys`：
+     * 启动期 `authStates` 为空时搜索源列表仍应非空。
+     */
+    fun availableProviderIds(): Set<String> = emptySet()
+
     suspend fun initialize()
     suspend fun availableProviders(): List<ProviderInfo> = providers()
     suspend fun updateEnabledProviders(providerIds: Set<String>) = Unit

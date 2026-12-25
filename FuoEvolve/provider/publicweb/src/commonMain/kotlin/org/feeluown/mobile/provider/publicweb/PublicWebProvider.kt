@@ -164,7 +164,7 @@ class PublicWebProvider(
 
     companion object {
         const val ID = PublicWebBackends.SOURCE_ID
-        const val NAME = "公开网络音源（合规聚合）"
+        const val NAME = "公开网络音源"
         val INFO = ProviderInfo(
             providerId = ID,
             providerName = NAME,

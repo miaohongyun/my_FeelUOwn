@@ -33,6 +33,8 @@ class AggregateBackendScheduler(
     private val specs: List<AggregateBackendSpec>,
     private val config: AggregateSchedulerConfig = AggregateSchedulerConfig(),
     private val nowMillis: () -> Long = { currentTimeMillis() },
+    /** K6.24-C：可选流预检；注入后「通过预检」成为竞速胜出条件，失败自动切下一后端。 */
+    private val preflight: StreamPreflightProbe? = null,
     private val executor: suspend (AggregateBackendSpec, AggregateResolveRequest, String) -> AggregateBackendOutcome,
 ) {
     private val healthMutex = Mutex()
@@ -169,6 +171,9 @@ class AggregateBackendScheduler(
                     attempts = finalAttempts,
                     degradedFromRequest = degraded,
                     coalesced = coalesced,
+                    resolvedPlatform = entry.resolvedPlatform,
+                    sourceIdUsed = entry.sourceIdUsed,
+                    cdnHeaders = sanitizeCdnHeaders(success.headers),
                 ),
             )
         }
@@ -209,6 +214,9 @@ class AggregateBackendScheduler(
                         attempts = finalAttempts,
                         degradedFromRequest = degraded,
                         coalesced = coalesced,
+                        resolvedPlatform = entry.resolvedPlatform,
+                        sourceIdUsed = entry.sourceIdUsed,
+                        cdnHeaders = sanitizeCdnHeaders(outcome.headers),
                     ),
                 )
             }
@@ -256,9 +264,15 @@ class AggregateBackendScheduler(
         val cooldownUntil = state.cooldownUntil
         if (cooldownUntil != null && now < cooldownUntil) return null
         val quality = selectQuality(spec.qualitySupport, normalizePolicy(request.requestedQuality)) ?: return null
+        val platformId = matchingPlatformId(spec, request.effectivePlatformIds) ?: return null
+        val effectiveRequest = request.copy(
+            platform = platformId.first,
+            songId = platformId.second,
+            platformIds = request.effectivePlatformIds,
+        )
         val outcome = try {
             withTimeoutOrNull(spec.timeout) {
-                executor(spec, request, quality)
+                executor(spec, effectiveRequest, quality)
             } ?: AggregateBackendOutcome.Failure(AggregateFailureKind.Timeout, "健康探测超时")
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -280,21 +294,30 @@ class AggregateBackendScheduler(
         val spec: AggregateBackendSpec,
         val quality: String,
         val degraded: Boolean,
+        /** K6.24-A：本次调度实际使用的平台与 ID（从 platformIds 交集中取得）。 */
+        val resolvedPlatform: AggregatePlatform,
+        val sourceIdUsed: String,
     )
 
     private fun candidates(request: AggregateResolveRequest, requestedQuality: String): List<Candidate> {
         val now = nowMillis()
+        val ids = request.effectivePlatformIds
         val ordered = specs
             .asSequence()
             .filter { it.sourceId == request.sourceId }
-            .filter { it.platform == request.platform }
-            .filter { AggregateCapability.ResolveUrl in it.capabilities }
-            .filter { it.disposition == AggregateBackendDisposition.Enabled }
-            .filter { it.backendId !in request.disabledBackendIds }
-            .filter { it.backendId !in userDisabledBackendIds }
-            .filter { request.allowedBackendIds.isEmpty() || it.backendId in request.allowedBackendIds }
-            .filter { it.qualitySupport.isNotEmpty() }
+            // K6.24-A：后端只要支持 platformIds 中任意一个平台即可参与调度，
+            // 不再要求 it.platform == request.platform 锁死跨平台解析路由。
             .mapNotNull { spec ->
+                val platformId = matchingPlatformId(spec, ids) ?: return@mapNotNull null
+                spec to platformId
+            }
+            .filter { (spec, _) -> AggregateCapability.ResolveUrl in spec.capabilities }
+            .filter { (spec, _) -> spec.disposition == AggregateBackendDisposition.Enabled }
+            .filter { (spec, _) -> spec.backendId !in request.disabledBackendIds }
+            .filter { (spec, _) -> spec.backendId !in userDisabledBackendIds }
+            .filter { (spec, _) -> request.allowedBackendIds.isEmpty() || spec.backendId in request.allowedBackendIds }
+            .filter { (spec, _) -> spec.qualitySupport.isNotEmpty() }
+            .mapNotNull { (spec, platformId) ->
                 val state = health[healthKey(spec.sourceId, spec.backendId)]
                 if (state?.healthStatus == AggregateHealthStatus.Disabled) return@mapNotNull null
                 val cooldownUntil = state?.cooldownUntil
@@ -305,6 +328,8 @@ class AggregateBackendScheduler(
                     spec = spec,
                     quality = selected,
                     degraded = qualityRank(selected) > qualityRank(requestedQuality),
+                    resolvedPlatform = platformId.first,
+                    sourceIdUsed = platformId.second,
                 )
             }
             .sortedWith(
@@ -317,11 +342,24 @@ class AggregateBackendScheduler(
         return ordered.distinctBy { it.spec.upstreamKey }
     }
 
+    /** 取后端支持的平台与 platformIds 交集的第一个有效 ID（按后端声明顺序优先）。 */
+    private fun matchingPlatformId(
+        spec: AggregateBackendSpec,
+        platformIds: Map<AggregatePlatform, String>,
+    ): Pair<AggregatePlatform, String>? {
+        for (platform in spec.effectivePlatforms) {
+            val id = platformIds[platform]?.trim().orEmpty()
+            if (id.isNotEmpty()) return platform to id
+        }
+        return null
+    }
+
     /** 无候选时给出准确的失败原因：用户关闭 / 冷却中 / 本就不支持。 */
     private fun emptyCandidateReason(request: AggregateResolveRequest): Pair<AggregateFailureKind, String> {
+        val ids = request.effectivePlatformIds
         val matching = specs.filter {
             it.sourceId == request.sourceId &&
-                it.platform == request.platform &&
+                matchingPlatformId(it, ids) != null &&
                 AggregateCapability.ResolveUrl in it.capabilities &&
                 it.disposition == AggregateBackendDisposition.Enabled
         }
@@ -397,8 +435,14 @@ class AggregateBackendScheduler(
     ): Pair<AggregateBackendOutcome, Boolean> {
         val spec = entry.spec
         val started = nowMillis()
+        // K6.24-A：把该后端实际命中的平台与 ID 交给执行器，实现跨平台 ID 直解。
+        val effectiveRequest = request.copy(
+            platform = entry.resolvedPlatform,
+            songId = entry.sourceIdUsed,
+            platformIds = request.effectivePlatformIds,
+        )
         val key = listOf(
-            spec.sourceId, spec.backendId, request.platform.id, request.songId, entry.quality,
+            spec.sourceId, spec.backendId, entry.resolvedPlatform.id, entry.sourceIdUsed, entry.quality,
         ).joinToString("|")
         val (deferred, isFollower) = inFlightMutex.withLock {
             val existing = inFlight[key]
@@ -423,9 +467,24 @@ class AggregateBackendScheduler(
             return followerOutcome to true
         }
         val outcome: AggregateBackendOutcome = try {
-            val result = withTimeoutOrNull(spec.timeout) {
-                executor(spec, request, entry.quality)
+            val raw = withTimeoutOrNull(spec.timeout) {
+                executor(spec, effectiveRequest, entry.quality)
             } ?: AggregateBackendOutcome.Failure(AggregateFailureKind.Timeout, "后端请求超时")
+            // K6.24-C：流预检作为胜出条件；403/HTML 错误页/过短/超时视为该后端本次失败，
+            // 竞速与顺序回退会自动尝试候选池中的下一个后端。
+            val result = preflight?.let { probe ->
+                if (raw is AggregateBackendOutcome.Success) {
+                    val check = probe.probe(raw.url, sanitizeCdnHeaders(raw.headers))
+                    if (check.ok) {
+                        raw
+                    } else {
+                        AggregateBackendOutcome.Failure(
+                            AggregateFailureKind.HttpError,
+                            "流预检失败：${check.reason}",
+                        )
+                    }
+                } else raw
+            } ?: raw
             deferred.complete(result)
             result
         } catch (cancelled: CancellationException) {
@@ -622,3 +681,14 @@ class AggregateBackendScheduler(
         fun timeoutOf(duration: Duration): Long = duration.inWholeMilliseconds
     }
 }
+
+/**
+ * K6.24-A/C：CDN 请求头安全清洗。
+ * 仅保留音频 CDN 必需的 Referer / User-Agent，剔除 Cookie / Authorization 等凭据头，
+ * 防止上游 API 凭据被透传到音频 CDN 或第三方域（流预检与调度器共用）。
+ */
+internal fun sanitizeCdnHeaders(headers: Map<String, String>): Map<String, String> =
+    headers.filter { (key, _) ->
+        val lower = key.lowercase()
+        lower == "referer" || lower == "user-agent"
+    }

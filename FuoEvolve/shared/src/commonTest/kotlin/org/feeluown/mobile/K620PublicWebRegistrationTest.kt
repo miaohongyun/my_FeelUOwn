@@ -31,7 +31,7 @@ class K620PublicWebRegistrationTest {
     @Test
     fun k620_providerNotDefaultEnabledNorInDefaultOrder() {
         assertFalse(id in DEFAULT_ENABLED_PROVIDER_IDS, "$id 不得默认启用，需用户显式开启")
-        assertFalse(id in DEFAULT_PROVIDER_ORDER_IDS, "$id 不得抢占默认搜索顺序")
+        assertTrue(id in DEFAULT_PROVIDER_ORDER_IDS, "用户手动开启时保留默认顺序")
     }
 
     @Test

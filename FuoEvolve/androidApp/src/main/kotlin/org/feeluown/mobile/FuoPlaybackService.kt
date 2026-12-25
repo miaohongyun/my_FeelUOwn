@@ -24,6 +24,8 @@ import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.DecoderReuseEvaluation
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
+import androidx.media3.exoplayer.hls.HlsMediaSource
+import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.session.CommandButton
 import androidx.media3.session.MediaSession
@@ -62,6 +64,9 @@ class FuoPlaybackService : MediaSessionService() {
     private val preparedItems = mutableMapOf<String, PreparedPlayback>()
     private var activePlayback: PreparedPlayback? = null
     private var activePlaybackHasReachedReady = false
+    private var lastPlayerErrorKind: PlaybackErrorKind? = null
+    private var lastPlayerErrorMessage: String? = null
+    private var lastKnownPositionMs: Long = 0L
     private var pendingPreloadError: String? = null
     private var stopAfterCurrentTrack = false
     private var holdAtCurrentEnd = false
@@ -161,10 +166,13 @@ class FuoPlaybackService : MediaSessionService() {
                                 "code=${error.errorCodeName} state=${player.playbackState}",
                             error,
                         )
-                        mutablePlaybackState.value = mutablePlaybackState.value.copy(
-                            status = PlayerStatus.Error,
-                            errorMessage = playbackErrorMessage(error),
-                        )
+                        // K6.24-E：结构化错误分类与失败线路标识统一由 publishPlaybackState 派生，
+                        // 避免后续 publish 用旧字段覆盖 errorKind 或丢失失败线路 backendId。
+                        val (kind, statusCode) = classifyPlaybackException(error)
+                        lastPlayerErrorKind = kind
+                        lastPlayerErrorMessage = playbackErrorMessage(error)
+                        AppLogger.i(TAG, "exo playback error classified kind=${kind.name} httpStatus=$statusCode")
+                        publishPlaybackState()
                     }
                 })
             }
@@ -372,6 +380,9 @@ class FuoPlaybackService : MediaSessionService() {
         preparedItems.clear()
         activePlayback = null
         activePlaybackHasReachedReady = false
+        lastPlayerErrorKind = null
+        lastPlayerErrorMessage = null
+        lastKnownPositionMs = 0L
         pendingPreloadError = null
         holdAtCurrentEnd = false
         pauseRequestedDuringLoad = false
@@ -399,7 +410,10 @@ class FuoPlaybackService : MediaSessionService() {
                     )
                     player?.run {
                         applyStopAfterCurrentTrackGate()
-                        setMediaSource(prepared.mediaSource)
+                        setMediaSource(
+                            prepared.mediaSource,
+                            prepared.payload.startPositionMs?.takeIf { it > 0L } ?: C.TIME_UNSET,
+                        )
                         prepare()
                         if (!pauseRequestedDuringLoad) play()
                     }
@@ -593,23 +607,30 @@ class FuoPlaybackService : MediaSessionService() {
     }
 
     private suspend fun resolvePlaybackPayload(request: PlaybackRequest): PlaybackPayload {
-        return request.resolveTrack.localUri?.let { uri -> request.resolveTrack.toLocalPayload(uri) }
+        val startPositionMs = request.startPositionMs.takeIf { it > 0L }
+        return request.resolveTrack.localUri?.let { uri ->
+            request.resolveTrack.toLocalPayload(uri).copy(startPositionMs = startPositionMs)
+        }
             ?: if (request.resolveOnlySelectedReplacement) {
                 (application as FuoEvolveApplication).providerRepository.resolveSelectedReplacement(
                     request.resolveTrack,
                     request.smartReplacementUseOriginalMetadata,
                     request.smartReplacementUseOriginalLyrics,
                     request.smartReplacementProviderIds,
-                )
+                ).copy(startPositionMs = startPositionMs)
             } else {
-                (application as FuoEvolveApplication).providerRepository.resolve(
+                // K6.24-E：把线路排除集合与断点续播位置下发到聚合后端池与主播放端口。
+                (application as FuoEvolveApplication).providerRepository.resolveExcluding(
                     request.resolveTrack,
                     request.unavailablePolicy,
                     request.smartReplacementProviderIds,
                     request.smartReplacementMinScore,
                     request.smartReplacementUseOriginalMetadata,
                     request.smartReplacementUseOriginalLyrics,
-                )
+                    excludedBackendKeys = request.excludedBackendKeys,
+                    excludedCandidateTrackIds = request.excludedCandidateTrackIds,
+                    startPositionMs = request.startPositionMs,
+                ).copy(startPositionMs = startPositionMs)
             }
     }
 
@@ -682,11 +703,13 @@ class FuoPlaybackService : MediaSessionService() {
         return MediaItem.Builder()
             .setMediaId("$activeGeneration:$mediaSerial:${track.id}")
             .setUri(url)
+            // K6.24-E：不同线路代次使用独立缓存槽，A 后端坏内容绝不污染 B 后端。
+            .setCustomCacheKey(playbackCacheKeyForLine(url, payload.lineAttemptKey, payload.backendId))
             .setMediaMetadata(selectedMetadata)
             .build()
     }
 
-    private fun createMediaSource(mediaItem: MediaItem, headers: Map<String, String>): ProgressiveMediaSource {
+    private fun createMediaSource(mediaItem: MediaItem, headers: Map<String, String>): MediaSource {
         val url = mediaItem.localConfiguration?.uri?.toString().orEmpty()
         AppLogger.i(
             TAG,
@@ -694,10 +717,13 @@ class FuoPlaybackService : MediaSessionService() {
                 "source=${mediaItem.mediaMetadata.extras?.getString("source").orEmpty()} url=${mediaItem.localConfiguration?.uri.toString().summarizePlaybackUrl()} " +
                 "headerKeys=${headers.keys.joinToString(prefix = "[", postfix = "]")}",
         )
+        // K6.24-E：传给播放器/音频 CDN 的请求头只保留 Referer 与 User-Agent，
+        // 绝不把 Cookie/Authorization 等凭据下发到第三方 CDN；connect 8s / read 10s 快速暴露死链。
+        val safeCdnHeaders = sanitizeCdnHeadersForPlayer(headers)
         val httpFactory = DefaultHttpDataSource.Factory()
-            .setDefaultRequestProperties(headers)
-            .setConnectTimeoutMs(15_000)
-            .setReadTimeoutMs(15_000)
+            .setDefaultRequestProperties(safeCdnHeaders)
+            .setConnectTimeoutMs(8_000)
+            .setReadTimeoutMs(10_000)
             // K6.10：Internet Archive 地址已在受控网络层固定最终地址，禁止播放器再做跨协议降级跳转。
             .setAllowCrossProtocolRedirects(false)
         val upstreamFactory = DefaultDataSource.Factory(this, httpFactory)
@@ -708,7 +734,11 @@ class FuoPlaybackService : MediaSessionService() {
         } else {
             upstreamFactory
         }
-        return ProgressiveMediaSource.Factory(sourceFactory).createMediaSource(mediaItem)
+        return if (isHlsPlaybackUrl(url)) {
+            HlsMediaSource.Factory(sourceFactory).createMediaSource(mediaItem)
+        } else {
+            ProgressiveMediaSource.Factory(sourceFactory).createMediaSource(mediaItem)
+        }
     }
 
     private fun publishPlaybackState() {
@@ -733,7 +763,10 @@ class FuoPlaybackService : MediaSessionService() {
             )
             return
         }
+        val currentPositionMs = currentPlayer.currentPosition.coerceAtLeast(0L)
+        val playerError = currentPlayer.playerError
         val status = when {
+            playerError != null || lastPlayerErrorKind != null -> PlayerStatus.Error
             (currentPlayer.playbackState == Player.STATE_ENDED || heldAtEnd) &&
                 hasPendingOrLoadingRequest() && !shouldHold -> PlayerStatus.Loading
             currentPlayer.playbackState == Player.STATE_ENDED || heldAtEnd -> PlayerStatus.Ended
@@ -747,10 +780,11 @@ class FuoPlaybackService : MediaSessionService() {
             currentPlayer.playbackState == Player.STATE_BUFFERING -> PlayerStatus.Loading
             else -> PlayerStatus.Idle
         }
+        if (status != PlayerStatus.Error) lastKnownPositionMs = currentPositionMs
         mutablePlaybackState.value = PlaybackState(
             status = status,
             currentTrack = prepared.track,
-            positionMs = currentPlayer.currentPosition.coerceAtLeast(0L),
+            positionMs = if (status == PlayerStatus.Error) maxOf(currentPositionMs, lastKnownPositionMs) else currentPositionMs,
             durationMs = currentPlayer.duration.takeIf { it > 0L } ?: prepared.payload.durationMs ?: 0L,
             bufferedMs = currentPlayer.bufferedPosition.coerceAtLeast(0L),
             lyrics = prepared.payload.lyrics,
@@ -759,6 +793,13 @@ class FuoPlaybackService : MediaSessionService() {
             currentPartIndex = prepared.payload.currentPartIndex,
             playbackGeneration = activeGeneration,
             playbackQueueEntryId = prepared.request.queueEntryId,
+            errorMessage = lastPlayerErrorMessage,
+            errorKind = lastPlayerErrorKind,
+            errorBackendId = prepared.payload.backendId,
+            errorUpstreamKey = prepared.payload.upstreamKey,
+            errorLineAttemptKey = prepared.payload.lineAttemptKey,
+            activeLineAttemptKey = prepared.payload.lineAttemptKey,
+            activeBackendId = prepared.payload.backendId,
         )
     }
 
@@ -880,7 +921,7 @@ class FuoPlaybackService : MediaSessionService() {
         val track: MusicTrack,
         val payload: PlaybackPayload,
         val mediaItem: MediaItem,
-        val mediaSource: ProgressiveMediaSource,
+        val mediaSource: MediaSource,
     )
 
     private fun String.isRemoteUrl(): Boolean {
