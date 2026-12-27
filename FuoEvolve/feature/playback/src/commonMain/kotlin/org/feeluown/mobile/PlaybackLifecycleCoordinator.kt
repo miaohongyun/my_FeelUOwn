@@ -30,6 +30,7 @@ internal class PlaybackLifecycleCoordinator(
     fun evaluate(
         engineState: PlaybackState,
         currentQueueTrackId: String?,
+        isRepeatSingle: Boolean = engineState.playMode == PlayMode.SingleLoop,
     ): PlaybackEndAction {
         sleepTimer.onTrackChanged(currentQueueTrackId)
         return when (engineState.status) {
@@ -38,12 +39,19 @@ internal class PlaybackLifecycleCoordinator(
                 lastEndedTrackId = null
                 PlaybackEndAction.None
             }
-            PlayerStatus.Ended -> evaluateEnded(engineState, currentQueueTrackId)
+            // 防御性分支：单曲循环正常应由原生 REPEAT_MODE_ONE 循环不发 Ended；
+            // 若仍收到 Ended，autoAdvance 内部 queueOwner.next() 只会重播当前曲，绝不跳别的歌。
+            PlayerStatus.Ended -> evaluateEnded(engineState, currentQueueTrackId, isRepeatSingle)
             else -> {
                 lastEndedTrackId = null
                 PlaybackEndAction.None
             }
         }
+    }
+
+    /** 守卫停止自动推进时清空自动推进资格，避免迟到的重复 Ended 再次触发连跳。 */
+    fun clearAutoAdvanceEligibility() {
+        autoAdvanceEligibleTrackId = null
     }
 
     fun execute(action: PlaybackEndAction) {
@@ -57,6 +65,7 @@ internal class PlaybackLifecycleCoordinator(
     private fun evaluateEnded(
         engineState: PlaybackState,
         currentQueueTrackId: String?,
+        @Suppress("UNUSED_PARAMETER") isRepeatSingle: Boolean,
     ): PlaybackEndAction {
         val endedTrackId = currentQueueTrackId ?: return PlaybackEndAction.None
         if (

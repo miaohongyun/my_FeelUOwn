@@ -355,6 +355,16 @@ internal class PlaybackQueueCoordinator(
         playUpNextIndexInternal(index, TrackChangeDirection.Next)
     }
 
+    /** K6.26-A：按稳定 queueEntryId 精确播放队列项，供上层守卫跳过失联项时显式指定 reason。 */
+    fun playQueueEntry(entry: PlaybackQueueEntry, reason: PlaybackStartReason) {
+        val (isUpNext, index) = queueState.locateEntry(entry.id) ?: return
+        if (isUpNext) {
+            playUpNextIndexInternal(index, TrackChangeDirection.Next, reason)
+        } else {
+            playMainIndexInternal(index, 0, TrackChangeDirection.Next, reason)
+        }
+    }
+
     fun playPlaybackPartOffset(offset: Int, wrap: Boolean = false): Boolean {
         val parts = playbackParts()
         val partIndex = currentPartIndex()

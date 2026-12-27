@@ -49,6 +49,13 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 
+/**
+ * 单曲循环映射到 ExoPlayer REPEAT_MODE_ONE，其余模式为 REPEAT_MODE_OFF（纯函数便于 JVM 单测）。
+ * player.repeatMode 赋值点：onCreate 初始同步、playPlan 装载成功时、ACTION_SET_REPEAT_MODE 与 publishPlaybackState。
+ */
+internal fun targetExoRepeatMode(repeatMode: RepeatMode): Int =
+    if (repeatMode == RepeatMode.SINGLE) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
+
 @OptIn(UnstableApi::class)
 class FuoPlaybackService : MediaSessionService() {
     private var player: ExoPlayer? = null
@@ -57,21 +64,35 @@ class FuoPlaybackService : MediaSessionService() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var settingsJob: Job? = null
     private var loadJob: Job? = null
-    private var preloadJob: Job? = null
-    private val pendingLock = Any()
-    private val pendingRequests = ArrayDeque<PlaybackRequest>()
-    private var preloadingGeneration: Long? = null
     private val preparedItems = mutableMapOf<String, PreparedPlayback>()
     private var activePlayback: PreparedPlayback? = null
     private var activePlaybackHasReachedReady = false
     private var lastPlayerErrorKind: PlaybackErrorKind? = null
     private var lastPlayerErrorMessage: String? = null
     private var lastKnownPositionMs: Long = 0L
-    // K6.25-C：预加载失败只做内部记录，绝不写会污染当前首的 pendingPreloadError。
-    private var lastPreloadFailure: Throwable? = null
-    private var lastFailedPreloadRequest: PlaybackRequest? = null
     private val nextTrackRecovery = NextTrackRecoveryPolicy()
-    private var endRecoveryJob: Job? = null
+    @Volatile
+    private var activeRepeatMode: RepeatMode = RepeatMode.QUEUE
+    private var fullWindowRequests: List<PlaybackRequest> = emptyList()
+    private val preloadController: PreloadWindowController<PreparedPlayback> by lazy {
+        PreloadWindowController(
+            scope = serviceScope,
+            resolveAndPrepare = { request -> resolvePlayback(request) },
+            onReady = { token, _, prepared ->
+                withContext(Dispatchers.Main.immediate) {
+                    if (token == activeGeneration && shouldPreloadIntoTimeline(activeRepeatMode)) {
+                        preparedItems[prepared.mediaItem.mediaId] = prepared
+                        player?.addMediaSource(prepared.mediaSource)
+                        AppLogger.i(TAG, "preloaded trackId=${prepared.track.id} generation=$token")
+                    }
+                }
+            },
+            onPreloadFailed = { request, kind ->
+                // 预载失败只记内部表与脱敏日志，绝不污染当前首状态，也不重入等待 STATE_ENDED。
+                AppLogger.w(TAG, "preload failed trackId=${request.track.id} kind=${kind.name}")
+            },
+        )
+    }
     private var stopAfterCurrentTrack = false
     private var holdAtCurrentEnd = false
     private var colorOsTranslationAvailable = false
@@ -128,18 +149,14 @@ class FuoPlaybackService : MediaSessionService() {
                         enqueueRemainingParts(prepared)
                         applyStopAfterCurrentTrackGate()
                         publishPlaybackState()
-                        preloadNext()
                     }
 
                     override fun onPlaybackStateChanged(playbackState: Int) {
                         if (playbackState == Player.STATE_READY) {
                             activePlaybackHasReachedReady = true
                         }
+                        // K6.26-A：Service 不自行跳歌或重解析，播完只幂等发布一次 Ended 交上层裁决。
                         publishPlaybackState()
-                        // K6.25-C：当前首自然播完且下一首预加载无源时，在切歌时刻做受限重解析/有限连跳。
-                        if (playbackState == Player.STATE_ENDED) {
-                            handleEndedWithoutNextItem()
-                        }
                     }
 
                     override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
@@ -184,6 +201,7 @@ class FuoPlaybackService : MediaSessionService() {
                     }
                 })
             }
+        exoPlayer.repeatMode = targetExoRepeatMode(activeRepeatMode)
         player = exoPlayer
         headphoneDisconnectMonitor = AndroidHeadphoneDisconnectMonitor(this, ::pauseOnHeadphoneDisconnect)
         settingsJob = (application as? FuoEvolveApplication)?.settingsRepository?.let { settingsRepository ->
@@ -297,23 +315,30 @@ class FuoPlaybackService : MediaSessionService() {
                     intent.getBooleanExtra(EXTRA_COLOROS_TRANSLATION_AVAILABLE, false),
                 )
             }
+            ACTION_UPDATE_LOOKAHEAD -> {
+                runCatching {
+                    val plan = (intent.getStringExtra(EXTRA_PLAN) ?: return@runCatching).toPlaybackPlan()
+                    if (plan.generation == activeGeneration && shouldPreloadIntoTimeline(activeRepeatMode)) {
+                        fullWindowRequests = plan.requests.drop(1)
+                        preloadController.updateLookaheadPlan(plan)
+                    }
+                }.onFailure { throwable -> AppLogger.w(TAG, "updateLookahead rejected: ${throwable.javaClass.simpleName}") }
+            }
+            ACTION_SET_REPEAT_MODE -> {
+                val mode = runCatching {
+                    RepeatMode.valueOf(intent.getStringExtra(EXTRA_REPEAT_MODE).orEmpty())
+                }.getOrNull()
+                if (mode != null) applyRepeatModeChange(mode)
+            }
             ACTION_STOP -> {
                 pauseRequestedDuringLoad = false
                 stopAfterCurrentTrack = false
                 holdAtCurrentEnd = false
-                lastPreloadFailure = null
-                lastFailedPreloadRequest = null
+                preloadController.stop()
+                fullWindowRequests = emptyList()
                 updateColorOsTranslationAvailability(false)
                 loadJob?.cancel()
                 loadJob = null
-                preloadJob?.cancel()
-                preloadJob = null
-                endRecoveryJob?.cancel()
-                endRecoveryJob = null
-                synchronized(pendingLock) {
-                    pendingRequests.clear()
-                    preloadingGeneration = null
-                }
                 preparedItems.clear()
                 activePlayback = null
                 activePlaybackHasReachedReady = false
@@ -360,11 +385,7 @@ class FuoPlaybackService : MediaSessionService() {
         settingsJob?.cancel()
         settingsJob = null
         loadJob?.cancel()
-        preloadJob?.cancel()
-        synchronized(pendingLock) {
-            pendingRequests.clear()
-            preloadingGeneration = null
-        }
+        preloadController.stop()
         serviceScope.cancel()
         mediaSession?.run {
             player.release()
@@ -378,30 +399,50 @@ class FuoPlaybackService : MediaSessionService() {
         super.onDestroy()
     }
 
+    private fun applyRepeatModeChange(mode: RepeatMode) {
+        activeRepeatMode = mode
+        player?.repeatMode = targetExoRepeatMode(mode)
+        if (shouldPreloadIntoTimeline(mode)) {
+            preloadController.reset(
+                token = activeGeneration,
+                requests = fullWindowRequests,
+                autoStart = activePlayback != null,
+            )
+        } else {
+            preloadController.clearWindowAndCancelInFlight()
+            val currentPlayer = player
+            val currentIndex = currentPlayer?.currentMediaItemIndex ?: -1
+            if (currentPlayer != null && currentIndex >= 0 && currentPlayer.mediaItemCount > currentIndex + 1) {
+                currentPlayer.removeMediaItems(currentIndex + 1, currentPlayer.mediaItemCount)
+            }
+        }
+        publishPlaybackState()
+    }
+
     @OptIn(UnstableApi::class)
     private fun playPlan(plan: PlaybackPlan) {
         val first = plan.requests.firstOrNull() ?: error("Playback plan is empty")
         loadJob?.cancel()
-        preloadJob?.cancel()
-        endRecoveryJob?.cancel()
-        endRecoveryJob = null
+        preloadController.stop()
+        activeRepeatMode = plan.repeatMode
+        fullWindowRequests = plan.requests.drop(1)
         nextTrackRecovery.resetOnManualPlay()
-        synchronized(pendingLock) {
-            pendingRequests.clear()
-            pendingRequests.addAll(plan.requests.drop(1))
-            preloadingGeneration = null
-        }
         preparedItems.clear()
         activePlayback = null
         activePlaybackHasReachedReady = false
         lastPlayerErrorKind = null
         lastPlayerErrorMessage = null
         lastKnownPositionMs = 0L
-        lastPreloadFailure = null
-        lastFailedPreloadRequest = null
         holdAtCurrentEnd = false
         pauseRequestedDuringLoad = false
         activeGeneration = plan.generation
+        player?.repeatMode = targetExoRepeatMode(activeRepeatMode)
+        // 单曲循环只放当前曲、不排后续预载队列；非单曲循环预载窗口仅包含当前曲之后最多 8 项。
+        preloadController.reset(
+            token = plan.generation,
+            requests = if (shouldPreloadIntoTimeline(activeRepeatMode)) plan.requests.drop(1) else emptyList(),
+            autoStart = false,
+        )
         updateColorOsTranslationAvailability(false)
         mutableAudioFormatInfo.value = null
         mutablePlaybackState.value = PlaybackState(
@@ -411,6 +452,7 @@ class FuoPlaybackService : MediaSessionService() {
             lyrics = first.track.lyrics,
             playbackGeneration = plan.generation,
             playbackQueueEntryId = first.queueEntryId,
+            playMode = if (activeRepeatMode == RepeatMode.SINGLE) PlayMode.SingleLoop else PlayMode.ListLoop,
         )
         loadJob = serviceScope.launch {
             try {
@@ -424,6 +466,7 @@ class FuoPlaybackService : MediaSessionService() {
                         toPlatformTimedLyrics(prepared.payload.lyrics)?.translationLyric != null,
                     )
                     player?.run {
+                        repeatMode = targetExoRepeatMode(activeRepeatMode)
                         applyStopAfterCurrentTrackGate()
                         setMediaSource(
                             prepared.mediaSource,
@@ -433,150 +476,26 @@ class FuoPlaybackService : MediaSessionService() {
                         if (!pauseRequestedDuringLoad) play()
                     }
                     publishPlaybackState()
+                    preloadController.start()
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (throwable: Throwable) {
                 if (activeGeneration != plan.generation) return@launch
                 AppLogger.e(TAG, "resolve failed trackId=${first.track.id} generation=${plan.generation}", throwable)
-                // K6.25-C：解析阶段失败填结构化分类，线路字段为 null（尚无活动线路）。
+                // 解析失败 state 明确属于本次 first.track，线路 ID 为空绝不串上一首后端。
                 mutablePlaybackState.value = PlaybackState(
                     status = PlayerStatus.Error,
                     currentTrack = first.track,
                     playbackGeneration = plan.generation,
                     playbackQueueEntryId = first.queueEntryId,
+                    playMode = if (activeRepeatMode == RepeatMode.SINGLE) PlayMode.SingleLoop else PlayMode.ListLoop,
                     errorMessage = nextTrackRecovery.userFacingResolveError(throwable),
                     errorKind = nextTrackRecovery.classifyResolveFailure(throwable),
                     errorBackendId = null,
                     errorUpstreamKey = null,
                     errorLineAttemptKey = null,
                 )
-            }
-        }
-    }
-
-    private fun preloadNext() {
-        if (shouldHoldAtCurrentEnd()) return
-        val generation = activeGeneration
-        val request = synchronized(pendingLock) {
-            if (preloadingGeneration != null) {
-                null
-            } else {
-                pendingRequests.removeFirstOrNull()?.also { preloadingGeneration = generation }
-            }
-        } ?: return
-        preloadJob = serviceScope.launch {
-            try {
-                val prepared = resolvePlayback(request)
-                if (activeGeneration != generation) return@launch
-                withContext(Dispatchers.Main) {
-                    if (activeGeneration != generation) return@withContext
-                    lastPreloadFailure = null
-                    lastFailedPreloadRequest = null
-                    preparedItems[prepared.mediaItem.mediaId] = prepared
-                    player?.run {
-                        addMediaSource(prepared.mediaSource)
-                        // 只有用户仍处于播放意图时才自动续播；系统暂停后预加载完成不能把播放器重新拉起。
-                        if (
-                            playbackState == Player.STATE_ENDED &&
-                            !shouldHoldAtCurrentEnd() &&
-                            !pauseRequestedDuringLoad &&
-                            playWhenReady
-                        ) {
-                            seekToNextMediaItem()
-                            play()
-                        }
-                    }
-                    AppLogger.i(TAG, "preloaded trackId=${prepared.track.id} generation=$generation")
-                }
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (throwable: Throwable) {
-                // K6.25-C：预加载失败绝不写 pendingPreloadError，也不 publish 当前首 Error。
-                // 只记内部状态，等当前首真正播完（STATE_ENDED）时再受限重解析/有限连跳。
-                if (activeGeneration == generation) {
-                    AppLogger.w(
-                        TAG,
-                        "preload failed trackId=${request.track.id} kind=${nextTrackRecovery.classifyResolveFailure(throwable)}",
-                    )
-                    lastPreloadFailure = throwable
-                    lastFailedPreloadRequest = request
-                }
-            } finally {
-                synchronized(pendingLock) {
-                    if (preloadingGeneration == generation) preloadingGeneration = null
-                }
-            }
-        }
-    }
-
-    /**
-     * K6.25-C：当前首自然播完、但没有可切下一首时的处理。
-     *
-     * 对刚才预解析失败的曲目在切歌时刻做一次受限预算（≤8s）重解析；仍无源时按
-     * [NextTrackRecoveryPolicy] 有限连跳（单曲循环不连跳，最多 5 首），到上限发布清晰结束态。
-     */
-    private fun handleEndedWithoutNextItem() {
-        val generation = activeGeneration
-        val failure = lastPreloadFailure ?: return
-        val request = lastFailedPreloadRequest ?: return
-        if (shouldHoldAtCurrentEnd() || pauseRequestedDuringLoad) return
-        if (player?.hasNextMediaItem() == true) return
-        endRecoveryJob?.cancel()
-        endRecoveryJob = serviceScope.launch {
-            val kind = nextTrackRecovery.classifyResolveFailure(failure)
-            var recovered: PreparedPlayback? = null
-            var retryFailure: Throwable? = null
-            try {
-                recovered = withTimeoutOrNull(END_RETRY_RESOLVE_TIMEOUT_MS) { resolvePlayback(request) }
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (throwable: Throwable) {
-                retryFailure = throwable
-            }
-            if (activeGeneration != generation) return@launch
-            withContext(Dispatchers.Main) {
-                if (activeGeneration != generation) return@withContext
-                if (recovered != null) {
-                    lastPreloadFailure = null
-                    lastFailedPreloadRequest = null
-                    preparedItems[recovered.mediaItem.mediaId] = recovered
-                    player?.run {
-                        addMediaSource(recovered.mediaSource)
-                        if (!pauseRequestedDuringLoad && playWhenReady) {
-                            seekToNextMediaItem()
-                            play()
-                        }
-                    }
-                    preloadNext()
-                    return@withContext
-                }
-                val effectiveKind = retryFailure?.let { nextTrackRecovery.classifyResolveFailure(it) } ?: kind
-                val hasMore = synchronized(pendingLock) { pendingRequests.isNotEmpty() }
-                val repeatSingle = (application as? FuoEvolveApplication)?.currentRepeatMode == RepeatMode.SINGLE
-                when (val decision = nextTrackRecovery.decideAtEndOfTrack(repeatSingle, hasMore, effectiveKind)) {
-                    NextTrackEndDecision.HoldNoSource -> {
-                        // 单曲循环：不连跳，保持当前首 Ended/无源提示，不写当前首 Error。
-                        lastPreloadFailure = null
-                        lastFailedPreloadRequest = null
-                        publishPlaybackState()
-                    }
-                    is NextTrackEndDecision.SkipToNext -> {
-                        lastPreloadFailure = null
-                        lastFailedPreloadRequest = null
-                        publishPlaybackState()
-                        preloadNext()
-                    }
-                    is NextTrackEndDecision.StopWithError -> {
-                        lastPreloadFailure = null
-                        lastFailedPreloadRequest = null
-                        mutablePlaybackState.value = mutablePlaybackState.value.copy(
-                            status = PlayerStatus.Ended,
-                            errorMessage = decision.userMessage,
-                            errorKind = effectiveKind,
-                        )
-                    }
-                }
             }
         }
     }
@@ -593,16 +512,16 @@ class FuoPlaybackService : MediaSessionService() {
                 requestedPartIndex = prepared.payload.parts.indexOf(part),
             )
         }
-        synchronized(pendingLock) {
-            parts.asReversed().forEach(pendingRequests::addFirst)
-        }
+        preloadController.enqueueFront(parts)
     }
 
     private suspend fun resolvePlayback(request: PlaybackRequest): PreparedPlayback {
-        // K6.25-C：无论 SmartReplace 与否都包在有界总预算内，绝不无上限等待跨源兜底。
-        val payload = withTimeoutOrNull(PLAYBACK_RESOLVE_TIMEOUT_MS) {
+        // K6.26-A：当前曲默认 8s，同曲换线时服从上层 20s episode 下发的剩余 resolveBudgetMs。
+        val timeoutMs = (request.resolveBudgetMs ?: PLAYBACK_RESOLVE_TIMEOUT_MS)
+            .coerceIn(1_000L, PLAYBACK_RESOLVE_TIMEOUT_MS)
+        val payload = withTimeoutOrNull(timeoutMs) {
             resolvePlaybackPayload(request)
-        } ?: error("音频资源加载超时，请检查网络后重试")
+        } ?: throw PlaybackResolveTimeoutException("音频资源加载超时，请检查网络后重试")
         val parts = payload.parts
         val currentPartIndex = when {
             parts.isEmpty() -> -1
@@ -828,8 +747,6 @@ class FuoPlaybackService : MediaSessionService() {
         val playerError = currentPlayer.playerError
         val status = when {
             playerError != null || lastPlayerErrorKind != null -> PlayerStatus.Error
-            (currentPlayer.playbackState == Player.STATE_ENDED || heldAtEnd) &&
-                hasPendingOrLoadingRequest() && !shouldHold -> PlayerStatus.Loading
             currentPlayer.playbackState == Player.STATE_ENDED || heldAtEnd -> PlayerStatus.Ended
             currentPlayer.isPlaying -> PlayerStatus.Playing
             pauseRequestedDuringLoad && !currentPlayer.playWhenReady -> PlayerStatus.Paused
@@ -843,7 +760,10 @@ class FuoPlaybackService : MediaSessionService() {
         }
         if (status != PlayerStatus.Error) lastKnownPositionMs = currentPositionMs
         val isError = status == PlayerStatus.Error
-        val repeatMode = (application as? FuoEvolveApplication)?.currentRepeatMode ?: RepeatMode.QUEUE
+        val repeatMode = activeRepeatMode
+        if (currentPlayer.repeatMode != targetExoRepeatMode(repeatMode)) {
+            currentPlayer.repeatMode = targetExoRepeatMode(repeatMode)
+        }
         mutablePlaybackState.value = PlaybackState(
             status = status,
             currentTrack = prepared.track,
@@ -865,6 +785,7 @@ class FuoPlaybackService : MediaSessionService() {
             errorLineAttemptKey = if (isError) prepared.payload.lineAttemptKey else null,
             activeLineAttemptKey = prepared.payload.lineAttemptKey,
             activeBackendId = prepared.payload.backendId,
+            endedQueueEntryId = if (status == PlayerStatus.Ended) prepared.request.queueEntryId else null,
         )
     }
 
@@ -889,10 +810,6 @@ class FuoPlaybackService : MediaSessionService() {
         if (payload.parts.isEmpty()) return true
         val partIndex = payload.currentPartIndex
         return partIndex !in payload.parts.indices || partIndex >= payload.parts.lastIndex
-    }
-
-    private fun hasPendingOrLoadingRequest(): Boolean = synchronized(pendingLock) {
-        preloadingGeneration == activeGeneration || pendingRequests.isNotEmpty()
     }
 
     private fun PlaybackPart.toTrack(parent: MusicTrack): MusicTrack = parent.copy(
@@ -1071,13 +988,14 @@ class FuoPlaybackService : MediaSessionService() {
         private const val ACTION_SET_COLOROS_TRANSLATION_AVAILABLE =
             "org.feeluown.mobile.action.SET_COLOROS_TRANSLATION_AVAILABLE"
         private const val ACTION_STOP = "org.feeluown.mobile.action.STOP"
+        private const val ACTION_UPDATE_LOOKAHEAD = "org.feeluown.mobile.action.UPDATE_LOOKAHEAD"
+        private const val ACTION_SET_REPEAT_MODE = "org.feeluown.mobile.action.SET_REPEAT_MODE"
         private const val EXTRA_PLAN = "plan"
+        private const val EXTRA_REPEAT_MODE = "repeat_mode"
         private const val EXTRA_STOP_AFTER_CURRENT = "stop_after_current"
         private const val EXTRA_COLOROS_TRANSLATION_AVAILABLE = "coloros_translation_available"
-        /** K6.25-C：解析总预算 12s（含跨源兜底），起播目标仍由内部 8s 阶梯调度保证。 */
-        private const val PLAYBACK_RESOLVE_TIMEOUT_MS = 12_000L
-        /** K6.25-C：切到下一首时的受限重解析预算。 */
-        private const val END_RETRY_RESOLVE_TIMEOUT_MS = 8_000L
+        /** K6.26-A：单次当前曲解析默认预算 8s（同曲换线可经 resolveBudgetMs 收紧，不超过该上限）。 */
+        internal const val PLAYBACK_RESOLVE_TIMEOUT_MS = 8_000L
         private const val TAG = "FuoPlaybackService"
         private val COLOR_OS_TRANSLATION_COMMAND = SessionCommand(
             COLOR_OS_TOGGLE_TRANSLATION_ACTION,
@@ -1116,6 +1034,22 @@ class FuoPlaybackService : MediaSessionService() {
             start(context, Intent(context, FuoPlaybackService::class.java).apply {
                 action = ACTION_PLAY
                 putExtra(EXTRA_PLAN, plan)
+            })
+        }
+
+        /** 滚动补充当前 Plan 的后续预载窗口（不重启当前曲）。 */
+        fun updateLookahead(context: Context, plan: String) {
+            start(context, Intent(context, FuoPlaybackService::class.java).apply {
+                action = ACTION_UPDATE_LOOKAHEAD
+                putExtra(EXTRA_PLAN, plan)
+            })
+        }
+
+        /** 即时同步列表循环模式（RepeatMode.name）到播放器原生 repeatMode 与预载时间线。 */
+        fun setRepeatMode(context: Context, repeatMode: String) {
+            start(context, Intent(context, FuoPlaybackService::class.java).apply {
+                action = ACTION_SET_REPEAT_MODE
+                putExtra(EXTRA_REPEAT_MODE, repeatMode)
             })
         }
 

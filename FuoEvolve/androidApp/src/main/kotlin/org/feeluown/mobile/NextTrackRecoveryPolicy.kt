@@ -1,5 +1,7 @@
 package org.feeluown.mobile
 
+import kotlinx.coroutines.TimeoutCancellationException
+
 /**
  * K6.25-C 预加载失败隔离与「无源下一首」有限连跳纯状态机。
  *
@@ -20,22 +22,20 @@ class NextTrackRecoveryPolicy(
         consecutiveSkips = 0
     }
 
-    /** 解析阶段失败的结构化分类。 */
+    /** 解析阶段失败的结构化分类（显式识别 TimeoutCancellationException 与类型化超时异常）。 */
     fun classifyResolveFailure(throwable: Throwable): PlaybackErrorKind {
-        val messages = buildList {
-            var current: Throwable? = throwable
-            while (current != null) {
-                current.message?.let(::add)
-                current = current.cause
-            }
-        }
+        val chain = generateSequence(throwable) { it.cause }.toList()
+        val messages = chain.mapNotNull { it.message }
         val joined = messages.joinToString(" ").lowercase()
+        val explicitTimeout = chain.any { it is TimeoutCancellationException || it is PlaybackResolveTimeoutException }
         return when {
-            joined.contains("超时") || joined.contains("timeout") -> PlaybackErrorKind.TIMEOUT
-            throwable is CrossProviderPlaybackFailure ||
+            explicitTimeout || joined.contains("超时") || joined.contains("timeout") -> PlaybackErrorKind.TIMEOUT
+            chain.any { it is CrossProviderPlaybackFailure } ||
                 joined.contains("候选全部失败") ||
                 joined.contains("没有可播放的来源") ||
                 joined.contains("没有可用来源") ||
+                joined.contains("无可用音源") ||
+                joined.contains("无可用来源") ||
                 joined.contains("no source") ||
                 joined.contains("media not found") -> PlaybackErrorKind.NO_SOURCE
             else -> PlaybackErrorKind.PARSING

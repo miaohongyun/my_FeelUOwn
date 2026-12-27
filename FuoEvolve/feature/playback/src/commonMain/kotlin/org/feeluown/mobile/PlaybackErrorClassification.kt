@@ -1,6 +1,7 @@
 package org.feeluown.mobile
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
 
 /**
  * K6.24-E 播放器错误结构化分类。
@@ -64,6 +65,14 @@ fun classifyPlaybackError(errorMessage: String?, errorCodeName: String? = null):
         ) return PlaybackErrorKind.ADDRESS_EXPIRED
         return PlaybackErrorKind.HTTP_ERROR
     }
+    // K6.26-A：无源关键词必须先于通用「网络/timeout」匹配，避免「网络原因导致无可用音源」被误判为 NETWORK。
+    if (msg.contains("没有可播放的来源") || msg.contains("没有可用来源") ||
+        msg.contains("无可用音源") || msg.contains("无可用来源") || msg.contains("暂时无法播放的来源") ||
+        msg.contains("候选全部失败") || msg.contains("no source") || msg.contains("no playable") ||
+        msg.contains("no available source") || msg.contains("media not found")
+    ) {
+        return PlaybackErrorKind.NO_SOURCE
+    }
     if (code.contains("TIMEOUT") || msg.contains("timeout") || msg.contains("超时")) return PlaybackErrorKind.TIMEOUT
     if (code.contains("NETWORK") || code.contains("DATA_SOURCE_IO") || msg.contains("network") ||
         msg.contains("网络") || msg.contains("io error")
@@ -74,11 +83,6 @@ fun classifyPlaybackError(errorMessage: String?, errorCodeName: String? = null):
     if (code.contains("PARSING") || code.contains("UNSUPPORTED") || msg.contains("parse") ||
         msg.contains("解析失败") || msg.contains("不支持")
     ) return PlaybackErrorKind.PARSING
-    if (msg.contains("没有可播放的来源") || msg.contains("没有可用来源") ||
-        msg.contains("候选全部失败") || msg.contains("no source") || msg.contains("media not found")
-    ) {
-        return PlaybackErrorKind.NO_SOURCE
-    }
     if (msg.contains("试听") || msg.contains("preview") || msg.contains("会员") || msg.contains("版权")) {
         return PlaybackErrorKind.RIGHTS_OR_PREVIEW
     }
@@ -152,6 +156,22 @@ fun shouldRecoverEngineErrorByKind(policy: UnavailablePlaybackPolicy, errorKind:
     if (policy == UnavailablePlaybackPolicy.Skip) return true
     if (policy == UnavailablePlaybackPolicy.SmartReplace) return errorKind.prefersSameTrackSwitch()
     return false
+}
+
+/** K6.26-A：带明确类型与错误分类的解析超时异常，替代拼接中文超时文案猜测。 */
+class PlaybackResolveTimeoutException(message: String) : Exception(message)
+
+/** 将异常对象（含异常链）归类为结构化 [PlaybackErrorKind]，优先识别超时与跨源无源。 */
+fun Throwable.toPlaybackErrorKind(): PlaybackErrorKind {
+    var current: Throwable? = this
+    while (current != null) {
+        if (current is PlaybackResolveTimeoutException || current is TimeoutCancellationException) {
+            return PlaybackErrorKind.TIMEOUT
+        }
+        if (current is CrossProviderPlaybackFailure) return PlaybackErrorKind.NO_SOURCE
+        current = current.cause
+    }
+    return classifyPlaybackError(message)
 }
 
 /** 忽略非取消异常的轻量包装（测试 fake 抛错不吞取消）。 */

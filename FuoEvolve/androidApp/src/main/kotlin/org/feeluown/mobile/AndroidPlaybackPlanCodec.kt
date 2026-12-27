@@ -5,6 +5,7 @@ import org.json.JSONObject
 
 internal fun PlaybackPlan.toJson(): String = JSONObject()
     .put("generation", generation)
+    .put("repeat_mode", repeatMode.name)
     .put("requests", JSONArray().apply {
         requests.forEach { put(it.toJsonObject()) }
     })
@@ -13,8 +14,11 @@ internal fun PlaybackPlan.toJson(): String = JSONObject()
 internal fun String.toPlaybackPlan(): PlaybackPlan {
     val root = JSONObject(this)
     val requests = root.optJSONArray("requests") ?: JSONArray()
+    val repeatMode = runCatching { RepeatMode.valueOf(root.optString("repeat_mode", "QUEUE")) }
+        .getOrDefault(RepeatMode.QUEUE)
     return PlaybackPlan(
         generation = root.optLong("generation"),
+        repeatMode = repeatMode,
         requests = buildList {
             for (index in 0 until requests.length()) {
                 add(requests.getJSONObject(index).toPlaybackRequest())
@@ -31,10 +35,11 @@ private fun PlaybackRequest.toJsonObject(): JSONObject = JSONObject()
     .put("unavailable_policy", unavailablePolicy.name)
     .put("replacement_provider_ids", JSONArray(smartReplacementProviderIds.toList()))
     .put("replacement_min_score", smartReplacementMinScore)
-    .put("use_original_metadata", true)
-    .put("use_original_lyrics", true)
+    .put("use_original_metadata", smartReplacementUseOriginalMetadata)
+    .put("use_original_lyrics", smartReplacementUseOriginalLyrics)
     .put("resolve_only_selected_replacement", resolveOnlySelectedReplacement)
     .put("start_position_ms", startPositionMs)
+    .put("resolve_budget_ms", resolveBudgetMs ?: 0L)
     .put("excluded_backend_keys", JSONArray(excludedBackendKeys.toList()))
     .put("excluded_candidate_track_ids", JSONArray(excludedCandidateTrackIds.toList()))
 
@@ -49,10 +54,11 @@ private fun JSONObject.toPlaybackRequest(): PlaybackRequest = PlaybackRequest(
         ?.let { ids -> buildSet { for (index in 0 until ids.length()) add(ids.getString(index)) } }
         .orEmpty(),
     smartReplacementMinScore = optDouble("replacement_min_score", DEFAULT_SMART_REPLACEMENT_MIN_SCORE),
-    smartReplacementUseOriginalMetadata = true,
-    smartReplacementUseOriginalLyrics = true,
+    smartReplacementUseOriginalMetadata = optBoolean("use_original_metadata", true),
+    smartReplacementUseOriginalLyrics = optBoolean("use_original_lyrics", true),
     resolveOnlySelectedReplacement = optBoolean("resolve_only_selected_replacement", false),
     startPositionMs = optLong("start_position_ms", 0L).coerceAtLeast(0L),
+    resolveBudgetMs = optLong("resolve_budget_ms", 0L).takeIf { it > 0L },
     excludedBackendKeys = optJSONArray("excluded_backend_keys")
         ?.let { ids -> buildSet { for (index in 0 until ids.length()) add(ids.getString(index)) } }
         .orEmpty(),

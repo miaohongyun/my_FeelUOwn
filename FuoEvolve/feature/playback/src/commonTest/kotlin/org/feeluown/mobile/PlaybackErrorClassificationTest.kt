@@ -24,6 +24,14 @@ class PlaybackErrorClassificationTest {
     }
 
     @Test
+    fun noSourceKeywordsWinOverGenericNetworkWording() {
+        assertEquals(PlaybackErrorKind.NO_SOURCE, classifyPlaybackError("网络原因导致无可用音源，请稍后再试"))
+        assertEquals(PlaybackErrorKind.NO_SOURCE, classifyPlaybackError("网络波动，当前歌曲没有可播放的来源"))
+        assertEquals(PlaybackErrorKind.TIMEOUT, classifyPlaybackError(null, "CONNECT_TIMEOUT"))
+        assertEquals(PlaybackErrorKind.TIMEOUT, IllegalStateException("outer").let { it.initCause(PlaybackResolveTimeoutException("解析超时")) }.run { toPlaybackErrorKind() })
+    }
+
+    @Test
     fun expiredLinkAndTimeoutRetrySameTrackInsteadOfAdvancingQueue() {
         listOf(PlaybackErrorKind.ADDRESS_EXPIRED, PlaybackErrorKind.TIMEOUT, PlaybackErrorKind.NETWORK).forEach { kind ->
             val action = decideSameTrackSwitch(

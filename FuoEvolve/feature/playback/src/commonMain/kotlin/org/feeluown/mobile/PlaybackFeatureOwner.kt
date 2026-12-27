@@ -2,11 +2,15 @@ package org.feeluown.mobile
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 
@@ -15,8 +19,7 @@ private const val PLAYBACK_OWNER_DYNAMIC_QUEUE_PREFETCH_REMAINING = 2
 /** K6.24-E：首次原线路失败后最多再尝试 4 条不同后端/跨源候选线路。 */
 private const val MAX_PROVIDER_FAILOVER_RETRIES = 4
 private const val BACKEND_FAILURE_COOLDOWN_MS = 60_000L
-/** K6.25-C：单次自动连跳「无源」曲目上限，防止死循环或一次点播跳光整条队列。 */
-private const val MAX_AUTOMATIC_UNAVAILABLE_SKIPS = 5
+private const val LOOKAHEAD_DEBOUNCE_MS = 500L
 
 private data class PlaybackOwnerPendingManualReplacement(
     val requestSerial: Long,
@@ -101,6 +104,12 @@ private class DefaultPlaybackFeatureOwner(
     private var activeBackendId: String? = null
     private var lineRecoveryPending: Boolean = false
     private var userPausedDuringRecovery: Boolean = false
+    private val advanceGuard = UnavailableAdvanceGuard()
+    private var lookaheadDebounceJob: Job? = null
+    private var lastLookaheadTailEntryId: Long? = null
+    private var lastLookaheadSentIds: Set<Long> = emptySet()
+    private var lastLookaheadSentAtMs: Long = -10_000L
+    private var lastObservedEngineQueueEntryId: Long? = null
     private var smartReplacementSelections: Map<String, SmartReplacementSelection> = emptyMap()
     private var lyricsAssociations: Map<String, String> = emptyMap()
     private var lyricsAlignmentOffsetsMs: Map<String, Long> = emptyMap()
@@ -148,6 +157,9 @@ private class DefaultPlaybackFeatureOwner(
         unavailablePlaybackPolicy = { currentSettings().unavailablePlaybackPolicy },
         smartReplacementProviderIds = ::selectedSmartReplacementProviderIds,
         smartReplacementMinScore = { currentSettings().smartReplacementMinScore.coerceIn(0.0, 1.0) },
+        smartReplacementUseOriginalMetadata = { currentSettings().smartReplacementUseOriginalMetadata },
+        smartReplacementUseOriginalLyrics = { currentSettings().smartReplacementUseOriginalLyrics },
+        repeatMode = { queueState.repeatMode },
         nextRequestSerial = { ++playRequestSerial },
         currentRequestSerial = { playRequestSerial },
         playbackParts = { playbackParts },
@@ -174,12 +186,10 @@ private class DefaultPlaybackFeatureOwner(
         },
         onStartFailure = startFailure@{ serial, playbackTrack, skippedUnavailableCount, manualSelection, throwable ->
             if (manualSelection != null && rollbackManualReplacement(serial)) return@startFailure
-            if (lineRecoveryPending && serial == playRequestSerial && throwable is CrossProviderPlaybackFailure) {
-                // 换线解析阶段未拿到任何候选：继续消耗换线预算或按策略推进队列，不中途卡死。
+            if (lineRecoveryPending && serial == playRequestSerial) {
+                // 换线解析阶段未拿到任何候选：统一走有界恢复/守卫出口，不中途卡死。
                 lineRecoveryPending = false
-                if (!recoverAfterResolveFailure(playbackTrack.logicalPlaybackTrack(), throwable)) {
-                    publishPlaybackError("这首歌暂时没有可播放的来源")
-                }
+                recoverAfterResolveFailure(playbackTrack.logicalPlaybackTrack(), throwable)
             } else if (suppressPlaybackRecoveryRequestSerial == serial) {
                 showManualReplacementRestoreFailure(throwable.message)
             } else if (!skipUnavailableTrack(playbackTrack, skippedUnavailableCount, throwable)) {
@@ -238,7 +248,9 @@ private class DefaultPlaybackFeatureOwner(
         sleepTimer = sleepTimerOwner,
         fallbackPlaybackParts = { playbackParts },
         fallbackCurrentPartIndex = { currentPartIndex },
-        autoAdvance = queueOwner::next,
+        autoAdvance = {
+            if (!userPausedDuringRecovery) queueOwner.next()
+        },
     )
 
     override val transport: PlaybackTransportCoordinator = queueOwner
@@ -277,6 +289,15 @@ private class DefaultPlaybackFeatureOwner(
         }
         scope.launch {
             playbackEngine.state.collect(::onEngineState)
+        }
+        scope.launch {
+            queueState.state
+                .map { it.repeatMode }
+                .distinctUntilChanged()
+                .collect { mode ->
+                    playbackEngine.setRepeatMode(mode)
+                    maybePublishLookaheadWindow(force = true)
+                }
         }
     }
 
@@ -323,6 +344,12 @@ private class DefaultPlaybackFeatureOwner(
             }
             synchronizePlaybackTrack(track, engineState.playbackQueueEntryId)
         }
+        // K6.26-A：只有真实 Playing（或对应队列项在 Playing 状态）才清零跨 serial 守卫计数。
+        if (engineState.status == PlayerStatus.Playing &&
+            (engineState.playbackQueueEntryId == null || engineState.playbackQueueEntryId == queueState.currentQueueEntryId())
+        ) {
+            advanceGuard.onTrackPlaying()
+        }
         if (engineState.status != PlayerStatus.Error && engineState.activeLineAttemptKey != null) {
             activeLineAttemptKey = engineState.activeLineAttemptKey
             activeBackendId = engineState.activeBackendId
@@ -331,7 +358,14 @@ private class DefaultPlaybackFeatureOwner(
         val endAction = lifecycleOwner.evaluate(
             engineState.copy(currentTrack = logicalEngineTrack),
             currentQueueTrackId,
+            isRepeatSingle = queueState.repeatMode == RepeatMode.SINGLE,
         )
+        val entryAdvanced = engineState.playbackQueueEntryId != null &&
+            engineState.playbackQueueEntryId != lastObservedEngineQueueEntryId
+        lastObservedEngineQueueEntryId = engineState.playbackQueueEntryId
+        if (entryAdvanced || engineState.status == PlayerStatus.Playing) {
+            maybePublishLookaheadWindow(force = entryAdvanced && engineState.status == PlayerStatus.Playing)
+        }
         if (engineState.status == PlayerStatus.Playing) lastRecoveredPlaybackErrorKey = null
 
         val previous = playbackState.value
@@ -361,7 +395,9 @@ private class DefaultPlaybackFeatureOwner(
         }
 
         if (endAction != PlaybackEndAction.None) {
-            lifecycleOwner.execute(endAction)
+            if (endAction != PlaybackEndAction.AutoAdvance || !userPausedDuringRecovery) {
+                lifecycleOwner.execute(endAction)
+            }
         } else if (engineState.status == PlayerStatus.Error) {
             if (!rollbackManualReplacement(playRequestSerial)) {
                 if (suppressPlaybackRecoveryRequestSerial == playRequestSerial) {
@@ -390,10 +426,11 @@ private class DefaultPlaybackFeatureOwner(
         excludedBackendKeys: Set<String> = emptySet(),
         excludedCandidateTrackIds: Set<String> = emptySet(),
         startPositionMs: Long = 0L,
+        resolveBudgetMs: Long? = null,
     ) {
         val logicalId = track.logicalPlaybackTrack().id
         if (!isLineRecovery) {
-            // 用户手动切歌/点击新歌：清零换线预算与排除集合，终止进行中的恢复标志，防旧请求抢歌。
+            // 非恢复起播：终止旧恢复标志。只有用户主动点播/切歌才清零连跳守卫，自动推进绝不重置。
             providerFailoverRetries.remove(logicalId)
             excludedBackendKeysByTrack.remove(logicalId)
             excludedCandidateIdsByTrack.remove(logicalId)
@@ -402,6 +439,13 @@ private class DefaultPlaybackFeatureOwner(
             lastRecoveredPlaybackErrorKey = null
             activeLineAttemptKey = null
             activeBackendId = null
+            if (isUserInitiatedStartReason(queueState.activePlaybackTransaction()?.reason)) {
+                advanceGuard.onUserInitiatedStart()
+            }
+            // K6.26-A：同曲换线 20s 墙钟 episode 从该曲首次解析起算（含首轮解析与后续全部换线轮次）。
+            advanceGuard.ensureSameTrackEpisode(logicalId, nowMillis())
+            lastLookaheadTailEntryId = null
+            lastLookaheadSentIds = emptySet()
         } else {
             lineRecoveryPending = true
         }
@@ -416,8 +460,20 @@ private class DefaultPlaybackFeatureOwner(
             excludedBackendKeys = excludedBackendKeys,
             excludedCandidateTrackIds = excludedCandidateTrackIds,
             startPositionMs = startPositionMs,
+            resolveBudgetMs = resolveBudgetMs,
         )
+        if (!isLineRecovery && playbackEngine.resolvesResourcesInternally && queueState.repeatMode != RepeatMode.SINGLE) {
+            val windowEntries = queueState.displayQueueEntries().drop(1).take(8)
+            lastLookaheadTailEntryId = windowEntries.lastOrNull()?.id
+            lastLookaheadSentIds = windowEntries.mapNotNullTo(mutableSetOf()) { it.id }
+            lastLookaheadSentAtMs = nowMillis()
+        }
     }
+
+    private fun isUserInitiatedStartReason(reason: PlaybackStartReason?): Boolean =
+        reason == PlaybackStartReason.USER_SELECTION ||
+            reason == PlaybackStartReason.PLAYLIST_REPLACE ||
+            reason == PlaybackStartReason.SOURCE_SWITCH
 
     private fun currentSettings(): PlaybackFeatureSettings = settings.state.value
 
@@ -630,13 +686,24 @@ private class DefaultPlaybackFeatureOwner(
         val failedTrack = engineState.currentTrack?.logicalPlaybackTrack() ?: queueState.currentTrack() ?: return
         val activeTrackId = queueState.currentTrack()?.id ?: playbackState.value.currentTrack?.id
         if (activeTrackId != null && activeTrackId != failedTrack.id) return
-        // K6.24-E：记录本次失败线路标识并做后端级冷却，不再因单条后端失败拉黑整个聚合 Provider。
+        if (userPausedDuringRecovery) {
+            lineRecoveryPending = false
+            updatePlaybackState { it.copy(status = PlayerStatus.Paused, errorMessage = null) }
+            return
+        }
+        // K6.24-E / K6.26-A：失败线路与上游键跨轮累加进排除集合并冷却，绝不空集重选刚失败后端。
         val failedBackendKey = engineState.errorBackendId ?: activeBackendId
-        val failedCandidateId = engineState.resolvedSource?.trackId?.takeIf { it != failedTrack.id }
+        val failedUpstreamKey = engineState.errorUpstreamKey
         if (failedBackendKey != null) {
             excludedBackendKeysByTrack.getOrPut(failedTrack.id) { linkedSetOf() }.add(failedBackendKey)
+            advanceGuard.failedBackendKeysForTrack.add(failedBackendKey)
             backendCooldownUntilMs[failedBackendKey] = nowMillis() + BACKEND_FAILURE_COOLDOWN_MS
         }
+        if (failedUpstreamKey != null) {
+            excludedBackendKeysByTrack.getOrPut(failedTrack.id) { linkedSetOf() }.add(failedUpstreamKey)
+            advanceGuard.failedBackendKeysForTrack.add(failedUpstreamKey)
+        }
+        val failedCandidateId = engineState.resolvedSource?.trackId?.takeIf { it != failedTrack.id }
         if (failedCandidateId != null) {
             excludedCandidateIdsByTrack.getOrPut(failedTrack.id) { linkedSetOf() }.add(failedCandidateId)
         }
@@ -644,7 +711,8 @@ private class DefaultPlaybackFeatureOwner(
         val errorMessage = engineState.errorMessage.orEmpty()
         val errorKind = engineState.errorKind ?: classifyPlaybackError(errorMessage)
         val attemptCount = providerFailoverRetries[failedTrack.id] ?: 0
-        val recoveryKey = "$playRequestSerial:${failedTrack.id}:$attemptCount"
+        val failedEntryId = engineState.playbackQueueEntryId ?: queueState.currentQueueEntryId()
+        val recoveryKey = "${playRequestSerial}:${failedTrack.id}:$attemptCount"
         if (lastRecoveredPlaybackErrorKey == recoveryKey) return
         lastRecoveredPlaybackErrorKey = recoveryKey
         val policy = currentSettings().unavailablePlaybackPolicy
@@ -656,7 +724,7 @@ private class DefaultPlaybackFeatureOwner(
                 alreadyRetriedCount = attemptCount,
                 maxRetries = MAX_PROVIDER_FAILOVER_RETRIES,
                 isLocalOrDownloaded = failedTrack.sourceType != TrackSourceType.Provider || failedTrack.localUri != null,
-                activeTrackId = queueState.currentTrack()?.id ?: playbackState.value.currentTrack?.id,
+                activeTrackId = activeTrackId,
                 failedTrackId = failedTrack.id,
                 isRepeatSingle = queueState.repeatMode == RepeatMode.SINGLE,
                 isUserControlledPause = userPausedDuringRecovery,
@@ -665,19 +733,29 @@ private class DefaultPlaybackFeatureOwner(
         if (decision == SameTrackSwitchAction.RETRY_SAME_TRACK &&
             tryFailoverAfterEngineError(failedTrack, resumePositionMs)
         ) return
-        if (decision != SameTrackSwitchAction.ADVANCE_QUEUE) return
+        if (queueState.repeatMode == RepeatMode.SINGLE) {
+            handleTrackExhausted(failedTrack, failedEntryId, errorKind)
+            return
+        }
+        // K6.26-A：决策为 RETRY_SAME_TRACK 但换线因墙钟预算耗尽/次数上限未执行时，视同换线失败继续走队列推进，
+        // 不得停在 Error 不再推进下一首；其余非 ADVANCE_QUEUE 决策（如版权/试听、用户暂停）仍保持停留。
+        if (decision != SameTrackSwitchAction.ADVANCE_QUEUE && decision != SameTrackSwitchAction.RETRY_SAME_TRACK) {
+            return
+        }
         if (!shouldRecoverPlaybackEngineError(failedTrack, errorKind)) return
-        advanceToNextAfterExhaustion(failedTrack)
+        handleTrackExhausted(failedTrack, failedEntryId, errorKind)
     }
 
     /**
-     * K6.25-C：换线解析阶段全部候选失败时的续处理。
-     *
-     * 用真实错误分类替代硬编码 `HTTP_ERROR`：解析阶段 `NO_SOURCE`/`PARSING` 不进入
-     * 4 轮同曲重解析循环，只按策略一次按队列推进，避免无意义重跑后端池。
+     * 换线解析阶段全部候选失败时的续处理：与引擎层错误统一进入有界守卫。
      */
-    private fun recoverAfterResolveFailure(failedTrack: MusicTrack, throwable: Throwable): Boolean {
-        val errorKind = classifyPlaybackError(throwable.message)
+    private fun recoverAfterResolveFailure(failedTrack: MusicTrack, throwable: Throwable) {
+        val errorKind = throwable.toPlaybackErrorKind()
+        if (userPausedDuringRecovery) {
+            lineRecoveryPending = false
+            updatePlaybackState { it.copy(status = PlayerStatus.Paused, errorMessage = null) }
+            return
+        }
         val attemptCount = providerFailoverRetries[failedTrack.id] ?: 0
         val resumePositionMs = currentResumePositionMs(failedTrack.id, 0L)
         val decision = decideSameTrackSwitch(
@@ -695,35 +773,131 @@ private class DefaultPlaybackFeatureOwner(
         )
         if (decision == SameTrackSwitchAction.RETRY_SAME_TRACK &&
             tryFailoverAfterEngineError(failedTrack, resumePositionMs)
-        ) return true
-        if (decision != SameTrackSwitchAction.ADVANCE_QUEUE) return false
-        if (!shouldRecoverPlaybackEngineError(failedTrack, errorKind)) return false
-        advanceToNextAfterExhaustion(failedTrack)
-        return true
+        ) return
+        if (queueState.repeatMode == RepeatMode.SINGLE || shouldRecoverPlaybackEngineError(failedTrack, errorKind) ||
+            decision == SameTrackSwitchAction.ADVANCE_QUEUE
+        ) {
+            handleTrackExhausted(failedTrack, queueState.currentQueueEntryId(), errorKind)
+        } else {
+            publishPlaybackError(playbackFailureMessage(throwable), errorKind)
+        }
     }
 
-    private fun advanceToNextAfterExhaustion(failedTrack: MusicTrack) {
-        val playableCount = queueState.upNextQueue.size + queueState.mainQueue.size
-        if (playableCount <= 1 || queueState.repeatMode == RepeatMode.SINGLE) return
-        playbackFeedback.value = "当前歌曲多个线路暂不可用，已切换下一首"
-        queueState.updateCurrentTrack(failedTrack.copy(isUnavailable = true))
-        updatePlaybackQueueState()
-        persistPlaybackQueue()
-        if (queueState.currentIsUpNext) {
-            queueState.currentUpNextTrack = null
-            queueState.currentIsUpNext = false
-            persistPlaybackQueue()
-        }
-        if (queueState.upNextQueue.isNotEmpty()) {
-            queueOwner.playUpNextIndex(0)
+    /**
+     * K6.26-A：所有「同曲换线/重试预算耗尽」或「切到无源下一首」的唯一收敛出口。
+     *
+     * 跨 `playRequestSerial` 保留 `consecutiveFailedAdvances` 与 `visitedQueueEntryIds`；
+     * 达到 5 次上限或候选均访问过即停止并发 Error，绝不绕回 `playMainIndex(0)`。
+     */
+    private fun handleTrackExhausted(failedTrack: MusicTrack, failedEntryId: Long?, reasonKind: PlaybackErrorKind) {
+        lineRecoveryPending = false
+        lifecycleOwner.clearAutoAdvanceEligibility()
+        if (userPausedDuringRecovery) {
+            updatePlaybackState { it.copy(status = PlayerStatus.Paused, errorMessage = null) }
             return
         }
-        val nextIndex = queueState.mainQueueIndex + 1
-        if (nextIndex < queueState.mainQueue.size) {
-            queueOwner.playMainIndex(nextIndex)
-        } else if (queueState.repeatMode == RepeatMode.QUEUE) {
-            queueOwner.playMainIndex(0)
+        val occurrenceIndex = failedEntryId?.let { id -> queueState.mainQueueEntries().indexOfFirst { it.id == id } } ?: 0
+        val failedFallbackKey = UnavailableAdvanceGuard.fallbackKey(failedTrack.id, occurrenceIndex)
+        advanceGuard.markVisited(failedEntryId, failedFallbackKey)
+
+        if (queueState.repeatMode == RepeatMode.SINGLE) {
+            playbackFeedback.value = PLAYBACK_SINGLE_UNAVAILABLE_MESSAGE
+            updatePlaybackState {
+                it.copy(
+                    status = PlayerStatus.Error,
+                    currentTrack = failedTrack.logicalPlaybackTrack(),
+                    playbackQueueEntryId = failedEntryId,
+                    errorKind = if (reasonKind == PlaybackErrorKind.NO_SOURCE) PlaybackErrorKind.NO_SOURCE else reasonKind,
+                    errorMessage = PLAYBACK_SINGLE_UNAVAILABLE_MESSAGE,
+                    endedQueueEntryId = null,
+                )
+            }
+            playbackDiagnostic("single repeat track exhausted; stopped without switching track")
+            return
         }
+
+        val maxSkipsReached = advanceGuard.consecutiveFailedAdvances >= MAX_AUTOMATIC_UNAVAILABLE_SKIPS
+        val remainingCandidates = if (maxSkipsReached) {
+            emptyList()
+        } else {
+            queueState.displayQueueEntries().drop(1).filterNot { entry ->
+                advanceGuard.isVisited(entry.id, UnavailableAdvanceGuard.fallbackKey(entry.track.id, 0))
+            }
+        }
+        val nextCandidate = remainingCandidates.firstOrNull()
+            ?: if (!maxSkipsReached && queueState.repeatMode == RepeatMode.QUEUE) {
+                queueState.mainQueueEntries().firstOrNull { entry ->
+                    entry.id != failedEntryId &&
+                        !advanceGuard.isVisited(entry.id, UnavailableAdvanceGuard.fallbackKey(entry.track.id, 0))
+                }
+            } else {
+                null
+            }
+
+        if (nextCandidate == null || nextCandidate.id == failedEntryId) {
+            playbackFeedback.value = PLAYBACK_UNAVAILABLE_STOP_MESSAGE
+            updatePlaybackState {
+                it.copy(
+                    status = PlayerStatus.Error,
+                    currentTrack = failedTrack.logicalPlaybackTrack(),
+                    playbackQueueEntryId = failedEntryId,
+                    errorKind = PlaybackErrorKind.NO_SOURCE,
+                    errorMessage = PLAYBACK_UNAVAILABLE_STOP_MESSAGE,
+                    endedQueueEntryId = null,
+                )
+            }
+            playbackDiagnostic(
+                "advance guard stopped after ${advanceGuard.consecutiveFailedAdvances} consecutive failed advances",
+            )
+            return
+        }
+
+        advanceGuard.recordFailedAdvance(failedEntryId, failedFallbackKey)
+        playbackFeedback.value = "当前歌曲暂时无法播放，已自动跳过（${advanceGuard.consecutiveFailedAdvances}/$MAX_AUTOMATIC_UNAVAILABLE_SKIPS）"
+        playbackDiagnostic("guard skip #${advanceGuard.consecutiveFailedAdvances} to entry=${nextCandidate.id}")
+        queueOwner.playQueueEntry(nextCandidate, PlaybackStartReason.AUTO_NEXT)
+    }
+
+    private fun maybePublishLookaheadWindow(force: Boolean = false) {
+        if (!playbackEngine.resolvesResourcesInternally || queueState.repeatMode == RepeatMode.SINGLE) return
+        if (lookaheadDebounceJob?.isActive == true && !force) return
+        val afterCurrent = queueState.displayQueueEntries().drop(1)
+        val proposed = afterCurrent.take(8)
+        val proposedIds = proposed.mapNotNullTo(mutableSetOf()) { it.id }
+        val tailId = proposed.lastOrNull()?.id
+        val unconsumedCount = afterCurrent.count { it.id in lastLookaheadSentIds }
+        if (!force && unconsumedCount >= 4) return
+        if (!force && proposedIds.isEmpty()) return
+        if (!force && tailId == lastLookaheadTailEntryId && proposedIds == lastLookaheadSentIds) return
+        if (proposedIds.isEmpty()) return
+        val waitMs = (LOOKAHEAD_DEBOUNCE_MS - (nowMillis() - lastLookaheadSentAtMs)).coerceAtLeast(0L)
+        if (!force && waitMs > 0L) {
+            lookaheadDebounceJob = scope.launch {
+                delay(waitMs)
+                dispatchLookaheadWindow()
+            }
+        } else {
+            dispatchLookaheadWindow()
+        }
+    }
+
+    private fun dispatchLookaheadWindow() {
+        lookaheadDebounceJob = null
+        if (!playbackEngine.resolvesResourcesInternally || queueState.repeatMode == RepeatMode.SINGLE) return
+        val currentTrack = queueState.currentTrack() ?: return
+        val afterCurrent = queueState.displayQueueEntries().drop(1)
+        val proposedIds = afterCurrent.take(8).mapNotNullTo(mutableSetOf()) { it.id }
+        if (proposedIds.isEmpty()) return
+        val plan = startOwner.buildLookaheadPlan(
+            generation = queueState.activePlaybackTransaction()?.id ?: 0L,
+            currentTrack = currentTrack,
+            currentEntryId = queueState.currentQueueEntryId(),
+            afterEntries = afterCurrent,
+        )
+        lastLookaheadTailEntryId = afterCurrent.take(8).lastOrNull()?.id
+        lastLookaheadSentIds = proposedIds
+        lastLookaheadSentAtMs = nowMillis()
+        playbackEngine.updateLookaheadPlan(plan)
     }
 
     private fun currentResumePositionMs(trackId: String, fallbackPositionMs: Long): Long {
@@ -732,20 +906,25 @@ private class DefaultPlaybackFeatureOwner(
     }
 
     /**
-     * 引擎层播放失败后对同一逻辑曲目做一次线路级重试（同曲换线）。
-     *
-     * 失败线路已进入本次请求的排除集合与后端级 60s 冷却，解析层据此跳过；
-     * 重试次数以 [MAX_PROVIDER_FAILOVER_RETRIES] 封顶且不使用 suppressRecovery，
-     * 保证后续线路失败仍可继续演进直到成功或穷尽。
+     * 引擎层播放失败后对同一逻辑曲目做一次线路级重试（同曲换线），受 20s episode 墙钟总预算约束。
      */
     private fun tryFailoverAfterEngineError(track: MusicTrack, startPositionMs: Long): Boolean {
         if (currentSettings().unavailablePlaybackPolicy != UnavailablePlaybackPolicy.SmartReplace) return false
         if (track.sourceType != TrackSourceType.Provider || track.localUri != null) return false
         val alreadyTried = providerFailoverRetries[track.id] ?: 0
         if (alreadyTried >= MAX_PROVIDER_FAILOVER_RETRIES) return false
+        val nowMs = nowMillis()
+        val deadlineMs = advanceGuard.ensureSameTrackEpisode(track.id, nowMs)
+        val remainingMs = deadlineMs - nowMs
+        if (remainingMs < SAME_TRACK_MIN_REMAINING_MS) return false
+        val resolveBudgetMs = minOf(SAME_TRACK_RESOLVE_BUDGET_CAP_MS, remainingMs).coerceAtLeast(1_000L)
         providerFailoverRetries[track.id] = alreadyTried + 1
-        val activeCooldowns = backendCooldownUntilMs.filterValues { it > nowMillis() }.keys
-        val excludedBackends = excludedBackendKeysByTrack[track.id].orEmpty() + activeCooldowns
+        val activeCooldowns = backendCooldownUntilMs.filterValues { it > nowMs }.keys
+        val excludedBackends = buildSet {
+            addAll(excludedBackendKeysByTrack[track.id].orEmpty())
+            addAll(advanceGuard.failedBackendKeysForTrack)
+            addAll(activeCooldowns)
+        }
         val excludedCandidates = excludedCandidateIdsByTrack[track.id].orEmpty()
         startPlayback(
             track = track.logicalPlaybackTrack(),
@@ -753,6 +932,7 @@ private class DefaultPlaybackFeatureOwner(
             excludedBackendKeys = excludedBackends,
             excludedCandidateTrackIds = excludedCandidates,
             startPositionMs = startPositionMs,
+            resolveBudgetMs = resolveBudgetMs,
         )
         return true
     }
@@ -779,7 +959,8 @@ private class DefaultPlaybackFeatureOwner(
     }
 
     override fun notifyUserPauseRequested() {
-        if (lineRecoveryPending) userPausedDuringRecovery = true
+        userPausedDuringRecovery = true
+        lineRecoveryPending = false
     }
 
     override fun notifyUserResumeRequested() {
@@ -788,38 +969,22 @@ private class DefaultPlaybackFeatureOwner(
 
     private fun skipUnavailableTrack(
         track: MusicTrack,
-        skippedUnavailableCount: Int,
+        @Suppress("UNUSED_PARAMETER") skippedUnavailableCount: Int,
         throwable: Throwable,
     ): Boolean {
         if (!shouldSkipUnavailable(throwable)) return false
-        if (queueState.repeatMode == RepeatMode.SINGLE) return false
         queueState.updateCurrentTrack(track.logicalPlaybackTrack().copy(isUnavailable = true))
         updatePlaybackQueueState()
         persistPlaybackQueue()
-        val playableCount = queueState.upNextQueue.size + queueState.mainQueue.size
-        if (playableCount <= 1 || skippedUnavailableCount >= playableCount ||
-            skippedUnavailableCount >= MAX_AUTOMATIC_UNAVAILABLE_SKIPS
-        ) return false
-        if (queueState.upNextQueue.isNotEmpty()) {
-            queueOwner.playUpNextIndex(0)
-        } else {
-            val nextIndex = queueState.mainQueueIndex + 1
-            if (nextIndex < queueState.mainQueue.size) {
-                queueOwner.playMainIndex(nextIndex, skippedUnavailableCount + 1)
-            } else if (queueState.repeatMode == RepeatMode.QUEUE) {
-                queueOwner.playMainIndex(0, skippedUnavailableCount + 1)
-            } else {
-                return false
-            }
-        }
+        handleTrackExhausted(track.logicalPlaybackTrack(), queueState.currentQueueEntryId(), throwable.toPlaybackErrorKind())
         return true
     }
 
-    /** K6.25-C：结构化失败分类（NO_SOURCE/PARSING/超时）判定，英文 media not found 仅作旧文案兜底。 */
+    /** 结构化失败分类（NO_SOURCE/PARSING/超时）判定，英文 media not found 仅作旧文案兜底。 */
     private fun shouldSkipUnavailable(throwable: Throwable): Boolean {
         val policy = currentSettings().unavailablePlaybackPolicy
         if (policy != UnavailablePlaybackPolicy.Skip && policy != UnavailablePlaybackPolicy.SmartReplace) return false
-        val kind = classifyPlaybackError(throwable.message)
+        val kind = throwable.toPlaybackErrorKind()
         return throwable is CrossProviderPlaybackFailure ||
             kind == PlaybackErrorKind.NO_SOURCE ||
             kind == PlaybackErrorKind.PARSING ||
@@ -830,8 +995,8 @@ private class DefaultPlaybackFeatureOwner(
     private fun playbackFailureMessage(throwable: Throwable): String =
         providerRepository.failureMessage(throwable, "播放失败")
 
-    private fun publishPlaybackError(message: String) {
-        updatePlaybackState { it.copy(status = PlayerStatus.Error, errorMessage = message) }
+    private fun publishPlaybackError(message: String, kind: PlaybackErrorKind? = null) {
+        updatePlaybackState { it.copy(status = PlayerStatus.Error, errorMessage = message, errorKind = kind) }
     }
 
     private fun updatePlaybackState(transform: (PlaybackState) -> PlaybackState) {

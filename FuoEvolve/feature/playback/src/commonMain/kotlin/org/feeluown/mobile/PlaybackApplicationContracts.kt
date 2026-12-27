@@ -38,6 +38,8 @@ data class PlaybackRequest(
     val excludedCandidateTrackIds: Set<String> = emptySet(),
     /** K6.24-E：起播期望位置（毫秒），0 表示从头播放。 */
     val startPositionMs: Long = 0L,
+    /** K6.26-A：本次解析允许使用的墙钟预算上限（毫秒）；null 表示使用平台默认预算。 */
+    val resolveBudgetMs: Long? = null,
 )
 
 /**
@@ -47,6 +49,8 @@ data class PlaybackRequest(
 data class PlaybackPlan(
     val generation: Long,
     val requests: List<PlaybackRequest>,
+    /** K6.26-A：本计划对应的列表循环模式，供内部解析引擎同步原生时间线与单曲循环策略。 */
+    val repeatMode: RepeatMode = RepeatMode.QUEUE,
 )
 
 data class PlaybackState(
@@ -78,6 +82,8 @@ data class PlaybackState(
     /** 当前引擎活动线路实例键与后端 ID，供迟到回调匹配。 */
     val activeLineAttemptKey: String? = null,
     val activeBackendId: String? = null,
+    /** K6.26-A：当状态为 Ended 时明确标识刚播完的队列项 ID，便于唯一推进发号方幂等裁决。 */
+    val endedQueueEntryId: Long? = null,
 )
 
 data class PlaybackQueueSnapshot(
@@ -388,4 +394,16 @@ interface PlaybackEngine {
     fun seekTo(positionMs: Long)
     fun setVolume(volume: Double) = Unit
     fun setStopAfterCurrentTrack(enabled: Boolean) = Unit
+
+    /**
+     * 滚动更新当前曲之后的预载窗口（不重启当前曲）。
+     * 默认空实现供非内部引擎与测试 FakeEngine 使用。
+     */
+    fun updateLookaheadPlan(plan: PlaybackPlan) = Unit
+
+    /**
+     * 即时同步列表循环模式到平台播放器（例如单曲循环切 REPEAT_MODE_ONE）。
+     * 默认空实现供非 Android 引擎使用。
+     */
+    fun setRepeatMode(repeatMode: RepeatMode) = Unit
 }

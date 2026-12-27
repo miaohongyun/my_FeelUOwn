@@ -375,6 +375,14 @@ class AndroidNativeAudioEngine(
         FuoPlaybackService.setStopAfterCurrentTrack(context, enabled)
     }
 
+    override fun updateLookaheadPlan(plan: PlaybackPlan) {
+        runCatching { FuoPlaybackService.updateLookahead(context, plan.toJson()) }
+    }
+
+    override fun setRepeatMode(repeatMode: RepeatMode) {
+        runCatching { FuoPlaybackService.setRepeatMode(context, repeatMode.name) }
+    }
+
     internal fun republishRestoredState() {
         val session = restoredSession ?: return
         if (!startupState.canRepublishRestoredState()) return

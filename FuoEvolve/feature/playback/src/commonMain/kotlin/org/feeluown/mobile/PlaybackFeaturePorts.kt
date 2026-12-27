@@ -105,6 +105,8 @@ data class PlaybackFeatureSettings(
     val unavailablePlaybackPolicy: UnavailablePlaybackPolicy = DEFAULT_UNAVAILABLE_PLAYBACK_POLICY,
     val smartReplacementProviderIds: Set<String> = emptySet(),
     val smartReplacementMinScore: Double = DEFAULT_SMART_REPLACEMENT_MIN_SCORE,
+    val smartReplacementUseOriginalMetadata: Boolean = true,
+    val smartReplacementUseOriginalLyrics: Boolean = true,
     val smartReplacementSelections: Map<String, SmartReplacementSelection> = emptyMap(),
     val lyricsAssociations: Map<String, String> = emptyMap(),
     val lyricsAlignmentOffsetsMs: Map<String, Long> = emptyMap(),

@@ -62,6 +62,9 @@ internal class PlaybackStartCoordinator(
     private val unavailablePlaybackPolicy: () -> UnavailablePlaybackPolicy,
     private val smartReplacementProviderIds: () -> Set<String>,
     private val smartReplacementMinScore: () -> Double,
+    private val smartReplacementUseOriginalMetadata: () -> Boolean = { true },
+    private val smartReplacementUseOriginalLyrics: () -> Boolean = { true },
+    private val repeatMode: () -> RepeatMode = { RepeatMode.QUEUE },
     private val nextRequestSerial: () -> Long,
     private val currentRequestSerial: () -> Long,
     private val playbackParts: () -> List<PlaybackPart>,
@@ -97,6 +100,7 @@ internal class PlaybackStartCoordinator(
         excludedBackendKeys: Set<String> = emptySet(),
         excludedCandidateTrackIds: Set<String> = emptySet(),
         startPositionMs: Long = 0L,
+        resolveBudgetMs: Long? = null,
     ) {
         val logicalTrack = track.logicalPlaybackTrack()
         prepareSleepTimer(logicalTrack.id)
@@ -210,6 +214,7 @@ internal class PlaybackStartCoordinator(
                 excludedBackendKeys = excludedBackendKeys,
                 excludedCandidateTrackIds = excludedCandidateTrackIds,
                 startPositionMs = startPositionMs,
+                resolveBudgetMs = resolveBudgetMs,
             )
             return
         }
@@ -220,48 +225,122 @@ internal class PlaybackStartCoordinator(
             return
         }
         playbackEngine.play(
-            PlaybackPlan(
+            buildPlan(
                 generation = transaction.id,
-                requests = buildList {
-                    add(
-                        PlaybackRequest(
-                            track = logicalTrack,
-                            resolveTrack = resolveTrack,
-                            queueEntryId = currentQueueEntryId,
-                            requestedPartIndex = requestedPartIndex,
-                            unavailablePolicy = unavailablePlaybackPolicy(),
-                            smartReplacementProviderIds = smartReplacementProviderIds(),
-                            smartReplacementMinScore = smartReplacementMinScore(),
-                            smartReplacementUseOriginalMetadata = true,
-                            smartReplacementUseOriginalLyrics = true,
-                            resolveOnlySelectedReplacement = manualSelection != null,
-                            excludedBackendKeys = excludedBackendKeys,
-                            excludedCandidateTrackIds = excludedCandidateTrackIds,
-                            startPositionMs = startPositionMs,
-                        )
-                    )
-                    playbackQueueEntries
-                        .drop(1)
-                        .take(PLAYBACK_START_PLAN_LOOKAHEAD)
-                        .forEach { queuedEntry ->
-                            val logicalQueuedTrack = queuedEntry.track.logicalPlaybackTrack()
-                            add(
-                                PlaybackRequest(
-                                    track = logicalQueuedTrack,
-                                    resolveTrack = prepareTrack(logicalQueuedTrack),
-                                    queueEntryId = queuedEntry.id,
-                                    unavailablePolicy = unavailablePlaybackPolicy(),
-                                    smartReplacementProviderIds = smartReplacementProviderIds(),
-                                    smartReplacementMinScore = smartReplacementMinScore(),
-                                    smartReplacementUseOriginalMetadata = true,
-                                    smartReplacementUseOriginalLyrics = true,
-                                )
-                            )
-                        }
-                },
-            )
+                currentTrack = logicalTrack,
+                currentResolveTrack = resolveTrack,
+                currentEntryId = currentQueueEntryId,
+                requestedPartIndex = requestedPartIndex,
+                resolveOnlySelectedReplacement = manualSelection != null,
+                excludedBackendKeys = excludedBackendKeys,
+                excludedCandidateTrackIds = excludedCandidateTrackIds,
+                startPositionMs = startPositionMs,
+                resolveBudgetMs = resolveBudgetMs,
+                lookaheadEntries = playbackQueueEntries.drop(1),
+            ),
         )
     }
+
+    /** K6.26-A：构造滚动补充窗口的 PlaybackPlan（index 0 为当前曲，drop(1) 为干净 lookahead 请求）。 */
+    fun buildLookaheadPlan(
+        generation: Long,
+        currentTrack: MusicTrack,
+        currentEntryId: Long?,
+        afterEntries: List<PlaybackQueueEntry>,
+    ): PlaybackPlan {
+        val logicalCurrent = currentTrack.logicalPlaybackTrack()
+        return buildPlan(
+            generation = generation,
+            currentTrack = logicalCurrent,
+            currentResolveTrack = prepareTrack(logicalCurrent),
+            currentEntryId = currentEntryId,
+            requestedPartIndex = null,
+            resolveOnlySelectedReplacement = false,
+            excludedBackendKeys = emptySet(),
+            excludedCandidateTrackIds = emptySet(),
+            startPositionMs = 0L,
+            resolveBudgetMs = null,
+            lookaheadEntries = afterEntries,
+        )
+    }
+
+    private fun buildPlan(
+        generation: Long,
+        currentTrack: MusicTrack,
+        currentResolveTrack: MusicTrack,
+        currentEntryId: Long?,
+        requestedPartIndex: Int?,
+        resolveOnlySelectedReplacement: Boolean,
+        excludedBackendKeys: Set<String>,
+        excludedCandidateTrackIds: Set<String>,
+        startPositionMs: Long,
+        resolveBudgetMs: Long?,
+        lookaheadEntries: List<PlaybackQueueEntry>,
+    ): PlaybackPlan = PlaybackPlan(
+        generation = generation,
+        repeatMode = repeatMode(),
+        requests = buildList {
+            add(
+                buildRequest(
+                    track = currentTrack,
+                    resolveTrack = currentResolveTrack,
+                    queueEntryId = currentEntryId,
+                    requestedPartIndex = requestedPartIndex,
+                    resolveOnlySelectedReplacement = resolveOnlySelectedReplacement,
+                    excludedBackendKeys = excludedBackendKeys,
+                    excludedCandidateTrackIds = excludedCandidateTrackIds,
+                    startPositionMs = startPositionMs,
+                    resolveBudgetMs = resolveBudgetMs,
+                ),
+            )
+            lookaheadEntries
+                .take(PLAYBACK_START_PLAN_LOOKAHEAD)
+                .forEach { queuedEntry ->
+                    val logicalQueuedTrack = queuedEntry.track.logicalPlaybackTrack()
+                    add(
+                        // lookahead 请求绝不继承当前曲 excludedBackendKeys / startPositionMs / resolveBudgetMs。
+                        buildRequest(
+                            track = logicalQueuedTrack,
+                            resolveTrack = prepareTrack(logicalQueuedTrack),
+                            queueEntryId = queuedEntry.id,
+                            requestedPartIndex = null,
+                            resolveOnlySelectedReplacement = false,
+                            excludedBackendKeys = emptySet(),
+                            excludedCandidateTrackIds = emptySet(),
+                            startPositionMs = 0L,
+                            resolveBudgetMs = null,
+                        ),
+                    )
+                }
+        },
+    )
+
+    private fun buildRequest(
+        track: MusicTrack,
+        resolveTrack: MusicTrack,
+        queueEntryId: Long?,
+        requestedPartIndex: Int?,
+        resolveOnlySelectedReplacement: Boolean,
+        excludedBackendKeys: Set<String>,
+        excludedCandidateTrackIds: Set<String>,
+        startPositionMs: Long,
+        resolveBudgetMs: Long?,
+    ): PlaybackRequest = PlaybackRequest(
+        track = track,
+        resolveTrack = resolveTrack,
+        queueEntryId = queueEntryId,
+        requestedPartIndex = requestedPartIndex,
+        unavailablePolicy = unavailablePlaybackPolicy(),
+        smartReplacementProviderIds = smartReplacementProviderIds(),
+        smartReplacementMinScore = smartReplacementMinScore(),
+        smartReplacementUseOriginalMetadata = smartReplacementUseOriginalMetadata(),
+        smartReplacementUseOriginalLyrics = smartReplacementUseOriginalLyrics(),
+        resolveOnlySelectedReplacement = resolveOnlySelectedReplacement,
+        excludedBackendKeys = excludedBackendKeys,
+        excludedCandidateTrackIds = excludedCandidateTrackIds,
+        startPositionMs = startPositionMs,
+        resolveBudgetMs = resolveBudgetMs,
+    )
 
     private fun resolveAndStart(
         serial: Long,
@@ -277,6 +356,7 @@ internal class PlaybackStartCoordinator(
         excludedBackendKeys: Set<String>,
         excludedCandidateTrackIds: Set<String>,
         startPositionMs: Long,
+        resolveBudgetMs: Long?,
     ) {
         scope.launch playRequest@{
             playbackDiagnostic(

@@ -192,6 +192,15 @@ internal class PlaybackQueueController {
 
     fun displayQueueIndex(): Int = if (currentTrack() != null) 0 else -1
 
+    /** 定位队列项所处子队列（是否 upNext）与下标；不存在时返回 null。 */
+    fun locateEntry(entryId: Long): Pair<Boolean, Int>? {
+        ensureQueueEntryIdsAligned()
+        val upIndex = upNextQueueEntryIds.indexOf(entryId)
+        if (upIndex >= 0) return true to upIndex
+        val mainIndex = mainQueueEntryIds.indexOf(entryId)
+        return if (mainIndex >= 0) false to mainIndex else null
+    }
+
     /** Activates a pending up-next occurrence without losing its queue-entry identity. */
     fun activateUpNext(index: Int): MusicTrack? {
         ensureQueueEntryIdsAligned()
