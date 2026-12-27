@@ -29,6 +29,9 @@ fun createSharedPlaybackRuntimeSession(
     transportCoordinator: PlaybackTransportCoordinator,
     startFailureSource: PlaybackStartFailureSource,
     scope: CoroutineScope,
+    /** K6.25-C：用户主动暂停/恢复通知，供恢复状态机置位 userPausedDuringRecovery。 */
+    onUserPause: () -> Unit = {},
+    onUserResume: () -> Unit = {},
 ): PlaybackSession {
     val queueStateFlow = transportCoordinator.queueStateFlow
     val overlayFlow = if (queueStateFlow != null) {
@@ -80,6 +83,8 @@ fun createSharedPlaybackRuntimeSession(
             playbackEngine = playbackEngine,
             startFailureSource = startFailureSource,
             scope = scope,
+            onUserPause = onUserPause,
+            onUserResume = onUserResume,
         ),
         overlay = overlay,
         queueActions = PlaybackCoordinatorQueueActions(transportCoordinator),
@@ -91,6 +96,8 @@ private class PlaybackRuntimeEngineAdapter(
     private val playbackEngine: PlaybackEngine,
     startFailureSource: PlaybackStartFailureSource,
     scope: CoroutineScope,
+    private val onUserPause: () -> Unit = {},
+    private val onUserResume: () -> Unit = {},
 ) : PlaybackRuntimeEngine {
     override val hasEstablishedPlaybackSession: Boolean
         get() = playbackEngine.hasEstablishedPlaybackSession
@@ -109,9 +116,15 @@ private class PlaybackRuntimeEngineAdapter(
         ),
     )
 
-    override fun pause() = playbackEngine.pause()
+    override fun pause() {
+        onUserPause()
+        playbackEngine.pause()
+    }
 
-    override fun resume() = playbackEngine.resume()
+    override fun resume() {
+        onUserResume()
+        playbackEngine.resume()
+    }
 
     override fun stop() = playbackEngine.stop()
 

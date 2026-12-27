@@ -175,7 +175,8 @@ internal class PlaybackStartCoordinator(
                 resolvedSource = null,
                 queue = queue.displayQueue(),
                 queueIndex = queue.displayQueueIndex(),
-                positionMs = 0,
+                // K6.25-C：Loading 状态承载续播位置，换线时不闪 0。
+                positionMs = startPositionMs,
                 playbackParts = playbackParts(),
                 currentPartIndex = requestedPartIndex.takeIf { isPlaybackPartRequest } ?: -1,
                 lyrics = preservedLyrics ?: logicalTrack.lyrics,

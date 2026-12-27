@@ -24,7 +24,8 @@ internal class AndroidLegacySettingsLoader(context: Context) : LegacyAppSettings
         // 只读一次：键存在与否决定「用户有没有设置过」，不能用读取后的空集反推。
         val legacySelection = legacyProviderSelectionFrom(readStringSetOrNull(KEY_ENABLED_PROVIDER_IDS))
         AppSettings(
-            onboardingCompleted = preferences.getBoolean(KEY_ONBOARDING_COMPLETED, false),
+            // K6.25-D：新装免 3 页向导；键不存在视为已完成初始配置。
+            onboardingCompleted = preferences.getBoolean(KEY_ONBOARDING_COMPLETED, true),
             homeSection = homeSectionValue(rawHomeSection),
             mineSection = mineSectionValue(rawHomeSection),
             playlistFilter = enumValue(KEY_PLAYLIST_FILTER, PlaylistFilter.All),

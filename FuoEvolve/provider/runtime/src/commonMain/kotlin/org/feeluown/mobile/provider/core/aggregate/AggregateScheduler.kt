@@ -1,26 +1,39 @@
 package org.feeluown.mobile.provider.core.aggregate
 
+import kotlin.coroutines.ContinuationInterceptor
+import kotlin.time.Duration
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlin.time.Duration
 import org.feeluown.mobile.provider.core.network.currentTimeMillis
 
 /**
- * K6.19/K6.20 统一聚合后端调度器（任务 D2 / A3 / E1 / E2）。
+ * K6.19 / K6.20 / K6.24 / K6.25 统一聚合后端调度器（任务 D2 / A3 / E1 / E2 / K6.25-B）。
  *
  * 规则：
  * 1. 只调度 [AggregateBackendDisposition.Enabled] 且通过 [AggregateResolveRequest.allowedBackendIds]
  *    过滤的后端；绝不修改用户 Provider 启用/关闭设置，绝不自动启用用户关闭的来源。
- * 2. 有界并发：前 [AggregateSchedulerConfig.maxConcurrent] 个候选并发竞速，第一个成功者胜出，
- *    其余取消；若全部失败，再对剩余后端顺序回退。
- * 3. 单后端 [AggregateBackendSpec.timeout] 超时不会拖垮整体；超时分类为 [AggregateFailureKind.Timeout]。
- * 4. 同一歌曲、同一后端、同一音质的并发请求合并（in-flight 合并），只发一次上游请求。
+ * 2. K6.25-B：**总预算优先**——每次解析有明确 deadline（默认 8s），所有阶梯、单后端超时与
+ *    流预检都共享同一个 deadline，单后端子超时 = min(spec.timeout, 剩余预算)。
+ * 3. K6.25-B：**阶梯并发**取代「3 并发 + 纯串行尾巴」：
+ *    - 第 1 批：按平台多样性挑最多 maxConcurrent（默认 3）个不同平台/上游的后端并发竞速；
+ *    - 超过 staggerDelayMs（默认 2s）未出胜者，或第 1 批全部失败 → 立即启动第 2 批
+ *      （补足到 maxTotalConcurrent，默认 5）；
+ *    - 前两批全部失败且预算仍有剩余 → 启动剩余后端并发；任何时刻首个通过预检的胜者立即返回，
+ *      其余只取消等待协程，不取消共享的 in-flight 上游请求。
+ * 4. 同一歌曲、同一后端、同一音质的并发请求合并（in-flight 合并），只发一次上游请求；
+ *    K6.25-B：leader 的上游工作运行在独立 supervisor 作用域，竞速取消等待者不会波及其它请求的 follower。
  * 5. 连续失败达到阈值后短暂冷却，冷却期内跳过，到期后允许重新探测（half-open）。
  * 6. 高音质优先：按后端声明质量与优先级排序；无法满足请求档位时降级并明确标注
  *    [AggregateResolvedAudio.degradedFromRequest]，绝不伪造质量等级。
@@ -28,6 +41,8 @@ import org.feeluown.mobile.provider.core.network.currentTimeMillis
  * 8. K6.20：限流（429）立即进入 [AggregateHealthStatus.RateLimited] 并尊重 Retry-After；
  *    同一 [AggregateBackendSpec.upstreamKey] 在一次解析中只尝试一次，避免同一底层 API 重复调用；
  *    用户显式关闭的后端进入 [AggregateHealthStatus.Disabled]，永不参与调度与健康探测。
+ * 9. K6.25-B：后端声称无损（flac）但预检首字节不是 `fLaC` 魔数时，按 320k 有损流降级并记录，
+ *    不让假 FLAC 拿 Highest 标签；响应无长度（chunked）标记 lengthUnverified，优先级低于已验证线路。
  */
 class AggregateBackendScheduler(
     private val specs: List<AggregateBackendSpec>,
@@ -41,7 +56,7 @@ class AggregateBackendScheduler(
     private val inFlightMutex = Mutex()
     private val attemptsMutex = Mutex()
     private val health = LinkedHashMap<String, AggregateBackendHealth>()
-    private val inFlight = LinkedHashMap<String, CompletableDeferred<AggregateBackendOutcome>>()
+    private val inFlight = LinkedHashMap<String, InFlightEntry>()
     private val userDisabledBackendIds = mutableSetOf<String>()
 
     init {
@@ -75,10 +90,6 @@ class AggregateBackendScheduler(
 
     /**
      * 同步用户的来源开关到调度器（K6.20 A3）。
-     *
-     * 用户关闭的后端立即标记为 [AggregateHealthStatus.Disabled] 并清空冷却；后续调度与
-     * [probeBackend] 都不会再触碰它。用户重新开启时恢复为 [AggregateHealthStatus.Unknown]，
-     * 需重新经过正常调度验证，不因历史成功记录直接视为健康。
      */
     suspend fun setUserDisabledBackends(backendIds: Set<String>) = healthMutex.withLock {
         userDisabledBackendIds.clear()
@@ -112,139 +123,213 @@ class AggregateBackendScheduler(
         val candidates = candidates(request, requestedQuality)
         if (candidates.isEmpty()) {
             val (kind, message) = emptyCandidateReason(request)
-            return AggregateResolutionResult.Failure(
-                AggregateResolutionFailure(
-                    sourceId = request.sourceId,
-                    platform = request.platform,
-                    songId = request.songId,
-                    requestedQuality = requestedQuality,
-                    failureKind = kind,
-                    message = message,
-                    attempts = emptyList(),
-                ),
-            )
+            return failure(request, requestedQuality, kind, message, emptyList())
         }
-
+        val budgetMs = request.totalBudgetMs.takeIf { it > 0L } ?: config.totalBudgetMs
+        val deadline = nowMillis() + budgetMs
         val attempts = mutableListOf<AggregateBackendAttempt>()
-        val headCount = config.maxConcurrent.coerceAtLeast(1).coerceAtMost(candidates.size)
-        val head = candidates.take(headCount)
-        val tail = candidates.drop(headCount)
 
-        // 前 N 个并发竞速：第一个成功即返回，其余取消；全部失败则收集原因后顺序回退。
-        val race = raceFirstSuccess(head, request, requestedQuality, attempts)
-        if (race != null) {
-            val (entry, success, coalesced) = race
-            val safeUrl = AggregateUrlPolicy.validateOrUpgradeAudioUrl(success.url)
-                ?: return AggregateResolutionResult.Failure(
-                    AggregateResolutionFailure(
-                        sourceId = request.sourceId,
-                        platform = request.platform,
-                        songId = request.songId,
-                        requestedQuality = requestedQuality,
-                        failureKind = AggregateFailureKind.RejectedByPolicy,
-                        message = "后端返回的地址未通过 HTTPS/SSRF 安全校验",
-                        attempts = attempts,
-                    ),
-                )
-            val quality = assessQuality(
-                request = request,
-                requestedQuality = requestedQuality,
-                selectedQuality = entry.quality,
-                outcome = success,
-            )
-            val degraded = qualityRank(entry.quality) > qualityRank(requestedQuality)
-            val finalAttempts = attempts.map { attempt ->
-                if (attempt.backendId == entry.spec.backendId && attempt.outcome == "success") {
-                    attempt.copy(quality = quality)
-                } else attempt
+        val race = withTimeoutOrNull(budgetMs + 300L) {
+            runStagedRace(candidates, request, requestedQuality, attempts, deadline)
+        }
+        if (race == null) {
+            val snapshot = attemptsMutex.withLock { attempts.toList() }
+            val budgetExhausted = nowMillis() >= deadline
+            val lastFailureKind = snapshot.lastOrNull { it.failureKind != null }?.failureKind
+            val kind = if (budgetExhausted || lastFailureKind == null) {
+                AggregateFailureKind.Timeout
+            } else {
+                lastFailureKind
             }
-            return AggregateResolutionResult.Success(
-                AggregateResolvedAudio(
-                    sourceId = request.sourceId,
-                    backendId = entry.spec.backendId,
-                    upstreamKey = entry.spec.upstreamKey,
-                    platform = request.platform,
-                    songId = request.songId,
-                    url = safeUrl,
-                    headers = success.headers,
-                    quality = quality,
-                    attempts = finalAttempts,
-                    degradedFromRequest = degraded,
-                    coalesced = coalesced,
-                    resolvedPlatform = entry.resolvedPlatform,
-                    sourceIdUsed = entry.sourceIdUsed,
-                    cdnHeaders = sanitizeCdnHeaders(success.headers),
-                ),
+            return failure(
+                request,
+                requestedQuality,
+                kind,
+                if (kind == AggregateFailureKind.Timeout) "总预算 ${budgetMs}ms 内无可用线路" else "可用线路均暂不可用",
+                snapshot,
             )
         }
-
-        // 顺序回退剩余后端。
-        for (entry in tail) {
-            val (outcome, coalesced) = invoke(entry, request, attempts)
-            if (outcome is AggregateBackendOutcome.Success) {
-                val safeUrl = AggregateUrlPolicy.validateOrUpgradeAudioUrl(outcome.url)
-                    ?: return AggregateResolutionResult.Failure(
-                        AggregateResolutionFailure(
-                            sourceId = request.sourceId,
-                            platform = request.platform,
-                            songId = request.songId,
-                            requestedQuality = requestedQuality,
-                            failureKind = AggregateFailureKind.RejectedByPolicy,
-                            message = "后端返回的地址未通过 HTTPS/SSRF 安全校验",
-                            attempts = attempts,
-                        ),
-                    )
-                val quality = assessQuality(request, requestedQuality, entry.quality, outcome)
-                val degraded = qualityRank(entry.quality) > qualityRank(requestedQuality)
-                val finalAttempts = attempts.map { attempt ->
-                    if (attempt.backendId == entry.spec.backendId && attempt.outcome == "success") {
-                        attempt.copy(quality = quality)
-                    } else attempt
-                }
-                return AggregateResolutionResult.Success(
-                    AggregateResolvedAudio(
-                        sourceId = request.sourceId,
-                        backendId = entry.spec.backendId,
-                        upstreamKey = entry.spec.upstreamKey,
-                        platform = request.platform,
-                        songId = request.songId,
-                        url = safeUrl,
-                        headers = outcome.headers,
-                        quality = quality,
-                        attempts = finalAttempts,
-                        degradedFromRequest = degraded,
-                        coalesced = coalesced,
-                        resolvedPlatform = entry.resolvedPlatform,
-                        sourceIdUsed = entry.sourceIdUsed,
-                        cdnHeaders = sanitizeCdnHeaders(outcome.headers),
-                    ),
-                )
-            }
+        val (entry, success, coalesced) = race
+        val safeUrl = AggregateUrlPolicy.validateOrUpgradeAudioUrlWithDns(success.url)
+            ?: return failure(
+                request,
+                requestedQuality,
+                AggregateFailureKind.RejectedByPolicy,
+                "后端返回的地址未通过 HTTPS/SSRF 安全校验",
+                attemptsMutex.withLock { attempts.toList() },
+            )
+        val quality = assessQuality(
+            request = request,
+            requestedQuality = requestedQuality,
+            selectedQuality = entry.quality,
+            outcome = success,
+        )
+        val degraded = qualityRank(entry.quality) > qualityRank(requestedQuality)
+        val finalAttempts = attemptsMutex.withLock { attempts.toList() }.map { attempt ->
+            if (attempt.backendId == entry.spec.backendId && attempt.outcome == "success") {
+                attempt.copy(quality = quality)
+            } else attempt
         }
-
-        val lastKind = attempts.lastOrNull { it.failureKind != null }?.failureKind
-            ?: AggregateFailureKind.EmptyResult
-        return AggregateResolutionResult.Failure(
-            AggregateResolutionFailure(
+        return AggregateResolutionResult.Success(
+            AggregateResolvedAudio(
                 sourceId = request.sourceId,
+                backendId = entry.spec.backendId,
+                upstreamKey = entry.spec.upstreamKey,
                 platform = request.platform,
                 songId = request.songId,
-                requestedQuality = requestedQuality,
-                failureKind = lastKind,
-                message = "全部 ${candidates.size} 个已审计后端均失败",
-                attempts = attempts,
+                url = safeUrl,
+                headers = success.headers,
+                quality = quality,
+                attempts = finalAttempts,
+                degradedFromRequest = degraded,
+                coalesced = coalesced,
+                resolvedPlatform = entry.resolvedPlatform,
+                sourceIdUsed = entry.sourceIdUsed,
+                cdnHeaders = sanitizeCdnHeaders(success.headers),
             ),
         )
     }
 
+    private fun failure(
+        request: AggregateResolveRequest,
+        requestedQuality: String,
+        kind: AggregateFailureKind,
+        message: String,
+        attempts: List<AggregateBackendAttempt>,
+    ): AggregateResolutionResult.Failure = AggregateResolutionResult.Failure(
+        AggregateResolutionFailure(
+            sourceId = request.sourceId,
+            platform = request.platform,
+            songId = request.songId,
+            requestedQuality = requestedQuality,
+            failureKind = kind,
+            message = message,
+            attempts = attempts,
+        ),
+    )
+
+    /**
+     * K6.25-B：阶梯并发竞速。
+     *
+     * 返回首个通过预检且长度已验证的胜者；若只有 chunked 无长度的软胜者，则在所有阶梯结束/超时后返回它；
+     * 无任何成功时返回 null（由调用方按总预算超时或失败原因归类）。
+     */
+    private suspend fun runStagedRace(
+        candidates: List<Candidate>,
+        request: AggregateResolveRequest,
+        requestedQuality: String,
+        attempts: MutableList<AggregateBackendAttempt>,
+        deadlineMs: Long,
+    ): Triple<Candidate, AggregateBackendOutcome.Success, Boolean>? = kotlinx.coroutines.coroutineScope {
+        val winner = CompletableDeferred<Triple<Candidate, AggregateBackendOutcome.Success, Boolean>?>()
+        val softMutex = Mutex()
+        var softWinner: Triple<Candidate, AggregateBackendOutcome.Success, Boolean>? = null
+        // K6.25-B：保存每一批的「等待协程」句柄。胜者出现或预算耗尽后只取消这些等待协程，
+        // 让 coroutineScope 立刻返回而不必等挂起的串行尾巴；共享 in-flight leader 运行在独立
+        // SupervisorJob 作用域，由 invoke 的订阅者计数独立决定是否取消，因此 follower 不受波及。
+        val waiterJobs = mutableListOf<Job>()
+
+        val firstWaveSize = config.maxConcurrent.coerceAtLeast(1)
+        val firstWave = pickDiverse(candidates, firstWaveSize)
+        val firstIds = firstWave.mapTo(HashSet()) { it.spec.backendId }
+        val remainingAfterFirst = candidates.filter { it.spec.backendId !in firstIds }
+        val secondWaveSize = (config.maxTotalConcurrent - firstWave.size)
+            .coerceAtLeast(1)
+            .coerceAtMost(remainingAfterFirst.size.coerceAtLeast(1))
+        val secondWave = pickDiverse(remainingAfterFirst, secondWaveSize)
+        val secondIds = secondWave.mapTo(HashSet()) { it.spec.backendId }
+        val restWave = remainingAfterFirst.filter { it.spec.backendId !in secondIds }
+        val waves = listOf(firstWave, secondWave, restWave).filter { it.isNotEmpty() }
+
+        var waveIndex = 0
+        while (waveIndex < waves.size) {
+            val wave = waves[waveIndex]
+            val waveFailed = CompletableDeferred<Boolean>()
+            var remaining = wave.size
+            val waveMutex = Mutex()
+            wave.forEach { entry ->
+                waiterJobs += launch {
+                    val (outcome, coalesced) = try {
+                        invoke(entry, request, attempts, deadlineMs)
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (error: Exception) {
+                        val failed = AggregateBackendOutcome.Failure(
+                            AggregateFailureKind.Network,
+                            AggregateUrlPolicy.redact(error.message.orEmpty()).take(160),
+                        )
+                        attemptsMutex.withLock {
+                            attempts += AggregateBackendAttempt(
+                                backendId = entry.spec.backendId,
+                                upstreamKey = entry.spec.upstreamKey,
+                                outcome = "failure",
+                                failureKind = AggregateFailureKind.Network,
+                                reason = failed.reason,
+                            )
+                        }
+                        failed to false
+                    }
+                    if (outcome is AggregateBackendOutcome.Success) {
+                        val triple = Triple(entry, outcome, coalesced)
+                        if (outcome.lengthUnverified) {
+                            softMutex.withLock { if (softWinner == null) softWinner = triple }
+                        } else {
+                            softMutex.withLock { if (!winner.isCompleted) winner.complete(triple) }
+                        }
+                    }
+                    val allDone = waveMutex.withLock { --remaining == 0 }
+                    if (allDone) waveFailed.complete(true)
+                }
+            }
+            if (!winner.isCompleted) {
+                val isLast = waveIndex == waves.lastIndex
+                val waitMs = if (isLast) {
+                    (deadlineMs - nowMillis()).coerceAtLeast(1L)
+                } else {
+                    config.staggerDelayMs.coerceAtLeast(1L)
+                }
+                withTimeoutOrNull(waitMs) {
+                    select<Unit> {
+                        winner.onAwait { }
+                        waveFailed.onAwait { }
+                    }
+                }
+            }
+            if (winner.isCompleted) break
+            if (nowMillis() >= deadlineMs) break
+            waveIndex++
+        }
+        if (!winner.isCompleted) {
+            val soft = softMutex.withLock { softWinner }
+            winner.complete(soft)
+        }
+        // 胜者已定或预算耗尽：取消所有仍在等待的竞速 waiter 协程，使 coroutineScope
+        // 立即返回而不等挂起的串行尾巴。invoke 的订阅者计数在 NonCancellable 中递减，
+        // 共享 in-flight leader 又运行在独立 SupervisorJob 作用域，因此不会波及其它 resolve 的 follower。
+        waiterJobs.forEach { job -> if (job.isActive) job.cancel() }
+        winner.await()
+    }
+
+    /** 按平台多样性优先挑选：先保证每个平台各取一个，再按排序补足。 */
+    private fun pickDiverse(candidates: List<Candidate>, count: Int): List<Candidate> {
+        if (count <= 0) return emptyList()
+        val picked = ArrayList<Candidate>(count)
+        val seenPlatforms = HashSet<AggregatePlatform>()
+        for (candidate in candidates) {
+            if (picked.size >= count) break
+            if (seenPlatforms.add(candidate.resolvedPlatform)) picked += candidate
+        }
+        if (picked.size < count) {
+            for (candidate in candidates) {
+                if (picked.size >= count) break
+                if (candidate !in picked) picked += candidate
+            }
+        }
+        return picked
+    }
+
     /**
      * K6.20 A3：冷却到期后的 half-open 低频健康探测。
-     *
-     * 仅当后端：
-     * - 属于该 source 且处于 Enabled；
-     * - 未被用户关闭（[AggregateHealthStatus.Disabled] / [AggregateResolveRequest.disabledBackendIds]）；
-     * - 当前非 Healthy，且冷却期已结束；
-     * 时执行一次探测。冷却期内直接返回 null（不触发上游请求），避免探测本身变成压力。
      */
     suspend fun probeBackend(
         backendId: String,
@@ -297,50 +382,55 @@ class AggregateBackendScheduler(
         /** K6.24-A：本次调度实际使用的平台与 ID（从 platformIds 交集中取得）。 */
         val resolvedPlatform: AggregatePlatform,
         val sourceIdUsed: String,
+        /** K6.25-B：近期连续失败次数，用于同优先级内动态降权。 */
+        val healthPenalty: Int = 0,
     )
 
-    private fun candidates(request: AggregateResolveRequest, requestedQuality: String): List<Candidate> {
-        val now = nowMillis()
-        val ids = request.effectivePlatformIds
-        val ordered = specs
-            .asSequence()
-            .filter { it.sourceId == request.sourceId }
-            // K6.24-A：后端只要支持 platformIds 中任意一个平台即可参与调度，
-            // 不再要求 it.platform == request.platform 锁死跨平台解析路由。
-            .mapNotNull { spec ->
-                val platformId = matchingPlatformId(spec, ids) ?: return@mapNotNull null
-                spec to platformId
-            }
-            .filter { (spec, _) -> AggregateCapability.ResolveUrl in spec.capabilities }
-            .filter { (spec, _) -> spec.disposition == AggregateBackendDisposition.Enabled }
-            .filter { (spec, _) -> spec.backendId !in request.disabledBackendIds }
-            .filter { (spec, _) -> spec.backendId !in userDisabledBackendIds }
-            .filter { (spec, _) -> request.allowedBackendIds.isEmpty() || spec.backendId in request.allowedBackendIds }
-            .filter { (spec, _) -> spec.qualitySupport.isNotEmpty() }
-            .mapNotNull { (spec, platformId) ->
-                val state = health[healthKey(spec.sourceId, spec.backendId)]
-                if (state?.healthStatus == AggregateHealthStatus.Disabled) return@mapNotNull null
-                val cooldownUntil = state?.cooldownUntil
-                if (cooldownUntil != null && now < cooldownUntil) return@mapNotNull null
-                val selected = selectQuality(spec.qualitySupport, requestedQuality)
-                    ?: return@mapNotNull null
-                Candidate(
-                    spec = spec,
-                    quality = selected,
-                    degraded = qualityRank(selected) > qualityRank(requestedQuality),
-                    resolvedPlatform = platformId.first,
-                    sourceIdUsed = platformId.second,
+    private suspend fun candidates(request: AggregateResolveRequest, requestedQuality: String): List<Candidate> =
+        healthMutex.withLock {
+            val now = nowMillis()
+            val ids = request.effectivePlatformIds
+            val ordered = specs
+                .asSequence()
+                .filter { it.sourceId == request.sourceId }
+                // K6.24-A：后端只要支持 platformIds 中任意一个平台即可参与调度，
+                // 不再要求 it.platform == request.platform 锁死跨平台解析路由。
+                .mapNotNull { spec ->
+                    val platformId = matchingPlatformId(spec, ids) ?: return@mapNotNull null
+                    spec to platformId
+                }
+                .filter { (spec, _) -> AggregateCapability.ResolveUrl in spec.capabilities }
+                .filter { (spec, _) -> spec.disposition == AggregateBackendDisposition.Enabled }
+                .filter { (spec, _) -> spec.backendId !in request.disabledBackendIds }
+                .filter { (spec, _) -> spec.backendId !in userDisabledBackendIds }
+                .filter { (spec, _) -> request.allowedBackendIds.isEmpty() || spec.backendId in request.allowedBackendIds }
+                .filter { (spec, _) -> spec.qualitySupport.isNotEmpty() }
+                .mapNotNull { (spec, platformId) ->
+                    val state = health[healthKey(spec.sourceId, spec.backendId)]
+                    if (state?.healthStatus == AggregateHealthStatus.Disabled) return@mapNotNull null
+                    val cooldownUntil = state?.cooldownUntil
+                    if (cooldownUntil != null && now < cooldownUntil) return@mapNotNull null
+                    val selected = selectQuality(spec.qualitySupport, requestedQuality)
+                        ?: return@mapNotNull null
+                    Candidate(
+                        spec = spec,
+                        quality = selected,
+                        degraded = qualityRank(selected) > qualityRank(requestedQuality),
+                        resolvedPlatform = platformId.first,
+                        sourceIdUsed = platformId.second,
+                        healthPenalty = state?.consecutiveFailures ?: 0,
+                    )
+                }
+                .sortedWith(
+                    compareBy<Candidate> { it.degraded }
+                        .thenBy { it.healthPenalty }
+                        .thenBy { it.spec.priority }
+                        .thenBy { it.spec.backendId },
                 )
-            }
-            .sortedWith(
-                compareBy<Candidate> { it.degraded }
-                    .thenBy { it.spec.priority }
-                    .thenBy { it.spec.backendId },
-            )
-            .toList()
-        // K6.20：同一底层上游（upstreamKey 相同）在一次解析中只尝试一次，避免重复调用同一 API。
-        return ordered.distinctBy { it.spec.upstreamKey }
-    }
+                .toList()
+            // K6.20：同一底层上游（upstreamKey 相同）在一次解析中只尝试一次，避免重复调用同一 API。
+            ordered.distinctBy { it.spec.upstreamKey }
+        }
 
     /** 取后端支持的平台与 platformIds 交集的第一个有效 ID（按后端声明顺序优先）。 */
     private fun matchingPlatformId(
@@ -355,87 +445,70 @@ class AggregateBackendScheduler(
     }
 
     /** 无候选时给出准确的失败原因：用户关闭 / 冷却中 / 本就不支持。 */
-    private fun emptyCandidateReason(request: AggregateResolveRequest): Pair<AggregateFailureKind, String> {
-        val ids = request.effectivePlatformIds
-        val matching = specs.filter {
-            it.sourceId == request.sourceId &&
-                matchingPlatformId(it, ids) != null &&
-                AggregateCapability.ResolveUrl in it.capabilities &&
-                it.disposition == AggregateBackendDisposition.Enabled
-        }
-        if (matching.isEmpty()) {
-            return AggregateFailureKind.UnsupportedPlatform to "该平台暂无已审计的可用后端"
-        }
-        val allowed = matching.filter {
-            request.allowedBackendIds.isEmpty() || it.backendId in request.allowedBackendIds
-        }
-        if (allowed.isEmpty()) {
-            return AggregateFailureKind.RejectedByPolicy to "用户未允许启用该平台的后端"
-        }
-        val disabled = allowed.filter {
-            it.backendId in request.disabledBackendIds || it.backendId in userDisabledBackendIds
-        }
-        if (disabled.size == allowed.size) {
-            return AggregateFailureKind.RejectedByPolicy to "用户已关闭该来源"
-        }
-        val states = allowed.mapNotNull { health[healthKey(it.sourceId, it.backendId)] }
-        val allCooling = states.isNotEmpty() && states.all { it.cooldownUntil != null && nowMillis() < it.cooldownUntil }
-        if (allCooling) {
-            val rateLimited = states.any {
-                it.lastFailureKind == AggregateFailureKind.RateLimited ||
-                    it.healthStatus == AggregateHealthStatus.RateLimited
+    private suspend fun emptyCandidateReason(request: AggregateResolveRequest): Pair<AggregateFailureKind, String> =
+        healthMutex.withLock {
+            val ids = request.effectivePlatformIds
+            val matching = specs.filter {
+                it.sourceId == request.sourceId &&
+                    matchingPlatformId(it, ids) != null &&
+                    AggregateCapability.ResolveUrl in it.capabilities &&
+                    it.disposition == AggregateBackendDisposition.Enabled
             }
-            return if (rateLimited) {
-                AggregateFailureKind.RateLimited to "全部可用后端处于限流冷却中"
-            } else {
-                AggregateFailureKind.Timeout to "全部可用后端处于失败冷却中"
+            if (matching.isEmpty()) {
+                return@withLock AggregateFailureKind.UnsupportedPlatform to "该平台暂无已审计的可用后端"
             }
-        }
-        return AggregateFailureKind.UnsupportedPlatform to "无符合条件的已审计后端"
-    }
-
-    private suspend fun raceFirstSuccess(
-        head: List<Candidate>,
-        request: AggregateResolveRequest,
-        requestedQuality: String,
-        attempts: MutableList<AggregateBackendAttempt>,
-    ): Triple<Candidate, AggregateBackendOutcome.Success, Boolean>? = coroutineScope {
-        val raceWinner = CompletableDeferred<Triple<Candidate, AggregateBackendOutcome.Success, Boolean>?>()
-        val counterMutex = Mutex()
-        var remaining = head.size
-        val jobs = head.map { entry ->
-            async {
-                val (outcome, coalesced) = invoke(entry, request, attempts)
-                counterMutex.withLock {
-                    if (raceWinner.isCompleted) return@withLock
-                    if (outcome is AggregateBackendOutcome.Success) {
-                        raceWinner.complete(Triple(entry, outcome, coalesced))
-                    } else {
-                        --remaining
-                        if (remaining == 0) raceWinner.complete(null)
-                    }
+            val allowed = matching.filter {
+                request.allowedBackendIds.isEmpty() || it.backendId in request.allowedBackendIds
+            }
+            if (allowed.isEmpty()) {
+                return@withLock AggregateFailureKind.RejectedByPolicy to "用户未允许启用该平台的后端"
+            }
+            val disabled = allowed.filter {
+                it.backendId in request.disabledBackendIds || it.backendId in userDisabledBackendIds
+            }
+            if (disabled.size == allowed.size) {
+                return@withLock AggregateFailureKind.RejectedByPolicy to "用户已关闭该来源"
+            }
+            val states = allowed.mapNotNull { health[healthKey(it.sourceId, it.backendId)] }
+            val allCooling = states.isNotEmpty() && states.all { it.cooldownUntil != null && nowMillis() < it.cooldownUntil }
+            if (allCooling) {
+                val rateLimited = states.any {
+                    it.lastFailureKind == AggregateFailureKind.RateLimited ||
+                        it.healthStatus == AggregateHealthStatus.RateLimited
+                }
+                return@withLock if (rateLimited) {
+                    AggregateFailureKind.RateLimited to "全部可用后端处于限流冷却中"
+                } else {
+                    AggregateFailureKind.Timeout to "全部可用后端处于失败冷却中"
                 }
             }
+            AggregateFailureKind.UnsupportedPlatform to "无符合条件的已审计后端"
         }
-        val winner = raceWinner.await()
-        if (winner == null) {
-            // 等待所有并发任务把 attempts 写完整，再顺序回退。
-            jobs.awaitAll()
-        } else {
-            jobs.forEach { if (!it.isCompleted) it.cancel() }
-        }
-        winner
-    }
 
-    /** 返回结果与是否为并发合并命中。 */
+    /**
+     * K6.25-B：执行一个候选后端并返回结果。
+     *
+     * - 同一 (source|backend|platform|songId|quality) 的并发请求合并为一次上游调用；
+     * - leader 的上游工作运行在独立 SupervisorJob 作用域（继承当前调度器 Dispatcher），
+     *   竞速取消只取消等待协程，不取消共享的 in-flight 请求，follower 不会收到 CancellationException；
+     * - 单后端实际超时 = min(spec.timeout, deadline - now)，预检超时 = min(config.preflightTimeoutMs, 剩余预算)。
+     */
+    private data class InFlightEntry(
+        val deferred: CompletableDeferred<AggregateBackendOutcome>,
+        val job: Job,
+        var waiters: Int,
+    )
+
     private suspend fun invoke(
         entry: Candidate,
         request: AggregateResolveRequest,
         attempts: MutableList<AggregateBackendAttempt>,
+        deadlineMs: Long,
     ): Pair<AggregateBackendOutcome, Boolean> {
         val spec = entry.spec
         val started = nowMillis()
-        // K6.24-A：把该后端实际命中的平台与 ID 交给执行器，实现跨平台 ID 直解。
+        val remaining = (deadlineMs - started).coerceAtLeast(1L)
+        val limit = minOf(spec.timeout.inWholeMilliseconds.coerceAtLeast(1L), remaining)
         val effectiveRequest = request.copy(
             platform = entry.resolvedPlatform,
             songId = entry.sourceIdUsed,
@@ -444,96 +517,120 @@ class AggregateBackendScheduler(
         val key = listOf(
             spec.sourceId, spec.backendId, entry.resolvedPlatform.id, entry.sourceIdUsed, entry.quality,
         ).joinToString("|")
-        val (deferred, isFollower) = inFlightMutex.withLock {
+
+        val (inFlightEntry, coalesced) = inFlightMutex.withLock {
             val existing = inFlight[key]
-            if (existing != null) {
+            if (existing != null && existing.job.isActive) {
+                existing.waiters += 1
                 existing to true
             } else {
-                CompletableDeferred<AggregateBackendOutcome>().also { inFlight[key] = it } to false
-            }
-        }
-        val coalesced = isFollower
-        if (isFollower) {
-            val followerOutcome = withTimeoutOrNull(spec.timeout) { deferred.await() }
-                ?: AggregateBackendOutcome.Failure(AggregateFailureKind.Timeout, "等待合并请求超时")
-            attemptsMutex.withLock {
-                attempts += AggregateBackendAttempt(
-                    backendId = spec.backendId,
-                    upstreamKey = spec.upstreamKey,
-                    outcome = "coalesced",
-                    elapsedMs = nowMillis() - started,
-                )
-            }
-            return followerOutcome to true
-        }
-        val outcome: AggregateBackendOutcome = try {
-            val raw = withTimeoutOrNull(spec.timeout) {
-                executor(spec, effectiveRequest, entry.quality)
-            } ?: AggregateBackendOutcome.Failure(AggregateFailureKind.Timeout, "后端请求超时")
-            // K6.24-C：流预检作为胜出条件；403/HTML 错误页/过短/超时视为该后端本次失败，
-            // 竞速与顺序回退会自动尝试候选池中的下一个后端。
-            val result = preflight?.let { probe ->
-                if (raw is AggregateBackendOutcome.Success) {
-                    val check = probe.probe(raw.url, sanitizeCdnHeaders(raw.headers))
-                    if (check.ok) {
-                        raw
-                    } else {
-                        AggregateBackendOutcome.Failure(
-                            AggregateFailureKind.HttpError,
-                            "流预检失败：${check.reason}",
-                        )
+                // 上游执行独立于单个订阅者协程（SupervisorJob），但只要没有任何订阅者就立刻取消。
+                val dispatcher = currentCoroutineContext()[ContinuationInterceptor] ?: Dispatchers.Default
+                val scope = CoroutineScope(SupervisorJob() + dispatcher)
+                val deferred = CompletableDeferred<AggregateBackendOutcome>()
+                val job = scope.launch {
+                    val outcome: AggregateBackendOutcome = try {
+                        runBackendOnce(spec, effectiveRequest, entry.quality, limit, request.durationMs)
+                    } catch (cancelled: CancellationException) {
+                        AggregateBackendOutcome.Failure(AggregateFailureKind.Cancelled, "后端请求被取消")
                     }
-                } else raw
-            } ?: raw
-            deferred.complete(result)
-            result
-        } catch (cancelled: CancellationException) {
-            deferred.completeExceptionally(cancelled)
-            // 主调用方被取消时记录为 Cancelled，但不再触发冷却。
-            attemptsMutex.withLock {
-                attempts += AggregateBackendAttempt(
-                    backendId = spec.backendId,
-                    upstreamKey = spec.upstreamKey,
-                    outcome = "cancelled",
-                    failureKind = AggregateFailureKind.Cancelled,
-                    elapsedMs = nowMillis() - started,
-                )
-            }
-            throw cancelled
-        } catch (error: Exception) {
-            val failure = AggregateBackendOutcome.Failure(
-                AggregateFailureKind.Network,
-                AggregateUrlPolicy.redact(error.message.orEmpty()).take(160),
-            )
-            deferred.complete(failure)
-            failure
-        } finally {
-            inFlightMutex.withLock {
-                if (inFlight[key] === deferred) inFlight.remove(key)
+                    if (outcome !is AggregateBackendOutcome.Failure || outcome.kind != AggregateFailureKind.Cancelled) {
+                        updateHealth(spec, outcome)
+                    }
+                    deferred.complete(outcome)
+                    inFlightMutex.withLock {
+                        if (inFlight[key]?.deferred === deferred) inFlight.remove(key)
+                    }
+                }
+                val created = InFlightEntry(deferred = deferred, job = job, waiters = 1)
+                inFlight[key] = created
+                created to false
             }
         }
 
-        val elapsed = nowMillis() - started
+        val outcome: AggregateBackendOutcome = try {
+            withTimeoutOrNull(limit + 250L) { inFlightEntry.deferred.await() }
+                ?: AggregateBackendOutcome.Failure(AggregateFailureKind.Timeout, "后端结果等待超时")
+        } finally {
+            withContext(NonCancellable) {
+                inFlightMutex.withLock {
+                    inFlightEntry.waiters -= 1
+                    if (inFlightEntry.waiters <= 0) {
+                        // 竞速取消 / 超时后若无其它订阅者（如 follower），立即停止上游工作。
+                        if (inFlightEntry.job.isActive) inFlightEntry.job.cancel()
+                        if (inFlight[key] === inFlightEntry) inFlight.remove(key)
+                    }
+                }
+            }
+        }
         attemptsMutex.withLock {
             attempts += when (outcome) {
                 is AggregateBackendOutcome.Success -> AggregateBackendAttempt(
                     backendId = spec.backendId,
                     upstreamKey = spec.upstreamKey,
                     outcome = "success",
-                    elapsedMs = elapsed,
+                    elapsedMs = nowMillis() - started,
                 )
                 is AggregateBackendOutcome.Failure -> AggregateBackendAttempt(
                     backendId = spec.backendId,
                     upstreamKey = spec.upstreamKey,
-                    outcome = "failure",
+                    outcome = if (outcome.kind == AggregateFailureKind.Cancelled) "cancelled" else "failure",
                     failureKind = outcome.kind,
                     reason = outcome.reason.take(160),
-                    elapsedMs = elapsed,
+                    elapsedMs = nowMillis() - started,
                 )
             }
         }
-        updateHealth(spec, outcome)
         return outcome to coalesced
+    }
+
+    private suspend fun runBackendOnce(
+        spec: AggregateBackendSpec,
+        effectiveRequest: AggregateResolveRequest,
+        quality: String,
+        limit: Long,
+        durationMs: Long?,
+    ): AggregateBackendOutcome {
+        return try {
+            val raw = withTimeoutOrNull(limit) {
+                executor(spec, effectiveRequest, quality)
+            } ?: AggregateBackendOutcome.Failure(AggregateFailureKind.Timeout, "后端请求超时")
+            val probe = preflight
+            if (probe != null && raw is AggregateBackendOutcome.Success) {
+                val check = withTimeoutOrNull(config.preflightTimeoutMs) {
+                    probe.probe(raw.url, sanitizeCdnHeaders(raw.headers), durationMs)
+                } ?: StreamPreflightResult(ok = false, reason = "流预检超时")
+                if (!check.ok) {
+                    AggregateBackendOutcome.Failure(
+                        AggregateFailureKind.HttpError,
+                        "流预检失败：${check.reason}",
+                    )
+                } else if (raw.isLosslessClaim && check.container != "flac") {
+                    // K6.25-B：声称无损但首字节不是 fLaC → 按有损 320k 降级，不让假 FLAC 拿 Highest 标签。
+                    raw.copy(
+                        declaredQuality = "320k",
+                        declaredBitrateKbps = raw.declaredBitrateKbps?.takeIf { it in 1..320 } ?: 320,
+                        isLosslessClaim = false,
+                        lengthUnverified = check.lengthUnverified,
+                        note = listOf(
+                            raw.note,
+                            "声明无损但实际容器为 ${check.container ?: "未知"}，已按 320k 有损流降级",
+                        ).filter { it.isNotBlank() }.joinToString("；"),
+                    )
+                } else {
+                    raw.copy(lengthUnverified = check.lengthUnverified)
+                }
+            } else {
+                raw
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            AggregateBackendOutcome.Failure(
+                AggregateFailureKind.Network,
+                AggregateUrlPolicy.redact(error.message.orEmpty()).take(160),
+            )
+        }
     }
 
     private suspend fun updateHealth(spec: AggregateBackendSpec, outcome: AggregateBackendOutcome) {
@@ -616,7 +713,8 @@ class AggregateBackendScheduler(
         val inferredKbps = if (outcome.declaredSizeBytes != null && request.durationMs != null && request.durationMs > 0) {
             (outcome.declaredSizeBytes * 8.0) / (request.durationMs / 1000.0) / 1000.0
         } else null
-        val selfConsistent = outcome.declaredBitrateKbps != null &&
+        val selfConsistent = !outcome.lengthUnverified &&
+            outcome.declaredBitrateKbps != null &&
             outcome.declaredBitrateKbps > 0 &&
             inferredKbps != null &&
             kotlin.math.abs(inferredKbps - outcome.declaredBitrateKbps) <= outcome.declaredBitrateKbps * 0.10
@@ -632,6 +730,10 @@ class AggregateBackendScheduler(
             if (outcome.isLosslessClaim && level != AggregateQualityEvidenceLevel.LosslessVerified) {
                 if (isNotEmpty()) append(' ')
                 append("flac/hires 等仅为接口声明，未做流与解码验证，不作为真实无损证据。")
+            }
+            if (outcome.lengthUnverified) {
+                if (isNotEmpty()) append(' ')
+                append("响应未提供长度信息，未验证完整曲目长度，已降低线路优先级。")
             }
             if (outcome.note.isNotBlank()) {
                 if (isNotEmpty()) append(' ')
@@ -679,6 +781,15 @@ class AggregateBackendScheduler(
     /** 供诊断使用的超时映射辅助。 */
     companion object {
         fun timeoutOf(duration: Duration): Long = duration.inWholeMilliseconds
+
+        /** K6.25-B：质量档位映射表（与 AudioQualityPolicy.policy 一一对应）。 */
+        fun normalizedQualityFor(policy: String): String = when (policy.trim()) {
+            ">>>" -> "flac"
+            "hq<>" -> "320k"
+            "sq<>" -> "192k"
+            "lq<>" -> "128k"
+            else -> policy.trim().lowercase().ifEmpty { "320k" }
+        }
     }
 }
 

@@ -1,0 +1,54 @@
+{
+  "stage": "K6.25-4",
+  "generated_at": "2026-12-27 20:53:23 +0800",
+  "fresh_runs": {
+    "desktopTest": {
+      "suites": 361,
+      "tests": 2124,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "testDebugUnitTest": {
+      "suites": 26,
+      "tests": 168,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "testAndroidHostTest": {
+      "suites": 304,
+      "tests": 1823,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "fresh_totals": {
+    "suites": 691,
+    "tests": 4115,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "ci_checks": {
+    "ciArchitectureCheck": "PASS",
+    "ciAndroidTest": "PASS (BUILD SUCCESSFUL)"
+  },
+  "not_rerun_due_to_java25_toolchain": {
+    "desktopRuntime/test + desktopApp/test (2026-11-21 历史 XML，未计入 fresh_totals)": {
+      "suites": 19,
+      "tests": 62,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "notes": [
+    "ciArchitectureCheck PASS 与 ciAndroidTest BUILD SUCCESSFUL 见 build/k6-25-full-gate-r3.log（GRADLE_EXIT=0）",
+    "desktopTest 全量（含 provider:runtime 与 provider:stellarwave 无过滤完整重跑）+ testDebugUnitTest 全量 + testAndroidHostTest 全部真实执行通过；failures=0, errors=0, skipped=0",
+    "desktopRuntime:test 与 desktopApp:test 声明 Java 25 toolchain，本机为 JDK 17，未在本轮重跑；其 2026-11-21 历史 XML 单独列示不计入 fresh_totals",
+    "iOS SimulatorArm64 编译验证通过：:feature:search:compileKotlinIosSimulatorArm64、:provider:stellarwave:compileTestKotlinIosSimulatorArm64、:core:model:compileTestKotlinIosSimulatorArm64（BUILD SUCCESSFUL）",
+    "模拟器冒烟尝试失败（AVD Medium_Phone PS16K 强制 4GB RAM，adb 持续 offline），详见 device-check.log"
+  ]
+}

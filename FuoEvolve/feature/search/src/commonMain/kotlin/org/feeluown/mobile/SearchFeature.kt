@@ -6,6 +6,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,7 +15,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.Serializable
 
-private const val SEARCH_SOURCE_TIMEOUT_MILLIS = 12_000L
+/** K6.25-B/D：单源搜索超时 8s，与聚合内部 3.2s 平台上限及外层 6s 协调，消除超时倒挂。 */
+private const val SEARCH_SOURCE_TIMEOUT_MILLIS = 8_000L
 
 private class SearchSourceTimeoutException(sourceName: String) :
     Exception("$sourceName 搜索超时")
@@ -281,6 +283,7 @@ private class SearchController<Track, ProviderResults>(
         search()
     }
 
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     private fun search() {
         val generation = ++searchGeneration
         searchJob?.cancel()
@@ -370,8 +373,56 @@ private class SearchController<Track, ProviderResults>(
                                     }
                                 }
                             }
+                            // K6.25-D：渐进上屏——任一来源完成即增量合并当前已到结果并更新 UI，
+                            // 主聚合返回即可见，不必等补充源；generation 保护旧查询迟到结果不覆盖新关键词。
+                            val completed = mutableListOf<ProviderResults>()
+                            var progressiveLocal: List<Track> = emptyList()
+                            var progressiveLocalError: String? = null
+                            // 多平台无锁串行事件队列（iOS 无 synchronized）：回调只投递事件，
+                            // 由单一子协程顺序合并与更新 UI，避免并发竞态且不丢中间快照。
+                            val incrementalEvents = Channel<() -> Unit>(Channel.UNLIMITED)
+                            val incrementalCollector = launch {
+                                for (event in incrementalEvents) event()
+                            }
+                            fun publishIncremental() {
+                                if (generation != searchGeneration) return
+                                val merged = resultOperations.merge(
+                                    completed.toList() + listOfNotNull(
+                                        progressiveLocalError?.let { resultOperations.empty(it) },
+                                    ),
+                                )
+                                state.update { current ->
+                                    current.copy(
+                                        providerSearchResults = merged,
+                                        searchResults = mergeResults(progressiveLocal, resultOperations.tracks(merged)),
+                                    )
+                                }
+                            }
+                            localDeferred.invokeOnCompletion { cause ->
+                                if (cause == null) {
+                                    val (localTracks, error) = localDeferred.getCompleted()
+                                    incrementalEvents.trySend {
+                                        progressiveLocal = localTracks
+                                        progressiveLocalError = error
+                                        publishIncremental()
+                                    }
+                                }
+                            }
+                            providerDeferreds.forEach { deferred ->
+                                deferred.invokeOnCompletion { cause ->
+                                    if (cause == null) {
+                                        val item = deferred.getCompleted()
+                                        incrementalEvents.trySend {
+                                            completed += item
+                                            publishIncremental()
+                                        }
+                                    }
+                                }
+                            }
                             val (local, localError) = localDeferred.await()
                             val providerResults = providerDeferreds.awaitAll().toMutableList()
+                            incrementalEvents.close()
+                            incrementalCollector.join()
                             localError?.let { providerResults += resultOperations.empty(it) }
                             val provider = resultOperations.merge(providerResults)
                             if (generation == searchGeneration) {

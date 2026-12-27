@@ -23,6 +23,8 @@ internal suspend fun KotlinProviderRepository.resolve(
         catalog = this,
         source = this,
         failureMessage = { throwable, fallback, _ -> throwable.message ?: fallback },
+        // runTest 虚拟时钟 + MockEngine：禁用单候选真实超时，避免调度器空闲时虚拟时钟跳过网络挂起直接超时。
+        perCandidateTimeoutMs = 0L,
     ).resolve(
         track = track,
         unavailablePolicy = unavailablePolicy,

@@ -21,9 +21,8 @@ class FuoEvolveApplication : Application() {
         installModeBStorageDirectory(java.io.File(filesDir, "mode_b"))
         // 受控音源目录：staging/active/backup 版本仓库落在 filesDir，卸载才清空。
         installSourceStorageDirectory(java.io.File(filesDir, "source_catalog"))
-        AndroidSourceUpdateWorker.enqueue(this)
-        // 社区音源发现：每日后台发现候选（只登记、不安装、不批准）。
-        AndroidCommunityDiscoveryWorker.enqueue(this)
+        // K6.25-D：脚本类后台 Worker 仅在用户启用脚本来源后由 AndroidAppContainer 按持久化设置门控调度，
+        // 默认 4 源不在后台跑社区脚本发现/更新。
         installPlaylistMigrationBackgroundScheduler { request ->
             AndroidPlaylistMigrationWorker.enqueue(applicationContext, request)
         }
@@ -45,6 +44,10 @@ class FuoEvolveApplication : Application() {
 
     internal val settingsRepository: AppSettingsRepository
         get() = container().settingsRepository
+
+    /** K6.25-C：供播放 Service 判断单曲循环，决定是否允许无源连跳。 */
+    internal val currentRepeatMode: RepeatMode
+        get() = container().currentRepeatMode
 
     internal val sourceUpdateHost: SourceUpdateHost
         get() = container().sourceUpdateHost

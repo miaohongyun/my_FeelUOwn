@@ -55,9 +55,9 @@ class AudioTrafficPolicyTest {
         assertTrue(wifi.allowed)
         assertTrue(wifi.startsBackgroundDownload)
 
-        // 默认移动网络音质策略不为最高可用（无损）
+        // K6.25-B：默认 Wi-Fi 与移动网络音质策略均为高音质（320k 优先），不再默认拉 FLAC
         assertEquals(AudioQualityPolicy.High, DEFAULT_CELLULAR_AUDIO_QUALITY_POLICY)
-        assertEquals(AudioQualityPolicy.Highest, DEFAULT_WIFI_AUDIO_QUALITY_POLICY)
+        assertEquals(AudioQualityPolicy.High, DEFAULT_WIFI_AUDIO_QUALITY_POLICY)
         val autoCellular = AudioQualitySelectionPolicy.resolvePolicy(UserQualityPreference.Auto, isCellular = true)
         assertEquals(AudioQualityPolicy.High, autoCellular.policy)
     }

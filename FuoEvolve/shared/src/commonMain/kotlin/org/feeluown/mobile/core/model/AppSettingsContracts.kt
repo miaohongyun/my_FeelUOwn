@@ -70,7 +70,8 @@ enum class DesktopVideoDecodeMode(
 
 @Serializable
 data class AppSettings(
-    val onboardingCompleted: Boolean = false,
+    /** K6.25-D：新装零配置直达主界面搜索，不再强制 3 页初始设置；设置页仍可手动进入新手引导。 */
+    val onboardingCompleted: Boolean = true,
     val homeSection: HomeSection = HomeSection.Recommend,
     val mineSection: MineSection = MineSection.Playlists,
     val playlistFilter: PlaylistFilter = PlaylistFilter.All,

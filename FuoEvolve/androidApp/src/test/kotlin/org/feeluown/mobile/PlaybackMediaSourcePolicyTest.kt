@@ -39,12 +39,18 @@ class PlaybackMediaSourcePolicyTest {
     }
 
     @Test
-    fun cacheKeyIsIsolatedPerLineAttempt() {
-        val url = "https://cdn.example.com/song.mp3?sign=secret"
-        val a = playbackCacheKeyForLine(url, "stellarwave-aggregate:bileizhen-wy:1", "bileizhen-wy")
-        val b = playbackCacheKeyForLine(url, "stellarwave-aggregate:xinghai-wy:2", "xinghai-wy")
-        assertTrue(a != b)
-        assertTrue(a.contains("#line=stellarwave-aggregate:bileizhen-wy:1"))
+    fun mediaCacheKeyIsStableAcrossSignaturesAndLineAttempts() {
+        val urlA = "https://cdn.example.com/song.mp3?sign=secret&exp=100"
+        val urlB = "https://cdn.example.com/song.mp3?sign=other&exp=200"
+        val keyA = mediaCacheKey("stellarwave-aggregate:wy:347230", "bileizhen-wy", urlA)
+        val keyB = mediaCacheKey("stellarwave-aggregate:wy:347230", "bileizhen-wy", urlB)
+        assertEquals(keyA, keyB, "同曲同后端不同签名 query 必须命中同一缓存分片")
+        assertFalse(keyA.contains("sign="), "缓存键不得包含会过期的签名 query")
+        assertFalse(keyA.contains("line="), "缓存键不得包含自增 lineAttemptKey")
+        val otherBackend = mediaCacheKey("stellarwave-aggregate:wy:347230", "xinghai-wy", urlA)
+        assertTrue(keyA != otherBackend, "不同后端必须隔离缓存槽")
+        val otherTrack = mediaCacheKey("stellarwave-aggregate:wy:347231", "bileizhen-wy", urlA)
+        assertTrue(keyA != otherTrack, "不同曲目必须隔离缓存槽")
     }
 
     @Test

@@ -1,0 +1,630 @@
+{
+    "runner": "K625ProductionSchedulerJvmRunner (production AggregateBackendScheduler + ChineseAggregateBackendPool.Executor + KtorStreamPreflightProbe)",
+    "quality": "320k",
+    "proxy_used": false,
+    "evidence_level": "STREAM_VERIFIED",
+    "player_playback_verified": "NOT_RUN",
+    "device_output_verified": "NOT_RUN",
+    "summary": {
+        "count": 30,
+        "playable_stream_verified": 28,
+        "within_8s_count": 28,
+        "p50_ms": 272,
+        "p95_ms": 5003,
+        "max_ms": 5253
+    },
+    "songs": [
+        {
+            "index": 1,
+            "title": "晴天",
+            "artist": "周杰伦",
+            "ok": false,
+            "end_to_end_first_verified_ms": 5253,
+            "failureKind": "Timeout",
+            "message": "总预算 8000ms 内无可用线路",
+            "attempts": [
+                {
+                    "backendId": "vkeys-v3-tx",
+                    "outcome": "failure",
+                    "failureKind": "Timeout",
+                    "elapsedMs": 5045
+                },
+                {
+                    "backendId": "xunhuisi-qq",
+                    "outcome": "failure",
+                    "failureKind": "Timeout",
+                    "elapsedMs": 5148
+                }
+            ]
+        },
+        {
+            "index": 2,
+            "title": "七里香",
+            "artist": "周杰伦",
+            "ok": true,
+            "end_to_end_first_verified_ms": 259,
+            "backendId": "vkeys-v3-tx",
+            "resolvedPlatform": "tx",
+            "sourceIdUsed": "004Z8Ihr0JIu5s",
+            "declaredQuality": "320k",
+            "declaredBitrateKbps": 319,
+            "degradedFromRequest": false,
+            "attempts": [
+                {
+                    "backendId": "vkeys-v3-tx",
+                    "outcome": "success",
+                    "elapsedMs": 249
+                }
+            ]
+        },
+        {
+            "index": 3,
+            "title": "夜曲",
+            "artist": "周杰伦",
+            "ok": true,
+            "end_to_end_first_verified_ms": 1561,
+            "backendId": "xunhuisi-qq",
+            "resolvedPlatform": "tx",
+            "sourceIdUsed": "001zMQr71F1Qo8",
+            "declaredQuality": "192k",
+            "declaredBitrateKbps": 192,
+            "degradedFromRequest": true,
+            "attempts": [
+                {
+                    "backendId": "xunhuisi-qq",
+                    "outcome": "success",
+                    "elapsedMs": 1559
+                }
+            ]
+        },
+        {
+            "index": 4,
+            "title": "告白气球",
+            "artist": "周杰伦",
+            "ok": true,
+            "end_to_end_first_verified_ms": 267,
+            "backendId": "vkeys-v3-tx",
+            "resolvedPlatform": "tx",
+            "sourceIdUsed": "003OUlho2HcRHC",
+            "declaredQuality": "320k",
+            "declaredBitrateKbps": 320,
+            "degradedFromRequest": false,
+            "attempts": [
+                {
+                    "backendId": "vkeys-v3-tx",
+                    "outcome": "success",
+                    "elapsedMs": 265
+                }
+            ]
+        },
+        {
+            "index": 5,
+            "title": "稻香",
+            "artist": "周杰伦",
+            "ok": true,
+            "end_to_end_first_verified_ms": 1080,
+            "backendId": "xunhuisi-qq",
+            "resolvedPlatform": "tx",
+            "sourceIdUsed": "003aAYrm3GE0Ac",
+            "declaredQuality": "192k",
+            "declaredBitrateKbps": 192,
+            "degradedFromRequest": true,
+            "attempts": [
+                {
+                    "backendId": "xunhuisi-qq",
+                    "outcome": "success",
+                    "elapsedMs": 1077
+                }
+            ]
+        },
+        {
+            "index": 6,
+            "title": "青花瓷",
+            "artist": "周杰伦",
+            "ok": true,
+            "end_to_end_first_verified_ms": 1060,
+            "backendId": "xunhuisi-qq",
+            "resolvedPlatform": "tx",
+            "sourceIdUsed": "002qU5aY3Qu24y",
+            "declaredQuality": "192k",
+            "declaredBitrateKbps": 192,
+            "degradedFromRequest": true,
+            "attempts": [
+                {
+                    "backendId": "xunhuisi-qq",
+                    "outcome": "success",
+                    "elapsedMs": 1058
+                }
+            ]
+        },
+        {
+            "index": 7,
+            "title": "平凡之路",
+            "artist": "朴树",
+            "ok": true,
+            "end_to_end_first_verified_ms": 2618,
+            "backendId": "bileizhen-wy",
+            "resolvedPlatform": "wy",
+            "sourceIdUsed": "28815250",
+            "declaredQuality": "320k",
+            "declaredBitrateKbps": 320,
+            "degradedFromRequest": false,
+            "attempts": [
+                {
+                    "backendId": "bileizhen-wy",
+                    "outcome": "success",
+                    "elapsedMs": 614
+                }
+            ]
+        },
+        {
+            "index": 8,
+            "title": "成都",
+            "artist": "赵雷",
+            "ok": true,
+            "end_to_end_first_verified_ms": 229,
+            "backendId": "bileizhen-wy",
+            "resolvedPlatform": "wy",
+            "sourceIdUsed": "436514312",
+            "declaredQuality": "320k",
+            "declaredBitrateKbps": 320,
+            "degradedFromRequest": false,
+            "attempts": [
+                {
+                    "backendId": "bileizhen-wy",
+                    "outcome": "success",
+                    "elapsedMs": 227
+                }
+            ]
+        },
+        {
+            "index": 9,
+            "title": "演员",
+            "artist": "薛之谦",
+            "ok": true,
+            "end_to_end_first_verified_ms": 1635,
+            "backendId": "xinghai-kg",
+            "resolvedPlatform": "kg",
+            "sourceIdUsed": "D174CBA0884A80F5F8BCE2E513E34AC7",
+            "declaredQuality": "320k",
+            "declaredBitrateKbps": 0,
+            "degradedFromRequest": false,
+            "attempts": [
+                {
+                    "backendId": "xinghai-kg",
+                    "outcome": "success",
+                    "elapsedMs": 1633
+                }
+            ]
+        },
+        {
+            "index": 10,
+            "title": "丑八怪",
+            "artist": "薛之谦",
+            "ok": true,
+            "end_to_end_first_verified_ms": 660,
+            "backendId": "xinghai-kg",
+            "resolvedPlatform": "kg",
+            "sourceIdUsed": "5DB10AF7318B02D76214D953C04ED61E",
+            "declaredQuality": "320k",
+            "declaredBitrateKbps": 0,
+            "degradedFromRequest": false,
+            "attempts": [
+                {
+                    "backendId": "xinghai-kg",
+                    "outcome": "success",
+                    "elapsedMs": 658
+                }
+            ]
+        },
+        {
+            "index": 11,
+            "title": "模特",
+            "artist": "李荣浩",
+            "ok": true,
+            "end_to_end_first_verified_ms": 421,
+            "backendId": "bileizhen-wy",
+            "resolvedPlatform": "wy",
+            "sourceIdUsed": "27731176",
+            "declaredQuality": "320k",
+            "declaredBitrateKbps": 320,
+            "degradedFromRequest": false,
+            "attempts": [
+                {
+                    "backendId": "bileizhen-wy",
+                    "outcome": "success",
+                    "elapsedMs": 420
+                }
+            ]
+        },
+        {
+            "index": 12,
+            "title": "年少有为",
+            "artist": "李荣浩",
+            "ok": true,
+            "end_to_end_first_verified_ms": 1552,
+            "backendId": "xinghai-kg",
+            "resolvedPlatform": "kg",
+            "sourceIdUsed": "FC0C082250D4AD1BB8A810F4A6A35502",
+            "declaredQuality": "320k",
+            "declaredBitrateKbps": 0,
+            "degradedFromRequest": false,
+            "attempts": [
+                {
+                    "backendId": "gdstudio-wy",
+                    "outcome": "failure",
+                    "failureKind": "ParseError",
+                    "elapsedMs": 444
+                },
+                {
+                    "backendId": "xinghai-kg",
+                    "outcome": "success",
+                    "elapsedMs": 1551
+                }
+            ]
+        },
+        {
+            "index": 13,
+            "title": "孤勇者",
+            "artist": "陈奕迅",
+            "ok": true,
+            "end_to_end_first_verified_ms": 1159,
+            "backendId": "bileizhen-wy",
+            "resolvedPlatform": "wy",
+            "sourceIdUsed": "1901371647",
+            "declaredQuality": "320k",
+            "declaredBitrateKbps": 320,
+            "degradedFromRequest": false,
+            "attempts": [
+                {
+                    "backendId": "bileizhen-wy",
+                    "outcome": "success",
+                    "elapsedMs": 1157
+                }
+            ]
+        },
+        {
+            "index": 14,
+            "title": "富士山下",
+            "artist": "陈奕迅",
+            "ok": true,
+            "end_to_end_first_verified_ms": 201,
+            "backendId": "bileizhen-wy",
+            "resolvedPlatform": "wy",
+            "sourceIdUsed": "65766",
+            "declaredQuality": "320k",
+            "declaredBitrateKbps": 320,
+            "degradedFromRequest": false,
+            "attempts": [
+                {
+                    "backendId": "bileizhen-wy",
+                    "outcome": "success",
+                    "elapsedMs": 198
+                }
+            ]
+        },
+        {
+            "index": 15,
+            "title": "十年",
+            "artist": "陈奕迅",
+            "ok": true,
+            "end_to_end_first_verified_ms": 209,
+            "backendId": "bileizhen-wy",
+            "resolvedPlatform": "wy",
+            "sourceIdUsed": "66842",
+            "declaredQuality": "320k",
+            "declaredBitrateKbps": 320,
+            "degradedFromRequest": false,
+            "attempts": [
+                {
+                    "backendId": "bileizhen-wy",
+                    "outcome": "success",
+                    "elapsedMs": 208
+                }
+            ]
+        },
+        {
+            "index": 16,
+            "title": "光年之外",
+            "artist": "G.E.M.邓紫棋",
+            "ok": true,
+            "end_to_end_first_verified_ms": 272,
+            "backendId": "bileizhen-wy",
+            "resolvedPlatform": "wy",
+            "sourceIdUsed": "449818741",
+            "declaredQuality": "320k",
+            "declaredBitrateKbps": 320,
+            "degradedFromRequest": false,
+            "attempts": [
+                {
+                    "backendId": "bileizhen-wy",
+                    "outcome": "success",
+                    "elapsedMs": 271
+                }
+            ]
+        },
+        {
+            "index": 17,
+            "title": "泡沫",
+            "artist": "G.E.M.邓紫棋",
+            "ok": true,
+            "end_to_end_first_verified_ms": 219,
+            "backendId": "bileizhen-wy",
+            "resolvedPlatform": "wy",
+            "sourceIdUsed": "233931",
+            "declaredQuality": "320k",
+            "declaredBitrateKbps": 320,
+            "degradedFromRequest": false,
+            "attempts": [
+                {
+                    "backendId": "bileizhen-wy",
+                    "outcome": "success",
+                    "elapsedMs": 219
+                }
+            ]
+        },
+        {
+            "index": 18,
+            "title": "倒数",
+            "artist": "G.E.M.邓紫棋",
+            "ok": true,
+            "end_to_end_first_verified_ms": 519,
+            "backendId": "bileizhen-wy",
+            "resolvedPlatform": "wy",
+            "sourceIdUsed": "1299550532",
+            "declaredQuality": "320k",
+            "declaredBitrateKbps": 320,
+            "degradedFromRequest": false,
+            "attempts": [
+                {
+                    "backendId": "bileizhen-wy",
+                    "outcome": "success",
+                    "elapsedMs": 518
+                }
+            ]
+        },
+        {
+            "index": 19,
+            "title": "后来",
+            "artist": "刘若英",
+            "ok": true,
+            "end_to_end_first_verified_ms": 221,
+            "backendId": "bileizhen-wy",
+            "resolvedPlatform": "wy",
+            "sourceIdUsed": "2028023909",
+            "declaredQuality": "320k",
+            "declaredBitrateKbps": 320,
+            "degradedFromRequest": false,
+            "attempts": [
+                {
+                    "backendId": "bileizhen-wy",
+                    "outcome": "success",
+                    "elapsedMs": 220
+                }
+            ]
+        },
+        {
+            "index": 20,
+            "title": "倔强",
+            "artist": "五月天",
+            "ok": true,
+            "end_to_end_first_verified_ms": 207,
+            "backendId": "bileizhen-wy",
+            "resolvedPlatform": "wy",
+            "sourceIdUsed": "386175",
+            "declaredQuality": "320k",
+            "declaredBitrateKbps": 320,
+            "degradedFromRequest": false,
+            "attempts": [
+                {
+                    "backendId": "bileizhen-wy",
+                    "outcome": "success",
+                    "elapsedMs": 205
+                }
+            ]
+        },
+        {
+            "index": 21,
+            "title": "知足",
+            "artist": "五月天",
+            "ok": true,
+            "end_to_end_first_verified_ms": 183,
+            "backendId": "bileizhen-wy",
+            "resolvedPlatform": "wy",
+            "sourceIdUsed": "385965",
+            "declaredQuality": "320k",
+            "declaredBitrateKbps": 320,
+            "degradedFromRequest": false,
+            "attempts": [
+                {
+                    "backendId": "bileizhen-wy",
+                    "outcome": "success",
+                    "elapsedMs": 183
+                }
+            ]
+        },
+        {
+            "index": 22,
+            "title": "小幸运",
+            "artist": "田馥甄",
+            "ok": true,
+            "end_to_end_first_verified_ms": 848,
+            "backendId": "xinghai-kg",
+            "resolvedPlatform": "kg",
+            "sourceIdUsed": "7D8ABD742BBD4B2E92B2C5FA206396CC",
+            "declaredQuality": "320k",
+            "declaredBitrateKbps": 0,
+            "degradedFromRequest": false,
+            "attempts": [
+                {
+                    "backendId": "xinghai-kg",
+                    "outcome": "success",
+                    "elapsedMs": 847
+                }
+            ]
+        },
+        {
+            "index": 23,
+            "title": "起风了",
+            "artist": "买辣椒也用券",
+            "ok": false,
+            "end_to_end_first_verified_ms": 5003,
+            "failureKind": "Timeout",
+            "message": "总预算 8000ms 内无可用线路",
+            "attempts": [
+                {
+                    "backendId": "vkeys-v3-tx",
+                    "outcome": "failure",
+                    "failureKind": "Timeout",
+                    "elapsedMs": 5002
+                },
+                {
+                    "backendId": "xunhuisi-qq",
+                    "outcome": "failure",
+                    "failureKind": "Timeout",
+                    "elapsedMs": 5002
+                }
+            ]
+        },
+        {
+            "index": 24,
+            "title": "云烟成雨",
+            "artist": "房东的猫",
+            "ok": true,
+            "end_to_end_first_verified_ms": 326,
+            "backendId": "xinghai-wy",
+            "resolvedPlatform": "wy",
+            "sourceIdUsed": "513360721",
+            "declaredQuality": "320k",
+            "declaredBitrateKbps": 320,
+            "degradedFromRequest": false,
+            "attempts": [
+                {
+                    "backendId": "xinghai-wy",
+                    "outcome": "success",
+                    "elapsedMs": 326
+                }
+            ]
+        },
+        {
+            "index": 25,
+            "title": "漠河舞厅",
+            "artist": "柳爽",
+            "ok": true,
+            "end_to_end_first_verified_ms": 263,
+            "backendId": "xinghai-wy",
+            "resolvedPlatform": "wy",
+            "sourceIdUsed": "1936316295",
+            "declaredQuality": "320k",
+            "declaredBitrateKbps": 320,
+            "degradedFromRequest": false,
+            "attempts": [
+                {
+                    "backendId": "xinghai-wy",
+                    "outcome": "success",
+                    "elapsedMs": 262
+                }
+            ]
+        },
+        {
+            "index": 26,
+            "title": "如愿",
+            "artist": "王菲",
+            "ok": true,
+            "end_to_end_first_verified_ms": 223,
+            "backendId": "bileizhen-wy",
+            "resolvedPlatform": "wy",
+            "sourceIdUsed": "1888381008",
+            "declaredQuality": "320k",
+            "declaredBitrateKbps": 320,
+            "degradedFromRequest": false,
+            "attempts": [
+                {
+                    "backendId": "bileizhen-wy",
+                    "outcome": "success",
+                    "elapsedMs": 223
+                }
+            ]
+        },
+        {
+            "index": 27,
+            "title": "红豆",
+            "artist": "王菲",
+            "ok": true,
+            "end_to_end_first_verified_ms": 181,
+            "backendId": "bileizhen-wy",
+            "resolvedPlatform": "wy",
+            "sourceIdUsed": "299936",
+            "declaredQuality": "320k",
+            "declaredBitrateKbps": 320,
+            "degradedFromRequest": false,
+            "attempts": [
+                {
+                    "backendId": "bileizhen-wy",
+                    "outcome": "success",
+                    "elapsedMs": 181
+                }
+            ]
+        },
+        {
+            "index": 28,
+            "title": "岁月神偷",
+            "artist": "金玟岐",
+            "ok": true,
+            "end_to_end_first_verified_ms": 200,
+            "backendId": "bileizhen-wy",
+            "resolvedPlatform": "wy",
+            "sourceIdUsed": "28285910",
+            "declaredQuality": "320k",
+            "declaredBitrateKbps": 320,
+            "degradedFromRequest": false,
+            "attempts": [
+                {
+                    "backendId": "bileizhen-wy",
+                    "outcome": "success",
+                    "elapsedMs": 200
+                }
+            ]
+        },
+        {
+            "index": 29,
+            "title": "慢慢喜欢你",
+            "artist": "莫文蔚",
+            "ok": true,
+            "end_to_end_first_verified_ms": 187,
+            "backendId": "bileizhen-wy",
+            "resolvedPlatform": "wy",
+            "sourceIdUsed": "541687281",
+            "declaredQuality": "320k",
+            "declaredBitrateKbps": 320,
+            "degradedFromRequest": false,
+            "attempts": [
+                {
+                    "backendId": "bileizhen-wy",
+                    "outcome": "success",
+                    "elapsedMs": 187
+                }
+            ]
+        },
+        {
+            "index": 30,
+            "title": "遇见",
+            "artist": "孙燕姿",
+            "ok": true,
+            "end_to_end_first_verified_ms": 460,
+            "backendId": "bileizhen-wy",
+            "resolvedPlatform": "wy",
+            "sourceIdUsed": "454828887",
+            "declaredQuality": "320k",
+            "declaredBitrateKbps": 320,
+            "degradedFromRequest": false,
+            "attempts": [
+                {
+                    "backendId": "bileizhen-wy",
+                    "outcome": "success",
+                    "elapsedMs": 459
+                }
+            ]
+        }
+    ]
+}

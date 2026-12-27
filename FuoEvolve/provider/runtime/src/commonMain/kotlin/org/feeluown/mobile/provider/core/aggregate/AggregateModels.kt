@@ -299,6 +299,8 @@ sealed interface AggregateBackendOutcome {
         /** K6.24-A：后端实际命中的平台与使用的 ID，供跨平台 ID 调度透出。 */
         val resolvedPlatform: AggregatePlatform? = null,
         val sourceIdUsed: String? = null,
+        /** K6.25-B：响应为 chunked/无长度信息，未验证完整曲目长度；竞速中优先级低于已验证线路。 */
+        val lengthUnverified: Boolean = false,
     ) : AggregateBackendOutcome
 
     data class Failure(
@@ -329,6 +331,8 @@ data class AggregateResolveRequest(
     val platformIds: Map<AggregatePlatform, String> = emptyMap(),
     /** K6.24-A：逗号分隔的歌手列表，供后端按元数据匹配或多平台 ID 补搜。 */
     val artists: String = "",
+    /** K6.25-B：单次解析总预算（毫秒）；<=0 时使用调度器配置默认值。 */
+    val totalBudgetMs: Long = 0L,
 ) {
     /** 有效平台 ID 映射，保证至少包含请求主平台与 songId。 */
     val effectivePlatformIds: Map<AggregatePlatform, String>
@@ -358,4 +362,12 @@ data class AggregateSchedulerConfig(
     val maxResponseBytes: Int = 512 * 1024,
     val maxJsonDepth: Int = 32,
     val maxRedirects: Int = 3,
+    /** K6.25-B：单次解析总预算（毫秒），覆盖全部阶梯竞速与预检，禁止串行尾巴超出预算。 */
+    val totalBudgetMs: Long = 8_000L,
+    /** K6.25-B：首批未出胜者时等待多久启动第二批并发（毫秒）。 */
+    val staggerDelayMs: Long = 2_000L,
+    /** K6.25-B：第二批补位的最大并发数（与首批合计受 maxTotalConcurrent 约束）。 */
+    val maxTotalConcurrent: Int = 5,
+    /** K6.25-B：单次预检超时（毫秒），计入总预算。 */
+    val preflightTimeoutMs: Long = 2_500L,
 )

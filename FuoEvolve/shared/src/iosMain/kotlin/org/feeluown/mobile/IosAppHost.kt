@@ -200,7 +200,7 @@ private class IosAppContainer(
             scope = scope,
             providerIdsForSearch = {
                 val registered = providerGraph.registry.availableProviderIds()
-                settingsRepository.state.value.settings.searchProviderIdsForFeature().filter(registered::contains)
+                settingsRepository.state.value.settings.comprehensiveSearchProviderIdsForFeature().filter(registered::contains)
             },
             providerExists = { it in providerGraph.registry.availableProviderIds() },
             openSearch = { navigator.navigate(AppRoute.Search) },
@@ -226,7 +226,7 @@ private class IosAppContainer(
             scope = scope,
             providerIdsForSearch = {
                 val registered = providerGraph.registry.availableProviderIds()
-                settingsRepository.state.value.settings.searchProviderIdsForFeature().filter(registered::contains)
+                settingsRepository.state.value.settings.comprehensiveSearchProviderIdsForFeature().filter(registered::contains)
             },
             enabledProviderIds = { settingsRepository.state.value.settings.effectiveEnabledProviderIds() },
         )

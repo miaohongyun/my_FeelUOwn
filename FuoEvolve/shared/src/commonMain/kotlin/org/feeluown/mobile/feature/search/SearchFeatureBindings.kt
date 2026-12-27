@@ -71,16 +71,51 @@ fun createProductionSourceCapabilityRegistry(): SourceCapabilityRegistry = Sourc
     // K6.24：按真实许可证/能力逐源声明。商业平台与主中文聚合源的版权许可未核实，
     // canProvideLicenseInfo = false；完整曲目判定在候选级结合试听标记与时长护栏兜底。
     DEFAULT_ENABLED_PROVIDER_IDS.map { providerId ->
-        SourceCapabilityDeclaration(
-            providerId = providerId,
-            canSearch = true,
-            canProvideMetadata = true,
-            canResolvePlayback = true,
-            canProvideFullTrack = true,
-            canProvideHighQuality = providerId == PRIMARY_CHINESE_AGGREGATE_PROVIDER_ID,
-            canProvideLicenseInfo = false,
-            healthStatus = SourceHealthStatus.HEALTHY,
-        )
+        // K6.25-C：能力按真实解析能力逐源声明，不再把全部默认源硬编码成 HEALTHY/完整可播。
+        // 主聚合经多后端池可解析完整曲目；原生 netease/qqmusic 匿名仅部分非 VIP 曲目可解析，
+        // VIP 需登录或跨源后端池；bilibili 为视频源，不能保证完整音轨。
+        when (providerId) {
+            PRIMARY_CHINESE_AGGREGATE_PROVIDER_ID -> SourceCapabilityDeclaration(
+                providerId = providerId,
+                canSearch = true,
+                canProvideMetadata = true,
+                canResolvePlayback = true,
+                canProvideFullTrack = true,
+                canProvideHighQuality = true,
+                canProvideLicenseInfo = false,
+                healthStatus = SourceHealthStatus.UNKNOWN,
+            )
+            "netease", "qqmusic" -> SourceCapabilityDeclaration(
+                providerId = providerId,
+                canSearch = true,
+                canProvideMetadata = true,
+                canResolvePlayback = true,
+                canProvideFullTrack = false,
+                canProvideHighQuality = false,
+                canProvideLicenseInfo = false,
+                healthStatus = SourceHealthStatus.UNKNOWN,
+            )
+            "bilibili" -> SourceCapabilityDeclaration(
+                providerId = providerId,
+                canSearch = true,
+                canProvideMetadata = true,
+                canResolvePlayback = true,
+                canProvideFullTrack = false,
+                canProvideHighQuality = false,
+                canProvideLicenseInfo = false,
+                healthStatus = SourceHealthStatus.UNKNOWN,
+            )
+            else -> SourceCapabilityDeclaration(
+                providerId = providerId,
+                canSearch = true,
+                canProvideMetadata = true,
+                canResolvePlayback = true,
+                canProvideFullTrack = true,
+                canProvideHighQuality = false,
+                canProvideLicenseInfo = false,
+                healthStatus = SourceHealthStatus.UNKNOWN,
+            )
+        }
     } + listOf(
         // 已知 30 秒试听来源：可解析但不是完整曲目，统一路由不得把它们当完整播放候选。
         SourceCapabilityDeclaration(
@@ -199,53 +234,75 @@ fun createUnifiedCatalogSearchService(
 )
 
 /**
- * K6.24 主搜索跨源同曲合并：同一录音室原曲在网易/QQ/聚合等多个来源命中时只展示一条。
+ * K6.24 / K6.25-A 主搜索跨源同曲合并：同一录音室原曲在网易/QQ/聚合等多个来源命中时只展示一条。
  *
  * 合并键采用 [LibraryTrackIdentityResolver.ofTrack] 的 [LibraryTrackIdentity.recordingKey]
  * （规范化标题 + 全歌手集合 + 版本组合，ISRC 优先），保证 Live/演唱会、DJ/Remix、伴奏、
- * 翻唱、Explicit 等不同版本不误并；再用时长差做二次护栏（差超过 30s 且一方 < 60s 时不合并）。
- * 每组保留一条主展示 [MusicTrack]：优先中文聚合主源与原生中文源、录音室原唱、完整时长，
+ * 翻唱、Explicit 等不同版本不误并；再用时长差与版本兼容性做二次护栏（差超过 30s 且一方 < 60s、
+ * 或 [SongVersionMatcher.conflicts] 判冲突时不合并）。
+ * 每组保留一条主展示 [MusicTrack]：按「身份匹配分 + 可解析后端覆盖度 + 来源优先级」排序，
+ * 主聚合排在前面是因为它覆盖多平台后端，而不是硬编码 +30 把它的翻唱也顶上去；
  * `bilibili` 等非录音室视频源排最后。空标题/空歌手回退到来源级键，不做模糊猜测。
  */
 fun mergeLogicalSearchTracks(ordered: List<MusicTrack>): List<MusicTrack> {
-    data class Group(val key: String, val representative: MusicTrack, val durationMs: Long?)
+    data class Group(
+        val key: String,
+        val representative: MusicTrack,
+        val durationMs: Long?,
+        val versionKinds: Set<SongVersionKind>,
+    )
     val groups = LinkedHashMap<String, Group>()
     for (track in ordered) {
-        val identity = LibraryTrackIdentityResolver.ofTrack(track)
+        val isPreview = track.providerTags.contains("preview-only")
+        val identity = LibraryTrackIdentityResolver.ofTrack(track, isPreview = isPreview)
         // 标题或歌手缺失时走来源级回退键，避免把不同来源的空元数据曲目误合并。
+        // 试听片段与完整曲目永不并入同一展示条目。
         val key = identity.recordingKey
         val existing = groups[key]
         if (existing == null) {
-            groups[key] = Group(key, track, track.durationMs)
+            groups[key] = Group(key, track, track.durationMs, identity.versionKinds)
             continue
         }
+        val existingIsPreview = existing.representative.providerTags.contains("preview-only")
+        // 版本兼容护栏：即使 recordingKey 相同（如 ISRC 归组），Live/伴奏/翻唱/试听也不得并进原唱完整曲。
+        val versionConflict = SongVersionMatcher.conflicts(existing.versionKinds, identity.versionKinds)
         // 时长护栏：两者时长都已知且差异过大（一方 < 60s 且差值 > 30s）时不合并。
         val left = existing.durationMs
         val right = track.durationMs
         val durationConflict = left != null && right != null &&
             kotlin.math.abs(left - right) > 30_000L &&
             (left < 60_000L || right < 60_000L)
-        if (durationConflict) {
-            groups["$key|dur=${track.id}"] = Group("$key|dur=${track.id}", track, right)
+        if (versionConflict || durationConflict || isPreview != existingIsPreview) {
+            val splitKey = "$key|split=${track.id}"
+            groups[splitKey] = Group(splitKey, track, right, identity.versionKinds)
             continue
         }
         if (searchTrackPriority(track) > searchTrackPriority(existing.representative)) {
-            groups[key] = Group(key, track, right ?: left)
+            groups[key] = Group(key, track, right ?: left, identity.versionKinds)
         }
     }
     return groups.values.map { it.representative }
 }
 
-/** 展示优先级：数值越大越优先，用于同曲合并时挑选主展示曲目。 */
+/**
+ * 展示优先级：数值越大越优先，用于同曲合并时挑选主展示曲目。
+ *
+ * K6.25-A：改由「身份纯度（无版本标记/非翻唱）+ 可解析后端覆盖度 + 短试听降权」共同决定，
+ * 不再给原生 netease/qqmusic 硬编码 +20 去压过主聚合中同一首原唱。
+ */
 private fun searchTrackPriority(track: MusicTrack): Int {
     val identity = LibraryTrackIdentityResolver.ofTrack(track)
-    val versionBonus = when {
-        identity.versionKinds.isNotEmpty() -> -40 // Live/伴奏/Remix/翻唱等版本降权
-        else -> 0
+    val identityBonus = when {
+        SongVersionMatcher.isCoverAnnotation(track.title, track.artists) ||
+            SongVersionKind.COVER in identity.versionKinds -> -60
+        identity.versionKinds.isNotEmpty() -> -40 // Live/伴奏/Remix 等版本降权
+        else -> 15 // 录音室原唱纯度最佳
     }
-    val sourceBonus = when (track.source) {
+    val backendCoverageBonus = when (track.source) {
+        // 主聚合经 6 后端池覆盖网易/QQ/酷狗等平台，故同曲优先展示它。
         PRIMARY_CHINESE_AGGREGATE_PROVIDER_ID -> 30
-        "netease", "qqmusic" -> 20
+        "netease", "qqmusic", "kugou" -> 20
+        "kuwo" -> 10
         "bilibili" -> -30
         else -> 0
     }
@@ -253,7 +310,7 @@ private fun searchTrackPriority(track: MusicTrack): Int {
         (track.durationMs ?: 0L) < 45_000L -> -20 // 短试听降权
         else -> 0
     }
-    return versionBonus + sourceBonus + durationBonus
+    return identityBonus + backendCoverageBonus + durationBonus
 }
 
 internal object AppSearchResultOperations : SearchResultOperations<MusicTrack, ProviderSearchResults> {
@@ -262,10 +319,11 @@ internal object AppSearchResultOperations : SearchResultOperations<MusicTrack, P
     override fun tracks(results: ProviderSearchResults): List<MusicTrack> =
         mergeLogicalSearchTracks(
             buildList {
+                // K6.25-A：bestMatches 不得绕过合并顺序，排在 results.tracks 之后作为补充。
+                addAll(results.tracks)
                 results.bestMatches.forEach { hit ->
                     if (hit is ProviderSearchHit.Track) add(hit.value)
                 }
-                addAll(results.tracks)
             }.distinctBy { it.id },
         )
 
@@ -275,7 +333,8 @@ internal object AppSearchResultOperations : SearchResultOperations<MusicTrack, P
         artists = roundRobin(results.map { it.artists }).distinctBy { it.id },
         albums = roundRobin(results.map { it.albums }).distinctBy { it.id },
         videos = roundRobin(results.map { it.videos }).distinctBy { it.id },
-        bestMatches = results.flatMap { it.bestMatches }.distinctBy(::searchHitKey),
+        // K6.25-A：bestMatches 同样按逻辑录音身份跨源去重，不再按原始 platform track id 去重。
+        bestMatches = mergeBestMatchHits(results.flatMap { it.bestMatches }),
         errorMessage = results.mapNotNull { it.errorMessage }
             .distinct()
             .joinToString("；")
@@ -302,6 +361,31 @@ private fun <T> roundRobin(groups: List<List<T>>): List<T> {
             groups.forEach { group -> group.getOrNull(index)?.let(::add) }
         }
     }
+}
+
+/**
+ * K6.25-A：对「最佳结果」按逻辑录音身份跨源去重。
+ *
+ * 曲目命中采用 [LibraryTrackIdentityResolver.ofTrack] 的 [LibraryTrackIdentity.recordingKey]
+ * 作为去重键，同组按 [searchTrackPriority] 选代表；歌手/专辑/歌单/视频仍按来源内 ID 去重。
+ */
+private fun mergeBestMatchHits(hits: List<ProviderSearchHit>): List<ProviderSearchHit> {
+    val merged = LinkedHashMap<String, ProviderSearchHit>()
+    hits.forEach { hit ->
+        val key = if (hit is ProviderSearchHit.Track) {
+            "rec:${LibraryTrackIdentityResolver.ofTrack(hit.value).recordingKey}"
+        } else {
+            searchHitKey(hit)
+        }
+        val existing = merged[key]
+        if (existing == null ||
+            (hit is ProviderSearchHit.Track && existing is ProviderSearchHit.Track &&
+                searchTrackPriority(hit.value) > searchTrackPriority(existing.value))
+        ) {
+            merged[key] = hit
+        }
+    }
+    return merged.values.toList()
 }
 
 private fun searchHitKey(hit: ProviderSearchHit): String = when (hit) {

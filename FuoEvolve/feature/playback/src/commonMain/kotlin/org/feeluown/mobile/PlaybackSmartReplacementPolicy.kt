@@ -20,6 +20,8 @@ fun createPlaybackProviderPort(
     sourceCapabilities: SourceCapabilityRegistry = SourceCapabilityRegistry(),
     enabledProviderIds: () -> Set<String>? = { null },
     providerOrder: () -> List<String> = { emptyList() },
+    /** 单候选 resolve 超时（毫秒）；<=0 表示禁用（供 runTest 虚拟时钟 + MockEngine 确定性测试关闭）。 */
+    perCandidateTimeoutMs: Long = 6_000L,
 ): PlaybackProviderPort = DefaultPlaybackProviderPort(
     registry = registry,
     search = search,
@@ -30,6 +32,7 @@ fun createPlaybackProviderPort(
     sourceCapabilities = sourceCapabilities,
     enabledProviderIds = enabledProviderIds,
     providerOrder = providerOrder,
+    perCandidateTimeoutMs = perCandidateTimeoutMs,
 )
 
 private class DefaultPlaybackProviderPort(
@@ -42,6 +45,7 @@ private class DefaultPlaybackProviderPort(
     private val sourceCapabilities: SourceCapabilityRegistry,
     private val enabledProviderIds: () -> Set<String>?,
     private val providerOrder: () -> List<String>,
+    perCandidateTimeoutMs: Long = 6_000L,
 ) : PlaybackProviderPort,
     PlaybackProviderHealthPort,
     PlaybackUnifiedRouteDiagnosticPort,
@@ -53,6 +57,7 @@ private class DefaultPlaybackProviderPort(
         health = providerHealth,
         resolve = { track -> source.resolveTrack(track) },
         search = { keyword, providerId -> search.search(keyword, providerId) },
+        perCandidateTimeoutMs = perCandidateTimeoutMs,
     )
 
     private val routePlanner = UnifiedPlaybackRoutePlanner(
@@ -394,6 +399,12 @@ private fun providerIdFromResource(value: String): String? =
 
 internal fun replacementScore(origin: MusicTrack, candidate: MusicTrack): Double {
     if (candidate.source == BILIBILI_PROVIDER_ID) return bilibiliReplacementScore(origin, candidate)
+    // K6.25-A/C：统一身份锚点判定歌手无交集的翻唱，强制不达标，绝不把原唱自动换成翻唱。
+    val anchor = TrackIdentityAnchor.fromTrack(origin)
+    val match = anchor.match(candidate.title, candidate.artists, candidate.album, candidate.durationMs)
+    if (match.isCoverMismatch || SongVersionMatcher.isCoverAnnotation(candidate.title, candidate.artists)) {
+        return 0.0
+    }
     val titleScore = replacementTitleScore(origin, candidate)
     val artistScore = replacementArtistScore(origin, candidate)
     val originDurationMs = origin.durationMs
@@ -441,7 +452,20 @@ internal fun isReplacementCompatible(origin: MusicTrack, candidate: MusicTrack):
     val originVersions = originVersionKinds(origin)
     val candidateVersions = candidateVersionKinds(candidate)
     if (SongVersionMatcher.conflicts(originVersions, candidateVersions)) return false
+    // K6.25-A/C：候选标题带「(原唱 XXX)」且标注歌手与条目歌手不符，一律判为他人翻唱。
+    if (SongVersionMatcher.isCoverAnnotation(candidate.title, candidate.artists)) return false
     if (candidate.source == BILIBILI_PROVIDER_ID) return true
+    // K6.25-A/C：复用统一身份锚点门禁（歌手无交集 / 硬版本冲突 / 时长差超阈值）。
+    val anchor = TrackIdentityAnchor.fromTrack(origin)
+    if (anchor.match(candidate.title, candidate.artists, candidate.album, candidate.durationMs).isCoverMismatch) {
+        return false
+    }
+    val originDurationMs = origin.durationMs
+    val candidateDurationMs = candidate.durationMs
+    if (originDurationMs != null && candidateDurationMs != null && originDurationMs > 0 && candidateDurationMs > 0) {
+        val delta = abs(originDurationMs - candidateDurationMs)
+        if (delta > maxOf(3_000L, (originDurationMs * 0.02).toLong())) return false
+    }
     // Missing artist metadata is unknown, not a mismatch; the weighted score still applies.
     if (origin.artists.isBlank() || candidate.artists.isBlank()) return true
     return replacementArtistScore(origin, candidate) >= MIN_REPLACEMENT_ARTIST_SCORE

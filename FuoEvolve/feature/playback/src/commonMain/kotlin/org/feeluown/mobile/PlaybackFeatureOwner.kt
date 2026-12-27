@@ -15,6 +15,8 @@ private const val PLAYBACK_OWNER_DYNAMIC_QUEUE_PREFETCH_REMAINING = 2
 /** K6.24-E：首次原线路失败后最多再尝试 4 条不同后端/跨源候选线路。 */
 private const val MAX_PROVIDER_FAILOVER_RETRIES = 4
 private const val BACKEND_FAILURE_COOLDOWN_MS = 60_000L
+/** K6.25-C：单次自动连跳「无源」曲目上限，防止死循环或一次点播跳光整条队列。 */
+private const val MAX_AUTOMATIC_UNAVAILABLE_SKIPS = 5
 
 private data class PlaybackOwnerPendingManualReplacement(
     val requestSerial: Long,
@@ -34,6 +36,12 @@ interface PlaybackFeatureOwner {
     val replacement: ReplacementActionPort
 
     fun updateTrackCopies(trackId: String, updatedTrack: MusicTrack)
+
+    /** K6.25-C：用户主动暂停时通知恢复状态机，禁止后续恢复协程自动 `play()`。 */
+    fun notifyUserPauseRequested()
+
+    /** K6.25-C：用户主动恢复播放时清回暂停恢复标志。 */
+    fun notifyUserResumeRequested()
 }
 
 fun createPlaybackFeatureOwner(
@@ -169,8 +177,8 @@ private class DefaultPlaybackFeatureOwner(
             if (lineRecoveryPending && serial == playRequestSerial && throwable is CrossProviderPlaybackFailure) {
                 // 换线解析阶段未拿到任何候选：继续消耗换线预算或按策略推进队列，不中途卡死。
                 lineRecoveryPending = false
-                if (!recoverAfterResolveFailure(playbackTrack.logicalPlaybackTrack())) {
-                    publishPlaybackError("当前歌曲多个线路暂不可用")
+                if (!recoverAfterResolveFailure(playbackTrack.logicalPlaybackTrack(), throwable)) {
+                    publishPlaybackError("这首歌暂时没有可播放的来源")
                 }
             } else if (suppressPlaybackRecoveryRequestSerial == serial) {
                 showManualReplacementRestoreFailure(throwable.message)
@@ -304,6 +312,10 @@ private class DefaultPlaybackFeatureOwner(
             }
             if (engineState.status == PlayerStatus.Playing || engineState.status == PlayerStatus.Paused) {
                 readyTrackIds.add(track.id)
+            }
+            // K6.25-C：换线恢复期间观察到用户暂停状态，真实置位，阻止后续恢复自动 play()。
+            if (engineState.status == PlayerStatus.Paused && lineRecoveryPending) {
+                userPausedDuringRecovery = true
             }
             if (engineState.status == PlayerStatus.Playing) {
                 lineRecoveryPending = false
@@ -658,14 +670,20 @@ private class DefaultPlaybackFeatureOwner(
         advanceToNextAfterExhaustion(failedTrack)
     }
 
-    /** 换线解析阶段全部候选失败时的续处理：还有预算则继续同曲换线，否则按策略推进队列。 */
-    private fun recoverAfterResolveFailure(failedTrack: MusicTrack): Boolean {
+    /**
+     * K6.25-C：换线解析阶段全部候选失败时的续处理。
+     *
+     * 用真实错误分类替代硬编码 `HTTP_ERROR`：解析阶段 `NO_SOURCE`/`PARSING` 不进入
+     * 4 轮同曲重解析循环，只按策略一次按队列推进，避免无意义重跑后端池。
+     */
+    private fun recoverAfterResolveFailure(failedTrack: MusicTrack, throwable: Throwable): Boolean {
+        val errorKind = classifyPlaybackError(throwable.message)
         val attemptCount = providerFailoverRetries[failedTrack.id] ?: 0
         val resumePositionMs = currentResumePositionMs(failedTrack.id, 0L)
         val decision = decideSameTrackSwitch(
             SameTrackSwitchDecisionInput(
                 policy = currentSettings().unavailablePlaybackPolicy,
-                errorKind = PlaybackErrorKind.HTTP_ERROR,
+                errorKind = errorKind,
                 alreadyRetriedCount = attemptCount,
                 maxRetries = MAX_PROVIDER_FAILOVER_RETRIES,
                 isLocalOrDownloaded = failedTrack.sourceType != TrackSourceType.Provider || failedTrack.localUri != null,
@@ -679,7 +697,7 @@ private class DefaultPlaybackFeatureOwner(
             tryFailoverAfterEngineError(failedTrack, resumePositionMs)
         ) return true
         if (decision != SameTrackSwitchAction.ADVANCE_QUEUE) return false
-        if (!shouldRecoverPlaybackEngineError(failedTrack, PlaybackErrorKind.HTTP_ERROR)) return false
+        if (!shouldRecoverPlaybackEngineError(failedTrack, errorKind)) return false
         advanceToNextAfterExhaustion(failedTrack)
         return true
     }
@@ -755,7 +773,17 @@ private class DefaultPlaybackFeatureOwner(
     ): Boolean {
         if (track.sourceType != TrackSourceType.Provider) return false
         if (currentSettings().unavailablePlaybackPolicy == UnavailablePlaybackPolicy.Skip) return true
+        // K6.25-C：解析阶段 NO_SOURCE 允许按队列推进一次，但不进入同曲换线循环。
+        if (errorKind == PlaybackErrorKind.NO_SOURCE) return true
         return shouldRecoverEngineErrorByKind(currentSettings().unavailablePlaybackPolicy, errorKind)
+    }
+
+    override fun notifyUserPauseRequested() {
+        if (lineRecoveryPending) userPausedDuringRecovery = true
+    }
+
+    override fun notifyUserResumeRequested() {
+        userPausedDuringRecovery = false
     }
 
     private fun skipUnavailableTrack(
@@ -764,11 +792,14 @@ private class DefaultPlaybackFeatureOwner(
         throwable: Throwable,
     ): Boolean {
         if (!shouldSkipUnavailable(throwable)) return false
+        if (queueState.repeatMode == RepeatMode.SINGLE) return false
         queueState.updateCurrentTrack(track.logicalPlaybackTrack().copy(isUnavailable = true))
         updatePlaybackQueueState()
         persistPlaybackQueue()
         val playableCount = queueState.upNextQueue.size + queueState.mainQueue.size
-        if (playableCount <= 1 || skippedUnavailableCount >= playableCount) return false
+        if (playableCount <= 1 || skippedUnavailableCount >= playableCount ||
+            skippedUnavailableCount >= MAX_AUTOMATIC_UNAVAILABLE_SKIPS
+        ) return false
         if (queueState.upNextQueue.isNotEmpty()) {
             queueOwner.playUpNextIndex(0)
         } else {
@@ -784,10 +815,17 @@ private class DefaultPlaybackFeatureOwner(
         return true
     }
 
-    private fun shouldSkipUnavailable(throwable: Throwable): Boolean =
-        throwable.isMediaNotFound() &&
-            (currentSettings().unavailablePlaybackPolicy == UnavailablePlaybackPolicy.Skip ||
-                currentSettings().unavailablePlaybackPolicy == UnavailablePlaybackPolicy.SmartReplace)
+    /** K6.25-C：结构化失败分类（NO_SOURCE/PARSING/超时）判定，英文 media not found 仅作旧文案兜底。 */
+    private fun shouldSkipUnavailable(throwable: Throwable): Boolean {
+        val policy = currentSettings().unavailablePlaybackPolicy
+        if (policy != UnavailablePlaybackPolicy.Skip && policy != UnavailablePlaybackPolicy.SmartReplace) return false
+        val kind = classifyPlaybackError(throwable.message)
+        return throwable is CrossProviderPlaybackFailure ||
+            kind == PlaybackErrorKind.NO_SOURCE ||
+            kind == PlaybackErrorKind.PARSING ||
+            kind == PlaybackErrorKind.TIMEOUT ||
+            throwable.isMediaNotFound()
+    }
 
     private fun playbackFailureMessage(throwable: Throwable): String =
         providerRepository.failureMessage(throwable, "播放失败")

@@ -30,6 +30,9 @@ enum class PlaybackErrorKind {
     /** 试听片段、会员/版权明确不可播或版权不可用（同曲换线也不应伪造播放）。 */
     RIGHTS_OR_PREVIEW,
 
+    /** K6.25-C：解析阶段候选全部为空/无可用来源，重跑 4 轮同曲换线无意义。 */
+    NO_SOURCE,
+
     UNKNOWN,
 }
 
@@ -43,7 +46,9 @@ fun PlaybackErrorKind.prefersSameTrackSwitch(): Boolean = when (this) {
     PlaybackErrorKind.PARSING,
     PlaybackErrorKind.UNKNOWN,
     -> true
-    PlaybackErrorKind.RIGHTS_OR_PREVIEW -> false
+    PlaybackErrorKind.RIGHTS_OR_PREVIEW,
+    PlaybackErrorKind.NO_SOURCE,
+    -> false
 }
 
 /** 根据 Media3 errorCodeName 与用户可读错误文案做确定性分类（不含 URL、不含凭据）。 */
@@ -69,6 +74,11 @@ fun classifyPlaybackError(errorMessage: String?, errorCodeName: String? = null):
     if (code.contains("PARSING") || code.contains("UNSUPPORTED") || msg.contains("parse") ||
         msg.contains("解析失败") || msg.contains("不支持")
     ) return PlaybackErrorKind.PARSING
+    if (msg.contains("没有可播放的来源") || msg.contains("没有可用来源") ||
+        msg.contains("候选全部失败") || msg.contains("no source") || msg.contains("media not found")
+    ) {
+        return PlaybackErrorKind.NO_SOURCE
+    }
     if (msg.contains("试听") || msg.contains("preview") || msg.contains("会员") || msg.contains("版权")) {
         return PlaybackErrorKind.RIGHTS_OR_PREVIEW
     }

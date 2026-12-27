@@ -1,12 +1,20 @@
 package org.feeluown.mobile.provider.core.aggregate
 
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headers
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -83,13 +91,18 @@ class AggregateSchedulerTest {
         upstreamKey = upstreamKey,
     )
 
-    private fun request(allowed: Set<String> = emptySet(), quality: String = "320k") = AggregateResolveRequest(
+    private fun request(
+        allowed: Set<String> = emptySet(),
+        quality: String = "320k",
+        totalBudgetMs: Long = 0L,
+    ) = AggregateResolveRequest(
         sourceId = "stellarwave-aggregate",
         platform = AggregatePlatform.Netease,
         songId = "28815250",
         requestedQuality = quality,
         durationMs = 302_000L,
         allowedBackendIds = allowed,
+        totalBudgetMs = totalBudgetMs,
     )
 
     private fun success(bitrate: Int? = 320, size: Long? = 12_087_507L, lossless: Boolean = false) =
@@ -461,10 +474,18 @@ class AggregateSchedulerTest {
         val previous = AggregateUrlPolicy.dnsResolver
         try {
             AggregateUrlPolicy.dnsResolver = { listOf("10.0.0.5") }
-            assertNotNull(AggregateUrlPolicy.dangerousTargetReason("https://cdn.example.com/a.mp3", httpsOnly = true))
-            assertNull(AggregateUrlPolicy.validateOrUpgradeAudioUrl("https://cdn.example.com/a.mp3"))
+            assertNotNull(
+                runBlocking {
+                    AggregateUrlPolicy.dangerousTargetReasonWithDns("https://cdn.example.com/a.mp3", httpsOnly = true)
+                },
+            )
+            assertNull(runBlocking { AggregateUrlPolicy.validateOrUpgradeAudioUrlWithDns("https://cdn.example.com/a.mp3") })
             AggregateUrlPolicy.dnsResolver = { listOf("52.1.2.3") }
-            assertNull(AggregateUrlPolicy.dangerousTargetReason("https://cdn.example.com/a.mp3", httpsOnly = true))
+            assertNull(
+                runBlocking {
+                    AggregateUrlPolicy.dangerousTargetReasonWithDns("https://cdn.example.com/a.mp3", httpsOnly = true)
+                },
+            )
         } finally {
             AggregateUrlPolicy.dnsResolver = previous
         }
@@ -487,5 +508,245 @@ class AggregateSchedulerTest {
                 List(6) { "https://m701.music.126.net/$it.mp3" },
             ),
         )
+    }
+
+    // ===== K6.25-B 包 B 必写单测：预算化阶梯并发、排除后端、in-flight follower、并发安全 =====
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `K6_25 首批全挂起时按 staggerDelay 启动第二批并在预算内胜出`() = runTest {
+        val firstBatchCalls = AtomicInteger(0)
+        val secondBatchCalls = AtomicInteger(0)
+        val specs = listOf(
+            spec("first-1", priority = 1, timeoutMs = 30_000L, upstreamKey = "u1"),
+            spec("first-2", priority = 2, timeoutMs = 30_000L, upstreamKey = "u2"),
+            spec("first-3", priority = 3, timeoutMs = 30_000L, upstreamKey = "u3"),
+            spec("second-1", priority = 4, timeoutMs = 30_000L, upstreamKey = "u4"),
+            spec("second-2", priority = 5, timeoutMs = 30_000L, upstreamKey = "u5"),
+        )
+        val scheduler = AggregateBackendScheduler(
+            specs = specs,
+            config = AggregateSchedulerConfig(
+                maxConcurrent = 3, staggerDelayMs = 300L, totalBudgetMs = 4_000L, maxTotalConcurrent = 5,
+            ),
+            nowMillis = { testScheduler.currentTime },
+        ) { s, _, _ ->
+            if (s.backendId.startsWith("first")) {
+                firstBatchCalls.incrementAndGet()
+                delay(3_000L)
+                success()
+            } else {
+                secondBatchCalls.incrementAndGet()
+                delay(120L)
+                success()
+            }
+        }
+        val result = scheduler.resolve(request(totalBudgetMs = 4_000L))
+        val elapsed = testScheduler.currentTime
+        assertTrue(result is AggregateResolutionResult.Success)
+        assertTrue(result.audio.backendId.startsWith("second"), "首批挂起时第二批必须能胜出")
+        assertEquals(3, firstBatchCalls.get())
+        assertTrue(secondBatchCalls.get() >= 1, "第二批必须启动")
+        assertTrue(elapsed < 2_500L, "虚拟时钟耗时 ${elapsed}ms，绝不能等 32s 串行尾巴")
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `K6_25 所有后端挂起时在 totalBudgetMs 整返回超时绝不超预算`() = runTest {
+        val specs = listOf(
+            spec("a", 1, timeoutMs = 30_000L, upstreamKey = "u1"),
+            spec("b", 2, timeoutMs = 30_000L, upstreamKey = "u2"),
+        )
+        val scheduler = AggregateBackendScheduler(
+            specs = specs,
+            config = AggregateSchedulerConfig(totalBudgetMs = 600L, staggerDelayMs = 200L),
+            nowMillis = { testScheduler.currentTime },
+        ) { _, _, _ ->
+            delay(30_000L)
+            success()
+        }
+        val result = scheduler.resolve(request(totalBudgetMs = 600L))
+        val elapsed = testScheduler.currentTime
+        assertTrue(result is AggregateResolutionResult.Failure)
+        assertEquals(AggregateFailureKind.Timeout, result.failure.failureKind)
+        assertTrue(elapsed < 2_000L, "总预算 600ms 超时不应拖延到秒级，虚拟时钟 ${elapsed}ms")
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `K6_25 excludedBackendKeys 中的后端不被调用`() = runTest {
+        val called = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+        val scheduler = AggregateBackendScheduler(
+            specs = listOf(spec("blocked", 1), spec("open", 2)),
+            nowMillis = { testScheduler.currentTime },
+        ) { s, _, _ ->
+            called += s.backendId
+            success()
+        }
+        val result = scheduler.resolve(request().copy(disabledBackendIds = setOf("blocked")))
+        assertTrue(result is AggregateResolutionResult.Success)
+        assertEquals("open", result.audio.backendId)
+        assertFalse("blocked" in called)
+    }
+
+    /**
+     * K6.25 5.4.1：生产 AggregateBackendScheduler + 真实 KtorStreamPreflightProbe + MockEngine。
+     * 首后端返回 403（预检拒绝）与另一后端挂起时，竞速自动切到可用后端，胜出的 backendId 不是挂掉的那个且耗时符合预算。
+     */
+    @Test
+    fun `K6_25 首后端403经真实预检拒绝后竞速切换且耗时符合预算`() = runBlocking {
+        // 注：Ktor HttpClient(MockEngine) 的内部引擎通道交接在 Dispatchers.IO 真实线程上，
+        // runTest 虚拟时钟会在 IO 线程交接前快进 withTimeoutOrNull 造成假超时；本用例不使用 Thread.sleep，
+        // MockEngine 内存即时返回，墙钟实测 ~几十 ms 完成，断言 <2000ms 稳定且严格受预算约束。
+        val previousDns = AggregateUrlPolicy.dnsResolver
+        AggregateUrlPolicy.dnsResolver = { listOf("223.5.5.5") }
+        try {
+            val mp3Body = ByteArray(16 * 1024) { index ->
+                if (index < 4) byteArrayOf(0xFF.toByte(), 0xFB.toByte(), 0x90.toByte(), 0x00)[index] else 0x55.toByte()
+            }
+            val preflightUrls = java.util.concurrent.CopyOnWriteArrayList<String>()
+            val probe = KtorStreamPreflightProbe(
+                HttpClient(MockEngine { httpRequest ->
+                    val url = httpRequest.url.toString()
+                    preflightUrls += url
+                    if ("forbidden" in url) {
+                        respond("Forbidden", HttpStatusCode.Forbidden)
+                    } else {
+                        respond(
+                            mp3Body,
+                            HttpStatusCode.PartialContent,
+                            headers {
+                                append(HttpHeaders.ContentType, "audio/mpeg")
+                                append(HttpHeaders.ContentRange, "bytes 0-${mp3Body.size - 1}/9600000")
+                            },
+                        )
+                    }
+                }),
+            )
+            val specs = listOf(
+                spec("first-403", priority = 1, timeoutMs = 5_000L, upstreamKey = "u403"),
+                spec("second-hung", priority = 2, timeoutMs = 5_000L, upstreamKey = "uhung"),
+                spec("third-good", priority = 3, timeoutMs = 5_000L, upstreamKey = "ugood"),
+            )
+            val scheduler = AggregateBackendScheduler(
+                specs = specs,
+                config = AggregateSchedulerConfig(
+                    maxConcurrent = 1, staggerDelayMs = 2_000L, totalBudgetMs = 4_000L, maxTotalConcurrent = 3,
+                ),
+                preflight = probe,
+            ) { s, _, _ ->
+                when (s.backendId) {
+                    "first-403" -> success().copy(url = "https://m701.music.126.net/2026/forbidden.mp3")
+                    "second-hung" -> {
+                        delay(60_000L)
+                        success()
+                    }
+                    else -> success().copy(url = "https://m701.music.126.net/2026/good.mp3")
+                }
+            }
+            val startedWallMs = System.nanoTime()
+            val result = scheduler.resolve(request(totalBudgetMs = 4_000L))
+            val elapsed = (System.nanoTime() - startedWallMs) / 1_000_000L
+            assertTrue(result is AggregateResolutionResult.Success, "预期竞速成功：$result")
+            assertEquals("third-good", result.audio.backendId, "胜出的 backendId 不能是 403 或挂起的后端")
+            assertTrue(preflightUrls.any { "forbidden" in it }, "首后端必须真实走过 Ktor 预检")
+            assertTrue(result.audio.attempts.any { it.backendId == "first-403" && it.failureKind != null },
+                "首后端 403 必须记为一次失败尝试")
+            assertTrue(elapsed < 2_000L, "首后端失败后应立即推进下一批而非苦等 stagger，实际虚拟耗时 ${elapsed}ms")
+        } finally {
+            AggregateUrlPolicy.dnsResolver = previousDns
+        }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `K6_25 in-flight follower 不被竞速胜者的取消波及`() = runTest {
+        val slowGate = CompletableDeferred<Unit>()
+        val slowCalls = AtomicInteger(0)
+        val specs = listOf(
+            spec("fast", 1, timeoutMs = 3_000L),
+            spec("shared-slow", 2, timeoutMs = 3_000L),
+            spec("other-fast", 3, timeoutMs = 3_000L),
+        )
+        val scheduler = AggregateBackendScheduler(
+            specs = specs,
+            config = AggregateSchedulerConfig(maxConcurrent = 3, staggerDelayMs = 500L, totalBudgetMs = 4_000L),
+            nowMillis = { testScheduler.currentTime },
+        ) { s, _, _ ->
+            when (s.backendId) {
+                "shared-slow" -> {
+                    slowCalls.incrementAndGet()
+                    slowGate.await()
+                    success()
+                }
+                "fast" -> {
+                    delay(30L)
+                    success()
+                }
+                else -> {
+                    delay(60L)
+                    success()
+                }
+            }
+        }
+        // 两个请求合并到同一 in-flight 的 shared-slow 后端，随后 fast 胜出触发竞速取消
+        val followerA = async { scheduler.resolve(request(allowed = setOf("shared-slow"))) }
+        delay(20L)
+        val followerB = async { scheduler.resolve(request(allowed = setOf("shared-slow"))) }
+        delay(20L)
+        val winner = scheduler.resolve(request())
+        assertTrue(winner is AggregateResolutionResult.Success)
+        slowGate.complete(Unit)
+        // follower A/B 必须正常拿到结果，不得因 winner 的竞速取消而抛出 CancellationException
+        val a = followerA.await()
+        val b = followerB.await()
+        assertTrue(a is AggregateResolutionResult.Success, "follower A 不得被竞速取消波及：$a")
+        assertTrue(b is AggregateResolutionResult.Success, "follower B 不得被竞速取消波及：$b")
+        assertEquals(1, slowCalls.get(), "合并的 in-flight 只应调用上游一次")
+    }
+
+    @Test
+    fun `K6_25 50 并发 resolve 与健康写入无 ConcurrentModificationException`() {
+        val specs = (0 until 8).map { spec("b$it", it, upstreamKey = "u$it") }
+        val scheduler = AggregateBackendScheduler(
+            specs = specs,
+            config = AggregateSchedulerConfig(totalBudgetMs = 2_000L, staggerDelayMs = 100L),
+        ) { s, _, _ ->
+            delay(10L)
+            if (s.backendId == "b0") {
+                AggregateBackendOutcome.Failure(AggregateFailureKind.Network, "down")
+            } else success()
+        }
+        runBlocking {
+            val jobs = (0 until 50).map { index ->
+                async(Dispatchers.Default) {
+                    if (index % 5 == 0) scheduler.setUserDisabledBackends(setOf("b${index % 8}"))
+                    scheduler.resolve(request(totalBudgetMs = 2_000L))
+                }
+            }
+            jobs.awaitAll()
+            assertTrue(scheduler.healthSnapshot().size == 8)
+        }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `K6_25 声称无损但预检容器非 flac 时降级为 320k 且不给无损标签`() = runTest {
+        val fakeProbe = object : StreamPreflightProbe {
+            override suspend fun probe(url: String, headers: Map<String, String>): StreamPreflightResult =
+                StreamPreflightResult(ok = true, container = "mp3", httpStatus = 206, contentLength = 9_600_000L)
+        }
+        val scheduler = AggregateBackendScheduler(
+            specs = listOf(spec("declared-flac", 1, qualitySupport = setOf("flac", "320k"))),
+            nowMillis = { testScheduler.currentTime },
+            preflight = fakeProbe,
+        ) { _, _, _ ->
+            success(bitrate = 883, size = 33_379_113L, lossless = true)
+        }
+        val result = scheduler.resolve(request(quality = "flac"))
+        assertTrue(result is AggregateResolutionResult.Success)
+        assertEquals("320k", result.audio.quality.declaredQuality)
+        assertFalse(result.audio.quality.isLosslessClaim)
+        assertFalse(result.audio.quality.evidenceLevel == AggregateQualityEvidenceLevel.LosslessVerified)
     }
 }

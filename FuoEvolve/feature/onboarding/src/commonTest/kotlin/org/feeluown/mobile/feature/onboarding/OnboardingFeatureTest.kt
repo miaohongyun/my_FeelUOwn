@@ -91,10 +91,11 @@ class OnboardingFeatureTest {
         assertEquals(1, runtime.refreshCount)
         val stored = preferences.providerPreferences.value
         assertEquals(setOf("netease", "bilibili"), stored.enabledProviderIds)
-        assertEquals(setOf("netease"), stored.searchProviderIds)
-        assertEquals(setOf("netease"), stored.recommendProviderIds)
-        assertEquals(setOf("netease"), stored.exploreProviderIds)
-        assertEquals(setOf("netease"), stored.mineProviderIds)
+        // K6.25-D：默认不再把 searchProviderIds 等覆盖成 contentProviderIds，保留进入引导前的值（本例初始为 emptySet）。
+        assertEquals(emptySet(), stored.searchProviderIds)
+        assertEquals(emptySet(), stored.recommendProviderIds)
+        assertEquals(emptySet(), stored.exploreProviderIds)
+        assertEquals(emptySet(), stored.mineProviderIds)
         assertEquals(setOf("bilibili"), stored.smartReplacementProviderIds)
         assertEquals("smart", stored.unavailablePlaybackPolicy)
         assertEquals(0.70, stored.smartReplacementMinScore)

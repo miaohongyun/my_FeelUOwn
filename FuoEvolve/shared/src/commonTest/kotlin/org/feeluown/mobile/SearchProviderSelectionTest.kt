@@ -7,8 +7,13 @@ import kotlin.test.assertTrue
 
 class SearchProviderSelectionTest {
     @Test
-    fun freshInstallSearchesAllEnabledChineseDiscoverySources() {
-        // K6.24：新装默认收敛为少而精的中文有效来源，主中文聚合源排首位。
+    fun freshInstallSearchesPrimaryAggregateWithoutRedundantNativePublicSearch() {
+        // K6.25-D：新装默认综合搜索以主聚合为主干，不再对原生 netease/qqmusic 重复公开搜。
+        assertEquals(
+            listOf("stellarwave-aggregate", "bilibili"),
+            AppSettings().comprehensiveSearchProviderIdsForFeature(),
+        )
+        // 按来源搜索/已启用源列表仍保留全部默认源（含原生网易/QQ 供用户显式选用）。
         assertEquals(
             listOf("stellarwave-aggregate", "netease", "qqmusic", "bilibili"),
             AppSettings().searchProviderIdsForFeature(),

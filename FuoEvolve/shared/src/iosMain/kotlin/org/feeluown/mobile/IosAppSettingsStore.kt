@@ -17,7 +17,7 @@ internal class IosLegacySettingsLoader : LegacyAppSettingsLoader {
         // 并把历史默认集 / 空集 / 自定义集合的意图推断统一交给 legacyProviderSelectionFrom。
         val legacySelection = legacyProviderSelectionFrom(readStringSetOrNull(KEY_ENABLED_PROVIDER_IDS))
         AppSettings(
-            onboardingCompleted = boolValue(KEY_ONBOARDING_COMPLETED, false),
+            onboardingCompleted = boolValue(KEY_ONBOARDING_COMPLETED, true),
             homeSection = enumValue(KEY_HOME_SECTION, HomeSection.Recommend),
             mineSection = enumValue(KEY_MINE_SECTION, MineSection.Playlists),
             localMusicViewMode = enumValue(KEY_LOCAL_MUSIC_VIEW_MODE, LocalMusicViewMode.All),

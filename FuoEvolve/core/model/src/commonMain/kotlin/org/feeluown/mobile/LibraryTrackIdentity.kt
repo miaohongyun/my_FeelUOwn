@@ -119,7 +119,14 @@ object LibraryTrackIdentityResolver {
             officialReleaseEvidenceVerified && it.isNotEmpty()
         }
         val cleanTitle = stripPromotionalSuffixes(title)
-        val versionKinds = SongVersionMatcher.kindsOf(title, album) + additionalVersionKinds
+        // K6.25-A：标题带「(原唱 XXX)」且标注歌手与条目歌手不一致时，按翻唱版本处理，
+        // 避免他人翻唱被归并进原唱的录音身份。
+        val annotationCover = if (SongVersionMatcher.isCoverAnnotation(title, artists)) {
+            setOf(SongVersionKind.COVER)
+        } else {
+            emptySet()
+        }
+        val versionKinds = SongVersionMatcher.kindsOf(title, album) + additionalVersionKinds + annotationCover
         val playbackKey = playbackResourceKeyFor(providerId, trackId, isPreview)
         val normalizedTitle = CatalogTextNormalizer.normalizeTitle(cleanTitle)
         val artistKey = artistSetKey(artists)

@@ -112,7 +112,8 @@ class AppNavigator {
 
 data class AppUiState(
     val isInitialized: Boolean = false,
-    val onboardingCompleted: Boolean = false,
+    /** K6.25-D：新装默认视为已完成初始配置，直接进主界面。 */
+    val onboardingCompleted: Boolean = true,
     val themeMode: ThemeMode = ThemeMode.System,
     val themeColorScheme: ThemeColorScheme = ThemeColorScheme.Dynamic,
     val themePaletteStyle: ThemePaletteStyle = ThemePaletteStyle.Expressive,

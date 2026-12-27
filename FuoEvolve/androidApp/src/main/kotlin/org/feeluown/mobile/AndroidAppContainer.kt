@@ -37,11 +37,9 @@ internal class AndroidAppContainer(
     private var bluetoothLyricsPublisher: BluetoothLyricsPublisher? = null
 
     init {
-        // K6.24-A：生产注入系统 DNS 解析，供 AggregateUrlPolicy 拦截解析到私网/回环的域名（防 DNS 重绑定）。
-        org.feeluown.mobile.provider.core.aggregate.AggregateUrlPolicy.dnsResolver = { host ->
-            runCatching { java.net.InetAddress.getAllByName(host).mapNotNull { it.hostAddress } }
-                .getOrDefault(emptyList())
-        }
+        // K6.25-C8：生产注入真实 suspend 系统 DNS 解析（Dispatchers.IO + 1.5s 超时），
+        // 供 AggregateUrlPolicy 拦截解析到私网/回环/ULA 的域名（防 DNS 重绑定）。
+        AndroidDnsInjection.install()
         // MediaSessionService can be the process entry point after process recreation. When the
         // compatibility feature was already enabled, restore the process-scoped playback runtime
         // after the current service/activity initialization stack has completed.
@@ -49,10 +47,25 @@ internal class AndroidAppContainer(
             yield()
             if (settingsRepository.awaitSettings().bluetoothLyricsEnabled) playbackSession
         }
-        // 启动补查：距上次成功检查超过 24 小时时立刻在后台跑一次，不阻塞首屏。
+        // K6.25-D：仅当用户启用脚本类来源时才调度后台脚本发现/更新 Worker；
+        // 默认 4 源不后台跑社区脚本发现。
         appScope.launch {
             yield()
-            runCatching { sourceUpdateHost.checkIfDue() }
+            val settings = settingsRepository.awaitSettings()
+            AndroidBackgroundWorkerPolicy.scheduleScriptWorkersIfNeeded(
+                enabledProviderIds = settings.enabledProviderIds,
+                enqueueUpdate = { AndroidSourceUpdateWorker.enqueue(context) },
+                enqueueDiscovery = { AndroidCommunityDiscoveryWorker.enqueue(context) },
+            )
+        }
+        // 启动补查：距上次成功检查超过 24 小时时立刻在后台跑一次，不阻塞首屏。
+        // 仅在已启用脚本来源时才做脚本目录补查，避免默认新装触发脚本更新。
+        appScope.launch {
+            yield()
+            val settings = settingsRepository.awaitSettings()
+            if (AndroidBackgroundWorkerPolicy.shouldScheduleScriptWorkers(settings.enabledProviderIds)) {
+                runCatching { sourceUpdateHost.checkIfDue() }
+            }
         }
     }
 
@@ -186,6 +199,7 @@ internal class AndroidAppContainer(
     private val oauthDeviceCodeAssistant: OAuthDeviceCodeAssistant by lazy { AndroidOAuthDeviceCodeAssistant(context) }
 
     private val playbackQueueStore: AndroidPlaybackQueueStore by lazy { AndroidPlaybackQueueStore(context) }
+    internal val currentRepeatMode: RepeatMode get() = playbackQueueStore.latestRepeatMode()
     private val listeningHistorySink: ListeningHistorySink by lazy {
         SqlDelightListeningHistoryStore(AndroidListeningHistoryDriverFactory(context))
     }
@@ -207,7 +221,7 @@ internal class AndroidAppContainer(
             scope = appScope,
             providerIdsForSearch = {
                 val registeredProviderIds = providerGraph.registry.availableProviderIds()
-                settingsRepository.state.value.settings.searchProviderIdsForFeature().filter(registeredProviderIds::contains)
+                settingsRepository.state.value.settings.comprehensiveSearchProviderIdsForFeature().filter(registeredProviderIds::contains)
             },
             providerExists = { it in providerGraph.registry.availableProviderIds() },
             openSearch = { navigator.navigate(AppRoute.Search) },
@@ -233,7 +247,7 @@ internal class AndroidAppContainer(
             scope = appScope,
             providerIdsForSearch = {
                 val registeredProviderIds = providerGraph.registry.availableProviderIds()
-                settingsRepository.state.value.settings.searchProviderIdsForFeature().filter(registeredProviderIds::contains)
+                settingsRepository.state.value.settings.comprehensiveSearchProviderIdsForFeature().filter(registeredProviderIds::contains)
             },
             enabledProviderIds = { settingsRepository.state.value.settings.effectiveEnabledProviderIds() },
             scopeProvider = { searchController.uiState.value.searchScope },
@@ -582,6 +596,8 @@ internal class AndroidAppContainer(
             transportCoordinator = playbackFeatureOwner.transport,
             startFailureSource = playbackFeatureOwner.startFailureSource,
             scope = appScope,
+            onUserPause = playbackFeatureOwner::notifyUserPauseRequested,
+            onUserResume = playbackFeatureOwner::notifyUserResumeRequested,
         )
         settingsFeatureController.setStatusBarLyricsAvailability(isLyriconInstalled(context))
         settingsFeatureController.setBluetoothLyricsAvailability(true)

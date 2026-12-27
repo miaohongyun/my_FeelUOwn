@@ -35,9 +35,9 @@ class LosslessPlaybackProvider(
         smartReplacementMinScore: Double,
         smartReplacementUseOriginalMetadata: Boolean,
         smartReplacementUseOriginalLyrics: Boolean,
-    ): PlaybackPayload {
-        var originalFailure: Throwable? = null
-        val original = try {
+    ): PlaybackPayload = resolveWithEnhancement(
+        track = track,
+        delegateResolve = {
             delegate.resolve(
                 track = track,
                 unavailablePolicy = unavailablePolicy,
@@ -46,6 +46,52 @@ class LosslessPlaybackProvider(
                 smartReplacementUseOriginalMetadata = smartReplacementUseOriginalMetadata,
                 smartReplacementUseOriginalLyrics = smartReplacementUseOriginalLyrics,
             )
+        },
+    )
+
+    /**
+     * K6.25-C：显式实现 `resolveExcluding`，与 Desktop 上层策略保持一致。
+     *
+     * 换线场景（带 `excludedBackendKeys` 或非空 `startPositionMs`）跳过最长 10s 的
+     * `losslessEnhancer` 额外搜索直接委托，避免换线时白等；正常播放仍保留无损增强。
+     */
+    override suspend fun resolveExcluding(
+        track: MusicTrack,
+        unavailablePolicy: UnavailablePlaybackPolicy,
+        smartReplacementProviderIds: Set<String>,
+        smartReplacementMinScore: Double,
+        smartReplacementUseOriginalMetadata: Boolean,
+        smartReplacementUseOriginalLyrics: Boolean,
+        excludedBackendKeys: Set<String>,
+        excludedCandidateTrackIds: Set<String>,
+        startPositionMs: Long,
+    ): PlaybackPayload {
+        val directDelegate: suspend () -> PlaybackPayload = {
+            delegate.resolveExcluding(
+                track = track,
+                unavailablePolicy = unavailablePolicy,
+                smartReplacementProviderIds = smartReplacementProviderIds,
+                smartReplacementMinScore = smartReplacementMinScore,
+                smartReplacementUseOriginalMetadata = smartReplacementUseOriginalMetadata,
+                smartReplacementUseOriginalLyrics = smartReplacementUseOriginalLyrics,
+                excludedBackendKeys = excludedBackendKeys,
+                excludedCandidateTrackIds = excludedCandidateTrackIds,
+                startPositionMs = startPositionMs,
+            )
+        }
+        if (excludedBackendKeys.isNotEmpty() || excludedCandidateTrackIds.isNotEmpty() || startPositionMs > 0L) {
+            return directDelegate()
+        }
+        return resolveWithEnhancement(track, directDelegate)
+    }
+
+    private suspend fun resolveWithEnhancement(
+        track: MusicTrack,
+        delegateResolve: suspend () -> PlaybackPayload,
+    ): PlaybackPayload {
+        var originalFailure: Throwable? = null
+        val original = try {
+            delegateResolve()
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {

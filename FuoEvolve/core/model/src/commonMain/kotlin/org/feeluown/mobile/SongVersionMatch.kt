@@ -84,6 +84,43 @@ object SongVersionMatcher {
     }
 
     /**
+     * K6.25-A：提取标题中的「原唱 XXX」标注里的歌手名。
+     *
+     * 覆盖 `(原唱 周杰伦)`、`（原唱：周杰伦）`、`[原唱 周杰伦]`、`【原唱】` 等写法。
+     * 返回 null 表示标题没有原唱标注；返回空字符串表示只有 `【原唱】` 标记但未写歌手。
+     */
+    fun originalArtistAnnotation(title: String): String? {
+        val match = ORIGINAL_ARTIST_ANNOTATION.find(title) ?: return null
+        return match.groupValues[1].trim().trim(':', '：', '-', '—').trim()
+    }
+
+    /** K6.25-A：剥离标题中的「原唱 XXX」括号注记，保留其余内容用于展示。 */
+    fun stripOriginalArtistAnnotation(title: String): String {
+        if (title.isBlank()) return title
+        val stripped = ORIGINAL_ARTIST_ANNOTATION.replace(title, "").trim()
+        return stripped.ifBlank { title }
+    }
+
+    /**
+     * K6.25-A：标题带「原唱 XXX」标注且标注歌手与条目歌手不一致时，判定为他人翻唱。
+     *
+     * `晴天 (原唱 周杰伦) - RyaVocal` 的歌手是 RyaVocal，标注原唱是周杰伦 → 翻唱；
+     * `晴天 (原唱 周杰伦) - 周杰伦` 标注与歌手一致 → 不是翻唱（可能只是平台冗余注记）。
+     */
+    fun isCoverAnnotation(title: String, artist: String): Boolean {
+        val annotation = originalArtistAnnotation(title) ?: return false
+        if (annotation.isBlank()) return true
+        val normalizedArtist = CatalogTextNormalizer.normalizeText(artist)
+        if (normalizedArtist.isBlank()) return true
+        val annotationKeys = annotation
+            .split('/', ',', '、', '&', ';', '，', '；')
+            .map { CatalogTextNormalizer.normalizeText(it) }
+            .filter { it.isNotBlank() }
+        if (annotationKeys.isEmpty()) return true
+        return annotationKeys.none { key -> normalizedArtist.contains(key) || key.contains(normalizedArtist) }
+    }
+
+    /**
      * 去掉标题**末尾**的版本标记，用于判断「是不是同一首歌」。
      *
      * 只处理两种情况：
@@ -97,8 +134,12 @@ object SongVersionMatcher {
         if (value.isBlank()) return value
         var text = value
         BRACKET_SEGMENT_PATTERN.findAll(value).toList().asReversed().forEach { match ->
-            if (kindsOf(match.groupValues[1]).isNotEmpty()) {
-                text = text.removeRange(match.range)
+            val inner = match.groupValues[1]
+            // K6.25-A：「原唱 XXX」注记不是版本标记，但同样不能进入规范化标题，
+            // 否则 `晴天 (原唱 周杰伦)` 无法与 `晴天` 归到同一首歌。
+            if (kindsOf(inner).isNotEmpty() || ORIGINAL_ARTIST_INNER_PATTERN.containsMatchIn(inner)) {
+                val candidate = text.removeRange(match.range).trim()
+                if (candidate.isNotBlank()) text = candidate
             }
         }
         var previous: String
@@ -147,6 +188,11 @@ object SongVersionMatcher {
     private const val IDEOGRAPHIC_SPACE = 0x3000
 
     private val BRACKET_SEGMENT_PATTERN = Regex("[（(\\[【]([^）)\\]】]*)[）)\\]】]")
+
+    /** K6.25-A：括号内「原唱 XXX」标注识别（全角/半角括号、冒号可选）。 */
+    private val ORIGINAL_ARTIST_INNER_PATTERN = Regex("^\\s*原唱\\s*[:：]?.*$")
+    private val ORIGINAL_ARTIST_ANNOTATION =
+        Regex("[（(\\[【]\\s*原唱\\s*[:：]?\\s*([^）)\\]】]*)[）)\\]】]")
 
     private val TRAILING_MARKER_PATTERNS: List<Regex> = listOf(
         "live", "cover", "remix", "instrumental", "off vocal", "off-vocal", "karaoke",

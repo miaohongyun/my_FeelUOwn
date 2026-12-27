@@ -125,7 +125,7 @@ object ChineseAggregateBackendPool {
         supportedPlatforms = supportedPlatforms,
         capabilities = setOf(AggregateCapability.ResolveUrl),
         priority = priority,
-        timeout = 8.seconds,
+        timeout = 5.seconds,
         qualitySupport = qualitySupport,
         credentialRequirement = AggregateCredentialRequirement.None,
         licenseStatus = AggregateLicenseStatus.ThirdPartyPublicUnverified,
@@ -171,7 +171,7 @@ object ChineseAggregateBackendPool {
                 else -> 320
             }
             val url = "https://$GDSTUDIO_HOST/api.php?types=url&source=netease&id=$songId&br=$br"
-            val rejection = AggregateUrlPolicy.apiRejectionReason(url, setOf(GDSTUDIO_HOST))
+            val rejection = AggregateUrlPolicy.apiRejectionReasonWithDns(url, setOf(GDSTUDIO_HOST))
             if (rejection != null) return AggregateBackendOutcome.Failure(AggregateFailureKind.RejectedByPolicy, rejection)
             val body = safeGet(url) ?: return AggregateBackendOutcome.Failure(
                 AggregateFailureKind.Network, "gdstudio 请求失败、超时或响应超限",
@@ -199,7 +199,7 @@ object ChineseAggregateBackendPool {
 
         private suspend fun resolveVKeys(songMid: String): AggregateBackendOutcome {
             val url = "https://$VKEYS_HOST/music/tencent/song/link?mid=$songMid&quality=8"
-            val rejection = AggregateUrlPolicy.apiRejectionReason(url, setOf(VKEYS_HOST))
+            val rejection = AggregateUrlPolicy.apiRejectionReasonWithDns(url, setOf(VKEYS_HOST))
             if (rejection != null) return AggregateBackendOutcome.Failure(AggregateFailureKind.RejectedByPolicy, rejection)
             val body = safeGet(url) ?: return AggregateBackendOutcome.Failure(AggregateFailureKind.Network, "vkeys 请求失败、超时或响应超限")
             val root = parseObject(body) ?: return AggregateBackendOutcome.Failure(AggregateFailureKind.ParseError, "vkeys 响应非 JSON")
@@ -228,7 +228,7 @@ object ChineseAggregateBackendPool {
 
         private suspend fun resolveXunhuisi(songMid: String, request: AggregateResolveRequest): AggregateBackendOutcome {
             val url = "https://$XUNHUISI_HOST/API/QQMusic/Song.php?mid=$songMid&type=json"
-            AggregateUrlPolicy.apiRejectionReason(url, setOf(XUNHUISI_HOST))?.let {
+            AggregateUrlPolicy.apiRejectionReasonWithDns(url, setOf(XUNHUISI_HOST))?.let {
                 return AggregateBackendOutcome.Failure(AggregateFailureKind.RejectedByPolicy, it)
             }
             val body = safeGet(url) ?: return AggregateBackendOutcome.Failure(AggregateFailureKind.Network, "xunhuisi 请求失败、超时或响应超限")
@@ -246,15 +246,24 @@ object ChineseAggregateBackendPool {
             val shortClip = declaredDurationSec != null && declaredDurationSec in 1..45 &&
                 (referenceDurationMs == null || declaredDurationSec * 1_000L < referenceDurationMs * 0.6)
             if (shortClip) return AggregateBackendOutcome.Failure(AggregateFailureKind.PreviewOnly, "xunhuisi 返回短于 45s 的试听片段")
+            // K6.25-B：不再盲信硬编码 192k——若响应给出 size 且曲目时长已知，用实测总长估算码率；
+            // 偏差过大按 128k 降档声明，估算不出才保守用 192k。
+            val declaredSize = root["size"]?.jsonPrimitive?.contentOrNull?.toLongOrNull()
+            val estimatedKbps = if (declaredSize != null && declaredSize > 0 && referenceDurationMs != null && referenceDurationMs > 0) {
+                ((declaredSize * 8.0) / (referenceDurationMs / 1000.0) / 1000.0).toInt()
+            } else null
+            val bitrateKbps = estimatedKbps?.takeIf { it in 32..320 } ?: 192
+            val declaredQuality = if (bitrateKbps >= 160) "192k" else "128k"
             return AggregateBackendOutcome.Success(
                 url = audioUrl,
                 headers = mapOf("Referer" to "https://y.qq.com/"),
-                declaredQuality = "192k",
-                declaredBitrateKbps = 192,
+                declaredQuality = declaredQuality,
+                declaredBitrateKbps = bitrateKbps,
+                declaredSizeBytes = declaredSize,
                 isLosslessClaim = false,
                 resolvedPlatform = AggregatePlatform.QQMusic,
                 sourceIdUsed = songMid,
-                note = "QQ 音乐 AAC(m4a) 直链，ffprobe 实测约 192kbps AAC-LC，按 192k 保守声明",
+                note = "QQ 音乐 AAC(m4a) 直链；码率按响应 size/时长估算（无 size 时按实测约 192k 保守声明）",
             )
         }
 
@@ -265,41 +274,68 @@ object ChineseAggregateBackendPool {
                 else -> "exhigh"
             }
             val url = "https://$BILEIZHEN_HOST/api/netease?id=$songId&level=$level"
-            AggregateUrlPolicy.apiRejectionReason(url, setOf(BILEIZHEN_HOST))?.let {
+            AggregateUrlPolicy.apiRejectionReasonWithDns(url, setOf(BILEIZHEN_HOST))?.let {
                 return AggregateBackendOutcome.Failure(AggregateFailureKind.RejectedByPolicy, it)
             }
-            val response: HttpResponse = try {
-                withTimeoutOrNull(8_000L) { client.get(url) { header(HttpHeaders.UserAgent, BROWSER_UA) } }
+            // K6.25-B：302 改为最多 5 跳的受控循环，每一跳都过 URL 安全校验（含 DNS）与 HTTPS 升级；
+            // 一旦跳到非 API 主机（音频 CDN）即作为最终音频地址返回，不再继续请求避免下载整曲。
+            var currentUrl = url
+            var hops = 0
+            var response: HttpResponse = try {
+                withTimeoutOrNull(8_000L) { client.get(currentUrl) { header(HttpHeaders.UserAgent, BROWSER_UA) } }
                     ?: return AggregateBackendOutcome.Failure(AggregateFailureKind.Timeout, "bileizhen 请求超时")
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
                 return AggregateBackendOutcome.Failure(AggregateFailureKind.Network, "bileizhen 请求失败")
             }
-            val status = response.status.value
-            val location = response.headers[HttpHeaders.Location]?.trim().orEmpty()
-            return when {
-                status in 300..399 && location.isNotEmpty() -> {
-                    val safeUrl = AggregateUrlPolicy.validateOrUpgradeAudioUrl(location)
-                    if (safeUrl == null) {
-                        AggregateBackendOutcome.Failure(AggregateFailureKind.RejectedByPolicy, "bileizhen 跳转目标未通过 HTTPS/SSRF 安全校验")
-                    } else {
-                        val lossless = level == "lossless"
-                        AggregateBackendOutcome.Success(
-                            url = safeUrl,
-                            declaredQuality = if (lossless) "flac" else if (level == "standard") "128k" else "320k",
-                            declaredBitrateKbps = when (level) {
-                                "standard" -> 128
-                                "exhigh" -> 320
-                                else -> null
-                            },
-                            isLosslessClaim = lossless,
-                            resolvedPlatform = AggregatePlatform.Netease,
-                            sourceIdUsed = songId,
-                            note = "bileizhen level=$level 声明；302 跳转已升级 HTTPS",
-                        )
-                    }
+            while (true) {
+                val status = response.status.value
+                val location = response.headers[HttpHeaders.Location]?.trim().orEmpty()
+                if (status !in 300..399 || location.isEmpty()) break
+                val resolved = AggregateUrlPolicy.resolveRedirectLocation(currentUrl, location)
+                    ?: return AggregateBackendOutcome.Failure(
+                        AggregateFailureKind.RejectedByPolicy,
+                        "bileizhen 跳转地址无法解析",
+                    )
+                val safeUrl = AggregateUrlPolicy.validateOrUpgradeAudioUrlWithDns(resolved)
+                    ?: return AggregateBackendOutcome.Failure(
+                        AggregateFailureKind.RejectedByPolicy,
+                        "bileizhen 跳转目标未通过 HTTPS/SSRF 安全校验",
+                    )
+                val host = safeUrl.substringAfter("://").substringBefore('/').substringBefore(':').lowercase()
+                if (host != BILEIZHEN_HOST) {
+                    val lossless = level == "lossless"
+                    return AggregateBackendOutcome.Success(
+                        url = safeUrl,
+                        declaredQuality = if (lossless) "flac" else if (level == "standard") "128k" else "320k",
+                        declaredBitrateKbps = when (level) {
+                            "standard" -> 128
+                            "exhigh" -> 320
+                            else -> null
+                        },
+                        isLosslessClaim = lossless,
+                        resolvedPlatform = AggregatePlatform.Netease,
+                        sourceIdUsed = songId,
+                        note = "bileizhen level=$level 声明；$hops 跳受控重定向已升级 HTTPS",
+                    )
                 }
+                hops++
+                if (hops > MAX_REDIRECT_HOPS) {
+                    return AggregateBackendOutcome.Failure(AggregateFailureKind.HttpError, "bileizhen 重定向超过 $MAX_REDIRECT_HOPS 跳")
+                }
+                currentUrl = safeUrl
+                response = try {
+                    withTimeoutOrNull(8_000L) { client.get(currentUrl) { header(HttpHeaders.UserAgent, BROWSER_UA) } }
+                        ?: return AggregateBackendOutcome.Failure(AggregateFailureKind.Timeout, "bileizhen 请求超时")
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    return AggregateBackendOutcome.Failure(AggregateFailureKind.Network, "bileizhen 请求失败")
+                }
+            }
+            val status = response.status.value
+            return when {
                 status == 404 || status == 400 -> AggregateBackendOutcome.Failure(AggregateFailureKind.EmptyResult, "bileizhen 未找到该歌曲（HTTP $status）")
                 status == 429 -> AggregateBackendOutcome.Failure(
                     AggregateFailureKind.RateLimited,
@@ -319,7 +355,7 @@ object ChineseAggregateBackendPool {
                 else -> 320
             }
             val url = "https://$XINGHAI_HOST/lx/api/?types=url&source=$source&id=$songId&br=$br"
-            AggregateUrlPolicy.apiRejectionReason(url, setOf(XINGHAI_HOST))?.let {
+            AggregateUrlPolicy.apiRejectionReasonWithDns(url, setOf(XINGHAI_HOST))?.let {
                 return AggregateBackendOutcome.Failure(AggregateFailureKind.RejectedByPolicy, it)
             }
             val body = safeGet(url) ?: return AggregateBackendOutcome.Failure(AggregateFailureKind.Network, "xinghai 请求失败、超时或响应超限")
@@ -376,13 +412,20 @@ object ChineseAggregateBackendPool {
 
         private fun isTrialUrl(url: String): Boolean {
             val lower = url.lowercase()
-            return Regex("""/rs0[0-9a-z]*[0-9a-z]+\.mp3""").containsMatchIn(lower) ||
-                lower.contains("trial") || lower.contains("freetrial")
+            val path = lower.substringBefore('?')
+            val query = lower.substringAfter('?', "")
+            if (Regex("""/rs0[0-9a-z]*[0-9a-z]+\.mp3""").containsMatchIn(lower)) return true
+            if (path.contains("trial") || path.contains("freetrial") || path.contains("preview") ||
+                path.contains("trylisten") || path.contains("/try/")
+            ) return true
+            // K6.25-B：试听标记也可能只在 query 参数名里（如 ?try=1 / &trial=1 / preview=1）。
+            return Regex("""(?:^|&)(?:try|trial|freetrial|preview|audition)=1""").containsMatchIn(query)
         }
 
         companion object {
             private const val BROWSER_UA =
                 "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
+            private const val MAX_REDIRECT_HOPS = 5
         }
     }
 }

@@ -43,9 +43,13 @@ data class SmartReplacementSelection(
     val replacementScore: Double = 0.0,
 )
 
-// The user's stated priority is maximum quality. Providers still fall back to the best
-// tier actually available for each track; Highest does not imply that every track is lossless.
-val DEFAULT_WIFI_AUDIO_QUALITY_POLICY = AudioQualityPolicy.Highest
+/**
+ * K6.25-B 新装零配置 Wi-Fi 默认音质策略：高音质（320k 优先）而非「最高可用（FLAC）」。
+ *
+ * 统一后端池对 flac 档存在虚报与假魔数风险，而 320k 覆盖更稳定、起播更快；
+ * 已由用户持久化显式选过音质的老用户不受默认值变更影响。
+ */
+val DEFAULT_WIFI_AUDIO_QUALITY_POLICY = AudioQualityPolicy.High
 /**
  * K6.22-J（12.2）移动网络默认音质：使用高音质（约 320k 上限）而非「最高可用」，
  * 避免新安装用户在移动数据下默认拉取无损 FLAC 造成不可预期的大流量消耗。
@@ -124,6 +128,22 @@ interface BackendExcludingPlaybackProvider {
         track: MusicTrack,
         qualityPolicy: String,
         excludedBackendKeys: Set<String>,
+    ): PlaybackPayload?
+}
+
+/**
+ * K6.25-B：原生中文平台曲目解析失败时，直接用其已知平台 ID 走主聚合后端池的兜底能力。
+ *
+ * 与 [BackendExcludingPlaybackProvider] 一样定义在公开契约层，由主聚合 Provider 实现，
+ * 避免 `:feature:playback` 直接依赖具体 Provider 模块；不重搜关键词、不虚构平台 ID。
+ */
+interface ChineseBackendFallbackResolver {
+    suspend fun resolveUsingAggregatePool(
+        track: MusicTrack,
+        excludedBackendKeys: Set<String>,
+        qualityPolicy: String,
+        startPositionMs: Long = 0L,
+        budgetMs: Long = 0L,
     ): PlaybackPayload?
 }
 

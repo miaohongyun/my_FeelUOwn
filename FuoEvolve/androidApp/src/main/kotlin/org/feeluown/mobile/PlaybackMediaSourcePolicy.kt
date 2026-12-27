@@ -21,9 +21,17 @@ internal fun sanitizeCdnHeadersForPlayer(headers: Map<String, String>): Map<Stri
         lower == "referer" || lower == "user-agent"
     }
 
-/** 线路级缓存键：不同后端/不同线路代次绝不共享缓存槽，避免坏缓存跨线路污染。 */
-internal fun playbackCacheKeyForLine(url: String, lineAttemptKey: String?, backendId: String?): String =
-    "$url#line=${lineAttemptKey ?: backendId.orEmpty()}"
+/**
+ * K6.25-C 稳定媒体缓存键：只由逻辑曲目、后端与规范化 URL path 组成。
+ *
+ * 去掉每次换线自增的 `lineAttemptKey` 与会过期的签名 query，
+ * 让同一首歌换签名 URL 后仍可命中本地已缓存分片；不同曲目/不同后端仍严格隔离。
+ * `lineAttemptKey` 只用于回调身份归属，绝不混入缓存 key。
+ */
+internal fun mediaCacheKey(trackId: String, backendId: String?, url: String): String {
+    val normalizedPath = url.substringBefore('?').substringBefore('#')
+    return "media|$trackId|backend=${backendId.orEmpty()}|path=$normalizedPath"
+}
 
 /**
  * 结构化分类：优先使用 HTTP 响应码与 Media3 错误码，最后才退回中文文案。

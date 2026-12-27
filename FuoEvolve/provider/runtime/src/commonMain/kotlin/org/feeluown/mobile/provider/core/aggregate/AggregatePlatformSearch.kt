@@ -3,9 +3,9 @@ package org.feeluown.mobile.provider.core.aggregate
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -37,15 +37,33 @@ class AggregatePlatformSearch(
         val reason: String? = null,
     )
 
-    /** 并发搜索多个平台，单平台失败独立记录，不影响其它平台。 */
+    /**
+     * K6.25-B：并发搜索多个平台，单平台失败独立记录，不影响其它平台。
+     * 每个平台独立 3.2s 超时（与外层 6s 超时协调，消除 4.5s < 5.5s 的倒挂），
+     * 结果按平台输入顺序返回。
+     */
     suspend fun search(
         keyword: String,
         platforms: List<AggregatePlatform> = DEFAULT_SEARCH_PLATFORMS,
         limit: Int = 20,
-    ): List<PlatformSearchOutcome> = coroutineScope {
-        platforms.map { platform ->
-            async {
-                try {
+    ): List<PlatformSearchOutcome> {
+        val byPlatform = LinkedHashMap<AggregatePlatform, PlatformSearchOutcome>()
+        searchProgressively(keyword, platforms, limit).collect { byPlatform[it.platform] = it }
+        return platforms.mapNotNull { byPlatform[it] }
+    }
+
+    /**
+     * K6.25-B：渐进式平台搜索——每个平台完成即 emit 一个结果，不等最慢平台；
+     * 供上层先到先合并/上屏，同时保留平台失败隔离与有界超时。
+     */
+    fun searchProgressively(
+        keyword: String,
+        platforms: List<AggregatePlatform> = DEFAULT_SEARCH_PLATFORMS,
+        limit: Int = 20,
+    ): Flow<PlatformSearchOutcome> = channelFlow {
+        platforms.forEach { platform ->
+            launch {
+                val outcome = try {
                     searchPlatform(keyword, platform, limit)
                 } catch (cancelled: CancellationException) {
                     throw cancelled
@@ -57,8 +75,9 @@ class AggregatePlatformSearch(
                         reason = AggregateUrlPolicy.redact(error.message.orEmpty()).take(160),
                     )
                 }
+                send(outcome)
             }
-        }.awaitAll()
+        }
     }
 
     private suspend fun searchPlatform(
@@ -69,7 +88,7 @@ class AggregatePlatformSearch(
         val query = keyword.trim()
         if (query.isEmpty()) return PlatformSearchOutcome(platform, emptyList())
         val url = buildUrl(platform, query, limit.coerceIn(1, 50))
-        val rejection = AggregateUrlPolicy.apiRejectionReason(url, allowedHosts(platform))
+        val rejection = AggregateUrlPolicy.apiRejectionReasonWithDns(url, allowedHosts(platform))
         if (rejection != null) {
             return PlatformSearchOutcome(platform, emptyList(), AggregateFailureKind.RejectedByPolicy, rejection)
         }
@@ -236,6 +255,6 @@ class AggregatePlatformSearch(
         )
         // K6.24-C：单平台搜索超时从 8s 收紧到 5.5s，四平台并发取先返回者合并，
         // 空结果或超时的平台不阻塞其余平台（每平台独立 try/withTimeoutOrNull）。
-        const val SEARCH_TIMEOUT_MS = 5_500L
+        const val SEARCH_TIMEOUT_MS = 3_200L
     }
 }

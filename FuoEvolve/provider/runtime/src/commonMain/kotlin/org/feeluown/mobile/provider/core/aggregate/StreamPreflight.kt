@@ -12,7 +12,7 @@ import io.ktor.utils.io.readAvailable
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * K6.24-C 流预检结果。
+ * K6.24-C / K6.25-B 流预检结果。
  *
  * 只证明“URL 返回了像真实音频的字节”（流头核验，属于 STREAM_VERIFIED 前半段），
  * 绝不代表解码验证、播放器播放验证或真机出声。
@@ -24,12 +24,28 @@ data class StreamPreflightResult(
     val contentLength: Long? = null,
     val bytesRead: Int = 0,
     val reason: String? = null,
+    /** K6.25-B：Content-Range 声明的整曲总字节数（无该头时为 null）。 */
+    val contentRangeTotalBytes: Long? = null,
+    /** K6.25-B：响应为 chunked/无长度信息，未验证完整曲目长度。 */
+    val lengthUnverified: Boolean = false,
+    /** K6.25-B：按总字节数与期望时长估算的平均码率（kbps）。 */
+    val estimatedBitrateKbps: Int? = null,
 )
 
 /** 可注入的流预检接口，便于单测用 fake 响应覆盖各类音频头与错误页。 */
 interface StreamPreflightProbe {
     /** 对最终音频 URL 做轻量 Range 预检；[headers] 只会使用清洗后的 Referer/User-Agent。 */
     suspend fun probe(url: String, headers: Map<String, String>): StreamPreflightResult
+
+    /**
+     * K6.25-B：带期望时长的预检；用于按 Content-Range/Content-Length 总长度对比
+     * 期望时长 × 最低合理码率拦截 30 秒试听片段。默认实现回退到两参版本。
+     */
+    suspend fun probe(
+        url: String,
+        headers: Map<String, String>,
+        expectedDurationMs: Long?,
+    ): StreamPreflightResult = probe(url, headers)
 }
 
 /**
@@ -78,21 +94,31 @@ private val EXT_M3U = byteArrayOf(
  *
  * 安全约束：
  * - 只带清洗后的 Referer/User-Agent 与 `Range: bytes=0-4095`，绝不带 Cookie/Authorization；
- * - 整体超时 [timeoutMillis]（默认 3500ms）；
+ * - 整体超时 [timeoutMillis]（K6.25 默认收紧到 2500ms），计入调度总预算；
  * - 最多读取 [maxBytes]（默认 8KB）即关闭响应流，绝不下载完整歌曲；
- * - 手动跟随最多 5 次重定向，每一跳都经过 AggregateUrlPolicy 校验且禁止 HTTPS 降级；
+ * - 手动跟随最多 5 次重定向，每一跳都经过 AggregateUrlPolicy 校验（含 DNS 解析后 IP）且禁止 HTTPS 降级；
  * - 状态码须 200/206：200 校验 Content-Length >= 32768；206 优先用 Content-Range 的总大小校验
  *   （分段响应的 Content-Length 只是本段长度 4096，不能当作整曲大小误判），无 Content-Range 时要求段长 >= 4096；
- *   magic bytes 必须匹配真实音频容器。
+ *   magic bytes 必须匹配真实音频容器；
+ * - K6.25-B：传入 expectedDurationMs 且期望时长 >= 60s 时，按总字节数估算平均码率，
+ *   低于 32kbps 判定为疑似试听片段（30s 试听按 192kbps 只有约 720KB，远小于 3~4 分钟整曲）；
+ *   chunked/无长度响应标记 lengthUnverified 并降低调度优先级，而不是伪造完整长度。
  */
 class KtorStreamPreflightProbe(
     private val client: HttpClient,
-    private val timeoutMillis: Long = 3_500L,
+    private val timeoutMillis: Long = 2_500L,
     private val maxBytes: Int = 8_192,
 ) : StreamPreflightProbe {
 
-    override suspend fun probe(url: String, headers: Map<String, String>): StreamPreflightResult {
-        val initialSafeUrl = AggregateUrlPolicy.validateOrUpgradeAudioUrl(url)
+    override suspend fun probe(url: String, headers: Map<String, String>): StreamPreflightResult =
+        probe(url, headers, null)
+
+    override suspend fun probe(
+        url: String,
+        headers: Map<String, String>,
+        expectedDurationMs: Long?,
+    ): StreamPreflightResult {
+        val initialSafeUrl = AggregateUrlPolicy.validateOrUpgradeAudioUrlWithDns(url)
             ?: return StreamPreflightResult(ok = false, reason = "音频地址未通过 HTTPS/SSRF 安全校验")
         val safeHeaders = sanitizeCdnHeaders(headers)
         return withTimeoutOrNull(timeoutMillis) {
@@ -113,10 +139,13 @@ class KtorStreamPreflightProbe(
                             if (location == null) {
                                 ProbeStep(result = StreamPreflightResult(ok = false, httpStatus = code, reason = "重定向缺少 Location"))
                             } else {
-                                ProbeStep(redirectTo = resolveRedirectUrl(currentUrl, location))
+                                ProbeStep(
+                                    redirectTo = AggregateUrlPolicy.resolveRedirectLocation(currentUrl, location)
+                                        ?: currentUrl,
+                                )
                             }
                         } else {
-                            ProbeStep(result = evaluate(response))
+                            ProbeStep(result = evaluate(response, expectedDurationMs))
                         }
                     }
                     val next = step.redirectTo
@@ -124,7 +153,7 @@ class KtorStreamPreflightProbe(
                         outcome = step.result ?: StreamPreflightResult(ok = false, reason = "流预检空结果")
                     } else {
                         redirectLocations += next
-                        val safeNext = AggregateUrlPolicy.validateRedirectChain(initialSafeUrl, redirectLocations)
+                        val safeNext = AggregateUrlPolicy.validateRedirectChainWithDns(initialSafeUrl, redirectLocations)
                         if (safeNext == null || hops >= 5) {
                             outcome = StreamPreflightResult(ok = false, reason = "流预检重定向链未通过安全校验或超过上限")
                         } else {
@@ -145,30 +174,20 @@ class KtorStreamPreflightProbe(
         val redirectTo: String? = null,
     )
 
-    private fun resolveRedirectUrl(baseUrl: String, location: String): String {
-        val trimmed = location.trim()
-        if (trimmed.startsWith("http://", ignoreCase = true) || trimmed.startsWith("https://", ignoreCase = true)) {
-            return trimmed
-        }
-        val schemeEnd = baseUrl.indexOf("://")
-        if (schemeEnd <= 0) return trimmed
-        val scheme = baseUrl.substring(0, schemeEnd)
-        val afterScheme = baseUrl.substring(schemeEnd + 3)
-        val slashIndex = afterScheme.indexOf('/')
-        val authority = if (slashIndex >= 0) afterScheme.substring(0, slashIndex) else afterScheme
-        if (trimmed.startsWith("/")) return "$scheme://$authority$trimmed"
-        val path = if (slashIndex >= 0) afterScheme.substring(slashIndex).substringBefore('?') else "/"
-        val dir = path.substringBeforeLast('/', "/")
-        return "$scheme://$authority$dir/$trimmed"
-    }
-
-    private suspend fun evaluate(response: HttpResponse): StreamPreflightResult {
+    private suspend fun evaluate(
+        response: HttpResponse,
+        expectedDurationMs: Long?,
+    ): StreamPreflightResult {
         val status = response.status.value
         if (status != HttpStatusCode.OK.value && status != HttpStatusCode.PartialContent.value) {
             return StreamPreflightResult(ok = false, httpStatus = status, reason = "流预检 HTTP $status")
         }
         val contentLength = response.headers[HttpHeaders.ContentLength]?.toLongOrNull()
         val rangeTotal = parseContentRangeTotal(response.headers[HttpHeaders.ContentRange])
+        val totalBytes = when {
+            status == HttpStatusCode.PartialContent.value -> rangeTotal
+            else -> contentLength
+        }
         if (status == HttpStatusCode.PartialContent.value) {
             when {
                 rangeTotal != null && rangeTotal < MIN_AUDIO_SIZE_BYTES -> {
@@ -176,6 +195,7 @@ class KtorStreamPreflightProbe(
                         ok = false,
                         httpStatus = status,
                         contentLength = rangeTotal,
+                        contentRangeTotalBytes = rangeTotal,
                         reason = "206 总长度 $rangeTotal 过小，疑似试听片段",
                     )
                 }
@@ -195,6 +215,22 @@ class KtorStreamPreflightProbe(
                 contentLength = contentLength,
                 reason = "内容长度 $contentLength 过小，疑似错误页或试听片段",
             )
+        }
+        // K6.25-B：总长度 vs 期望时长 → 估算平均码率，拦截 30s 试听。
+        var estimatedBitrateKbps: Int? = null
+        if (totalBytes != null && totalBytes > 0 && expectedDurationMs != null && expectedDurationMs >= 60_000L) {
+            val estimatedBps = totalBytes * 8_000.0 / expectedDurationMs
+            estimatedBitrateKbps = (estimatedBps / 1_000.0).toInt()
+            if (estimatedBps < MIN_ESTIMATED_BPS) {
+                return StreamPreflightResult(
+                    ok = false,
+                    httpStatus = status,
+                    contentLength = totalBytes,
+                    contentRangeTotalBytes = rangeTotal,
+                    estimatedBitrateKbps = estimatedBitrateKbps,
+                    reason = "总长度 $totalBytes 对应约 ${estimatedBitrateKbps}kbps，低于 32kbps，疑似 30 秒试听片段",
+                )
+            }
         }
         val buffer = ByteArray(maxBytes)
         var total = 0
@@ -216,17 +252,23 @@ class KtorStreamPreflightProbe(
                 reason = "响应首字节不是已知音频容器（content-type=$contentType）",
             )
         }
+        val lengthUnverified = status == HttpStatusCode.OK.value && contentLength == null
         return StreamPreflightResult(
             ok = true,
             container = container,
             httpStatus = status,
             contentLength = rangeTotal ?: contentLength,
             bytesRead = total,
+            contentRangeTotalBytes = rangeTotal,
+            lengthUnverified = lengthUnverified,
+            estimatedBitrateKbps = estimatedBitrateKbps,
         )
     }
 
     private companion object {
         const val MIN_AUDIO_SIZE_BYTES = 32_768L
+        /** 32kbps：低于该估算码率的“整曲”基本是试听片段或损坏流。 */
+        const val MIN_ESTIMATED_BPS = 32_000.0
         val REDIRECT_STATUS_CODES = setOf(301, 302, 303, 307, 308)
 
         /** 解析 `Content-Range: bytes 0-4095/5234567` 的总字节数；`*` 或非法格式返回 null。 */

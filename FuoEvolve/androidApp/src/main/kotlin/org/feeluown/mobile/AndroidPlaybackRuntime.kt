@@ -11,10 +11,14 @@ internal fun createPlaybackRuntimeSession(
     transportCoordinator: PlaybackTransportCoordinator,
     startFailureSource: PlaybackStartFailureSource,
     scope: CoroutineScope,
+    onUserPause: () -> Unit = {},
+    onUserResume: () -> Unit = {},
 ): PlaybackSession = createSharedPlaybackRuntimeSession(
     playbackState = playbackState,
     playbackEngine = playbackEngine,
     transportCoordinator = transportCoordinator,
     startFailureSource = startFailureSource,
     scope = scope,
+    onUserPause = onUserPause,
+    onUserResume = onUserResume,
 )

@@ -17,6 +17,7 @@ import org.feeluown.mobile.provider.core.network.ProviderHttpClient
 import org.feeluown.mobile.provider.core.network.ProviderPersistentCache
 import org.feeluown.mobile.provider.community.resolveInternetArchivePlaybackUrl
 import org.feeluown.mobile.provider.lx.LxScriptMusicProvider
+import org.feeluown.mobile.provider.stellarwave.StellarWaveProvider
 
 /**
  * Concrete application-side implementation of the provider capability interfaces. It intentionally
@@ -201,11 +202,43 @@ class KotlinProviderRepository :
     override suspend fun resolveTrackExcluding(track: MusicTrack, excludedBackendKeys: Set<String>): PlaybackPayload? {
         initialize()
         val quality = if (isCellularConnection()) cellularAudioQualityPolicy.policy else wifiAudioQualityPolicy.policy
-        val provider = providerMap[providerIdFor(track)]?.value ?: return null
-        val payload = if (provider is BackendExcludingPlaybackProvider && excludedBackendKeys.isNotEmpty()) {
-            provider.resolveWithExcludedBackends(track, quality, excludedBackendKeys)
-        } else {
-            provider.resolve(track, quality)
+        val sourceId = providerIdFor(track)
+        val provider = providerMap[sourceId]?.value ?: return null
+        // K6.25-B：原生网易/QQ 曲目匿名 VIP 解析常返回 null（或抛非致命异常），
+        // 此时直接用其已知平台 ID 走主聚合后端池，不重搜关键词、不虚构身份。
+        // 用户显式关闭主聚合源时不做兜底，尊重其选择。
+        val directPayload = try {
+            if (provider is BackendExcludingPlaybackProvider && excludedBackendKeys.isNotEmpty()) {
+                provider.resolveWithExcludedBackends(track, quality, excludedBackendKeys)
+            } else {
+                provider.resolve(track, quality)
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            null
+        }
+        val payload = directPayload ?: run {
+            // 仅原生网易/QQ 曲目允许走主聚合池的平台 ID 直解兜底；bilibili/本地曲库等不触发兜底。
+            if (sourceId !in AGGREGATE_FALLBACK_SOURCE_IDS ||
+                sourceId == StellarWaveProvider.ID ||
+                StellarWaveProvider.ID !in enabledProviderIds
+            ) {
+                return null
+            }
+            val fallback = providerMap[StellarWaveProvider.ID]?.value as? ChineseBackendFallbackResolver
+                ?: return null
+            try {
+                fallback.resolveUsingAggregatePool(
+                    track = track,
+                    excludedBackendKeys = excludedBackendKeys,
+                    qualityPolicy = quality,
+                )
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                null
+            }
         } ?: return null
         // K6.10：实际播放边界再次经受控网络层逐跳校验并固定 Internet Archive 最终地址；
         // 校验失败直接返回 null，不把未验证重定向链交给播放器。
@@ -451,11 +484,16 @@ private fun searchHitKey(hit: ProviderSearchHit): String = when (hit) {
     is ProviderSearchHit.Video -> "video:${hit.value.id}"
 }
 
+private val AGGREGATE_FALLBACK_SOURCE_IDS = setOf("netease", "qqmusic")
+
 private const val NETEASE_PROVIDER_ID = "netease"
 private const val NETEASE_LEGACY_TOP_ARTISTS_FEATURE_ID = "netease_top_artists"
 
-/** K6.24 单源搜索默认超时（毫秒）；通过构造参数可覆盖，默认值不破坏既有测试。 */
-const val DEFAULT_SEARCH_TIMEOUT_MILLIS = 4_500L
+/**
+ * K6.24 / K6.25-B 单源搜索默认超时（毫秒）；通过构造参数可覆盖。
+ * K6.25-B：主聚合内部单平台上限 3.2s，外层 6s 给足部分结果返回时间，消除 4.5s < 5.5s 超时倒挂。
+ */
+const val DEFAULT_SEARCH_TIMEOUT_MILLIS = 6_000L
 
 fun createKotlinProviderRepository(
     credentials: ProviderCredentialStore,

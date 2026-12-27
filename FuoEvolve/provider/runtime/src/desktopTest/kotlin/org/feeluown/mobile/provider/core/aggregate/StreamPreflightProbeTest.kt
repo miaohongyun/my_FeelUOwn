@@ -226,4 +226,91 @@ class StreamPreflightProbeTest {
         assertTrue(result is AggregateResolutionResult.Success)
         assertEquals("good-mp3", (result as AggregateResolutionResult.Success).audio.backendId)
     }
+
+    // ===== K6.25-B 包 B 必写预检单测：防 30s 试听、FLAC 魔数、chunked 无长度 =====
+
+    @Test
+    fun `K6_25 206 总长过小按期望时长判疑似试听并拒绝`() {
+        val segment = bigAudioBody(mp3Head, size = 4_096)
+        val result = runBlocking {
+            probeWith(
+                status = HttpStatusCode.PartialContent,
+                body = segment,
+                contentLength = "4096",
+                contentRange = "bytes 0-4095/450000",
+            ).probe("https://m701.music.126.net/preview.mp3", emptyMap(), expectedDurationMs = 240_000L)
+        }
+        assertFalse(result.ok, "30s 试听长度（450000B / 240s ≈ 15kbps）必须拒绝")
+        assertTrue(result.reason?.contains("试听") == true, result.reason)
+    }
+
+    @Test
+    fun `K6_25 206 完整曲总长通过并透出 Content-Range 总字节与估算码率`() {
+        val segment = bigAudioBody(mp3Head, size = 4_096)
+        val result = runBlocking {
+            probeWith(
+                status = HttpStatusCode.PartialContent,
+                body = segment,
+                contentLength = "4096",
+                contentRange = "bytes 0-4095/9600000",
+            ).probe("https://m701.music.126.net/full.mp3", emptyMap(), expectedDurationMs = 240_000L)
+        }
+        assertTrue(result.ok, result.reason)
+        assertEquals(9_600_000L, result.contentRangeTotalBytes)
+        assertEquals(320, result.estimatedBitrateKbps)
+        assertFalse(result.lengthUnverified)
+    }
+
+    @Test
+    fun `K6_25 200 Content-Length 过小按期望时长判疑似试听并拒绝`() {
+        val result = runBlocking {
+            probeWith(
+                status = HttpStatusCode.OK,
+                body = bigAudioBody(mp3Head, size = 8_192),
+                contentLength = "500000",
+            ).probe("https://m701.music.126.net/preview.mp3", emptyMap(), expectedDurationMs = 240_000L)
+        }
+        assertFalse(result.ok, "200 仅 500000B / 240s ≈ 16kbps 必须拒绝")
+        assertTrue(result.reason?.contains("试听") == true, result.reason)
+    }
+
+    @Test
+    fun `K6_25 声称 FLAC 但首字节为 ID3 或 MP3 帧头时容器不判无损`() {
+        for (head in listOf(mp3Head, mp3FrameHead)) {
+            val result = runBlocking {
+                probeWith(
+                    status = HttpStatusCode.PartialContent,
+                    body = bigAudioBody(head, size = 4_096),
+                    contentLength = "4096",
+                    contentRange = "bytes 0-4095/9600000",
+                ).probe("https://m701.music.126.net/fake.flac", emptyMap(), expectedDurationMs = 240_000L)
+            }
+            assertTrue(result.ok, result.reason)
+            assertEquals("mp3", result.container, "假 FLAC 必须按真实 MP3 容器识别")
+        }
+        val realFlac = runBlocking {
+            probeWith(
+                status = HttpStatusCode.PartialContent,
+                body = bigAudioBody(flacHead, size = 4_096),
+                contentLength = "4096",
+                contentRange = "bytes 0-4095/30000000",
+            ).probe("https://m701.music.126.net/real.flac", emptyMap(), expectedDurationMs = 240_000L)
+        }
+        assertTrue(realFlac.ok)
+        assertEquals("flac", realFlac.container)
+    }
+
+    @Test
+    fun `K6_25 HTTP 200 chunked 无长度标记 lengthUnverified 而非MetadataVerified`() {
+        val result = runBlocking {
+            probeWith(
+                status = HttpStatusCode.OK,
+                body = bigAudioBody(mp3Head),
+                contentLength = null,
+            ).probe("https://m701.music.126.net/chunked.mp3", emptyMap(), expectedDurationMs = 240_000L)
+        }
+        assertTrue(result.ok, result.reason)
+        assertTrue(result.lengthUnverified, "chunked 无长度须标记未验证完整长度")
+        assertEquals("mp3", result.container)
+    }
 }

@@ -208,6 +208,59 @@ class SearchFeatureTest {
         assertEquals(1, opened)
     }
 
+    @Test
+    fun K6_25_主聚合先返回即上屏不等补充源() = runTest {
+        val supplementGate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val owner = createOwner(
+            scope = this,
+            providerIds = listOf("stellarwave-aggregate", "bilibili"),
+            providerSearch = { keyword, providerId ->
+                if (providerId == "stellarwave-aggregate") {
+                    TestProviderResults(listOf(TestTrack("agg:$keyword")))
+                } else {
+                    supplementGate.await()
+                    TestProviderResults(listOf(TestTrack("bili:$keyword")))
+                }
+            },
+        )
+        owner.dispatch(SearchAction.QueryChanged("晴天"))
+        owner.dispatch(SearchAction.Submit)
+        runCurrent()
+        assertEquals(listOf("agg:晴天"), owner.uiState.value.searchResults.map { it.id }, "主聚合返回即应上屏")
+        assertTrue(owner.uiState.value.isLoading)
+        supplementGate.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(listOf("agg:晴天", "bili:晴天"), owner.uiState.value.searchResults.map { it.id })
+        assertFalse(owner.uiState.value.isLoading)
+    }
+
+    @Test
+    fun K6_25_旧generation迟到结果不覆盖新关键词() = runTest {
+        val staleGate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val owner = createOwner(
+            scope = this,
+            providerIds = listOf("stellarwave-aggregate"),
+            providerSearch = { keyword, _ ->
+                if (keyword == "晴天") {
+                    staleGate.await()
+                    TestProviderResults(listOf(TestTrack("stale:晴天")))
+                } else {
+                    TestProviderResults(listOf(TestTrack("fresh:$keyword")))
+                }
+            },
+        )
+        owner.dispatch(SearchAction.QueryChanged("晴天"))
+        owner.dispatch(SearchAction.Submit)
+        runCurrent()
+        owner.dispatch(SearchAction.QueryChanged("稻香"))
+        owner.dispatch(SearchAction.Submit)
+        advanceUntilIdle()
+        assertEquals(listOf("fresh:稻香"), owner.uiState.value.searchResults.map { it.id })
+        staleGate.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(listOf("fresh:稻香"), owner.uiState.value.searchResults.map { it.id }, "旧查询迟到结果不得覆盖新查询")
+    }
+
     private fun createOwner(
         scope: CoroutineScope,
         localSearch: suspend (String) -> List<TestTrack> = { emptyList() },

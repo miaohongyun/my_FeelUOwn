@@ -96,7 +96,11 @@ object RecordingIdentityMatcher {
         val versionKinds = candidate.version.kinds + SongVersionMatcher.kindsOf(
             candidate.title,
             candidate.album,
-        )
+        ) + if (SongVersionMatcher.isCoverAnnotation(
+                candidate.title,
+                candidate.artists.joinToString(",") { it.name },
+            )
+        ) setOf(SongVersionKind.COVER) else emptySet()
         return RecordingIdentity(
             isrc = normalizeIsrc(candidate.isrc),
             normalizedTitle = CatalogTextNormalizer.normalizeTitle(candidate.title),

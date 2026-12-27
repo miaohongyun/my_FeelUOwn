@@ -1,0 +1,83 @@
+{
+  "suite": "K625PlaybackStateMachineFaultInjectionTest",
+  "engine": "PlaybackFeatureOwner+PlaybackStartCoordinator (production state machine)",
+  "clock": "kotlinx.coroutines.test virtual time (runTest)",
+  "note": "JVM 生产状态机层验证，非真实 Android Media3 渲染或物理扬声器出声证据",
+  "scenarios": [
+    {
+      "name": "fault1_403_switch",
+      "passed": true,
+      "transitions": [
+        {"status": "Loading", "pos": 0, "err": "", "backend": ""},
+        {"status": "Loading", "pos": 0, "err": "", "backend": "b1"},
+        {"status": "Playing", "pos": 0, "err": "", "backend": "b1"},
+        {"status": "Loading", "pos": 0, "err": "ADDRESS_EXPIRED", "backend": "b1"},
+        {"status": "Loading", "pos": 0, "err": "ADDRESS_EXPIRED", "backend": "b2"}
+      ]
+    },
+    {
+      "name": "fault2_30s_resume",
+      "passed": true,
+      "transitions": [
+        {"status": "Loading", "pos": 0, "err": "", "backend": ""},
+        {"status": "Loading", "pos": 0, "err": "", "backend": "b1"},
+        {"status": "Playing", "pos": 0, "err": "", "backend": "b1"},
+        {"status": "Playing", "pos": 30000, "err": "", "backend": "b1"},
+        {"status": "Loading", "pos": 30000, "err": "NETWORK", "backend": "b1"},
+        {"status": "Loading", "pos": 30000, "err": "NETWORK", "backend": "b2"}
+      ]
+    },
+    {
+      "name": "fault3_skip_unavailable_next",
+      "passed": true,
+      "transitions": [
+        {"status": "Loading", "pos": 0, "err": "", "backend": ""},
+        {"status": "Loading", "pos": 0, "err": "", "backend": "b1"},
+        {"status": "Playing", "pos": 5000, "err": "", "backend": "b1"},
+        {"status": "Loading", "pos": 0, "err": "", "backend": "b1"},
+        {"status": "Loading", "pos": 0, "err": "", "backend": "b1"},
+        {"status": "Loading", "pos": 0, "err": "", "backend": "b1"}
+      ]
+    },
+    {
+      "name": "fault4_no_source_bounded_resolve",
+      "passed": true,
+      "transitions": [
+        {"status": "Loading", "pos": 0, "err": "", "backend": ""},
+        {"status": "Loading", "pos": 0, "err": "", "backend": ""},
+        {"status": "Loading", "pos": 0, "err": "", "backend": "b1"}
+      ]
+    },
+    {
+      "name": "fault4b_single_loop_no_skip",
+      "passed": true,
+      "transitions": [
+        {"status": "Loading", "pos": 0, "err": "", "backend": ""}
+      ]
+    },
+    {
+      "name": "fault5_pause_during_recovery",
+      "passed": true,
+      "transitions": [
+        {"status": "Loading", "pos": 0, "err": "", "backend": ""},
+        {"status": "Loading", "pos": 0, "err": "", "backend": "b1"},
+        {"status": "Playing", "pos": 12000, "err": "", "backend": "b1"},
+        {"status": "Loading", "pos": 12000, "err": "ADDRESS_EXPIRED", "backend": "b1"},
+        {"status": "Paused", "pos": 12000, "err": "", "backend": "b1"}
+      ]
+    },
+    {
+      "name": "fault6_late_error_ignored",
+      "passed": true,
+      "transitions": [
+        {"status": "Loading", "pos": 0, "err": "", "backend": ""},
+        {"status": "Loading", "pos": 0, "err": "", "backend": "backend-A"},
+        {"status": "Loading", "pos": 0, "err": "", "backend": "backend-A"},
+        {"status": "Loading", "pos": 0, "err": "", "backend": "backend-B"},
+        {"status": "Loading", "pos": 0, "err": "", "backend": "backend-B"},
+        {"status": "Loading", "pos": 0, "err": "", "backend": "backend-C"},
+        {"status": "Playing", "pos": 0, "err": "", "backend": "backend-C"}
+      ]
+    }
+  ]
+}

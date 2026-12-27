@@ -298,6 +298,12 @@ private class DefaultOnboardingFeatureOwner<PlaybackPolicy>(
     }
 }
 
+/**
+ * K6.25-D：从设置页进入新手引导时，只更新用户明确改动的字段。
+ *
+ * 默认保留 `current.searchProviderIds` 等展示源集合，不再把这些集合覆盖成
+ * `contentProviderIds`（否则用户从设置页进入引导会意外改写搜索源）。
+ */
 fun <PlaybackPolicy> onboardingProviderPreferences(
     current: OnboardingProviderPreferences<PlaybackPolicy>,
     selectedProviderIds: Set<String>,
@@ -307,12 +313,13 @@ fun <PlaybackPolicy> onboardingProviderPreferences(
     smartReplacementMinScore: Double,
     smartReplacePolicy: PlaybackPolicy,
     skipPolicy: PlaybackPolicy,
+    contentProviderIdsChanged: Boolean = false,
 ): OnboardingProviderPreferences<PlaybackPolicy> = current.copy(
     enabledProviderIds = selectedProviderIds,
-    searchProviderIds = contentProviderIds,
-    recommendProviderIds = contentProviderIds,
-    exploreProviderIds = contentProviderIds,
-    mineProviderIds = contentProviderIds,
+    searchProviderIds = if (contentProviderIdsChanged) contentProviderIds else current.searchProviderIds,
+    recommendProviderIds = if (contentProviderIdsChanged) contentProviderIds else current.recommendProviderIds,
+    exploreProviderIds = if (contentProviderIdsChanged) contentProviderIds else current.exploreProviderIds,
+    mineProviderIds = if (contentProviderIdsChanged) contentProviderIds else current.mineProviderIds,
     smartReplacementProviderIds = replacementProviderIds,
     unavailablePlaybackPolicy = if (smartReplacementEnabled) smartReplacePolicy else skipPolicy,
     smartReplacementMinScore = smartReplacementMinScore.coerceIn(0.0, 1.0),

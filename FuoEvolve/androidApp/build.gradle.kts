@@ -34,11 +34,12 @@ val ciReleaseVersionName = if (githubRefType == "tag") {
     null
 }
 // K6.17-C1：versionName 不得依赖本地未提交状态（--dirty 会让同一提交产生不同版本号）。
-// 正式发布用 CI tag；本地构建只用已提交 Git 描述，并可用 FUO_VERSION_NAME 显式覆盖。
+// 正式发布用 CI tag；本地构建直接对齐当前 HEAD 短 SHA，保证每次提交都产出新版本号，
+// 并可用 FUO_VERSION_NAME 显式覆盖。
 val explicitVersionName = providers.environmentVariable("FUO_VERSION_NAME").orNull?.takeIf { it.isNotBlank() }
 val gitVersionName = explicitVersionName
     ?: ciReleaseVersionName
-    ?: gitOutput("describe", "--tags", "--match", "[0-9]*", "--always")
+    ?: gitOutput("rev-parse", "--short=7", "HEAD")
     ?: "0.1.0"
 // versionCode tracks master commit count at the branch point so feature-branch
 // commits do not bump it (avoids install conflicts across branches).

@@ -3,6 +3,7 @@ package org.feeluown.mobile
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** 播放候选来源；UI/报告必须区分原曲、用户已选替换和跨来源搜索。 */
 enum class PlaybackCandidateOrigin {
@@ -80,6 +81,8 @@ class CrossProviderPlaybackFailover(
     private val resolve: suspend (MusicTrack) -> PlaybackPayload?,
     private val search: suspend (keyword: String, providerId: String) -> List<MusicTrack>,
     private val maxCandidates: Int = PLAYBACK_MAX_CANDIDATES,
+    /** K6.25-C：单候选解析超时上限，避免无超时顺序 await 拖死起播。 */
+    private val perCandidateTimeoutMs: Long = 6_000L,
 ) {
 
     /**
@@ -130,10 +133,19 @@ class CrossProviderPlaybackFailover(
                 }
                 var attemptFailure: Throwable? = null
                 val payload = try {
-                    if (resolveOverride != null) {
-                        resolveOverride.invoke(candidate.track, excludedBackendKeys)
+                    val resolveOne: suspend () -> PlaybackPayload? = {
+                        if (resolveOverride != null) {
+                            resolveOverride.invoke(candidate.track, excludedBackendKeys)
+                        } else {
+                            resolve(candidate.track)
+                        }
+                    }
+                    // K6.25-C：每候选有界超时；<=0 时保持旧行为（供确定性虚拟时钟测试）。
+                    if (perCandidateTimeoutMs > 0L) {
+                        withTimeoutOrNull(perCandidateTimeoutMs) { resolveOne() }
+                            ?: throw IllegalStateException("candidate resolve timed out")
                     } else {
-                        resolve(candidate.track)
+                        resolveOne()
                     }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
@@ -157,7 +169,11 @@ class CrossProviderPlaybackFailover(
                     if (attemptFailure == null) PlaybackFailoverAttemptOutcome.NO_PAYLOAD
                     else PlaybackFailoverAttemptOutcome.EXCEPTION,
                 )
-                health.recordFailure(candidate.providerId, ProviderFailureKind.ContentUnavailable)
+                // K6.25-C：超时/异常属于源故障，可触发冷却；无 payload 返回属于内容不可用，不冷却。
+                health.recordFailure(
+                    candidate.providerId,
+                    if (attemptFailure == null) ProviderFailureKind.ContentUnavailable else ProviderFailureKind.Network,
+                )
             }
             return null
         }
@@ -263,8 +279,20 @@ class CrossProviderPlaybackFailover(
                 scoreOf = { candidate -> replacementScore(original, candidate) },
             ),
         ).map { PlaybackCandidate(it.track, PlaybackCandidateOrigin.PROVIDER_SEARCH, it.score) }
+            // K6.25-C：主聚合（带多平台后端池）排在原生纯匿名网易/QQ 之前，
+            // 避免有界候选名额被匿名 VIP 必然失败的曲目占满。
+            .sortedBy { candidateOrderBucket(it.track.source) }
+    }
+
+    private fun candidateOrderBucket(source: String): Int = when (source) {
+        PRIMARY_CHINESE_AGGREGATE_PROVIDER_ID -> 0
+        "netease", "qqmusic" -> 2
+        "bilibili" -> 3
+        else -> 1
     }
 }
+
+private const val PRIMARY_CHINESE_AGGREGATE_PROVIDER_ID = "stellarwave-aggregate"
 
 /**
  * K6.16-E：把明显偏短的试听候选保守排除。

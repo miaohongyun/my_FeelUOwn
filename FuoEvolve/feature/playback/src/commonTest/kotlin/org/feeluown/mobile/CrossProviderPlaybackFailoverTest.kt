@@ -59,10 +59,15 @@ class CrossProviderPlaybackFailoverTest {
         val liveVersion = track(
             provider = "changqing-independent", title = "Open Road Live", artists = "The Phillip Traum Group",
         )
+        val originalArtistCover = track(
+            provider = "changqing-independent",
+            title = "Open Road (原唱 The Phillip Traum Group)", artists = "RyaVocal", durationMs = 214_000,
+        )
 
         assertTrue(isReplacementCompatible(origin, matching))
         assertFalse(isReplacementCompatible(origin, sameTitleDifferentArtist))
         assertFalse(isReplacementCompatible(origin, liveVersion))
+        assertFalse(isReplacementCompatible(origin, originalArtistCover), "智能替换绝不能把原唱换成 (原唱 XXX) 注记翻唱")
         assertTrue(replacementScore(origin, matching) > 0.8)
     }
 
@@ -196,7 +201,7 @@ class CrossProviderPlaybackFailoverTest {
 
     @Test
     fun defaultCandidateBoundMatchesUnifiedRouterConstant() = runTest {
-        assertEquals(8, PLAYBACK_MAX_CANDIDATES)
+        assertEquals(5, PLAYBACK_MAX_CANDIDATES)
         val original = track("netease", "Open Road", "The Phillip Traum Group")
         val candidates = (1..12).map { index ->
             track("provider-$index", "Open Road", "The Phillip Traum Group", id = "candidate-$index")

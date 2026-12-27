@@ -121,11 +121,15 @@ private class DesktopAppContainer(
     private val audioCaptureApi: DesktopAudioCaptureApi,
 ) {
     init {
-        // K6.24-A：桌面端同样注入系统 DNS 解析，确保聚合 URL 校验覆盖解析后私网 IP。
+        // K6.25-C8：桌面端同样注入真实 suspend 系统 DNS 解析（Dispatchers.IO + 1.5s 超时），
+        // 确保聚合 URL 校验覆盖解析后 IPv4/IPv6 私网 IP。
         org.feeluown.mobile.provider.core.aggregate.AggregateUrlPolicy.dnsResolver = { host ->
-            runCatching { java.net.InetAddress.getAllByName(host).mapNotNull { it.hostAddress } }
-                .getOrDefault(emptyList())
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { java.net.InetAddress.getAllByName(host).mapNotNull { it.hostAddress } }
+                    .getOrDefault(emptyList())
+            }
         }
+        org.feeluown.mobile.provider.core.aggregate.AggregateUrlPolicy.dnsTimeoutMs = 1_500L
     }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val providerCredentialStore = createDesktopProviderCredentialStore()
@@ -228,7 +232,7 @@ private class DesktopAppContainer(
             scope = scope,
             providerIdsForSearch = {
                 val registered = providerGraph.registry.availableProviderIds()
-                settingsRepository.state.value.settings.searchProviderIdsForFeature().filter(registered::contains)
+                settingsRepository.state.value.settings.comprehensiveSearchProviderIdsForFeature().filter(registered::contains)
             },
             providerExists = { it in providerGraph.registry.availableProviderIds() },
             openSearch = { navigator.navigate(AppRoute.Search) },
@@ -257,7 +261,7 @@ private class DesktopAppContainer(
             scope = scope,
             providerIdsForSearch = {
                 val registered = providerGraph.registry.availableProviderIds()
-                settingsRepository.state.value.settings.searchProviderIdsForFeature().filter(registered::contains)
+                settingsRepository.state.value.settings.comprehensiveSearchProviderIdsForFeature().filter(registered::contains)
             },
             enabledProviderIds = { settingsRepository.state.value.settings.effectiveEnabledProviderIds() },
         )

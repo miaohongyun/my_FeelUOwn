@@ -1,0 +1,38 @@
+# K6.25 device-check.log
+# generated: 2026-12-25 16:05:49 +0800
+$ /d/Android/SDK/platform-tools/adb.exe devices -l
+List of devices attached
+
+EXIT=0
+$ /d/Android/SDK/emulator/emulator.exe -list-avds
+Medium_Phone
+EXIT=0
+# 结论：当前无连接的物理设备/运行中模拟器；AVD Medium_Phone 存在但未启动。
+# PLAYER_PLAYBACK_VERIFIED=NOT_RUN, DEVICE_OUTPUT_VERIFIED=NOT_RUN
+
+=== 模拟器尽力启动尝试（计划书 5.4.2）===
+1) $ /d/Android/SDK/platform-tools/adb.exe devices -l
+List of devices attached (空，无实体设备/运行中模拟器)
+2) $ /d/Android/SDK/emulator/emulator.exe -list-avds
+Medium_Phone
+3) $ /d/Android/SDK/emulator/emulator.exe -avd Medium_Phone -memory 1536 -cores 2 -no-window -no-snapshot -gpu swiftshader_indirect -wipe-data
+启动时间: 2026-12-27 20:41:20 (+08:00)，运行 5m44s 后主动终止。
+模拟器控制台关键输出：
+INFO         | Android emulator version 36.6.11.0 (build_id 15507667) (CL:N/A)
+INFO         | Graphics backend: gfxstream
+INFO         | Found systemPath D:\Android\SDK\system-images\android-37.0\google_apis_playstore_ps16k\x86_64\
+INFO         | Increasing RAM size to 4096MB
+INFO         |      Warning: Suggested minimum system RAM to run avd 'Medium_Phone' is 16384 MiB (available: 16319 MiB)
+USER_WARNING | Suggested minimum system RAM to run avd 'Medium_Phone' is 16384 MiB (available: 16319 MiB).
+WHPX on Windows 10.0.26300 detected.
+观察结果：
+- Medium_Phone 镜像为 google_apis_playstore_ps16k（16KB 页大小），模拟器强制 'Increasing RAM size to 4096MB'，忽略 -memory 1536。
+- 宿主物理内存共 15.94GB，QEMU 进程 WorkingSet 峰值约 3.9GB，宿主 FreePhysicalMemory 降至约 1.11GB。
+- adb devices -l 持续显示 'emulator-5554 offline'，轮询 180s+ 未返回 sys.boot_completed=1（getprop 报 device offline）。
+- 为避免宿主机 OOM 影响工作区与后台进程，于 20:47:04 终止模拟器；终止后 tasklist 确认无残留 qemu/emulator 进程。
+4) 终止后再次确认 adb devices -l:
+List of devices attached
+
+# 结论：无实体 Android 设备；AVD 存在但因宿主可用内存不足（PS16K 镜像强制 4GB guest RAM）未能启动到 boot_completed。
+# PLAYER_PLAYBACK_VERIFIED=SIMULATED_STATE_MACHINE_ONLY（仅生产状态机 JVM 测试通过，模拟器 Media3 实测 NOT_RUN）
+# DEVICE_OUTPUT_VERIFIED=NOT_RUN

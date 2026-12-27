@@ -48,6 +48,9 @@ class AndroidPlaybackQueueStore(context: Context) : PlaybackQueueStore {
         latestSnapshot?.let(::writeSnapshot)
     }
 
+    /** K6.25-C：供播放 Service 读取当前循环模式（单曲循环不做无源连跳）。 */
+    fun latestRepeatMode(): RepeatMode = latestSnapshot?.repeatMode ?: RepeatMode.QUEUE
+
     private fun writeSnapshot(snapshot: PlaybackQueueSnapshot) {
         preferences.edit()
             .putString(KEY_QUEUE_SNAPSHOT, PlaybackQueueCodec.encode(snapshot))

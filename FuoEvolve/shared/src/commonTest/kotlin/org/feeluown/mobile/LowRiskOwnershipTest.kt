@@ -15,7 +15,7 @@ class LowRiskOwnershipTest {
     fun appUiStateKeepsBootstrapStateAppScoped() {
         val loading = AppUiState()
         assertFalse(loading.isInitialized)
-        assertFalse(loading.onboardingCompleted)
+        assertTrue(loading.onboardingCompleted, "K6.25-D：新装默认视为已完成初始配置")
 
         val ready = AppUiState(
             isInitialized = true,

@@ -21,6 +21,14 @@ val DEFAULT_SEARCH_DEPRIORITIZED_PROVIDER_IDS = setOf(
 )
 
 /**
+ * K6.25-D：默认新装综合搜索不再重复公开搜索的原生中文平台。
+ * 主聚合已并发搜索这两家并带统一后端池；用户切到「按来源搜索」选网易/QQ 时照常调用原生 Provider。
+ */
+val DEFAULT_REDUNDANT_NATIVE_PUBLIC_SEARCH_PROVIDER_IDS = setOf(
+    "netease", "qqmusic",
+)
+
+/**
  * Resolves the provider subset/order used by global search directly from persisted app settings.
  * This keeps search construction independent from `FuoPlayerController` provider presentation state.
  *
@@ -39,6 +47,22 @@ fun AppSettings.searchProviderIdsForFeature(): List<String> {
     if (searchProviderIds.isNotEmpty()) return ordered
     return ordered.sortedBy { providerId ->
         if (providerId in DEFAULT_SEARCH_DEPRIORITIZED_PROVIDER_IDS) 1 else 0
+    }
+}
+
+/**
+ * K6.25-D：「综合搜索」（SearchScope.All / 统一曲库 SearchScope.All）使用的来源列表。
+ *
+ * 默认新装综合搜索以主聚合为主干（它已并发搜网易/QQ 并带后端池），不再对原生 netease/qqmusic
+ * 重复发起公开搜索；用户在「按来源搜索」显式选网易/QQ、或显式指定 `searchProviderIds` 时，
+ * 仍走 [searchProviderIdsForFeature] 原列表，不受影响。
+ */
+fun AppSettings.comprehensiveSearchProviderIdsForFeature(): List<String> {
+    val ordered = searchProviderIdsForFeature()
+    return if (searchProviderIds.isEmpty() && enabledProviderIds == DEFAULT_ENABLED_PROVIDER_IDS) {
+        ordered.filter { it !in DEFAULT_REDUNDANT_NATIVE_PUBLIC_SEARCH_PROVIDER_IDS }
+    } else {
+        ordered
     }
 }
 

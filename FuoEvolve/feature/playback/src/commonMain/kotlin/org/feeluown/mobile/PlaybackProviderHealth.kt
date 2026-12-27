@@ -52,7 +52,8 @@ private data class ProviderHealthRecord(
  */
 class ProviderHealthTracker(
     private val nowMillis: () -> Long = ::playbackHealthNowMillis,
-    private val cooldownAfterFailureMillis: Long = 30_000L,
+    /** K6.25-C：首次源故障 15s 退避起步，避免一次抖动就拉黑整个 Provider。 */
+    private val cooldownAfterFailureMillis: Long = 15_000L,
     private val unavailableAfterFailures: Int = 3,
     private val unavailableCooldownMillis: Long = 300_000L,
 ) {
@@ -88,13 +89,27 @@ class ProviderHealthTracker(
         record.unavailableUntilMillis = 0L
     }
 
-    /** 记录 Provider 解析失败；连续失败达到阈值后进入较长时间的 UNAVAILABLE。 */
+    /**
+     * K6.25-C：记录 Provider 解析失败。
+     *
+     * `ContentUnavailable`（单曲无版权 / 候选为 null）是内容属性，不是源故障：只累加统计，
+     * 不增加连续失败计数、不触发冷却，避免连点几首无版权歌曲就把整个 Provider 拉黑。
+     * 只有网络/超时/5xx 等真实源故障才进入 15s 起步的短冷却与长冷却。
+     */
     fun recordFailure(providerId: String, kind: ProviderFailureKind? = null) {
         val now = nowMillis()
         val record = records.getOrPut(providerId) { ProviderHealthRecord() }
-        record.consecutiveFailures += 1
+        // K6.25-C：仅显式传入 ContentUnavailable / CopyrightUnavailable 才按内容属性豁免冷却；
+        // 未指定 kind 的旧调用点按源故障处理，保持既有冷却保护。
+        val effectiveKind = kind ?: ProviderFailureKind.Network
         record.failedResolves += 1
-        record.lastFailureKind = kind ?: ProviderFailureKind.ContentUnavailable
+        record.lastFailureKind = effectiveKind
+        if (effectiveKind == ProviderFailureKind.ContentUnavailable ||
+            effectiveKind == ProviderFailureKind.CopyrightUnavailable
+        ) {
+            return
+        }
+        record.consecutiveFailures += 1
         if (record.consecutiveFailures >= unavailableAfterFailures) {
             record.unavailableUntilMillis = now + unavailableCooldownMillis
             record.cooldownUntilMillis = 0L
@@ -103,10 +118,10 @@ class ProviderHealthTracker(
         }
     }
 
-    /** 引擎实际播放失败也计入健康状态，避免下一轮继续优先选同一个坏源。 */
+    /** 引擎实际播放失败属于流/网络故障，计入健康状态，避免下一轮继续选同一个坏源。 */
     fun recordPlaybackFailure(providerId: String) = recordFailure(
         providerId = providerId,
-        kind = ProviderFailureKind.ContentUnavailable,
+        kind = ProviderFailureKind.Network,
     )
 
     /** 用户手动重试或来源配置变化时清空状态。 */

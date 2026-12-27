@@ -137,7 +137,8 @@ class InMemoryPlaybackRouteHealth(
  *
  * 统一路由器与跨来源回退必须使用同一个实际值，避免文档、测试和生产行为不一致。
  */
-const val PLAYBACK_MAX_CANDIDATES: Int = 8
+/** K6.25-C：收紧跨源候选上限，避免大量匿名必然失败候选挤占有界预算。 */
+const val PLAYBACK_MAX_CANDIDATES: Int = 5
 
 class UnifiedPlaybackRouter(
     private val health: PlaybackRouteHealth = InMemoryPlaybackRouteHealth(),
