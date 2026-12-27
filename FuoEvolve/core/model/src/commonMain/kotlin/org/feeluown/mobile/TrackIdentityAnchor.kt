@@ -32,6 +32,11 @@ data class TrackIdentityAnchor(
     val artistKeys: Set<String>,
     val expectedDurationMs: Long? = null,
     val versionKinds: Set<SongVersionKind> = emptySet(),
+    /**
+     * K6.26-B：查询词含多个 token 时纯词法无法确定哪一段是歌名，这里保存全部候选歌名键
+     * （单 token 查询与曲目元数据锚点为空，退化为只用 [normalizedTitle]）。
+     */
+    val titleCandidates: Set<String> = emptySet(),
 ) {
     /**
      * 判断一个候选（标题/歌手/专辑/时长）是否与本锚点指向同一首原唱录音。
@@ -54,24 +59,11 @@ data class TrackIdentityAnchor(
         val artistMatched: Boolean
         val artistScore: Double
         if (artistKeys.isEmpty()) {
-            // 搜索词锚点：候选歌手出现在查询词里说明用户明确点了歌手；否则中性处理。
-            val matchedInQuery = candidateArtistKeys.any { key ->
-                key.isNotBlank() && normalizedTitle.contains(key)
-            }
-            when {
-                candidateArtistKeys.isEmpty() -> {
-                    artistScore = 0.05
-                    artistMatched = true
-                }
-                matchedInQuery -> {
-                    artistScore = 0.35
-                    artistMatched = true
-                }
-                else -> {
-                    artistScore = 0.15
-                    artistMatched = true
-                }
-            }
+            // K6.26-B：未确认歌手锚点（如只搜「晴天」）时统一给中性分（0.4 权重的一半），
+            // 且 artistMatched 恒为 false —— 绝不把“未知歌手”当成“歌手匹配的原唱”加分；
+            // 排序层通过跨平台共识自举出有效歌手锚点后再走下方精确分支。
+            artistScore = NEUTRAL_ARTIST_SCORE
+            artistMatched = false
         } else {
             val intersection = artistKeys.intersect(candidateArtistKeys)
             when {
@@ -169,14 +161,21 @@ data class TrackIdentityAnchor(
 
     /** 标题匹配分：相等 0.5；互为包含 0.45；token 交集按比例 0~0.3。 */
     private fun titleScore(candidateTitle: String): Double {
-        if (normalizedTitle.isBlank() || candidateTitle.isBlank()) return 0.0
-        if (normalizedTitle == candidateTitle) return 0.5
+        if (candidateTitle.isBlank()) return 0.0
+        val candidates = titleCandidates.ifEmpty { setOf(normalizedTitle) }
+        return candidates.maxOfOrNull { titleScoreAgainst(it, candidateTitle) } ?: 0.0
+    }
+
+    /** 单个目标标题键与候选标题的相似度（0~0.5）。 */
+    private fun titleScoreAgainst(anchorTitle: String, candidateTitle: String): Double {
+        if (anchorTitle.isBlank() || candidateTitle.isBlank()) return 0.0
+        if (anchorTitle == candidateTitle) return 0.5
         if (candidateTitle.length >= 2 &&
-            (normalizedTitle.contains(candidateTitle) || candidateTitle.contains(normalizedTitle))
+            (anchorTitle.contains(candidateTitle) || candidateTitle.contains(anchorTitle))
         ) {
             return 0.45
         }
-        val anchorTokens = normalizedTitle.split(' ').filter { it.isNotBlank() }
+        val anchorTokens = anchorTitle.split(' ').filter { it.isNotBlank() }
         val candidateTokens = candidateTitle.split(' ').filter { it.isNotBlank() }
         if (anchorTokens.isEmpty() || candidateTokens.isEmpty()) return 0.0
         val intersection = anchorTokens.toSet().intersect(candidateTokens.toSet()).size
@@ -189,13 +188,109 @@ data class TrackIdentityAnchor(
         /** 多人合唱/群星合辑场景，不按翻唱处理。 */
         private val ENSEMBLE_MARKERS = listOf("群星", "合唱", "合辑", "various", "v.a.", "va ", "群星合唱")
 
+        /** K6.26-B：未确认歌手锚点的中性歌手分（占总分 0.4 权重的一半）。 */
+        private const val NEUTRAL_ARTIST_SCORE = 0.2
+
+        /** K6.26-B：查询词里的修饰噪音词，不参与歌名/歌手锚点。 */
+        private val QUERY_NOISE_WORDS = listOf(
+            "在线播放", "在线听", "完整版", "无损音乐", "无损", "原唱", "音乐", "免费听",
+            "免费", "试听", "歌曲", "下载", "高品质", "高音质", "正版", "mp3", "flac",
+        )
+
+        /** K6.26-B：括号内出现这些版本/场景词时不视为歌手别名（忽略大小写）。 */
+        private val ALIAS_BLACKLIST_REGEX = Regex(
+            "翻唱|原唱|伴奏|现场|版|钢琴|纯音乐|吉他|弦乐|剪辑|片段|铃声|女声|男声|童声|变速|加速|降调|升调" +
+                "|(?i)(?:^|[^a-z])(?:live|cover|remix|dj|demo)(?:[^a-z]|$)",
+        )
+
+        /** K6.26-B：尾部括号结构 `主名(别名)` / `主名（别名）`。 */
+        private val TRAILING_BRACKET_REGEX = Regex("^(.+?)\\s*[（(]\\s*([^()（）]+?)\\s*[）)]\\s*$")
+
+        /**
+         * K6.26-B：从用户搜索词构造身份锚点（纯本地词法，不联网）。
+         *
+         * 支持 `晴天 周杰伦`、`周杰伦 晴天`、`周杰伦-晴天`、`晴天 - 周杰伦`、`晴天(周杰伦)`、
+         * `周杰伦 晴天 原唱` 等写法：剔除噪音词后把剩余 token 同时作为候选歌名与候选歌手 key
+         * （多词组合生成 2~3 词 n-gram，兼容英文多词歌名/歌手）；单 token（如只搜 `晴天`）时
+         * `artistKeys` 保持为空，由排序层通过跨平台共识自举歌手锚点。
+         */
         fun fromQuery(query: String): TrackIdentityAnchor {
-            val normalized = CatalogTextNormalizer.normalizeTitle(query)
+            val trimmed = query.trim()
+            if (trimmed.isEmpty()) {
+                return TrackIdentityAnchor(normalizedTitle = "", artistKeys = emptySet())
+            }
+            val versionKinds = SongVersionMatcher.kindsOf(query)
+            // 1) 「歌名(歌手)」或「歌名(原唱 XXX)」括号结构：括号内是歌手或原唱注记时直接拆分。
+            val bracket = TRAILING_BRACKET_REGEX.matchEntire(trimmed)
+            if (bracket != null) {
+                val main = bracket.groupValues[1].trim()
+                val inner = bracket.groupValues[2].trim()
+                val innerIsAnnotation = inner.startsWith("原唱")
+                val innerLooksArtist = inner.length in 2..20 &&
+                    SongVersionMatcher.kindsOf(inner).isEmpty() &&
+                    !ALIAS_BLACKLIST_REGEX.containsMatchIn(inner)
+                if (main.isNotBlank() && inner.isNotBlank() && (innerIsAnnotation || innerLooksArtist)) {
+                    val titleKey = CatalogTextNormalizer.normalizeTitle(main)
+                    val artistText = if (innerIsAnnotation) {
+                        SongVersionMatcher.originalArtistAnnotation("（$inner）").orEmpty()
+                            .ifBlank { inner.removePrefix("原唱").trim(':', '：', ' ') }
+                    } else {
+                        inner
+                    }
+                    val keys = artistKeysOf(artistText)
+                    if (titleKey.isNotBlank() && keys.isNotEmpty()) {
+                        return TrackIdentityAnchor(
+                            normalizedTitle = titleKey,
+                            artistKeys = keys,
+                            expectedDurationMs = null,
+                            versionKinds = versionKinds,
+                            titleCandidates = setOf(titleKey),
+                        )
+                    }
+                }
+            }
+            // 2) 空白 / 连字符分隔的多 token 查询。
+            val tokens = splitQueryTokens(trimmed)
+                .filter { !isNoiseToken(it) && CatalogTextNormalizer.normalizeText(it).isNotBlank() }
+            if (tokens.isEmpty()) {
+                val fallback = CatalogTextNormalizer.normalizeTitle(query)
+                return TrackIdentityAnchor(fallback, emptySet(), null, versionKinds)
+            }
+            val normalizedTokens = tokens
+                .map { CatalogTextNormalizer.normalizeText(it) }
+                .filter { it.isNotBlank() }
+            if (normalizedTokens.isEmpty()) {
+                val fallback = CatalogTextNormalizer.normalizeTitle(query)
+                return TrackIdentityAnchor(fallback, emptySet(), null, versionKinds)
+            }
+            if (normalizedTokens.size == 1) {
+                val title = CatalogTextNormalizer.normalizeTitle(tokens.first())
+                    .ifBlank { normalizedTokens.first() }
+                return TrackIdentityAnchor(title, emptySet(), null, versionKinds)
+            }
+            // 多 token：无法纯词法判断哪一段是歌名/歌手，全部 token 及其 2~3 词组合同时作为
+            // 候选歌名与候选歌手 key（候选歌手需与其中之一有交集，翻唱歌手不会交集）。
+            val titleCandidates = LinkedHashSet<String>()
+            val artistKeys = LinkedHashSet<String>()
+            titleCandidates += normalizedTokens
+            tokens.forEach { token -> artistKeys += artistKeysOf(token) }
+            for (size in 2..3) {
+                if (normalizedTokens.size < size) break
+                for (start in 0..normalizedTokens.size - size) {
+                    val joined = normalizedTokens.subList(start, start + size).joinToString(" ")
+                    if (joined.isNotBlank()) {
+                        titleCandidates += joined
+                        artistKeys += joined
+                    }
+                }
+            }
+            artistKeys.removeAll { it.isBlank() }
             return TrackIdentityAnchor(
-                normalizedTitle = normalized,
-                artistKeys = emptySet(),
+                normalizedTitle = normalizedTokens.first(),
+                artistKeys = artistKeys,
                 expectedDurationMs = null,
-                versionKinds = SongVersionMatcher.kindsOf(query),
+                versionKinds = versionKinds,
+                titleCandidates = titleCandidates,
             )
         }
 
@@ -222,13 +317,59 @@ data class TrackIdentityAnchor(
             durationMs = track.durationMs,
         )
 
-        /** 多歌手拆分归一化：分隔符、繁简、全半角统一，返回去重后的歌手集合。 */
+        /**
+         * 多歌手拆分归一化：分隔符、繁简、全半角统一，返回去重后的歌手集合。
+         *
+         * K6.26-B：对 `主名(别名)` 形式且括号内为 2..20 字、不含版本/场景黑名单词的片段，
+         * 同时提取主名与别名 key（如 `冯沁苑(买辣椒也用券)` → `冯沁苑`、`买辣椒也用券` 与原串整体）；
+         * 含版本词（Live/翻唱/伴奏/DJ 等）的括号不拆别名，只保留原串整体 key，防止被当成原唱通行证。
+         */
         fun artistKeysOf(artists: String): Set<String> {
             if (artists.isBlank()) return emptySet()
-            return ARTIST_SPLIT_REGEX.split(artists)
-                .map { CatalogTextNormalizer.normalizeText(it) }
-                .filter { it.isNotBlank() }
-                .toSet()
+            val keys = LinkedHashSet<String>()
+            ARTIST_SPLIT_REGEX.split(artists).forEach { rawPiece ->
+                val piece = rawPiece.trim()
+                if (piece.isBlank()) return@forEach
+                val wholeKey = CatalogTextNormalizer.normalizeText(piece)
+                if (wholeKey.isNotBlank()) keys += wholeKey
+                val bracket = TRAILING_BRACKET_REGEX.matchEntire(piece) ?: return@forEach
+                val alias = bracket.groupValues[2].trim()
+                // 仅 2..20 字符且不含版本/场景词才视为歌手别名。
+                if (alias.length !in 2..20) return@forEach
+                if (ALIAS_BLACKLIST_REGEX.containsMatchIn(alias)) return@forEach
+                val mainKey = CatalogTextNormalizer.normalizeText(bracket.groupValues[1])
+                val aliasKey = CatalogTextNormalizer.normalizeText(alias)
+                if (mainKey.isNotBlank()) keys += mainKey
+                if (aliasKey.isNotBlank()) keys += aliasKey
+            }
+            return keys
+        }
+
+        /** K6.26-B：按空白与连字符拆分查询词；紧贴中文两侧的 `-` 也视为分隔符。 */
+        private fun splitQueryTokens(query: String): List<String> {
+            val dashNormalized = query.replace(Regex("\\s+[-—–~]\\s+"), " ")
+                .replace('—', ' ').replace('–', ' ')
+            val builder = StringBuilder(dashNormalized.length)
+            dashNormalized.forEachIndexed { index, ch ->
+                val betweenCjk = ch == '-' && index > 0 && index < dashNormalized.lastIndex &&
+                    isCjkChar(dashNormalized[index - 1]) && isCjkChar(dashNormalized[index + 1])
+                builder.append(if (betweenCjk) ' ' else ch)
+            }
+            return builder.toString().split(Regex("\\s+")).map { it.trim() }.filter { it.isNotBlank() }
+        }
+
+        /** K6.26-B：判断字符是否属于 CJK 统一表意文字区（用于识别紧贴中文两侧的 `-` 分隔符）。 */
+        private fun isCjkChar(ch: Char): Boolean = ch.code in 0x4E00..0x9FFF
+
+        /** K6.26-B：判断 token 是否全部由查询噪音词构成（如 `原唱`、`完整版`、`无损音乐`）。 */
+        private fun isNoiseToken(token: String): Boolean {
+            val normalized = CatalogTextNormalizer.normalizeText(token)
+            if (normalized.isBlank()) return true
+            var remaining = normalized
+            QUERY_NOISE_WORDS.forEach { word ->
+                remaining = remaining.replace(CatalogTextNormalizer.normalizeText(word), "")
+            }
+            return remaining.isBlank()
         }
 
         private fun isEnsembleArtist(artists: String): Boolean {

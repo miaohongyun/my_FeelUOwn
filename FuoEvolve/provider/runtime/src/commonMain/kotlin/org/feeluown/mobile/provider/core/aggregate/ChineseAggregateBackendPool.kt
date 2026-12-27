@@ -44,12 +44,15 @@ object ChineseAggregateBackendPool {
             backendId = "gdstudio-wy",
             platform = AggregatePlatform.Netease,
             supportedPlatforms = setOf(AggregatePlatform.Netease),
-            priority = 10,
+            // K6.26-B：直连实测长期超时/极低成功率，优先级从 10 降到 90（最后兜底），
+            // 首批并发槽让给 vkeys / bileizhen / xinghai-kg 等高成功率来源；仍保留 Enabled 以便
+            // 显式 allowedBackendIds 或前面全失败时兜底。
+            priority = 90,
             qualitySupport = setOf("128k", "320k", "flac"),
             upstreamKey = "gdstudio-api-php",
             operatorName = "gdstudio 音乐 API（第三方公开接口，条款未核实）",
             endpointHost = GDSTUDIO_HOST,
-            notes = "网易云 320k mp3 / FLAC 完整曲目；与全豆要 qdy-gdstudio-wy 底层同源，统一 upstreamKey。",
+            notes = "网易云 320k mp3 / FLAC 完整曲目；K6.26 直连实测长期超时，降权为最后兜底，不再占首批并发槽。",
         ),
         spec(
             backendId = "vkeys-v3-tx",
@@ -60,7 +63,7 @@ object ChineseAggregateBackendPool {
             upstreamKey = "vkeys-api",
             operatorName = "落月 API（api.vkeys.cn，第三方公开接口，条款未核实）",
             endpointHost = VKEYS_HOST,
-            notes = "QQ 音乐 v3 song/link quality=8 → 320k mp3 完整曲目。",
+            notes = "QQ 音乐 v3 song/link quality=8 → 320k mp3 完整曲目；qualitySupport 如实只声明到 320k，请求 flac 时按降级档处理。",
         ),
         spec(
             backendId = "xunhuisi-qq",
@@ -82,7 +85,7 @@ object ChineseAggregateBackendPool {
             upstreamKey = "bileizhen-top",
             operatorName = "北雷镇 API（api.bileizhen.top，第三方公开接口，条款未核实）",
             endpointHost = BILEIZHEN_HOST,
-            notes = "网易云接口 302 跳转网易云 CDN，手工逐跳校验并升级 HTTPS。",
+            notes = "网易云接口 302 跳转网易云 CDN（兼容 200 JSON {url}），手工逐跳校验并升级 HTTPS。",
         ),
         spec(
             backendId = "xinghai-wy",
@@ -99,12 +102,13 @@ object ChineseAggregateBackendPool {
             backendId = "xinghai-kg",
             platform = AggregatePlatform.Kugou,
             supportedPlatforms = setOf(AggregatePlatform.Kugou),
-            priority = 40,
+            // K6.26-B：酷狗 hash 命中后 xinghai-kg 是当前唯一的酷狗解析后端，提到首批优先级稳定参战。
+            priority = 10,
             qualitySupport = setOf("320k"),
             upstreamKey = "xinghai-kxwa-kg",
             operatorName = "星海音乐源（yy.kxwa.top，第三方统一接口，条款未核实）",
             endpointHost = XINGHAI_HOST,
-            notes = "types=url source=kugou 返回 320k mp3（fsandroid.tx.kugou.com）。",
+            notes = "types=url source=kugou 返回 320k mp3（fsandroid.tx.kugou.com）；K6.26 提到 priority=10 稳定进入首批竞速。",
         ),
     )
 
@@ -305,20 +309,7 @@ object ChineseAggregateBackendPool {
                     )
                 val host = safeUrl.substringAfter("://").substringBefore('/').substringBefore(':').lowercase()
                 if (host != BILEIZHEN_HOST) {
-                    val lossless = level == "lossless"
-                    return AggregateBackendOutcome.Success(
-                        url = safeUrl,
-                        declaredQuality = if (lossless) "flac" else if (level == "standard") "128k" else "320k",
-                        declaredBitrateKbps = when (level) {
-                            "standard" -> 128
-                            "exhigh" -> 320
-                            else -> null
-                        },
-                        isLosslessClaim = lossless,
-                        resolvedPlatform = AggregatePlatform.Netease,
-                        sourceIdUsed = songId,
-                        note = "bileizhen level=$level 声明；$hops 跳受控重定向已升级 HTTPS",
-                    )
+                    return bileizhenSuccess(safeUrl, level, songId, hops, "受控重定向已升级 HTTPS")
                 }
                 hops++
                 if (hops > MAX_REDIRECT_HOPS) {
@@ -335,6 +326,41 @@ object ChineseAggregateBackendPool {
                 }
             }
             val status = response.status.value
+            if (status == 200) {
+                // K6.26-B：兼容部分歌曲直接返回 200 JSON {url}（不 302）；响应体有界读取并过 URL 安全校验。
+                val body = try {
+                    withTimeoutOrNull(8_000L) {
+                        when (val read = readProviderBodyBounded(response, maxResponseBytes)) {
+                            is BoundedBodyRead.Ok -> read.text
+                            is BoundedBodyRead.TooLarge -> null
+                        }
+                    }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    null
+                }
+                val trimmed = body?.trim().orEmpty()
+                if (trimmed.startsWith("{")) {
+                    val root = parseObject(trimmed)
+                    val jsonUrl = root?.get("url")?.jsonPrimitive?.contentOrNull
+                        ?.takeIf { it.startsWith("http") }
+                        ?: return AggregateBackendOutcome.Failure(
+                            AggregateFailureKind.EmptyResult,
+                            "bileizhen 返回 200 JSON 但缺少有效 url",
+                        )
+                    val safeUrl = AggregateUrlPolicy.validateOrUpgradeAudioUrlWithDns(jsonUrl)
+                        ?: return AggregateBackendOutcome.Failure(
+                            AggregateFailureKind.RejectedByPolicy,
+                            "bileizhen JSON 返回地址未通过 HTTPS/SSRF 安全校验",
+                        )
+                    return bileizhenSuccess(safeUrl, level, songId, hops, "200 JSON url 已过 URL 安全校验")
+                }
+                return AggregateBackendOutcome.Failure(
+                    AggregateFailureKind.HttpError,
+                    "bileizhen 返回 200 但响应体不是 JSON url",
+                )
+            }
             return when {
                 status == 404 || status == 400 -> AggregateBackendOutcome.Failure(AggregateFailureKind.EmptyResult, "bileizhen 未找到该歌曲（HTTP $status）")
                 status == 429 -> AggregateBackendOutcome.Failure(
@@ -345,6 +371,30 @@ object ChineseAggregateBackendPool {
                 status == 401 || status == 403 -> AggregateBackendOutcome.Failure(AggregateFailureKind.AuthRequired, "bileizhen 拒绝访问（HTTP $status）")
                 else -> AggregateBackendOutcome.Failure(AggregateFailureKind.HttpError, "bileizhen 返回非预期状态（HTTP $status）")
             }
+        }
+
+        /** K6.26-B：bileizhen 成功结果构造（302 跳转与 200 JSON 共用同一质量声明与平台归属）。 */
+        private fun bileizhenSuccess(
+            safeUrl: String,
+            level: String,
+            songId: String,
+            hops: Int,
+            detail: String,
+        ): AggregateBackendOutcome.Success {
+            val lossless = level == "lossless"
+            return AggregateBackendOutcome.Success(
+                url = safeUrl,
+                declaredQuality = if (lossless) "flac" else if (level == "standard") "128k" else "320k",
+                declaredBitrateKbps = when (level) {
+                    "standard" -> 128
+                    "exhigh" -> 320
+                    else -> null
+                },
+                isLosslessClaim = lossless,
+                resolvedPlatform = AggregatePlatform.Netease,
+                sourceIdUsed = songId,
+                note = "bileizhen level=$level 声明；$detail（共 $hops 跳）",
+            )
         }
 
         private suspend fun resolveXinghai(songId: String, source: String, quality: String): AggregateBackendOutcome {

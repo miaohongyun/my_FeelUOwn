@@ -1,8 +1,14 @@
 package org.feeluown.mobile.provider.stellarwave
 
 import kotlin.concurrent.Volatile
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.sync.Mutex
@@ -19,7 +25,6 @@ import org.feeluown.mobile.ChineseBackendFallbackResolver
 import org.feeluown.mobile.AudioQualityProfile
 import org.feeluown.mobile.AudioQualityTier
 import org.feeluown.mobile.CatalogTextNormalizer
-import org.feeluown.mobile.LibraryTrackIdentityResolver
 import org.feeluown.mobile.MusicTrack
 import org.feeluown.mobile.PlaybackPayload
 import org.feeluown.mobile.ProviderCapabilities
@@ -47,6 +52,17 @@ import org.feeluown.mobile.provider.core.aggregate.AggregateSongHit
 import org.feeluown.mobile.provider.core.aggregate.ChineseAggregateBackendPool
 import org.feeluown.mobile.provider.core.aggregate.KtorStreamPreflightProbe
 import org.feeluown.mobile.provider.core.network.ProviderCachePolicies
+import org.feeluown.mobile.provider.core.network.currentTimeMillis
+
+/**
+ * K6.26-B：跨平台 ID 补搜的脱敏诊断记录（只含曲名/歌手查询词与计数，绝不含 URL 或签名 query）。
+ */
+data class PlatformEnrichmentDiagnostic(
+    val query: String,
+    val hitCount: Int,
+    val bindableByPlatform: Map<AggregatePlatform, Int>,
+    val topRejectionReason: String?,
+)
 
 /**
  * K6.19 / K6.24 / K6.25 星澜（StellarWave）聚合音源 FuoEvolve 适配器。
@@ -71,10 +87,17 @@ class StellarWaveProvider(
     features = emptyList(),
 ), BackendExcludingPlaybackProvider, ChineseBackendFallbackResolver {
     private val searchClient = AggregatePlatformSearch(dependencies.http.client, schedulerConfig)
-    // K6.24-C：搜索命中的逻辑曲目 → 多平台 ID 映射缓存（keyed by 稳定 track.id），
-    // 解析时优先读缓存，cold start / 歌单冷启动 miss 时用 title+artists 快速补搜。
+    // K6.26-B：跨平台 ID 缓存改为「按稳定逻辑身份聚合的增量映射表」：
+    // groupPlatformIdsByKey[groupKey] = {平台 → 歌曲 ID}，identityToGroupKey["tx:mid"] = groupKey。
+    // 分组键不含专辑名与时长，括号别名经歌手 key 交集归入同一组，缺失平台可增量补齐。
     private val platformIdsCacheMutex = Mutex()
-    private val platformIdsCache = LinkedHashMap<String, Map<AggregatePlatform, String>>()
+    private val groupPlatformIdsByKey = LinkedHashMap<String, MutableMap<AggregatePlatform, String>>()
+    private val identityToGroupKey = LinkedHashMap<String, String>()
+    private val groupArtistKeysByKey = LinkedHashMap<String, MutableSet<String>>()
+    private val inFlightEnrichmentKeys = mutableSetOf<String>()
+    private val enrichmentDiagnostics = ArrayDeque<PlatformEnrichmentDiagnostic>()
+    // K6.26-B：后台增量补搜作用域（已有可解析平台 ID 时立即起播，缺失平台在后台补全写缓存）。
+    private val backgroundScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     // K6.24-A：统一中文后端池（gdstudio/vkeys/巡回寺/北雷镇/星海），由单一主源承载。
     private val backendExecutor = ChineseAggregateBackendPool.Executor(dependencies.http.client)
     // K6.24-C：流预检作为竞速胜出条件；只带清洗后的 CDN 头与 Range，不下载整曲。
@@ -91,12 +114,18 @@ class StellarWaveProvider(
         val outcomes = searchClient.search(keyword)
         val hits = outcomes.flatMap { it.hits }
         cachePlatformIds(hits)
-        val anchor = TrackIdentityAnchor.fromQuery(keyword)
-        val rankedHits = rankSearchHits(hits, anchor)
+        val queryAnchor = TrackIdentityAnchor.fromQuery(keyword)
+        // K6.26-B：单词查询（如「晴天」）先按跨平台共识自举有效歌手锚点，翻唱不参与自举。
+        val effectiveAnchor = bootstrapEffectiveAnchor(queryAnchor, hits)
+        val rankedHits = rankSearchHits(hits, effectiveAnchor)
         val tracks = rankedHits.map { hit ->
             val cleanTitle = SongVersionMatcher.stripOriginalArtistAnnotation(hit.title).trim()
                 .ifBlank { hit.title }
             val versionTag = versionTagOf(hit.title, hit.artist, hit.album)
+            // K6.26-B：无「(原唱 XXX)」注记但歌手与已确认原唱锚点无交集的疑似翻唱同样打「翻唱」标签。
+            val coverMismatch = effectiveAnchor.artistKeys.isNotEmpty() &&
+                effectiveAnchor.match(hit.title, hit.artist, hit.album, hit.durationMs).isCoverMismatch
+            val tag = if (coverMismatch) "翻唱" else versionTag
             val mapped = track(
                 identifier = hit.identity,
                 title = cleanTitle,
@@ -105,7 +134,7 @@ class StellarWaveProvider(
                 coverUrl = hit.coverUrl,
                 durationMs = hit.durationMs,
             )
-            if (versionTag != null) mapped.copy(providerTags = mapped.providerTags + versionTag) else mapped
+            if (tag != null) mapped.copy(providerTags = mapped.providerTags + tag) else mapped
         }
         val failure = outcomes.firstNotNullOfOrNull { it.failureKind }?.let { kind ->
             ProviderFailure(
@@ -185,16 +214,20 @@ class StellarWaveProvider(
     ): PlaybackPayload? {
         val rawIdentifier = (track.providerId ?: track.id).removePrefix("$ID:")
         val known = knownPlatformId(track)
-        val cached = platformIdsCacheMutex.withLock { platformIdsCache[rawIdentifier] }.orEmpty()
+        val cached = cachedPlatformIdsFor(rawIdentifier, track)
         val platformIds = LinkedHashMap<AggregatePlatform, String>()
         if (known != null) platformIds[known.first] = known.second
         cached.forEach { (platform, songId) ->
             if (platform !in platformIds) platformIds[platform] = songId
         }
+        // K6.26-B：原生网易/QQ 曲目自带平台 ID 时直接走池子，绝不触发关键词补搜；
+        // 只有确实拿不到任何平台 ID 时才做限时渐进补搜（边收边存，不再整批超时丢弃）。
         if (platformIds.isEmpty()) {
-            recoverPlatformIds(track).forEach { (platform, songId) ->
-                if (platform !in platformIds) platformIds[platform] = songId
-            }
+            val enrichBudgetMs = minOf(2_000L, budgetMs.takeIf { it > 0L } ?: 2_000L)
+            enrichPlatformIds(track, TrackIdentityAnchor.fromTrack(track), platformIds, enrichBudgetMs)
+                .forEach { (platform, songId) ->
+                    if (platform !in platformIds) platformIds[platform] = songId
+                }
         }
         val primary = known ?: platformIds.entries.firstOrNull()?.let { it.key to it.value } ?: return null
         val result = scheduler.resolve(
@@ -269,20 +302,23 @@ class StellarWaveProvider(
     private var lineAttemptSequence: Long = 0L
 
     /**
-     * K6.25-A：搜索结果跨平台交错/打分排序。
+     * K6.26-B：搜索结果跨平台交错/打分排序。
      *
-     * 第一梯队：歌手匹配查询锚点、非翻唱、非 Live（查询本身要 Live 除外），且同录音组内
-     * 至少含一个 6 后端支持平台的 ID（网易 / QQ / 酷狗）；只有酷我 ID 的同名条目与翻唱
-     * 排到第二梯队，不抢占 Top1。
+     * 第一梯队：歌手匹配有效锚点、非翻唱、非 Live（查询本身要 Live 除外），且同录音组内
+     * 至少含一个后端支持平台的 ID（网易 / QQ / 酷狗）；只有酷我 ID 的同名条目与翻唱
+     * 排到第二梯队，不抢占 Top1。未自举出歌手锚点时保守放第二梯队，绝不冒充原唱。
      */
     private fun rankSearchHits(
         hits: List<AggregateSongHit>,
         anchor: TrackIdentityAnchor,
     ): List<AggregateSongHit> {
         if (hits.isEmpty()) return hits
+        val effectiveAnchor = bootstrapEffectiveAnchor(anchor, hits)
         val groups = LinkedHashMap<String, MutableList<AggregateSongHit>>()
         hits.forEach { hit ->
-            val key = CatalogTextNormalizer.normalizeTitle(hit.title) + "|" +
+            // K6.26-B：分组键先剥离「(原唱 XXX)」注记再规范化；翻唱组因歌手不同自成一组，不与原唱共享映射。
+            val cleanTitle = SongVersionMatcher.stripOriginalArtistAnnotation(hit.title)
+            val key = CatalogTextNormalizer.normalizeTitle(cleanTitle) + "|" +
                 CatalogTextNormalizer.normalizeArtist(hit.artist)
             groups.getOrPut(key) { mutableListOf() }.add(hit)
         }
@@ -292,26 +328,26 @@ class StellarWaveProvider(
             val representative: AggregateSongHit,
             val hits: List<AggregateSongHit>,
         )
-        val queryWantsLive = SongVersionKind.LIVE in anchor.versionKinds
+        val queryWantsLive = SongVersionKind.LIVE in effectiveAnchor.versionKinds
+        val artistConfirmed = effectiveAnchor.artistKeys.isNotEmpty()
         val ranked = groups.values.map { group ->
             val scored = group.map { hit ->
-                hit to anchor.match(hit.title, hit.artist, hit.album, hit.durationMs)
+                hit to effectiveAnchor.match(hit.title, hit.artist, hit.album, hit.durationMs)
             }
             val best = scored.maxByOrNull { it.second.score } ?: (group.first() to scored.first().second)
             val representative = best.first
             val match = best.second
             val cover = match.isCoverMismatch
             val live = SongVersionKind.LIVE in SongVersionMatcher.kindsOf(representative.title, representative.album)
-            val artistMatched = if (anchor.artistKeys.isEmpty()) {
-                true
-            } else {
-                anchor.artistKeys.intersect(TrackIdentityAnchor.artistKeysOf(representative.artist)).isNotEmpty()
-            }
+            val artistMatched = artistConfirmed &&
+                effectiveAnchor.artistKeys.intersect(TrackIdentityAnchor.artistKeysOf(representative.artist)).isNotEmpty()
             val hasBackendPlatform = group.any { it.platform in BACKEND_SUPPORTED_PLATFORMS }
             val versionClean = !(live && !queryWantsLive)
             val tier = when {
                 !cover && artistMatched && versionClean && hasBackendPlatform -> 0
                 !cover && artistMatched && versionClean -> 1
+                // 未自举出歌手锚点时（artistConfirmed=false）保守放第二梯队，绝不进 tier 0 冒充原唱。
+                !cover && !artistConfirmed && versionClean && hasBackendPlatform -> 1
                 else -> 2
             }
             RankedGroup(tier, match.score, representative, group)
@@ -323,11 +359,56 @@ class StellarWaveProvider(
         val ordered = mutableListOf<AggregateSongHit>()
         ranked.forEach { rankedGroup ->
             rankedGroup.hits
+                .sortedWith(
+                    compareBy<AggregateSongHit> {
+                        if (SongVersionMatcher.originalArtistAnnotation(it.title) != null) 1 else 0
+                    }.thenBy { platformOrder(it.platform) },
+                )
                 .distinctBy { it.platform }
-                .sortedBy { platformOrder(it.platform) }
                 .forEach { ordered += it }
         }
         return ordered
+    }
+
+    /**
+     * K6.26-B：查询词未带歌手锚点时，用整批搜索结果自举有效歌手锚点。
+     *
+     * 仅当某个歌手在 ≥2 个不同平台上都出现「剥离原唱注记后标题与查询目标一致、非原唱注记翻唱、
+     * 时长 ≥60s」的条目时才回填歌手 key；单平台翻唱（如 Lucky小爱/舟子）不会因此自举成功。
+     */
+    private fun bootstrapEffectiveAnchor(
+        anchor: TrackIdentityAnchor,
+        hits: List<AggregateSongHit>,
+    ): TrackIdentityAnchor {
+        if (anchor.artistKeys.isNotEmpty()) return anchor
+        val targetTitle = anchor.normalizedTitle
+        if (targetTitle.isBlank() || hits.isEmpty()) return anchor
+        data class ArtistConsensus(
+            val keys: Set<String>,
+            val platforms: MutableSet<AggregatePlatform>,
+            var hits: Int,
+        )
+        val consensus = LinkedHashMap<String, ArtistConsensus>()
+        hits.forEach { hit ->
+            val cleanTitle = CatalogTextNormalizer.normalizeTitle(
+                SongVersionMatcher.stripOriginalArtistAnnotation(hit.title),
+            )
+            if (cleanTitle != targetTitle) return@forEach
+            if (SongVersionMatcher.isCoverAnnotation(hit.title, hit.artist)) return@forEach
+            val durationMs = hit.durationMs ?: return@forEach
+            if (durationMs < MIN_BOOTSTRAP_DURATION_MS) return@forEach
+            val keys = TrackIdentityAnchor.artistKeysOf(hit.artist)
+            if (keys.isEmpty()) return@forEach
+            val consensusId = keys.sorted().joinToString(",")
+            val entry = consensus.getOrPut(consensusId) { ArtistConsensus(keys, linkedSetOf(), 0) }
+            entry.platforms += hit.platform
+            entry.hits += 1
+        }
+        val winner = consensus.values
+            .filter { it.platforms.size >= MIN_BOOTSTRAP_PLATFORMS }
+            .maxWithOrNull(compareBy<ArtistConsensus> { it.platforms.size }.thenBy { it.hits })
+            ?: return anchor
+        return anchor.copy(artistKeys = winner.keys)
     }
 
     private fun versionTagOf(title: String, artist: String, album: String): String? {
@@ -342,60 +423,235 @@ class StellarWaveProvider(
         }
     }
 
+    /** K6.26-B：缓存归组用的单条命中预处理结果。 */
+    private data class PreparedHit(
+        val hit: AggregateSongHit,
+        val cleanTitle: String,
+        val versionTag: String,
+        val artistKeys: Set<String>,
+    )
+
     /**
-     * K6.25-A：把同一逻辑录音在各平台搜到的 ID 汇总为 [platformIds] 映射，以稳定 track.id
-     * 为键缓存。同组内先选最匹配的原唱条目为主，其他平台条目必须逐条通过
-     * [TrackIdentityAnchor.isBindable] 门禁（歌手交集 + 硬版本不冲突 + 时长差阈值）才写入；
-     * 宁可缺某平台 ID，也不把翻唱/同名异曲的 ID 塞进原唱的 platformIds。
+     * K6.26-B：把一批搜索结果按「干净标题 + 版本族 + 歌手 key 聚类」增量写入跨平台 ID 缓存。
+     *
+     * - 分组键不含专辑名与时长，专辑名多一个 "(Album)" 或空字符串不会拆组丢 ID；
+     * - 括号别名（如 `冯沁苑(买辣椒也用券)` 与 `买辣椒也用券`）通过歌手 key 交集归入同一组；
+     * - 组内主条目无条件写入，其它平台条目逐条过 [TrackIdentityAnchor.isBindable] 门禁，
+     *   同平台多条取与锚点时长最接近且非 Live 的一条；
+     * - 组内命中通过 `identityToGroupKey` 反查，供解析时读取完整 platformIds。
      */
     private suspend fun cachePlatformIds(hits: List<AggregateSongHit>) {
         if (hits.isEmpty()) return
-        val byRecording = hits.groupBy {
-            LibraryTrackIdentityResolver.recordingKeyFor(it.title, it.artist, it.album)
-        }
-        val resolved = LinkedHashMap<String, Map<AggregatePlatform, String>>()
-        byRecording.values.forEach { group ->
-            val primaryHit = group.maxByOrNull { hit ->
-                val anchor = TrackIdentityAnchor.fromMetadata(hit.title, hit.artist, hit.album, hit.durationMs)
-                val coverPenalty = if (SongVersionKind.COVER in anchor.versionKinds) -1.0 else 1.0
-                val durationBonus = if ((hit.durationMs ?: 0L) > 0L) 0.2 else 0.0
-                val backendBonus = if (hit.platform in BACKEND_SUPPORTED_PLATFORMS) 0.1 else 0.0
-                coverPenalty + durationBonus + backendBonus
-            } ?: group.first()
-            val anchor = TrackIdentityAnchor.fromMetadata(
-                primaryHit.title,
-                primaryHit.artist,
-                primaryHit.album,
-                primaryHit.durationMs,
+        val prepared = hits.mapNotNull { hit ->
+            val cleanTitle = CatalogTextNormalizer.normalizeTitle(
+                SongVersionMatcher.stripOriginalArtistAnnotation(hit.title),
             )
-            val mapping = LinkedHashMap<AggregatePlatform, String>()
-            mapping[primaryHit.platform] = primaryHit.songId
-            (listOf(primaryHit) + group.filter { it !== primaryHit }).forEach { hit ->
-                if (hit.platform !in mapping && anchor.isBindable(hit.title, hit.artist, hit.album, hit.durationMs)) {
-                    mapping[hit.platform] = hit.songId
+            if (cleanTitle.isBlank() || hit.songId.isBlank()) return@mapNotNull null
+            PreparedHit(
+                hit = hit,
+                cleanTitle = cleanTitle,
+                versionTag = primaryVersionKindTag(hit),
+                artistKeys = TrackIdentityAnchor.artistKeysOf(hit.artist),
+            )
+        }
+        if (prepared.isEmpty()) return
+        val clusters = mutableListOf<List<PreparedHit>>()
+        prepared.groupBy { it.cleanTitle + "|" + it.versionTag }.values.forEach { bucket ->
+            val remaining = bucket.toMutableList()
+            while (remaining.isNotEmpty()) {
+                val seed = remaining.removeAt(0)
+                val cluster = mutableListOf(seed)
+                var changed = true
+                while (changed) {
+                    changed = false
+                    val clusterKeys = cluster.flatMap { it.artistKeys }.toSet()
+                    val iterator = remaining.iterator()
+                    while (iterator.hasNext()) {
+                        val candidate = iterator.next()
+                        if (clusterKeys.intersect(candidate.artistKeys).isNotEmpty()) {
+                            cluster += candidate
+                            iterator.remove()
+                            changed = true
+                        }
+                    }
                 }
-            }
-            group.forEach { hit ->
-                val bindableToAnchor = hit === primaryHit ||
-                    anchor.isBindable(hit.title, hit.artist, hit.album, hit.durationMs)
-                resolved[hit.identity] = if (bindableToAnchor) mapping else mapOf(hit.platform to hit.songId)
+                clusters += cluster
             }
         }
         platformIdsCacheMutex.withLock {
-            resolved.forEach { (key, value) -> platformIdsCache[key] = value }
-            // 有界缓存，避免长会话无限增长。
-            if (platformIdsCache.size > 2_000) {
-                val excess = platformIdsCache.size - 1_000
-                val iterator = platformIdsCache.keys.iterator()
-                repeat(excess) {
-                    if (iterator.hasNext()) {
-                        iterator.next()
-                        iterator.remove()
-                    }
-                }
-            }
+            clusters.forEach { cluster -> mergeClusterIntoCache(cluster) }
+            trimPlatformCacheLocked()
         }
     }
+
+    /** K6.26-B：把一个歌手 key 聚类增量合并进缓存分组（组键稳定、同平台择优更新）。 */
+    private fun mergeClusterIntoCache(cluster: List<PreparedHit>) {
+        if (cluster.isEmpty()) return
+        val primary = cluster.maxByOrNull { scorePrimaryHit(it) } ?: return
+        val anchor = TrackIdentityAnchor.fromMetadata(
+            primary.hit.title,
+            primary.hit.artist,
+            primary.hit.album,
+            primary.hit.durationMs,
+        )
+        val clusterKeys = cluster.flatMap { it.artistKeys }.toSet()
+        val existingKey = cluster.asSequence()
+            .mapNotNull { identityToGroupKey[it.hit.identity] }
+            .firstOrNull { key ->
+                val stored = groupArtistKeysByKey[key].orEmpty()
+                stored.isEmpty() || clusterKeys.isEmpty() || stored.intersect(clusterKeys).isNotEmpty()
+            }
+            ?: groupPlatformIdsByKey.keys.firstOrNull { key ->
+                val stored = groupArtistKeysByKey[key].orEmpty()
+                key.startsWith(primary.cleanTitle + "|" + primary.versionTag + "|") &&
+                    (stored.isEmpty() || clusterKeys.isEmpty() || stored.intersect(clusterKeys).isNotEmpty())
+            }
+        val groupKey = existingKey ?: buildString {
+            append(primary.cleanTitle).append('|').append(primary.versionTag).append('|')
+            val keyToken = clusterKeys.ifEmpty {
+                setOf(CatalogTextNormalizer.normalizeArtist(primary.hit.artist))
+            }
+            append(keyToken.sorted().joinToString(","))
+        }
+        val mapping = groupPlatformIdsByKey.getOrPut(groupKey) { LinkedHashMap() }
+        groupArtistKeysByKey.getOrPut(groupKey) { LinkedHashSet() }.also { it += clusterKeys }
+
+        val bindableHits = cluster.filter { item ->
+            item.hit === primary.hit ||
+                anchor.isBindable(item.hit.title, item.hit.artist, item.hit.album, item.hit.durationMs)
+        }
+        // 同平台多条：取与锚点时长最接近且非 Live、无原唱注记的一条。
+        val chosenByPlatform = LinkedHashMap<AggregatePlatform, AggregateSongHit>()
+        bindableHits.forEach { item ->
+            val hit = item.hit
+            val current = chosenByPlatform[hit.platform]
+            if (current == null || isBetterPlatformHit(hit, current, anchor.expectedDurationMs)) {
+                chosenByPlatform[hit.platform] = hit
+            }
+        }
+        // 主条目平台始终以主条目为准。
+        chosenByPlatform[primary.hit.platform] = primary.hit
+        chosenByPlatform.forEach { (platform, hit) -> mapping[platform] = hit.songId }
+        bindableHits.forEach { item -> identityToGroupKey[item.hit.identity] = groupKey }
+    }
+
+    /** K6.26-B：主条目打分——干净原版、非注记翻唱、后端支持平台（QQ/酷狗优先）、时长已知者优先。 */
+    private fun scorePrimaryHit(item: PreparedHit): Double {
+        val hit = item.hit
+        var score = when (item.versionTag) {
+            "STUDIO" -> 2.0
+            "LIVE" -> 0.5
+            else -> -1.0
+        }
+        if (!SongVersionMatcher.isCoverAnnotation(hit.title, hit.artist)) score += 0.5
+        if (hit.platform in BACKEND_SUPPORTED_PLATFORMS) score += 0.4
+        if (hit.platform == AggregatePlatform.QQMusic || hit.platform == AggregatePlatform.Kugou) score += 0.3
+        if ((hit.durationMs ?: 0L) > 0L) score += 0.2
+        return score
+    }
+
+    /** K6.26-B：同平台两条候选命中择优（非 Live > 时长更接近锚点 > 无原唱注记）。 */
+    private fun isBetterPlatformHit(
+        candidate: AggregateSongHit,
+        current: AggregateSongHit,
+        expectedDurationMs: Long?,
+    ): Boolean {
+        val candidateLive = SongVersionKind.LIVE in SongVersionMatcher.kindsOf(candidate.title, candidate.album)
+        val currentLive = SongVersionKind.LIVE in SongVersionMatcher.kindsOf(current.title, current.album)
+        if (candidateLive != currentLive) return !candidateLive
+        val candidateDelta = durationDistance(candidate.durationMs, expectedDurationMs)
+        val currentDelta = durationDistance(current.durationMs, expectedDurationMs)
+        if (candidateDelta != currentDelta) return candidateDelta < currentDelta
+        val candidateAnnotated = SongVersionMatcher.isCoverAnnotation(candidate.title, candidate.artist)
+        val currentAnnotated = SongVersionMatcher.isCoverAnnotation(current.title, current.artist)
+        if (candidateAnnotated != currentAnnotated) return !candidateAnnotated
+        return false
+    }
+
+    private fun durationDistance(durationMs: Long?, expectedDurationMs: Long?): Long {
+        if (durationMs == null || durationMs <= 0L) return Long.MAX_VALUE
+        if (expectedDurationMs == null || expectedDurationMs <= 0L) return 0L
+        return kotlin.math.abs(expectedDurationMs - durationMs)
+    }
+
+    /** K6.26-B：缓存分组用的版本族：COVER / INSTRUMENTAL 硬版本归一类，Live 与干净录音分开。 */
+    private fun primaryVersionKindTag(hit: AggregateSongHit): String {
+        val kinds = SongVersionMatcher.kindsOf(hit.title, hit.album)
+        return when {
+            SongVersionMatcher.isCoverAnnotation(hit.title, hit.artist) ||
+                SongVersionKind.COVER in kinds -> "COVER"
+            SongVersionKind.INSTRUMENTAL in kinds || SongVersionKind.KARAOKE in kinds -> "INSTRUMENTAL"
+            SongVersionKind.LIVE in kinds -> "LIVE"
+            else -> "STUDIO"
+        }
+    }
+
+    /** K6.26-B：有界裁剪缓存（保留最近使用的分组并同步清理 identity 索引）。 */
+    private fun trimPlatformCacheLocked() {
+        if (groupPlatformIdsByKey.size <= MAX_PLATFORM_GROUPS) return
+        val excess = groupPlatformIdsByKey.size - (MAX_PLATFORM_GROUPS / 2)
+        val removed = HashSet<String>()
+        val iterator = groupPlatformIdsByKey.keys.iterator()
+        repeat(excess) {
+            if (iterator.hasNext()) {
+                val key = iterator.next()
+                iterator.remove()
+                removed += key
+            }
+        }
+        if (removed.isEmpty()) return
+        removed.forEach { key -> groupArtistKeysByKey.remove(key) }
+        val identityIterator = identityToGroupKey.entries.iterator()
+        while (identityIterator.hasNext()) {
+            if (identityIterator.next().value in removed) identityIterator.remove()
+        }
+    }
+
+    /**
+     * K6.26-B：读取某平台身份对应的整组跨平台 ID 映射（副本）。
+     * 缓存未命中该 identity 时，用曲目身份（干净标题 + 版本族 + 歌手交集）匹配已有分组。
+     */
+    private suspend fun cachedPlatformIdsFor(
+        identifier: String,
+        track: MusicTrack? = null,
+    ): Map<AggregatePlatform, String> = platformIdsCacheMutex.withLock {
+        val directGroup = identityToGroupKey[identifier]
+        val direct = directGroup?.let { groupPlatformIdsByKey[it] }
+        if (!direct.isNullOrEmpty()) return@withLock direct.toMap()
+        if (track == null) return@withLock emptyMap()
+        val anchor = TrackIdentityAnchor.fromTrack(track)
+        val rawTitle = track.originalTitle ?: track.title
+        val cleanTitle = CatalogTextNormalizer.normalizeTitle(
+            SongVersionMatcher.stripOriginalArtistAnnotation(rawTitle),
+        )
+        if (cleanTitle.isBlank()) return@withLock emptyMap()
+        val versionTag = primaryVersionKindTag(
+            AggregateSongHit(
+                platform = AggregatePlatform.Netease,
+                songId = "-",
+                title = rawTitle,
+                artist = track.originalArtists ?: track.artists,
+                album = track.originalAlbum ?: track.album.orEmpty(),
+                durationMs = track.durationMs,
+            ),
+        )
+        val matchedKey = groupPlatformIdsByKey.keys.firstOrNull { key ->
+            if (!key.startsWith("$cleanTitle|$versionTag|")) return@firstOrNull false
+            val stored = groupArtistKeysByKey[key].orEmpty()
+            stored.isEmpty() || anchor.artistKeys.isEmpty() || stored.intersect(anchor.artistKeys).isNotEmpty()
+        } ?: return@withLock emptyMap()
+        groupPlatformIdsByKey[matchedKey]?.toMap().orEmpty()
+    }
+
+    /** K6.26-B：诊断/测试用：读取当前缓存中该曲目的跨平台 ID 映射副本。 */
+    suspend fun cachedPlatformIds(track: MusicTrack): Map<AggregatePlatform, String> {
+        val identifier = (track.providerId ?: track.id).removePrefix("$ID:")
+        return cachedPlatformIdsFor(identifier, track)
+    }
+
+    /** K6.26-B：读取最近的跨平台 ID 补搜脱敏诊断（供 runner/测试输出拒绝原因统计）。 */
+    suspend fun enrichmentDiagnosticsSnapshot(): List<PlatformEnrichmentDiagnostic> =
+        platformIdsCacheMutex.withLock { enrichmentDiagnostics.toList() }
 
     /** 供桌面真实网络验证与诊断读取完整后端轨迹（含失败分类、健康与质量证据）。 */
     suspend fun resolveDetailed(
@@ -414,10 +670,28 @@ class StellarWaveProvider(
         if (songId.isBlank()) return failedResult(
             track, qualityPolicy, AggregateFailureKind.EmptyResult, "缺少平台歌曲 ID",
         )
-        // K6.24-C：优先读搜索缓存的跨平台 ID；刷新 App / 歌单冷启动 cache miss 时
-        // 用 title+artists 在 ≤2s 预算内快速补搜对应平台 ID，保证解析路由不锁死单一平台。
-        val cachedIds = platformIdsCacheMutex.withLock { platformIdsCache[identifier] }
-        val platformIds = cachedIds ?: recoverPlatformIds(track)
+        // K6.26-B：显式保证当前卡片自身的平台 ID 一定在映射里（即使缓存未命中或缓存组缺该平台）。
+        val platformIds = LinkedHashMap<AggregatePlatform, String>()
+        platformIds[platform] = songId
+        cachedPlatformIdsFor(identifier, track).forEach { (cachedPlatform, cachedSongId) ->
+            if (cachedPlatform !in platformIds) platformIds[cachedPlatform] = cachedSongId
+        }
+        val anchor = TrackIdentityAnchor.fromTrack(track)
+        val missingPlatforms = BACKEND_SUPPORTED_PLATFORMS.filter { it !in platformIds }
+        if (missingPlatforms.isNotEmpty()) {
+            val hasResolvablePlatform = platformIds.keys.any { it in BACKEND_SUPPORTED_PLATFORMS }
+            if (!hasResolvablePlatform) {
+                // 只有酷我（暂无后端）或空映射：起播前做一次限时增量补搜，边收边存，绝不整批丢弃。
+                val enrichBudgetMs = enrichmentBudgetFor(totalBudgetMs)
+                enrichPlatformIds(track, anchor, platformIds, enrichBudgetMs).forEach { (p, id) ->
+                    if (p !in platformIds) platformIds[p] = id
+                }
+            } else {
+                // 已有 QQ/酷狗/网易等可解析平台 ID：立即起播，绝不串行等补搜；
+                // 缺失平台在后台增量补齐写入缓存，供后续换线与下次点击使用。
+                scheduleBackgroundEnrichment(identifier, track, anchor, platformIds.toMap())
+            }
+        }
         return scheduler.resolve(
             AggregateResolveRequest(
                 sourceId = ID,
@@ -437,26 +711,142 @@ class StellarWaveProvider(
     }
 
     /**
-     * K6.25-A/D：缓存未命中时的 ≤2s 快速补搜。查询词带歌手词（不是只搜歌名），
-     * 结果用统一身份锚点门禁过滤，替代旧的“只比 recordingKey 相等”导致专辑带 Live
-     * 字样就把同曲跨平台 ID 全部过滤掉的问题。
+     * K6.26-B：缓存未命中或缺失平台时的限时渐进补搜（替代旧版整批 `withTimeoutOrNull` 2s 丢弃）。
      */
-    private suspend fun recoverPlatformIds(track: MusicTrack): Map<AggregatePlatform, String> {
-        val anchor = TrackIdentityAnchor.fromTrack(track)
-        val cleanTitle = SongVersionMatcher.stripOriginalArtistAnnotation(track.originalTitle ?: track.title).trim()
-        val artists = track.originalArtists ?: track.artists
-        val query = listOf(cleanTitle, artists).filter { it.isNotBlank() }.joinToString(" ")
-        if (query.isBlank()) return emptyMap()
-        val outcomes = withTimeoutOrNull(2_000L) { searchClient.search(query, limit = 10) } ?: return emptyMap()
-        val hits = outcomes.flatMap { it.hits }
-        cachePlatformIds(hits)
-        val mapping = LinkedHashMap<AggregatePlatform, String>()
-        hits.forEach { hit ->
-            if (hit.platform !in mapping && anchor.isBindable(hit.title, hit.artist, hit.album, hit.durationMs)) {
-                mapping[hit.platform] = hit.songId
+    private suspend fun recoverPlatformIds(track: MusicTrack): Map<AggregatePlatform, String> =
+        enrichPlatformIds(track, TrackIdentityAnchor.fromTrack(track), emptyMap(), 2_000L)
+
+    /**
+     * K6.26-B：渐进式补搜缺失平台 ID，边收边存。
+     *
+     * 查询词优先 `歌名 + 歌手`；若仍缺酷狗或 QQ 且剩余预算 > 1.2s，用括号别名/主名/纯歌名兜底再查。
+     * 每个平台结果到达即通过 [TrackIdentityAnchor.isBindable] 门禁写入缓存与返回映射，
+     * 超时只取消未完成的平台请求，已收到的平台 ID 不再丢失。
+     */
+    private suspend fun enrichPlatformIds(
+        track: MusicTrack,
+        anchor: TrackIdentityAnchor,
+        existing: Map<AggregatePlatform, String>,
+        budgetMs: Long,
+    ): Map<AggregatePlatform, String> {
+        val collected = LinkedHashMap<AggregatePlatform, String>()
+        existing.forEach { (platform, id) -> collected[platform] = id }
+        val queries = buildEnrichmentQueries(track)
+        if (queries.isEmpty() || budgetMs <= 0L) return collected
+        val deadline = currentTimeMillis() + budgetMs
+        for ((index, query) in queries.withIndex()) {
+            val remaining = deadline - currentTimeMillis()
+            if (remaining < MIN_ENRICH_QUERY_BUDGET_MS) break
+            // 还有兜底查询词时给本次查询保留出至少 1.2s，避免第一次查询吃光全部预算。
+            val queryBudget = if (index < queries.lastIndex) {
+                (remaining - MIN_SECOND_QUERY_BUDGET_MS).coerceAtLeast(MIN_ENRICH_QUERY_BUDGET_MS)
+            } else {
+                remaining
+            }
+            var hitCount = 0
+            val bindableCounts = LinkedHashMap<AggregatePlatform, Int>()
+            var topRejection: String? = null
+            try {
+                withTimeoutOrNull(queryBudget) {
+                    searchClient.searchProgressively(query, limit = 10).collect { outcome ->
+                        if (outcome.hits.isNotEmpty()) {
+                            hitCount += outcome.hits.size
+                            // 边收边存：单个平台结果一到就写入缓存，即使后续超时也不丢已收到的平台 ID。
+                            cachePlatformIds(outcome.hits)
+                            outcome.hits.forEach { hit ->
+                                val match = anchor.match(hit.title, hit.artist, hit.album, hit.durationMs)
+                                if (anchor.isBindable(hit.title, hit.artist, hit.album, hit.durationMs)) {
+                                    bindableCounts[hit.platform] = (bindableCounts[hit.platform] ?: 0) + 1
+                                    if (hit.platform !in collected) {
+                                        collected[hit.platform] = hit.songId
+                                    }
+                                } else if (topRejection == null && match.reason.isNotBlank()) {
+                                    topRejection = "${hit.platform.id}:${match.reason}"
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // 单个查询词补搜异常不阻断后续兜底查询
+            }
+            recordEnrichmentDiagnostic(
+                PlatformEnrichmentDiagnostic(
+                    query = query.take(MAX_DIAGNOSTIC_QUERY_CHARS),
+                    hitCount = hitCount,
+                    bindableByPlatform = bindableCounts.toMap(),
+                    topRejectionReason = topRejection,
+                ),
+            )
+            val missingKeyPlatform = AggregatePlatform.QQMusic !in collected ||
+                AggregatePlatform.Kugou !in collected
+            if (!missingKeyPlatform) break
+            if (index == queries.lastIndex) break
+            if (deadline - currentTimeMillis() < MIN_SECOND_QUERY_BUDGET_MS) break
+        }
+        return collected
+    }
+
+    /** K6.26-B：构造补搜查询词（歌名+歌手、括号别名/主名、纯歌名），去重后最多 3 个。 */
+    private fun buildEnrichmentQueries(track: MusicTrack): List<String> {
+        val rawTitle = track.originalTitle ?: track.title
+        val cleanTitle = SongVersionMatcher.stripOriginalArtistAnnotation(rawTitle).trim()
+        val artists = (track.originalArtists ?: track.artists).trim()
+        val queries = LinkedHashSet<String>()
+        val primary = listOf(cleanTitle, artists).filter { it.isNotBlank() }.joinToString(" ")
+        if (primary.isNotBlank()) queries += primary
+        if (cleanTitle.isNotBlank()) {
+            val bracket = TRAILING_ARTIST_BRACKET_REGEX.matchEntire(artists)
+            if (bracket != null) {
+                val mainName = bracket.groupValues[1].trim()
+                val alias = bracket.groupValues[2].trim()
+                listOf(alias, mainName).forEach { name ->
+                    if (name.isNotBlank()) queries += listOf(cleanTitle, name).joinToString(" ")
+                }
+            }
+            queries += cleanTitle
+        }
+        return queries.filter { it.isNotBlank() }.take(MAX_ENRICHMENT_QUERIES)
+    }
+
+    /** K6.26-B：已有可解析平台 ID 时在后台增量补全缺失平台（同曲去重，不阻塞起播）。 */
+    private suspend fun scheduleBackgroundEnrichment(
+        identifier: String,
+        track: MusicTrack,
+        anchor: TrackIdentityAnchor,
+        existing: Map<AggregatePlatform, String>,
+    ) {
+        val launched = platformIdsCacheMutex.withLock { inFlightEnrichmentKeys.add(identifier) }
+        if (!launched) return
+        backgroundScope.launch {
+            try {
+                enrichPlatformIds(track, anchor, existing, BACKGROUND_ENRICH_BUDGET_MS)
+            } catch (cancelled: CancellationException) {
+                // 后台补搜被取消时静默退出，不影响主解析链路
+                throw cancelled
+            } catch (_: Exception) {
+                // 补搜失败不抛出，缓存保留已有平台映射
+            } finally {
+                platformIdsCacheMutex.withLock { inFlightEnrichmentKeys.remove(identifier) }
             }
         }
-        return mapping
+    }
+
+    /** K6.26-B：起播前补搜预算 = min(2.5s, 总预算 30%)，至少 600ms。 */
+    private fun enrichmentBudgetFor(totalBudgetMs: Long): Long {
+        val baseBudget = totalBudgetMs.takeIf { it > 0L } ?: schedulerConfig.totalBudgetMs
+        return minOf(MAX_PRE_RESOLVE_ENRICH_BUDGET_MS, (baseBudget * 0.3).toLong())
+            .coerceAtLeast(MIN_ENRICH_QUERY_BUDGET_MS)
+    }
+
+    /** K6.26-B：写入脱敏的补搜诊断（环形缓冲上限 50 条），供测试与离线诊断读取。 */
+    private suspend fun recordEnrichmentDiagnostic(diagnostic: PlatformEnrichmentDiagnostic) {
+        platformIdsCacheMutex.withLock {
+            if (enrichmentDiagnostics.size >= MAX_ENRICHMENT_DIAGNOSTICS) enrichmentDiagnostics.removeFirst()
+            enrichmentDiagnostics.addLast(diagnostic)
+        }
     }
 
     /**
@@ -473,11 +863,13 @@ class StellarWaveProvider(
         // 其它平台（酷狗/酷我/咪咕等）才走跨平台搜索补全网易/QQ ID。
         val hasDirectLyricId = ownSongId != null &&
             (ownPlatform == AggregatePlatform.Netease || ownPlatform == AggregatePlatform.QQMusic)
-        val cached = platformIdsCacheMutex.withLock { platformIdsCache[identifier] }
-        val ids = cached ?: if (hasDirectLyricId) {
-            emptyMap()
-        } else {
-            runCatching { recoverPlatformIds(track) }.getOrDefault(emptyMap())
+        val cached = cachedPlatformIdsFor(identifier, track)
+        val ids = cached.ifEmpty {
+            if (hasDirectLyricId) {
+                emptyMap()
+            } else {
+                runCatching { recoverPlatformIds(track) }.getOrDefault(emptyMap())
+            }
         }
         val neteaseId = ids[AggregatePlatform.Netease]
             ?: ownSongId?.takeIf { ownPlatform == AggregatePlatform.Netease }
@@ -587,12 +979,27 @@ class StellarWaveProvider(
             supportedLoginModes = emptySet(),
         )
         val CAPABILITIES = ProviderCapabilities(providerId = ID, providerName = NAME)
-        /** K6.25-A：6 个解析后端覆盖的平台（酷我暂无解析后端）。 */
+        /** K6.26-B：6 个解析后端覆盖的平台（酷我暂无可用完整曲目后端）。 */
         private val BACKEND_SUPPORTED_PLATFORMS = setOf(
             AggregatePlatform.Netease,
             AggregatePlatform.QQMusic,
             AggregatePlatform.Kugou,
         )
+        /** K6.26-B：查询词自举歌手锚点所需的最小平台数与最小时长。 */
+        private const val MIN_BOOTSTRAP_PLATFORMS = 2
+        private const val MIN_BOOTSTRAP_DURATION_MS = 60_000L
+        /** K6.26-B：跨平台 ID 缓存分组上限（超出裁到一半）。 */
+        private const val MAX_PLATFORM_GROUPS = 2_000
+        /** K6.26-B：补搜预算与查询词上限。 */
+        private const val MAX_PRE_RESOLVE_ENRICH_BUDGET_MS = 2_500L
+        private const val BACKGROUND_ENRICH_BUDGET_MS = 2_400L
+        private const val MIN_ENRICH_QUERY_BUDGET_MS = 600L
+        private const val MIN_SECOND_QUERY_BUDGET_MS = 1_200L
+        private const val MAX_ENRICHMENT_QUERIES = 3
+        private const val MAX_ENRICHMENT_DIAGNOSTICS = 50
+        private const val MAX_DIAGNOSTIC_QUERY_CHARS = 64
+        private val TRAILING_ARTIST_BRACKET_REGEX =
+            Regex("^(.+?)\\s*[（(]\\s*([^()（）]+?)\\s*[）)]\\s*$")
     }
 }
 
