@@ -617,7 +617,8 @@ class AggregateSchedulerTest {
                             HttpStatusCode.PartialContent,
                             headers {
                                 append(HttpHeaders.ContentType, "audio/mpeg")
-                                append(HttpHeaders.ContentRange, "bytes 0-${mp3Body.size - 1}/9600000")
+                                // K6.27-A1：302s @ 320k 自洽总长 12_087_507（coverage=1.0），避免踩中时长偏离 outlier。
+                                append(HttpHeaders.ContentRange, "bytes 0-${mp3Body.size - 1}/12087507")
                             },
                         )
                     }
@@ -896,15 +897,16 @@ class AggregateSchedulerTest {
     @Test
     fun `K6_26 预检总长优先于后端虚报size参与质量自洽校验`() = runTest {
         // 场景 1：后端 JSON 虚报 size=12_087_507（对 302s 约 320kbps 自洽），
-        // 但预检真实总长 4_800_000（约 127kbps）→ 与 320k 声明误差 >10%，只能降为 Declared。
+        // 但预检真实总长 10_634_400（约 282kbps、coverage=0.88 属完整曲区间，不被 A1 残曲门禁硬拒）
+        // → 与 320k 声明误差 >10%，只能降为 Declared。
         val lyingProbe = object : StreamPreflightProbe {
             override suspend fun probe(url: String, headers: Map<String, String>): StreamPreflightResult =
                 StreamPreflightResult(
                     ok = true,
                     container = "mp3",
                     httpStatus = 206,
-                    contentLength = 4_800_000L,
-                    contentRangeTotalBytes = 4_800_000L,
+                    contentLength = 10_634_400L,
+                    contentRangeTotalBytes = 10_634_400L,
                 )
         }
         val liarScheduler = AggregateBackendScheduler(
@@ -920,7 +922,7 @@ class AggregateSchedulerTest {
         assertEquals(
             AggregateQualityEvidenceLevel.Declared,
             liarResult.audio.quality.evidenceLevel,
-            "预检真实总长 4.8MB 与 320k 声明不自洽，不得给出 METADATA_VERIFIED",
+            "预检真实总长 10.63MB 与 320k 声明不自洽，不得给出 METADATA_VERIFIED",
         )
 
         // 场景 2：后端 JSON 虚报 size=1_000_000（看似不自洽），但预检真实总长 12_087_507（约 320kbps）

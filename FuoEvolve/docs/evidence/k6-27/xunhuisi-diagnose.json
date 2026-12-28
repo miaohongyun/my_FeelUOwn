@@ -1,0 +1,132 @@
+{
+  "runner": "xunhuisi-qq direct低频只读诊断（A2）",
+  "proxy_used": false,
+  "intervalMs": 3000,
+  "samples": [
+    {
+      "title": "晴天",
+      "mid": "0039MnYb0qxYhV",
+      "expectedDurationMs": 269000,
+      "httpStatus": 200,
+      "responseType": "json",
+      "nonSensitiveFields": {
+        "code": 200,
+        "msg": "解析成功",
+        "title": "晴天",
+        "singer": "周杰伦",
+        "quality": "M4A高品质(320kbps AAC)"
+      },
+      "keys": [
+        "code",
+        "msg",
+        "title",
+        "singer",
+        "cover",
+        "link",
+        "music_url",
+        "quality",
+        "lyric",
+        "trans",
+        "ck_info",
+        "api"
+      ],
+      "hasMusicUrl": true,
+      "ffprobe": "codec_name=aac\nsample_rate=44100\nbit_rate=191799\nduration=269.815873",
+      "ffprobeErr": ""
+    },
+    {
+      "title": "后来",
+      "mid": "000XeLXA3X8CTH",
+      "expectedDurationMs": 341000,
+      "httpStatus": 200,
+      "responseType": "json",
+      "nonSensitiveFields": {
+        "code": 200,
+        "msg": "解析成功",
+        "title": "后来",
+        "singer": "刘若英",
+        "quality": "M4A高品质(320kbps AAC)"
+      },
+      "keys": [
+        "code",
+        "msg",
+        "title",
+        "singer",
+        "cover",
+        "link",
+        "music_url",
+        "quality",
+        "lyric",
+        "trans",
+        "ck_info",
+        "api"
+      ],
+      "hasMusicUrl": true,
+      "ffprobe": "codec_name=aac\nsample_rate=44100\nbit_rate=190465\nduration=341.472653",
+      "ffprobeErr": ""
+    },
+    {
+      "title": "小幸运",
+      "mid": "001zgoLn3UZwoX",
+      "expectedDurationMs": 263000,
+      "httpStatus": 200,
+      "responseType": "json",
+      "nonSensitiveFields": {
+        "code": 200,
+        "msg": "解析成功",
+        "title": "小幸运",
+        "singer": "田馥甄",
+        "quality": "M4A高品质(320kbps AAC)"
+      },
+      "keys": [
+        "code",
+        "msg",
+        "title",
+        "singer",
+        "cover",
+        "link",
+        "music_url",
+        "quality",
+        "lyric",
+        "trans",
+        "ck_info",
+        "api"
+      ],
+      "hasMusicUrl": true,
+      "ffprobe": "codec_name=aac\nsample_rate=44100\nbit_rate=191493\nduration=263.894785",
+      "ffprobeErr": ""
+    },
+    {
+      "title": "漠河舞厅",
+      "mid": "0043nSjv1TtpMv",
+      "expectedDurationMs": 334000,
+      "httpStatus": 200,
+      "responseType": "json",
+      "nonSensitiveFields": {
+        "code": 200,
+        "msg": "解析成功",
+        "title": "漠河舞厅",
+        "singer": "柳爽",
+        "quality": "M4A高品质(320kbps AAC)"
+      },
+      "keys": [
+        "code",
+        "msg",
+        "title",
+        "singer",
+        "cover",
+        "link",
+        "music_url",
+        "quality",
+        "lyric",
+        "trans",
+        "ck_info",
+        "api"
+      ],
+      "hasMusicUrl": true,
+      "ffprobe": "codec_name=aac\nsample_rate=44100\nbit_rate=191841\nduration=334.320907",
+      "ffprobeErr": ""
+    }
+  ],
+  "conclusion": "4个真实QQ mid全部返回目标歌名/歌手，ffprobe时长与期望吻合（误差<0.5%），约191kbps AAC，未发现接口缓存错配或串歌；G02后来低相关属专辑版本差异（约300s与约341s两个发行版本），不降权xunhuisi-qq，保持priority=20"
+}

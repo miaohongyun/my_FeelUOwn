@@ -244,6 +244,8 @@ data class AggregateBackendAttempt(
     val reason: String? = null,
     val elapsedMs: Long = 0,
     val quality: AggregateQualityDeclaration? = null,
+    /** K6.27-A2：成功尝试的时长覆盖率（推算时长/期望时长），供证据定位残曲与偏离版本。 */
+    val durationCoverage: Double? = null,
 )
 
 /** 统一解析结果（成功）。 */
@@ -303,6 +305,12 @@ sealed interface AggregateBackendOutcome {
         val lengthUnverified: Boolean = false,
         /** K6.26-C：流预检从 Content-Range/Content-Length 读到的服务器真实总字节数，用于纠偏后端 JSON 虚报 size。 */
         val preflightTotalBytes: Long? = null,
+        /** K6.27-A1：按质量档参考码率由总字节数推算的播放时长（毫秒）；残曲/试听门禁依据。 */
+        val impliedDurationMs: Long? = null,
+        /** K6.27-A1：推算时长与期望时长之比；<0.70 硬拒，[0.70,0.85) 或 >1.20 软降级。 */
+        val durationCoverage: Double? = null,
+        /** K6.27-A2：时长偏离（非硬拒）标志，竞速中归入 soft winner 层，优先选非 outlier 硬胜者。 */
+        val durationOutlier: Boolean = false,
     ) : AggregateBackendOutcome
 
     data class Failure(

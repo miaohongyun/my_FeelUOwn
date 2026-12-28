@@ -88,6 +88,88 @@ interface StreamPreflightProbe {
 }
 
 /**
+ * K6.27-A1：时长覆盖率判定结果。
+ *
+ * [impliedDurationMs] 为按质量档参考码率由真实总字节数推算的播放时长；
+ * [coverage] = impliedDurationMs / expectedDurationMs；
+ * [rejectAsPreview] 为覆盖率 < 0.70 的残曲/试听片段硬拒标志（映射为 PreviewOnly，不冷却整个后端）；
+ * [durationOutlier] 为 [0.70, 0.85) 或 > 1.20 的偏离软降级标志（视同 lengthUnverified 归入 soft winner）。
+ */
+internal data class DurationCoverageAssessment(
+    val impliedDurationMs: Long? = null,
+    val coverage: Double? = null,
+    val rejectAsPreview: Boolean = false,
+    val durationOutlier: Boolean = false,
+    val reason: String? = null,
+)
+
+/**
+ * K6.27-A1 纯函数：用真实总字节数与质量档参考码率推算“这段字节数对应的播放时长”，
+ * 拦截 64kbps 摊薄下限挡不住的短残曲（如 54.5s 的 320k 片段摊到 215s 期望仍有约 81kbps）。
+ *
+ * 单位校验：`totalBytes * 8.0 / refBitrateKbps` 的结果为毫秒
+ * （bits ÷ kbits/s = 秒 × 1000 = 毫秒）；例：2_180_000 B @ 320kbps = 54_500ms。
+ *
+ * 防误杀口径：按候选质量档标称码率取参考值，尊重后端诚实的更低码率声明；
+ * 无损（flac 容器 + 无损声明）只记录推算时长、不做硬拒也不判 outlier，避免误杀压缩率差异。
+ */
+internal fun evaluateDurationCoverage(
+    totalBytes: Long?,
+    expectedDurationMs: Long?,
+    quality: String,
+    declaredBitrateKbps: Int?,
+    isLossless: Boolean,
+    container: String?,
+    lengthUnverified: Boolean = false,
+): DurationCoverageAssessment {
+    if (totalBytes == null || totalBytes <= 0L || lengthUnverified ||
+        expectedDurationMs == null || expectedDurationMs < DURATION_COVERAGE_MIN_EXPECTED_MS
+    ) {
+        return DurationCoverageAssessment()
+    }
+    val lossless = isLossless && container == "flac"
+    val qualityRef = when (quality.trim().lowercase()) {
+        "320k" -> 320.0
+        "192k" -> 192.0
+        else -> 128.0
+    }
+    // 无损压缩率差异大，仅用宽松参考码率记录推算时长，不硬拒不判 outlier。
+    val effectiveBitrateKbps = if (lossless) {
+        LOSSLESS_REFERENCE_KBPS
+    } else {
+        val declared = declaredBitrateKbps?.takeIf { it in 1..qualityRef.toInt() }?.toDouble()
+        declared ?: qualityRef
+    }
+    val impliedDurationMs = (totalBytes.toDouble() * 8.0 / effectiveBitrateKbps).toLong()
+    val coverage = impliedDurationMs.toDouble() / expectedDurationMs.toDouble()
+    if (lossless) {
+        return DurationCoverageAssessment(impliedDurationMs = impliedDurationMs, coverage = coverage)
+    }
+    if (coverage < DURATION_COVERAGE_HARD_REJECT) {
+        return DurationCoverageAssessment(
+            impliedDurationMs = impliedDurationMs,
+            coverage = coverage,
+            rejectAsPreview = true,
+            reason = "推算时长约 ${impliedDurationMs / 1000}s，低于期望 ${expectedDurationMs / 1000}s 的 " +
+                "${(DURATION_COVERAGE_HARD_REJECT * 100).toInt()}%（覆盖率 ${(coverage * 100).toInt()}%），疑似残曲/试听片段",
+        )
+    }
+    val outlier = coverage < DURATION_COVERAGE_OUTLIER_LOW || coverage > DURATION_COVERAGE_OUTLIER_HIGH
+    return DurationCoverageAssessment(
+        impliedDurationMs = impliedDurationMs,
+        coverage = coverage,
+        durationOutlier = outlier,
+    )
+}
+
+/** K6.27-A1：时长覆盖率门禁阈值（仅期望时长 >= 60s 时启用，避免误杀短歌）。 */
+private const val DURATION_COVERAGE_MIN_EXPECTED_MS = 60_000L
+private const val DURATION_COVERAGE_HARD_REJECT = 0.70
+private const val DURATION_COVERAGE_OUTLIER_LOW = 0.85
+private const val DURATION_COVERAGE_OUTLIER_HIGH = 1.20
+private const val LOSSLESS_REFERENCE_KBPS = 1_200.0
+
+/**
  * 纯函数：依据响应首字节识别真实音频容器 magic。
  *
  * 覆盖 MP3（ID3 / MPEG 帧同步）、FLAC、M4A/MP4（ftyp）、Ogg、WAV、HLS（#EXTM3U）。
@@ -206,10 +288,21 @@ class KtorStreamPreflightProbe(
                                         ),
                                     )
                                 } else {
-                                    ProbeStep(
-                                        redirectTo = AggregateUrlPolicy.resolveRedirectLocation(currentUrl, location)
-                                            ?: currentUrl,
-                                    )
+                                    // K6.27-A3-7：Location 无法解析（非法 scheme/空串等）直接判 RedirectInvalid，
+                                    // 不再回退为自身 URL 原地空转重试耗预检预算。
+                                    val resolved = AggregateUrlPolicy.resolveRedirectLocation(currentUrl, location)
+                                    if (resolved == null) {
+                                        ProbeStep(
+                                            result = StreamPreflightResult(
+                                                ok = false,
+                                                httpStatus = code,
+                                                reason = "重定向 Location 无法解析或非法",
+                                                failureCategory = StreamPreflightFailureKind.RedirectInvalid,
+                                            ),
+                                        )
+                                    } else {
+                                        ProbeStep(redirectTo = resolved)
+                                    }
                                 }
                             } else {
                                 ProbeStep(result = evaluate(response, expectedDurationMs))

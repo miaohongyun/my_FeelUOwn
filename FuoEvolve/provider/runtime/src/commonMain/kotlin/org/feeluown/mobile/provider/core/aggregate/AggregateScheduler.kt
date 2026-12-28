@@ -275,7 +275,9 @@ class AggregateBackendScheduler(
                     }
                     if (outcome is AggregateBackendOutcome.Success) {
                         val triple = Triple(entry, outcome, coalesced)
-                        if (outcome.lengthUnverified) {
+                        // K6.27-A2：时长偏离 outlier 视同 lengthUnverified 归入 soft winner 层，
+                        // 若同时存在非 outlier 的硬胜者，优先选非 outlier 者（不额外阻塞超过原 totalBudgetMs）。
+                        if (outcome.lengthUnverified || outcome.durationOutlier) {
                             softMutex.withLock { if (softWinner == null) softWinner = triple }
                         } else {
                             softMutex.withLock { if (!winner.isCompleted) winner.complete(triple) }
@@ -590,6 +592,7 @@ class AggregateBackendScheduler(
                     upstreamKey = spec.upstreamKey,
                     outcome = "success",
                     elapsedMs = nowMillis() - started,
+                    durationCoverage = outcome.durationCoverage,
                 )
                 is AggregateBackendOutcome.Failure -> AggregateBackendAttempt(
                     backendId = spec.backendId,
@@ -655,6 +658,24 @@ class AggregateBackendScheduler(
                 }
                 // K6.26-C：把服务器真实响应总长带入成功结果，供 assessQuality 纠偏后端 JSON 虚报 size。
                 val totalBytes = check.contentRangeTotalBytes ?: check.contentLength
+                // K6.27-A1：按质量档参考码率推算时长覆盖率，拦截 64kbps 摊薄下限挡不住的短残曲。
+                // 声称无损但容器非 flac 时已按 320k 有损处理，故 isLossless 传「声明无损且容器确为 flac」。
+                val effectiveLossless = raw.isLosslessClaim && check.container == "flac"
+                val coverage = evaluateDurationCoverage(
+                    totalBytes = totalBytes,
+                    expectedDurationMs = durationMs,
+                    quality = quality,
+                    declaredBitrateKbps = raw.declaredBitrateKbps,
+                    isLossless = effectiveLossless,
+                    container = check.container,
+                    lengthUnverified = check.lengthUnverified,
+                )
+                if (coverage.rejectAsPreview) {
+                    return AggregateBackendOutcome.Failure(
+                        AggregateFailureKind.PreviewOnly,
+                        coverage.reason ?: "流预检推算时长不足，疑似残曲/试听片段",
+                    )
+                }
                 if (raw.isLosslessClaim && check.container != "flac") {
                     // K6.25-B：声称无损但首字节不是 fLaC → 按有损 320k 降级，不让假 FLAC 拿 Highest 标签。
                     raw.copy(
@@ -663,6 +684,9 @@ class AggregateBackendScheduler(
                         isLosslessClaim = false,
                         lengthUnverified = check.lengthUnverified,
                         preflightTotalBytes = totalBytes,
+                        impliedDurationMs = coverage.impliedDurationMs,
+                        durationCoverage = coverage.coverage,
+                        durationOutlier = coverage.durationOutlier,
                         note = listOf(
                             raw.note,
                             "声明无损但实际容器为 ${check.container ?: "未知"}，已按 320k 有损流降级",
@@ -672,6 +696,9 @@ class AggregateBackendScheduler(
                     raw.copy(
                         lengthUnverified = check.lengthUnverified,
                         preflightTotalBytes = totalBytes,
+                        impliedDurationMs = coverage.impliedDurationMs,
+                        durationCoverage = coverage.coverage,
+                        durationOutlier = coverage.durationOutlier,
                     )
                 }
             } else {
