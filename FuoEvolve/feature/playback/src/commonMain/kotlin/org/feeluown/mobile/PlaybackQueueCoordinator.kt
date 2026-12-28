@@ -190,6 +190,82 @@ internal class PlaybackQueueCoordinator(
         }
     }
 
+    /**
+     * K6.27-C1：自然播完自动推进，跳过 [excludedEntryIds] 中后台预载已判定失败的队列项。
+     *
+     * SINGLE 重播与多分段 parts 推进保持与 [next] 相同；其余情况按展示顺序取下一个未失败候选，
+     * 后续候选全部失败时仅在同轮内绕回未失败项，全部失败返回 false 由调用方停止并提示。
+     */
+    fun nextSkipping(excludedEntryIds: Set<Long>): Boolean {
+        updateTrackChangeDirection(TrackChangeDirection.Next)
+        if (queueState.repeatMode == RepeatMode.SINGLE) {
+            if (playPlaybackPartOffset(1, wrap = true)) return true
+            (queueState.currentTrack() ?: fallbackTrack())?.let { track ->
+                startTrack(track, 0, null, PlaybackStartReason.AUTO_NEXT)
+            }
+            return true
+        }
+        if (playPlaybackPartOffset(1)) return true
+        val currentEntryId = queueState.currentQueueEntryId()
+        val nextCandidate = queueState.displayQueueEntries()
+            .drop(1)
+            .firstOrNull { entry -> entry.id !in excludedEntryIds }
+        if (nextCandidate != null) {
+            val located = queueState.locateEntry(nextCandidate.id)
+            if (located != null) {
+                val (isUpNext, index) = located
+                if (isUpNext) {
+                    playUpNextIndexInternal(index, TrackChangeDirection.Next)
+                } else {
+                    playMainIndexInternal(index, 0, TrackChangeDirection.Next)
+                }
+                return true
+            }
+        }
+        if (queueState.currentIsUpNext) {
+            queueState.currentUpNextTrack = null
+            queueState.currentIsUpNext = false
+            persistQueue()
+        }
+        if (queueState.mainQueue.isEmpty()) return true
+        val feature = queueState.queueFeature
+        if (feature != null && queueState.mainQueueIndex >= queueState.mainQueue.lastIndex) {
+            scope.launch {
+                val nextIndex = queueState.mainQueue.size
+                val appendedCount = appendFeatureQueue(feature)
+                when {
+                    appendedCount > 0 && queueState.queueFeature == feature -> {
+                        val appendedEntryId = queueState.mainQueueEntries().getOrNull(nextIndex)?.id
+                        if (appendedEntryId == null || appendedEntryId !in excludedEntryIds) {
+                            playMainIndexInternal(nextIndex, 0, TrackChangeDirection.Next)
+                        } else {
+                            publishMessage("${feature.title} 暂无后续歌曲")
+                        }
+                    }
+                    appendedCount == 0 && queueState.queueFeature == feature ->
+                        publishMessage("${feature.title} 暂无后续歌曲")
+                    else -> Unit
+                }
+            }
+            return true
+        }
+        if (queueState.repeatMode == RepeatMode.QUEUE) {
+            val mainEntries = queueState.mainQueueEntries()
+            val wrapEntry = mainEntries.firstOrNull { entry ->
+                entry.id !in excludedEntryIds && entry.id != currentEntryId
+            } ?: mainEntries.firstOrNull { entry ->
+                // 仅当不存在任何预载失败项时才允许单曲队列自绕回；有失败项时停止而非无限重播当前曲。
+                entry.id == currentEntryId && excludedEntryIds.isEmpty()
+            }
+            val wrapIndex = wrapEntry?.let { entry -> queueState.locateEntry(entry.id)?.second }
+            if (wrapIndex != null) {
+                playMainIndexInternal(wrapIndex, 0, TrackChangeDirection.Next)
+                return true
+            }
+        }
+        return false
+    }
+
     override fun previous() {
         updateTrackChangeDirection(TrackChangeDirection.Previous)
         if (queueState.repeatMode == RepeatMode.SINGLE) {

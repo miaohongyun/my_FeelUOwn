@@ -806,7 +806,8 @@ class AggregateSchedulerTest {
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
-    fun `K6_26 executor4_4s加预检1_2s超出单线deadline时按边界超时返回Timeout`() = runTest {
+    fun `K6_27_C2 executor4_4s加预检1_2s借用单线deadline overtime后在请求总预算内成功`() = runTest {
+        var seenPreflightBudgetMs = 0L
         val fakeProbe = object : StreamPreflightProbe {
             override suspend fun probe(url: String, headers: Map<String, String>): StreamPreflightResult =
                 StreamPreflightResult(ok = true, container = "mp3", httpStatus = 206, contentLength = 9_600_000L)
@@ -817,9 +818,17 @@ class AggregateSchedulerTest {
                 expectedDurationMs: Long?,
                 timeoutMs: Long,
             ): StreamPreflightResult {
-                // 预检耗时 1.2s，但单线 deadline 只剩 1.1s → 必须在 deadline 边界被取消并归为 Timeout。
+                seenPreflightBudgetMs = timeoutMs
+                // 预检耗时 1.2s：旧 400ms 预留逻辑下 executor 4.4s 后只剩 1.1s 会被误杀；
+                // C2 允许预检借用单线 deadline 之外至多 1.5s（且不超过请求总预算 6s），应成功。
                 delay(1_200L)
-                return StreamPreflightResult(ok = true, container = "mp3", httpStatus = 206, contentLength = 9_600_000L)
+                return StreamPreflightResult(
+                    ok = true,
+                    container = "mp3",
+                    httpStatus = 206,
+                    contentLength = 9_600_000L,
+                    contentRangeTotalBytes = 9_600_000L,
+                )
             }
         }
         val scheduler = AggregateBackendScheduler(
@@ -838,13 +847,48 @@ class AggregateSchedulerTest {
         }
         val result = scheduler.resolve(request(totalBudgetMs = 6_000L))
         val elapsed = testScheduler.currentTime
-        assertTrue(result is AggregateResolutionResult.Failure, "4.4s + 1.2s 超出 5.5s 单线 deadline 必须超时：$result")
+        assertTrue(result is AggregateResolutionResult.Success, "C2 下 4.4s + 1.2s 应借用 overtime 成功：$result")
+        assertEquals("slow-over", result.audio.backendId)
+        assertEquals(5_600L, elapsed, "总耗时应为 4.4s + 1.2s = 5.6s，不被 400ms 预留误杀")
+        assertTrue(seenPreflightBudgetMs >= 1_000L, "预检必须拿到真实可用预算（>=1000ms），实际 ${seenPreflightBudgetMs}ms")
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `K6_27_C2 预检overtime绝不超过请求总预算`() = runTest {
+        val fakeProbe = object : StreamPreflightProbe {
+            override suspend fun probe(url: String, headers: Map<String, String>): StreamPreflightResult =
+                StreamPreflightResult(ok = true, container = "mp3", httpStatus = 206, contentLength = 9_600_000L)
+
+            override suspend fun probe(
+                url: String,
+                headers: Map<String, String>,
+                expectedDurationMs: Long?,
+                timeoutMs: Long,
+            ): StreamPreflightResult {
+                delay(1_800L)
+                return StreamPreflightResult(ok = true, container = "mp3", httpStatus = 206, contentLength = 9_600_000L)
+            }
+        }
+        val scheduler = AggregateBackendScheduler(
+            specs = listOf(spec("slow-over-budget", priority = 1, timeoutMs = 5_500L, upstreamKey = "u-slow-over-budget")),
+            config = AggregateSchedulerConfig(
+                maxConcurrent = 1,
+                totalBudgetMs = 6_000L,
+                staggerDelayMs = 500L,
+                preflightTimeoutMs = 2_500L,
+            ),
+            nowMillis = { testScheduler.currentTime },
+            preflight = fakeProbe,
+        ) { _, _, _ ->
+            delay(4_400L)
+            success()
+        }
+        val result = scheduler.resolve(request(totalBudgetMs = 6_000L))
+        val elapsed = testScheduler.currentTime
+        assertTrue(result is AggregateResolutionResult.Failure, "4.4s + 1.8s 超出请求总预算 6s 必须超时：$result")
         assertEquals(AggregateFailureKind.Timeout, result.failure.failureKind)
-        assertEquals(5_500L, elapsed, "必须在单线 deadline 5.5s 精确超时，不能拖到 6s 也不能提前放弃")
-        assertTrue(
-            result.failure.attempts.any { it.backendId == "slow-over" && it.failureKind == AggregateFailureKind.Timeout },
-            "尝试记录必须包含 slow-over 的 Timeout 失败",
-        )
+        assertTrue(elapsed <= 6_300L, "绝不超过请求总预算 + 300ms 收尾，实际 ${elapsed}ms")
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)

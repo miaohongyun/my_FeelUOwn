@@ -84,6 +84,16 @@ data class PlaybackState(
     val activeBackendId: String? = null,
     /** K6.26-A：当状态为 Ended 时明确标识刚播完的队列项 ID，便于唯一推进发号方幂等裁决。 */
     val endedQueueEntryId: Long? = null,
+    /**
+     * K6.27-C1：后台预载已就绪（媒体源已解析但未进 ExoPlayer 时间线）的队列项 ID。
+     * 供 Owner 在自然播完/无源跳过时判断下一首能否本地秒起。
+     */
+    val preloadReadyEntryIds: Set<Long> = emptySet(),
+    /**
+     * K6.27-C1：后台预载已判定失败的队列项 ID（单周期内重试上限内）。
+     * 自动推进必须跳过这些项，避免切到必然失败的下一首。
+     */
+    val preloadFailedEntryIds: Set<Long> = emptySet(),
 )
 
 data class PlaybackQueueSnapshot(

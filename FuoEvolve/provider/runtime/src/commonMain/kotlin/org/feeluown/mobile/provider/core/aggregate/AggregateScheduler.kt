@@ -504,7 +504,7 @@ class AggregateBackendScheduler(
     private data class InFlightEntry(
         val deferred: CompletableDeferred<AggregateBackendOutcome>,
         val job: Job,
-        /** K6.26-C：leader 启动时确定的绝对 deadline（executor + 预检共用）。 */
+        /** K6.27-C2：预检允许完成的最晚 deadline（= min(单线 deadline + 1.5s, 请求总 deadline)），follower 等待对齐它。 */
         val deadlineMs: Long,
         var waiters: Int,
     )
@@ -517,8 +517,11 @@ class AggregateBackendScheduler(
     ): Pair<AggregateBackendOutcome, Boolean> {
         val spec = entry.spec
         val started = nowMillis()
-        // K6.26-C：单线总预算包含 executor 与预检，取 spec.timeout 与请求剩余预算的较小值作为绝对 deadline。
+        // K6.26-C：单线 executor 截止 = min(启动 + spec.timeout, 请求总 deadline)。
         val lineDeadlineMs = minOf(started + spec.timeout.inWholeMilliseconds.coerceAtLeast(1L), deadlineMs)
+        // K6.27-C2：预检允许在单线 deadline 之后再借用至多 PREFLIGHT_OVERTIME_MAX_MS，
+        // 但绝不超过请求总 deadline；follower 等待对齐该截止，杜绝慢但健康线路被 400ms 预留误杀。
+        val preflightDeadlineMs = minOf(lineDeadlineMs + PREFLIGHT_OVERTIME_MAX_MS, deadlineMs)
         val effectiveRequest = request.copy(
             platform = entry.resolvedPlatform,
             songId = entry.sourceIdUsed,
@@ -540,7 +543,10 @@ class AggregateBackendScheduler(
                 val deferred = CompletableDeferred<AggregateBackendOutcome>()
                 val job = scope.launch {
                     val outcome: AggregateBackendOutcome = try {
-                        runBackendOnce(spec, effectiveRequest, entry.quality, lineDeadlineMs, request.durationMs)
+                        runBackendOnce(
+                            spec, effectiveRequest, entry.quality, lineDeadlineMs, preflightDeadlineMs,
+                            request.durationMs,
+                        )
                     } catch (cancelled: CancellationException) {
                         AggregateBackendOutcome.Failure(AggregateFailureKind.Cancelled, "后端请求被取消")
                     }
@@ -555,7 +561,7 @@ class AggregateBackendScheduler(
                 val created = InFlightEntry(
                     deferred = deferred,
                     job = job,
-                    deadlineMs = lineDeadlineMs,
+                    deadlineMs = preflightDeadlineMs,
                     waiters = 1,
                 )
                 inFlight[key] = created
@@ -608,12 +614,15 @@ class AggregateBackendScheduler(
     }
 
     /**
-     * K6.26-C：在单线绝对 deadline 内执行一次上游请求 + 流预检。
+     * K6.26-C / K6.27-C2：在单线 executor deadline 内执行一次上游请求 + 流预检。
      *
-     * 预算切分：
+     * 预算切分（K6.27-C2 修正 400ms 固定窗口误杀健康慢线路）：
      * - 剩余 < [MIN_LINE_BUDGET_MS]（800ms）直接按 Timeout 返回“剩余预算不足”；
-     * - executor 最多使用 `remaining - preflightWindow`（有预检时窗口 400ms，无预检则可用全部剩余）；
-     * - 预检实际预算 = min(config.preflightTimeoutMs, deadline 剩余)，并显式传入 probe；
+     * - executor 最多使用 `remaining - preflightReserve`（有预检时预留 [MIN_PREFLIGHT_RESERVE_MS] 600ms，
+     *   无预检则可用全部剩余），保证 executor 用满预算后预检仍有真实可用时间；
+     * - 预检实际预算 = min(config.preflightTimeoutMs, preflightDeadlineMs - now)，
+     *   其中 [preflightDeadlineMs] 允许借用单线 deadline 之外、请求总预算之内的至多 1.5s，
+     *   彻底消除“executor 稍慢就只剩 400ms 不够 DNS+TLS+Range 被误杀”；
      * - 预检失败按 failureCategory 映射：PreviewBitrate → PreviewOnly、Timeout → Timeout、
      *   DnsRejected → RejectedByPolicy，其余 → HttpError。
      */
@@ -622,6 +631,7 @@ class AggregateBackendScheduler(
         effectiveRequest: AggregateResolveRequest,
         quality: String,
         lineDeadlineMs: Long,
+        preflightDeadlineMs: Long,
         durationMs: Long?,
     ): AggregateBackendOutcome {
         return try {
@@ -630,13 +640,13 @@ class AggregateBackendScheduler(
                 return AggregateBackendOutcome.Failure(AggregateFailureKind.Timeout, "剩余预算不足")
             }
             val probe = preflight
-            val preflightWindowMs = if (probe != null) MIN_PREFLIGHT_WINDOW_MS else 0L
-            val executorBudgetMs = (remainingForLine - preflightWindowMs).coerceAtLeast(MIN_EXECUTOR_BUDGET_MS)
+            val preflightReserveMs = if (probe != null) MIN_PREFLIGHT_RESERVE_MS else 0L
+            val executorBudgetMs = (remainingForLine - preflightReserveMs).coerceAtLeast(MIN_EXECUTOR_BUDGET_MS)
             val raw = withTimeoutOrNull(executorBudgetMs) {
                 executor(spec, effectiveRequest, quality)
             } ?: AggregateBackendOutcome.Failure(AggregateFailureKind.Timeout, "后端请求超时")
             if (probe != null && raw is AggregateBackendOutcome.Success) {
-                val afterExecutorRemaining = lineDeadlineMs - nowMillis()
+                val afterExecutorRemaining = preflightDeadlineMs - nowMillis()
                 if (afterExecutorRemaining < MIN_PREFLIGHT_WINDOW_MS) {
                     return AggregateBackendOutcome.Failure(AggregateFailureKind.Timeout, "预检剩余预算不足")
                 }
@@ -900,8 +910,14 @@ class AggregateBackendScheduler(
         /** K6.26-C：单线剩余预算低于该值直接判 Timeout，不再发起上游请求。 */
         private const val MIN_LINE_BUDGET_MS = 800L
 
-        /** K6.26-C：预检最小保留窗口（毫秒）；executor 最多使用 deadline 剩余量减去该窗口。 */
-        private const val MIN_PREFLIGHT_WINDOW_MS = 400L
+        /** K6.27-C2：executor 预算切分时给预检预留的窗口（毫秒），保证慢 executor 后预检仍有真实可用时间。 */
+        private const val MIN_PREFLIGHT_RESERVE_MS = 600L
+
+        /** K6.27-C2：预检极端硬门槛（毫秒），低于此值才判「预检剩余预算不足」。 */
+        private const val MIN_PREFLIGHT_WINDOW_MS = 300L
+
+        /** K6.27-C2：预检允许借用单线 deadline 之外、请求总预算之内的最大时长（毫秒）。 */
+        private const val PREFLIGHT_OVERTIME_MAX_MS = 1_500L
 
         /** K6.26-C：executor 最小执行预算（毫秒），避免剩余预算切分后出现 0 或负值。 */
         private const val MIN_EXECUTOR_BUDGET_MS = 500L

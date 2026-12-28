@@ -183,8 +183,12 @@ class K625StellarWaveIdentityAndFallbackTest {
         assertNotNull(payload, "原生网易曲目 fallback 必须经主聚合池拿到流")
         assertEquals("gdstudio-wy", payload.backendId)
         assertTrue(payload.url.startsWith("https://m701.music.126.net/"), "真实流地址可带签名供播放，测试内部读取")
-        assertTrue(fx.searchRequests.isEmpty(), "已知平台 ID 走池子不得触发关键词搜索补全，实际=${fx.searchRequests}")
+        // K6.27-C3：原生网易曲目仅自带 1 个平台 ID 时做 ≤1s 快速部分收获补全跨平台 ID，
+        // 拿到 QQ 原唱 003JayMid（经 isBindable 门禁），但不得把翻唱/合辑 ID 混入。
+        assertTrue(fx.searchRequests.isNotEmpty(), "C3 应触发快速部分收获补全跨平台 ID")
         assertTrue(fx.gdstudioRequests.any { "id=347230" in it }, "必须传入原生曲目自带的网易 ID 347230")
+        val cached = provider.cachedPlatformIds(nativeTrack)
+        assertEquals("003JayMid", cached[AggregatePlatform.QQMusic], "补全的 QQ 原唱 ID 应写入缓存")
     }
 
     @Test

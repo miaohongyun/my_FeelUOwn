@@ -12,6 +12,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
@@ -96,8 +97,11 @@ class StellarWaveProvider(
     features = emptyList(),
 ), BackendExcludingPlaybackProvider, ChineseBackendFallbackResolver {
     private val searchClient = AggregatePlatformSearch(dependencies.http.client, schedulerConfig)
-    private fun progressiveSearch(keyword: String): Flow<AggregatePlatformSearch.PlatformSearchOutcome> =
-        progressiveSearchOverride?.invoke(keyword) ?: searchClient.searchProgressively(keyword)
+    private fun progressiveSearch(
+        keyword: String,
+        limit: Int = 20,
+    ): Flow<AggregatePlatformSearch.PlatformSearchOutcome> =
+        progressiveSearchOverride?.invoke(keyword) ?: searchClient.searchProgressively(keyword, limit = limit)
     // K6.26-B：跨平台 ID 缓存改为「按稳定逻辑身份聚合的增量映射表」：
     // groupPlatformIdsByKey[groupKey] = {平台 → 歌曲 ID}，identityToGroupKey["tx:mid"] = groupKey。
     // 分组键不含专辑名与时长，括号别名经歌手 key 交集归入同一组，缺失平台可增量补齐。
@@ -293,16 +297,46 @@ class StellarWaveProvider(
         cached.forEach { (platform, songId) ->
             if (platform !in platformIds) platformIds[platform] = songId
         }
-        // K6.26-B：原生网易/QQ 曲目自带平台 ID 时直接走池子，绝不触发关键词补搜；
-        // 只有确实拿不到任何平台 ID 时才做限时渐进补搜（边收边存，不再整批超时丢弃）。
-        if (platformIds.isEmpty()) {
-            val enrichBudgetMs = minOf(2_000L, budgetMs.takeIf { it > 0L } ?: 2_000L)
-            enrichPlatformIds(track, TrackIdentityAnchor.fromTrack(track), platformIds, enrichBudgetMs)
+        // K6.26-B：无平台 ID 时做限时渐进补搜（边收边存，不再整批超时丢弃）。
+        // K6.27-C3：原生网易/QQ 曲目自带 1 个平台 ID 时，若未覆盖全部后端支持平台，
+        // 也做一次 ≤1s 的「快速部分收获」跨平台补全，拿齐 ≥2 后端支持平台或 QQ+Kugou 即提前返回，
+        // 让 6 后端跨平台竞争而不是只查本家平台；补搜走包 B 收紧后的 isBindable 严防补成翻唱/合辑 ID。
+        val startedAt = currentTimeMillis()
+        val anchor = TrackIdentityAnchor.fromTrack(track).let {
+            if (it.artistKeys.isEmpty()) {
+                TrackIdentityAnchor.fromMetadata(
+                    track.originalTitle ?: track.title,
+                    track.artists,
+                    track.originalAlbum ?: track.album,
+                    track.durationMs,
+                )
+            } else {
+                it
+            }
+        }
+        val missingBackendPlatforms = BACKEND_SUPPORTED_PLATFORMS.any { it !in platformIds }
+        if (platformIds.isEmpty() || missingBackendPlatforms) {
+            val totalBudget = budgetMs.takeIf { it > 0L } ?: schedulerConfig.totalBudgetMs
+            val enrichBudgetMs = if (platformIds.isEmpty()) {
+                minOf(2_000L, totalBudget)
+            } else {
+                minOf(1_000L, (totalBudget * 15 / 100).coerceAtLeast(400L))
+            }
+            val earlyReturn: (Map<AggregatePlatform, String>) -> Boolean = { collected ->
+                val covered = collected.keys.count { it in BACKEND_SUPPORTED_PLATFORMS }
+                covered >= 2 || (AggregatePlatform.QQMusic in collected && AggregatePlatform.Kugou in collected) ||
+                    BACKEND_SUPPORTED_PLATFORMS.all { it in collected }
+            }
+            enrichPlatformIds(track, anchor, platformIds, enrichBudgetMs, earlyReturn)
                 .forEach { (platform, songId) ->
                     if (platform !in platformIds) platformIds[platform] = songId
                 }
         }
         val primary = known ?: platformIds.entries.firstOrNull()?.let { it.key to it.value } ?: return null
+        // 补全已耗时间从总预算扣减，避免 1s + 8s 变 9s。
+        val remainingBudgetMs = budgetMs.takeIf { it > 0L }?.let {
+            (it - (currentTimeMillis() - startedAt)).coerceAtLeast(1_000L)
+        } ?: 0L
         val result = scheduler.resolve(
             AggregateResolveRequest(
                 sourceId = ID,
@@ -315,7 +349,7 @@ class StellarWaveProvider(
                 durationMs = track.durationMs,
                 platformIds = platformIds,
                 disabledBackendIds = excludedBackendKeys,
-                totalBudgetMs = budgetMs,
+                totalBudgetMs = remainingBudgetMs,
             ),
         )
         return toPlaybackPayload(track, result)?.copy(
@@ -896,9 +930,12 @@ class StellarWaveProvider(
         anchor: TrackIdentityAnchor,
         existing: Map<AggregatePlatform, String>,
         budgetMs: Long,
+        /** K6.27-C3：快速部分收获提前返回条件（如已拿齐 ≥2 个后端支持平台）。 */
+        earlyReturn: (Map<AggregatePlatform, String>) -> Boolean = { false },
     ): Map<AggregatePlatform, String> {
         val collected = LinkedHashMap<AggregatePlatform, String>()
         existing.forEach { (platform, id) -> collected[platform] = id }
+        if (earlyReturn(collected)) return collected
         val queries = buildEnrichmentQueries(track)
         if (queries.isEmpty() || budgetMs <= 0L) return collected
         val deadline = currentTimeMillis() + budgetMs
@@ -916,7 +953,8 @@ class StellarWaveProvider(
             var topRejection: String? = null
             try {
                 withTimeoutOrNull(queryBudget) {
-                    searchClient.searchProgressively(query, limit = 10).collect { outcome ->
+                    progressiveSearch(query, limit = 10).transformWhile { outcome ->
+                        emit(outcome)
                         if (outcome.hits.isNotEmpty()) {
                             hitCount += outcome.hits.size
                             // 边收边存：单个平台结果一到就写入缓存，即使后续超时也不丢已收到的平台 ID。
@@ -933,7 +971,9 @@ class StellarWaveProvider(
                                 }
                             }
                         }
-                    }
+                        // K6.27-C3：快速部分收获——拿到足够后端支持平台即提前终止上游收集，不傻等满预算。
+                        !earlyReturn(collected)
+                    }.collect {}
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -948,6 +988,7 @@ class StellarWaveProvider(
                     topRejectionReason = topRejection,
                 ),
             )
+            if (earlyReturn(collected)) break
             val missingKeyPlatform = AggregatePlatform.QQMusic !in collected ||
                 AggregatePlatform.Kugou !in collected
             if (!missingKeyPlatform) break

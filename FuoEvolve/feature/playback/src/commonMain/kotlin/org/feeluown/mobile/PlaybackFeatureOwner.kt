@@ -20,6 +20,8 @@ private const val PLAYBACK_OWNER_DYNAMIC_QUEUE_PREFETCH_REMAINING = 2
 private const val MAX_PROVIDER_FAILOVER_RETRIES = 4
 private const val BACKEND_FAILURE_COOLDOWN_MS = 60_000L
 private const val LOOKAHEAD_DEBOUNCE_MS = 500L
+/** K6.27-C1：自然播完推进到非预载命中曲目时的解析预算上限（≤5s，避免播完干等过久）。 */
+private const val NATURAL_ADVANCE_RESOLVE_TIMEOUT_MS = 5_000L
 
 private data class PlaybackOwnerPendingManualReplacement(
     val requestSerial: Long,
@@ -116,6 +118,10 @@ private class DefaultPlaybackFeatureOwner(
     private var pendingManualReplacementSwitch: PlaybackOwnerPendingManualReplacement? = null
     private var suppressPlaybackRecoveryRequestSerial: Long? = null
     private var appendQueueFeatureTask: Deferred<Int>? = null
+    // K6.27-C1：最近一次引擎状态中的后台预载失败队列项 ID，自动推进统一跳过。
+    private var lastPreloadFailedEntryIds: Set<Long> = emptySet()
+    // K6.27-C1：自然播完推进期间临时下发的解析预算（≤5s），起播调用后立即清空。
+    private var pendingNaturalAdvanceResolveBudgetMs: Long? = null
 
     private val sleepTimerOwner = PlaybackSleepTimerController(
         playbackEngine = playbackEngine,
@@ -249,7 +255,7 @@ private class DefaultPlaybackFeatureOwner(
         fallbackPlaybackParts = { playbackParts },
         fallbackCurrentPartIndex = { currentPartIndex },
         autoAdvance = {
-            if (!userPausedDuringRecovery) queueOwner.next()
+            if (!userPausedDuringRecovery) handleNaturalTrackEnded()
         },
     )
 
@@ -319,6 +325,8 @@ private class DefaultPlaybackFeatureOwner(
     }
 
     private fun onEngineState(engineState: PlaybackState) {
+        // K6.27-C1：同步后台预载失败队列项集合，供自然播完与无源跳过统一过滤。
+        lastPreloadFailedEntryIds = engineState.preloadFailedEntryIds
         // K6.24-E：迟到的旧线路错误回调（lineAttemptKey 与当前活动线路不一致）直接忽略，不覆盖状态也不换线。
         if (engineState.status == PlayerStatus.Error) {
             val reportedLine = engineState.errorLineAttemptKey
@@ -449,6 +457,8 @@ private class DefaultPlaybackFeatureOwner(
         } else {
             lineRecoveryPending = true
         }
+        // K6.27-C1：自然播完推进到非预载命中曲目时使用 ≤5s 解析预算，其他起播保持原语义。
+        val effectiveResolveBudgetMs = resolveBudgetMs ?: pendingNaturalAdvanceResolveBudgetMs
         startOwner.start(
             track = track,
             skippedUnavailableCount = skippedUnavailableCount,
@@ -460,7 +470,7 @@ private class DefaultPlaybackFeatureOwner(
             excludedBackendKeys = excludedBackendKeys,
             excludedCandidateTrackIds = excludedCandidateTrackIds,
             startPositionMs = startPositionMs,
-            resolveBudgetMs = resolveBudgetMs,
+            resolveBudgetMs = effectiveResolveBudgetMs,
         )
         if (!isLineRecovery && playbackEngine.resolvesResourcesInternally && queueState.repeatMode != RepeatMode.SINGLE) {
             val windowEntries = queueState.displayQueueEntries().drop(1).take(8)
@@ -784,10 +794,55 @@ private class DefaultPlaybackFeatureOwner(
     }
 
     /**
+     * K6.27-C1：自然播完统一推进出口。
+     *
+     * 当前曲自然播完视为播放成功（清零失败连跳守卫），由队列协调器按展示顺序选择下一项，
+     * 跳过所有后台预载已判定失败的队列项；SINGLE 重播与多分段 parts 推进仍由协调器处理。
+     */
+    private fun handleNaturalTrackEnded() {
+        if (userPausedDuringRecovery) return
+        advanceGuard.onTrackPlaying()
+        val failedIds = lastPreloadFailedEntryIds
+        pendingNaturalAdvanceResolveBudgetMs = NATURAL_ADVANCE_RESOLVE_TIMEOUT_MS
+        val advanced = try {
+            queueOwner.nextSkipping(failedIds)
+        } finally {
+            pendingNaturalAdvanceResolveBudgetMs = null
+        }
+        if (!advanced) {
+            val currentTrack = queueState.currentTrack() ?: playbackState.value.currentTrack
+            playbackFeedback.value = PLAYBACK_UNAVAILABLE_STOP_MESSAGE
+            updatePlaybackState {
+                it.copy(
+                    status = PlayerStatus.Error,
+                    currentTrack = currentTrack?.logicalPlaybackTrack() ?: it.currentTrack,
+                    errorKind = PlaybackErrorKind.NO_SOURCE,
+                    errorMessage = PLAYBACK_UNAVAILABLE_STOP_MESSAGE,
+                    endedQueueEntryId = null,
+                )
+            }
+            playbackDiagnostic("natural end advance stopped: no playable remaining candidate")
+        } else if (failedIds.isNotEmpty()) {
+            playbackDiagnostic("natural end advance skipped preload failures=${failedIds.size}")
+        }
+    }
+
+    /** K6.27-C1：统一队列项的兜底去重键（记录与查询共用，避免同 track 多 occurrence 错位）。 */
+    private fun fallbackKeyFor(entryId: Long?, trackId: String): String {
+        val entries = queueState.mainQueueEntries()
+        val occurrenceIndex = entryId
+            ?.let { id -> entries.indexOfFirst { it.id == id } }
+            ?.takeIf { it >= 0 }
+            ?: entries.indexOfFirst { it.track.id == trackId }.coerceAtLeast(0)
+        return UnavailableAdvanceGuard.fallbackKey(trackId, occurrenceIndex)
+    }
+
+    /**
      * K6.26-A：所有「同曲换线/重试预算耗尽」或「切到无源下一首」的唯一收敛出口。
      *
      * 跨 `playRequestSerial` 保留 `consecutiveFailedAdvances` 与 `visitedQueueEntryIds`；
      * 达到 5 次上限或候选均访问过即停止并发 Error，绝不绕回 `playMainIndex(0)`。
+     * K6.27-C1：候选同时排除后台预载已判定失败的队列项，兜底去重键统一走 [fallbackKeyFor]。
      */
     private fun handleTrackExhausted(failedTrack: MusicTrack, failedEntryId: Long?, reasonKind: PlaybackErrorKind) {
         lineRecoveryPending = false
@@ -796,8 +851,7 @@ private class DefaultPlaybackFeatureOwner(
             updatePlaybackState { it.copy(status = PlayerStatus.Paused, errorMessage = null) }
             return
         }
-        val occurrenceIndex = failedEntryId?.let { id -> queueState.mainQueueEntries().indexOfFirst { it.id == id } } ?: 0
-        val failedFallbackKey = UnavailableAdvanceGuard.fallbackKey(failedTrack.id, occurrenceIndex)
+        val failedFallbackKey = fallbackKeyFor(failedEntryId, failedTrack.id)
         advanceGuard.markVisited(failedEntryId, failedFallbackKey)
 
         if (queueState.repeatMode == RepeatMode.SINGLE) {
@@ -817,18 +871,21 @@ private class DefaultPlaybackFeatureOwner(
         }
 
         val maxSkipsReached = advanceGuard.consecutiveFailedAdvances >= MAX_AUTOMATIC_UNAVAILABLE_SKIPS
+        val preloadFailedIds = lastPreloadFailedEntryIds
         val remainingCandidates = if (maxSkipsReached) {
             emptyList()
         } else {
             queueState.displayQueueEntries().drop(1).filterNot { entry ->
-                advanceGuard.isVisited(entry.id, UnavailableAdvanceGuard.fallbackKey(entry.track.id, 0))
+                entry.id in preloadFailedIds ||
+                    advanceGuard.isVisited(entry.id, fallbackKeyFor(entry.id, entry.track.id))
             }
         }
         val nextCandidate = remainingCandidates.firstOrNull()
             ?: if (!maxSkipsReached && queueState.repeatMode == RepeatMode.QUEUE) {
                 queueState.mainQueueEntries().firstOrNull { entry ->
                     entry.id != failedEntryId &&
-                        !advanceGuard.isVisited(entry.id, UnavailableAdvanceGuard.fallbackKey(entry.track.id, 0))
+                        entry.id !in preloadFailedIds &&
+                        !advanceGuard.isVisited(entry.id, fallbackKeyFor(entry.id, entry.track.id))
                 }
             } else {
                 null
