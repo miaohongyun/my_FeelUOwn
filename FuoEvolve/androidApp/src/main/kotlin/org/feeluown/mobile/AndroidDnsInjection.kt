@@ -20,8 +20,8 @@ internal object AndroidDnsInjection {
     }
 
     fun install() {
-        AggregateUrlPolicy.dnsResolver = systemDnsResolver
-        AggregateUrlPolicy.dnsTimeoutMs = DNS_TIMEOUT_MS
+        // K6.26-C：通过显式入口原子安装不可变 DNS 策略（含 installed 标记），禁止零散改单个字段。
+        AggregateUrlPolicy.installDnsResolver(systemDnsResolver, DNS_TIMEOUT_MS)
     }
 
     private const val DNS_TIMEOUT_MS = 1_500L

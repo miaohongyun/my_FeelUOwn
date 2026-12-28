@@ -43,6 +43,10 @@ import org.feeluown.mobile.provider.core.network.currentTimeMillis
  *    用户显式关闭的后端进入 [AggregateHealthStatus.Disabled]，永不参与调度与健康探测。
  * 9. K6.25-B：后端声称无损（flac）但预检首字节不是 `fLaC` 魔数时，按 320k 有损流降级并记录，
  *    不让假 FLAC 拿 Highest 标签；响应无长度（chunked）标记 lengthUnverified，优先级低于已验证线路。
+ * 10. K6.26-C：**单线总预算统一**——每个共享 in-flight leader 拥有绝对 deadline（min(启动时刻 + spec.timeout, 请求 deadline)），
+ *     executor、流预检与 follower 等待上限全部共用该 deadline；executor 最多使用 deadline - 400ms，
+ *     最后 400ms 严格留给预检，预检实际预算 = min(config.preflightTimeoutMs, 剩余)，总耗时绝不超过 deadline。
+ *     预检“疑似试听”映射为 [AggregateFailureKind.PreviewOnly] 且不冷却整个后端。
  */
 class AggregateBackendScheduler(
     private val specs: List<AggregateBackendSpec>,
@@ -486,16 +490,20 @@ class AggregateBackendScheduler(
         }
 
     /**
-     * K6.25-B：执行一个候选后端并返回结果。
+     * K6.25-B / K6.26-C：执行一个候选后端并返回结果。
      *
      * - 同一 (source|backend|platform|songId|quality) 的并发请求合并为一次上游调用；
      * - leader 的上游工作运行在独立 SupervisorJob 作用域（继承当前调度器 Dispatcher），
      *   竞速取消只取消等待协程，不取消共享的 in-flight 请求，follower 不会收到 CancellationException；
-     * - 单后端实际超时 = min(spec.timeout, deadline - now)，预检超时 = min(config.preflightTimeoutMs, 剩余预算)。
+     * - K6.26-C：leader 启动时确定绝对 deadline = min(启动时刻 + spec.timeout, 请求 deadline)，
+     *   executor 与预检共用该 deadline；follower 等待上限 = entry.deadlineMs - now + 150ms，
+     *   不会在 leader 正常执行中途提前离开，也不会超过请求总预算。
      */
     private data class InFlightEntry(
         val deferred: CompletableDeferred<AggregateBackendOutcome>,
         val job: Job,
+        /** K6.26-C：leader 启动时确定的绝对 deadline（executor + 预检共用）。 */
+        val deadlineMs: Long,
         var waiters: Int,
     )
 
@@ -507,8 +515,8 @@ class AggregateBackendScheduler(
     ): Pair<AggregateBackendOutcome, Boolean> {
         val spec = entry.spec
         val started = nowMillis()
-        val remaining = (deadlineMs - started).coerceAtLeast(1L)
-        val limit = minOf(spec.timeout.inWholeMilliseconds.coerceAtLeast(1L), remaining)
+        // K6.26-C：单线总预算包含 executor 与预检，取 spec.timeout 与请求剩余预算的较小值作为绝对 deadline。
+        val lineDeadlineMs = minOf(started + spec.timeout.inWholeMilliseconds.coerceAtLeast(1L), deadlineMs)
         val effectiveRequest = request.copy(
             platform = entry.resolvedPlatform,
             songId = entry.sourceIdUsed,
@@ -530,7 +538,7 @@ class AggregateBackendScheduler(
                 val deferred = CompletableDeferred<AggregateBackendOutcome>()
                 val job = scope.launch {
                     val outcome: AggregateBackendOutcome = try {
-                        runBackendOnce(spec, effectiveRequest, entry.quality, limit, request.durationMs)
+                        runBackendOnce(spec, effectiveRequest, entry.quality, lineDeadlineMs, request.durationMs)
                     } catch (cancelled: CancellationException) {
                         AggregateBackendOutcome.Failure(AggregateFailureKind.Cancelled, "后端请求被取消")
                     }
@@ -542,15 +550,27 @@ class AggregateBackendScheduler(
                         if (inFlight[key]?.deferred === deferred) inFlight.remove(key)
                     }
                 }
-                val created = InFlightEntry(deferred = deferred, job = job, waiters = 1)
+                val created = InFlightEntry(
+                    deferred = deferred,
+                    job = job,
+                    deadlineMs = lineDeadlineMs,
+                    waiters = 1,
+                )
                 inFlight[key] = created
                 created to false
             }
         }
 
         val outcome: AggregateBackendOutcome = try {
-            withTimeoutOrNull(limit + 250L) { inFlightEntry.deferred.await() }
-                ?: AggregateBackendOutcome.Failure(AggregateFailureKind.Timeout, "后端结果等待超时")
+            // K6.26-C：follower 等待截止与 leader deadline 对齐（仅留 150ms 调度收尾余量），
+            // 不再用固定 limit + 250ms 提前放弃导致慢但可成功的线路被误杀。
+            val waitBudgetMs = inFlightEntry.deadlineMs - nowMillis() + FOLLOWER_WAIT_GRACE_MS
+            if (waitBudgetMs <= 0L) {
+                AggregateBackendOutcome.Failure(AggregateFailureKind.Timeout, "后端结果等待超时")
+            } else {
+                withTimeoutOrNull(waitBudgetMs) { inFlightEntry.deferred.await() }
+                    ?: AggregateBackendOutcome.Failure(AggregateFailureKind.Timeout, "后端结果等待超时")
+            }
         } finally {
             withContext(NonCancellable) {
                 inFlightMutex.withLock {
@@ -584,41 +604,75 @@ class AggregateBackendScheduler(
         return outcome to coalesced
     }
 
+    /**
+     * K6.26-C：在单线绝对 deadline 内执行一次上游请求 + 流预检。
+     *
+     * 预算切分：
+     * - 剩余 < [MIN_LINE_BUDGET_MS]（800ms）直接按 Timeout 返回“剩余预算不足”；
+     * - executor 最多使用 `remaining - preflightWindow`（有预检时窗口 400ms，无预检则可用全部剩余）；
+     * - 预检实际预算 = min(config.preflightTimeoutMs, deadline 剩余)，并显式传入 probe；
+     * - 预检失败按 failureCategory 映射：PreviewBitrate → PreviewOnly、Timeout → Timeout、
+     *   DnsRejected → RejectedByPolicy，其余 → HttpError。
+     */
     private suspend fun runBackendOnce(
         spec: AggregateBackendSpec,
         effectiveRequest: AggregateResolveRequest,
         quality: String,
-        limit: Long,
+        lineDeadlineMs: Long,
         durationMs: Long?,
     ): AggregateBackendOutcome {
         return try {
-            val raw = withTimeoutOrNull(limit) {
+            val remainingForLine = lineDeadlineMs - nowMillis()
+            if (remainingForLine < MIN_LINE_BUDGET_MS) {
+                return AggregateBackendOutcome.Failure(AggregateFailureKind.Timeout, "剩余预算不足")
+            }
+            val probe = preflight
+            val preflightWindowMs = if (probe != null) MIN_PREFLIGHT_WINDOW_MS else 0L
+            val executorBudgetMs = (remainingForLine - preflightWindowMs).coerceAtLeast(MIN_EXECUTOR_BUDGET_MS)
+            val raw = withTimeoutOrNull(executorBudgetMs) {
                 executor(spec, effectiveRequest, quality)
             } ?: AggregateBackendOutcome.Failure(AggregateFailureKind.Timeout, "后端请求超时")
-            val probe = preflight
             if (probe != null && raw is AggregateBackendOutcome.Success) {
-                val check = withTimeoutOrNull(config.preflightTimeoutMs) {
-                    probe.probe(raw.url, sanitizeCdnHeaders(raw.headers), durationMs)
-                } ?: StreamPreflightResult(ok = false, reason = "流预检超时")
-                if (!check.ok) {
-                    AggregateBackendOutcome.Failure(
-                        AggregateFailureKind.HttpError,
-                        "流预检失败：${check.reason}",
+                val afterExecutorRemaining = lineDeadlineMs - nowMillis()
+                if (afterExecutorRemaining < MIN_PREFLIGHT_WINDOW_MS) {
+                    return AggregateBackendOutcome.Failure(AggregateFailureKind.Timeout, "预检剩余预算不足")
+                }
+                val preflightBudgetMs = minOf(config.preflightTimeoutMs, afterExecutorRemaining)
+                val check = withTimeoutOrNull(preflightBudgetMs) {
+                    probe.probe(
+                        raw.url,
+                        sanitizeCdnHeaders(raw.headers),
+                        durationMs,
+                        preflightBudgetMs,
                     )
-                } else if (raw.isLosslessClaim && check.container != "flac") {
+                } ?: StreamPreflightResult(
+                    ok = false,
+                    reason = "流预检超时",
+                    failureCategory = StreamPreflightFailureKind.Timeout,
+                )
+                if (!check.ok) {
+                    return preflightFailure(check)
+                }
+                // K6.26-C：把服务器真实响应总长带入成功结果，供 assessQuality 纠偏后端 JSON 虚报 size。
+                val totalBytes = check.contentRangeTotalBytes ?: check.contentLength
+                if (raw.isLosslessClaim && check.container != "flac") {
                     // K6.25-B：声称无损但首字节不是 fLaC → 按有损 320k 降级，不让假 FLAC 拿 Highest 标签。
                     raw.copy(
                         declaredQuality = "320k",
                         declaredBitrateKbps = raw.declaredBitrateKbps?.takeIf { it in 1..320 } ?: 320,
                         isLosslessClaim = false,
                         lengthUnverified = check.lengthUnverified,
+                        preflightTotalBytes = totalBytes,
                         note = listOf(
                             raw.note,
                             "声明无损但实际容器为 ${check.container ?: "未知"}，已按 320k 有损流降级",
                         ).filter { it.isNotBlank() }.joinToString("；"),
                     )
                 } else {
-                    raw.copy(lengthUnverified = check.lengthUnverified)
+                    raw.copy(
+                        lengthUnverified = check.lengthUnverified,
+                        preflightTotalBytes = totalBytes,
+                    )
                 }
             } else {
                 raw
@@ -632,6 +686,27 @@ class AggregateBackendScheduler(
             )
         }
     }
+
+    /** K6.26-C：把流预检失败结果映射为调度器失败分类，疑似试听映射 PreviewOnly 且不冷却后端。 */
+    private fun preflightFailure(check: StreamPreflightResult): AggregateBackendOutcome.Failure =
+        when (check.failureCategory) {
+            StreamPreflightFailureKind.PreviewBitrate -> AggregateBackendOutcome.Failure(
+                AggregateFailureKind.PreviewOnly,
+                "流预检判定疑似试听：${check.reason}",
+            )
+            StreamPreflightFailureKind.Timeout -> AggregateBackendOutcome.Failure(
+                AggregateFailureKind.Timeout,
+                check.reason ?: "流预检超时",
+            )
+            StreamPreflightFailureKind.DnsRejected -> AggregateBackendOutcome.Failure(
+                AggregateFailureKind.RejectedByPolicy,
+                "流预检地址未通过安全校验：${check.reason}",
+            )
+            else -> AggregateBackendOutcome.Failure(
+                AggregateFailureKind.HttpError,
+                "流预检失败：${check.reason}",
+            )
+        }
 
     private suspend fun updateHealth(spec: AggregateBackendSpec, outcome: AggregateBackendOutcome) {
         healthMutex.withLock {
@@ -660,6 +735,17 @@ class AggregateBackendScheduler(
                     halfOpenProbed = false,
                 )
                 is AggregateBackendOutcome.Failure -> {
+                    if (outcome.kind == AggregateFailureKind.PreviewOnly) {
+                        // K6.26-C：疑似试听只说明该曲目/该线路内容不可用，不冷却整个后端：
+                        // 不增加 consecutiveFailures、不设置 cooldownUntil、不改健康状态。
+                        health[key] = current.copy(
+                            lastFailureAt = now,
+                            lastFailureKind = outcome.kind,
+                            lastFailureReason = outcome.reason.take(160),
+                            failureCount = current.failureCount + 1,
+                        )
+                        return@withLock
+                    }
                     val failures = current.consecutiveFailures + 1
                     val cooling = failures >= config.failureCooldownThreshold.coerceAtLeast(1)
                     val backoff = if (cooling) {
@@ -710,8 +796,12 @@ class AggregateBackendScheduler(
     ): AggregateQualityDeclaration {
         // 元数据自洽校验：size * 8 / duration 推算码率与声明码率误差 <= 10% 时升级为 METADATA_VERIFIED；
         // 任何情况下都不在运行时产出 STREAM/DECODE/LOSSLESS 证据。
-        val inferredKbps = if (outcome.declaredSizeBytes != null && request.durationMs != null && request.durationMs > 0) {
-            (outcome.declaredSizeBytes * 8.0) / (request.durationMs / 1000.0) / 1000.0
+        // K6.26-C：优先用流预检读到的服务器真实总长（preflightTotalBytes）纠偏后端 JSON 虚报的 size；
+        // 仅当预检总长为 null 且响应长度已验证时才回退 declaredSizeBytes。
+        val effectiveSizeBytes = outcome.preflightTotalBytes
+            ?: outcome.declaredSizeBytes?.takeIf { !outcome.lengthUnverified }
+        val inferredKbps = if (effectiveSizeBytes != null && request.durationMs != null && request.durationMs > 0) {
+            (effectiveSizeBytes * 8.0) / (request.durationMs / 1000.0) / 1000.0
         } else null
         val selfConsistent = !outcome.lengthUnverified &&
             outcome.declaredBitrateKbps != null &&
@@ -780,6 +870,18 @@ class AggregateBackendScheduler(
 
     /** 供诊断使用的超时映射辅助。 */
     companion object {
+        /** K6.26-C：单线剩余预算低于该值直接判 Timeout，不再发起上游请求。 */
+        private const val MIN_LINE_BUDGET_MS = 800L
+
+        /** K6.26-C：预检最小保留窗口（毫秒）；executor 最多使用 deadline 剩余量减去该窗口。 */
+        private const val MIN_PREFLIGHT_WINDOW_MS = 400L
+
+        /** K6.26-C：executor 最小执行预算（毫秒），避免剩余预算切分后出现 0 或负值。 */
+        private const val MIN_EXECUTOR_BUDGET_MS = 500L
+
+        /** K6.26-C：follower 等待 deadline 的调度收尾余量（毫秒）。 */
+        private const val FOLLOWER_WAIT_GRACE_MS = 150L
+
         fun timeoutOf(duration: Duration): Long = duration.inWholeMilliseconds
 
         /** K6.25-B：质量档位映射表（与 AudioQualityPolicy.policy 一一对应）。 */

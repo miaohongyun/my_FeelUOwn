@@ -46,12 +46,12 @@ class K626BileizhenJsonFallbackTest {
 
     /** 临时注入 DNS 解析器，确保离线测试不触发真实系统 DNS，并在结束时恢复原值。 */
     private fun <T> withTestDns(block: suspend () -> T): T = runBlocking {
-        val previous = AggregateUrlPolicy.dnsResolver
-        AggregateUrlPolicy.dnsResolver = { listOf("223.5.5.5") }
+        val previous = AggregateUrlPolicy.currentDnsPolicy()
+        AggregateUrlPolicy.installDnsResolver({ listOf("223.5.5.5") }, 1_500L)
         try {
             block()
         } finally {
-            AggregateUrlPolicy.dnsResolver = previous
+            AggregateUrlPolicy.restoreDnsPolicy(previous)
         }
     }
 

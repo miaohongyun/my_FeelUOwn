@@ -121,15 +121,17 @@ private class DesktopAppContainer(
     private val audioCaptureApi: DesktopAudioCaptureApi,
 ) {
     init {
-        // K6.25-C8：桌面端同样注入真实 suspend 系统 DNS 解析（Dispatchers.IO + 1.5s 超时），
-        // 确保聚合 URL 校验覆盖解析后 IPv4/IPv6 私网 IP。
-        org.feeluown.mobile.provider.core.aggregate.AggregateUrlPolicy.dnsResolver = { host ->
-            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                runCatching { java.net.InetAddress.getAllByName(host).mapNotNull { it.hostAddress } }
-                    .getOrDefault(emptyList())
-            }
-        }
-        org.feeluown.mobile.provider.core.aggregate.AggregateUrlPolicy.dnsTimeoutMs = 1_500L
+        // K6.25-C8 / K6.26-C：桌面端同样注入真实 suspend 系统 DNS 解析（Dispatchers.IO + 1.5s 超时），
+        // 通过显式安装入口原子替换不可变 DNS 策略，确保聚合 URL 校验覆盖解析后 IPv4/IPv6 私网 IP。
+        org.feeluown.mobile.provider.core.aggregate.AggregateUrlPolicy.installDnsResolver(
+            resolver = { host ->
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    runCatching { java.net.InetAddress.getAllByName(host).mapNotNull { it.hostAddress } }
+                        .getOrDefault(emptyList())
+                }
+            },
+            timeoutMs = 1_500L,
+        )
     }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val providerCredentialStore = createDesktopProviderCredentialStore()

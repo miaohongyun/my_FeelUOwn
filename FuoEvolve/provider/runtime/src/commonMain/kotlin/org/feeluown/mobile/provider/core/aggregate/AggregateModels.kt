@@ -301,6 +301,8 @@ sealed interface AggregateBackendOutcome {
         val sourceIdUsed: String? = null,
         /** K6.25-B：响应为 chunked/无长度信息，未验证完整曲目长度；竞速中优先级低于已验证线路。 */
         val lengthUnverified: Boolean = false,
+        /** K6.26-C：流预检从 Content-Range/Content-Length 读到的服务器真实总字节数，用于纠偏后端 JSON 虚报 size。 */
+        val preflightTotalBytes: Long? = null,
     ) : AggregateBackendOutcome
 
     data class Failure(

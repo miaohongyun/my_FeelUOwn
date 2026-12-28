@@ -471,23 +471,23 @@ class AggregateSchedulerTest {
 
     @Test
     fun `K6_24 DNS 解析到私网 IP 被拒绝且重定向链逐跳校验`() {
-        val previous = AggregateUrlPolicy.dnsResolver
+        val previous = AggregateUrlPolicy.currentDnsPolicy()
         try {
-            AggregateUrlPolicy.dnsResolver = { listOf("10.0.0.5") }
+            AggregateUrlPolicy.installDnsResolver({ listOf("10.0.0.5") }, 1_500L)
             assertNotNull(
                 runBlocking {
                     AggregateUrlPolicy.dangerousTargetReasonWithDns("https://cdn.example.com/a.mp3", httpsOnly = true)
                 },
             )
             assertNull(runBlocking { AggregateUrlPolicy.validateOrUpgradeAudioUrlWithDns("https://cdn.example.com/a.mp3") })
-            AggregateUrlPolicy.dnsResolver = { listOf("52.1.2.3") }
+            AggregateUrlPolicy.installDnsResolver({ listOf("52.1.2.3") }, 1_500L)
             assertNull(
                 runBlocking {
                     AggregateUrlPolicy.dangerousTargetReasonWithDns("https://cdn.example.com/a.mp3", httpsOnly = true)
                 },
             )
         } finally {
-            AggregateUrlPolicy.dnsResolver = previous
+            AggregateUrlPolicy.restoreDnsPolicy(previous)
         }
         assertEquals(
             "https://m701.music.126.net/2026/a.mp3",
@@ -598,8 +598,8 @@ class AggregateSchedulerTest {
         // 注：Ktor HttpClient(MockEngine) 的内部引擎通道交接在 Dispatchers.IO 真实线程上，
         // runTest 虚拟时钟会在 IO 线程交接前快进 withTimeoutOrNull 造成假超时；本用例不使用 Thread.sleep，
         // MockEngine 内存即时返回，墙钟实测 ~几十 ms 完成，断言 <2000ms 稳定且严格受预算约束。
-        val previousDns = AggregateUrlPolicy.dnsResolver
-        AggregateUrlPolicy.dnsResolver = { listOf("223.5.5.5") }
+        val previousDns = AggregateUrlPolicy.currentDnsPolicy()
+        AggregateUrlPolicy.installDnsResolver({ listOf("223.5.5.5") }, 1_500L)
         try {
             val mp3Body = ByteArray(16 * 1024) { index ->
                 if (index < 4) byteArrayOf(0xFF.toByte(), 0xFB.toByte(), 0x90.toByte(), 0x00)[index] else 0x55.toByte()
@@ -654,7 +654,7 @@ class AggregateSchedulerTest {
                 "首后端 403 必须记为一次失败尝试")
             assertTrue(elapsed < 2_000L, "首后端失败后应立即推进下一批而非苦等 stagger，实际虚拟耗时 ${elapsed}ms")
         } finally {
-            AggregateUrlPolicy.dnsResolver = previousDns
+            AggregateUrlPolicy.restoreDnsPolicy(previousDns)
         }
     }
 
@@ -748,5 +748,250 @@ class AggregateSchedulerTest {
         assertEquals("320k", result.audio.quality.declaredQuality)
         assertFalse(result.audio.quality.isLosslessClaim)
         assertFalse(result.audio.quality.evidenceLevel == AggregateQualityEvidenceLevel.LosslessVerified)
+    }
+
+    // ===== K6.26-C 包 C 必写单测：单线墙钟预算统一、follower 对齐、预检总长纠偏、PreviewOnly 不冷却 =====
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `K6_26 executor4s加预检1_2s在6s总预算下不被提前取消且成为胜者`() = runTest {
+        var seenPreflightBudgetMs = 0L
+        val preflightCalls = AtomicInteger(0)
+        val fakeProbe = object : StreamPreflightProbe {
+            override suspend fun probe(url: String, headers: Map<String, String>): StreamPreflightResult =
+                StreamPreflightResult(ok = true, container = "mp3", httpStatus = 206, contentLength = 9_600_000L)
+
+            override suspend fun probe(
+                url: String,
+                headers: Map<String, String>,
+                expectedDurationMs: Long?,
+                timeoutMs: Long,
+            ): StreamPreflightResult {
+                seenPreflightBudgetMs = timeoutMs
+                delay(1_200L)
+                preflightCalls.incrementAndGet()
+                return StreamPreflightResult(
+                    ok = true,
+                    container = "mp3",
+                    httpStatus = 206,
+                    contentLength = 9_600_000L,
+                    contentRangeTotalBytes = 9_600_000L,
+                )
+            }
+        }
+        val scheduler = AggregateBackendScheduler(
+            specs = listOf(spec("slow-ok", priority = 1, timeoutMs = 6_000L, upstreamKey = "u-slow-ok")),
+            config = AggregateSchedulerConfig(
+                maxConcurrent = 1,
+                totalBudgetMs = 6_000L,
+                staggerDelayMs = 500L,
+                preflightTimeoutMs = 2_500L,
+            ),
+            nowMillis = { testScheduler.currentTime },
+            preflight = fakeProbe,
+        ) { _, _, _ ->
+            delay(4_000L)
+            success()
+        }
+        val result = scheduler.resolve(request(totalBudgetMs = 6_000L))
+        val elapsed = testScheduler.currentTime
+        assertTrue(result is AggregateResolutionResult.Success, "4s executor + 1.2s 预检在 6s 预算下应成功：$result")
+        assertEquals("slow-ok", result.audio.backendId)
+        assertEquals(5_200L, elapsed, "总耗时应为 4s + 1.2s = 5.2s，不得被 5.25s 固定等待提前误杀")
+        assertEquals(1, preflightCalls.get())
+        // 预检拿到的是 deadline 剩余预算（6000 - 4000 = 2000），而不是另起满额 2500ms。
+        assertEquals(2_000L, seenPreflightBudgetMs)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `K6_26 executor4_4s加预检1_2s超出单线deadline时按边界超时返回Timeout`() = runTest {
+        val fakeProbe = object : StreamPreflightProbe {
+            override suspend fun probe(url: String, headers: Map<String, String>): StreamPreflightResult =
+                StreamPreflightResult(ok = true, container = "mp3", httpStatus = 206, contentLength = 9_600_000L)
+
+            override suspend fun probe(
+                url: String,
+                headers: Map<String, String>,
+                expectedDurationMs: Long?,
+                timeoutMs: Long,
+            ): StreamPreflightResult {
+                // 预检耗时 1.2s，但单线 deadline 只剩 1.1s → 必须在 deadline 边界被取消并归为 Timeout。
+                delay(1_200L)
+                return StreamPreflightResult(ok = true, container = "mp3", httpStatus = 206, contentLength = 9_600_000L)
+            }
+        }
+        val scheduler = AggregateBackendScheduler(
+            specs = listOf(spec("slow-over", priority = 1, timeoutMs = 5_500L, upstreamKey = "u-slow-over")),
+            config = AggregateSchedulerConfig(
+                maxConcurrent = 1,
+                totalBudgetMs = 6_000L,
+                staggerDelayMs = 500L,
+                preflightTimeoutMs = 2_500L,
+            ),
+            nowMillis = { testScheduler.currentTime },
+            preflight = fakeProbe,
+        ) { _, _, _ ->
+            delay(4_400L)
+            success()
+        }
+        val result = scheduler.resolve(request(totalBudgetMs = 6_000L))
+        val elapsed = testScheduler.currentTime
+        assertTrue(result is AggregateResolutionResult.Failure, "4.4s + 1.2s 超出 5.5s 单线 deadline 必须超时：$result")
+        assertEquals(AggregateFailureKind.Timeout, result.failure.failureKind)
+        assertEquals(5_500L, elapsed, "必须在单线 deadline 5.5s 精确超时，不能拖到 6s 也不能提前放弃")
+        assertTrue(
+            result.failure.attempts.any { it.backendId == "slow-over" && it.failureKind == AggregateFailureKind.Timeout },
+            "尝试记录必须包含 slow-over 的 Timeout 失败",
+        )
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `K6_26 follower等待与leader单线deadline对齐且不被竞速取消波及`() = runTest {
+        val calls = AtomicInteger(0)
+        val fakeProbe = object : StreamPreflightProbe {
+            override suspend fun probe(url: String, headers: Map<String, String>): StreamPreflightResult =
+                StreamPreflightResult(ok = true, container = "mp3", httpStatus = 206, contentLength = 9_600_000L)
+
+            override suspend fun probe(
+                url: String,
+                headers: Map<String, String>,
+                expectedDurationMs: Long?,
+                timeoutMs: Long,
+            ): StreamPreflightResult {
+                delay(1_200L)
+                return StreamPreflightResult(
+                    ok = true,
+                    container = "mp3",
+                    httpStatus = 206,
+                    contentLength = 9_600_000L,
+                    contentRangeTotalBytes = 9_600_000L,
+                )
+            }
+        }
+        val scheduler = AggregateBackendScheduler(
+            specs = listOf(spec("shared", priority = 1, timeoutMs = 6_000L, upstreamKey = "u-shared")),
+            config = AggregateSchedulerConfig(maxConcurrent = 1, totalBudgetMs = 6_000L, staggerDelayMs = 500L),
+            nowMillis = { testScheduler.currentTime },
+            preflight = fakeProbe,
+        ) { _, _, _ ->
+            calls.incrementAndGet()
+            delay(4_000L)
+            success()
+        }
+        val leader = async { scheduler.resolve(request(totalBudgetMs = 6_000L)) }
+        delay(100L)
+        val follower = async { scheduler.resolve(request(totalBudgetMs = 6_000L)) }
+        val leaderResult = leader.await()
+        val followerResult = follower.await()
+        assertTrue(leaderResult is AggregateResolutionResult.Success, "leader 应成功：$leaderResult")
+        assertTrue(followerResult is AggregateResolutionResult.Success, "follower 必须等 leader 完成而不是提前超时：$followerResult")
+        assertEquals("shared", followerResult.audio.backendId)
+        assertTrue(followerResult.audio.coalesced, "follower 应复用共享 in-flight 结果")
+        assertEquals(1, calls.get(), "共享 in-flight 只应调用上游一次")
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `K6_26 预检总长优先于后端虚报size参与质量自洽校验`() = runTest {
+        // 场景 1：后端 JSON 虚报 size=12_087_507（对 302s 约 320kbps 自洽），
+        // 但预检真实总长 4_800_000（约 127kbps）→ 与 320k 声明误差 >10%，只能降为 Declared。
+        val lyingProbe = object : StreamPreflightProbe {
+            override suspend fun probe(url: String, headers: Map<String, String>): StreamPreflightResult =
+                StreamPreflightResult(
+                    ok = true,
+                    container = "mp3",
+                    httpStatus = 206,
+                    contentLength = 4_800_000L,
+                    contentRangeTotalBytes = 4_800_000L,
+                )
+        }
+        val liarScheduler = AggregateBackendScheduler(
+            specs = listOf(spec("liar", priority = 1, timeoutMs = 5_000L, upstreamKey = "u-liar")),
+            config = AggregateSchedulerConfig(totalBudgetMs = 5_000L),
+            nowMillis = { testScheduler.currentTime },
+            preflight = lyingProbe,
+        ) { _, _, _ ->
+            success(bitrate = 320, size = 12_087_507L)
+        }
+        val liarResult = liarScheduler.resolve(request(totalBudgetMs = 5_000L))
+        assertTrue(liarResult is AggregateResolutionResult.Success)
+        assertEquals(
+            AggregateQualityEvidenceLevel.Declared,
+            liarResult.audio.quality.evidenceLevel,
+            "预检真实总长 4.8MB 与 320k 声明不自洽，不得给出 METADATA_VERIFIED",
+        )
+
+        // 场景 2：后端 JSON 虚报 size=1_000_000（看似不自洽），但预检真实总长 12_087_507（约 320kbps）
+        // → 应以预检总长为准判为 METADATA_VERIFIED。
+        val truthfulProbe = object : StreamPreflightProbe {
+            override suspend fun probe(url: String, headers: Map<String, String>): StreamPreflightResult =
+                StreamPreflightResult(
+                    ok = true,
+                    container = "mp3",
+                    httpStatus = 206,
+                    contentLength = 12_087_507L,
+                    contentRangeTotalBytes = 12_087_507L,
+                )
+        }
+        val honestScheduler = AggregateBackendScheduler(
+            specs = listOf(spec("honest", priority = 1, timeoutMs = 5_000L, upstreamKey = "u-honest")),
+            config = AggregateSchedulerConfig(totalBudgetMs = 5_000L),
+            nowMillis = { testScheduler.currentTime },
+            preflight = truthfulProbe,
+        ) { _, _, _ ->
+            success(bitrate = 320, size = 1_000_000L)
+        }
+        val honestResult = honestScheduler.resolve(request(totalBudgetMs = 5_000L))
+        assertTrue(honestResult is AggregateResolutionResult.Success)
+        assertEquals(
+            AggregateQualityEvidenceLevel.MetadataVerified,
+            honestResult.audio.quality.evidenceLevel,
+            "预检总长 12_087_507 对 302s 约 320kbps，与声明自洽应升级为 METADATA_VERIFIED",
+        )
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `K6_26 预检疑似试听映射PreviewOnly且不冷却整个后端`() = runTest {
+        var now = 1_000L
+        val calls = AtomicInteger(0)
+        val fakeProbe = object : StreamPreflightProbe {
+            override suspend fun probe(url: String, headers: Map<String, String>): StreamPreflightResult =
+                StreamPreflightResult(
+                    ok = false,
+                    reason = "总长度 1200000 对应约 40kbps，低于 64kbps，疑似试听片段",
+                    failureCategory = StreamPreflightFailureKind.PreviewBitrate,
+                )
+        }
+        val scheduler = AggregateBackendScheduler(
+            specs = listOf(spec("preview", priority = 1, timeoutMs = 5_000L, upstreamKey = "u-preview")),
+            config = AggregateSchedulerConfig(
+                failureCooldownThreshold = 1,
+                cooldownBaseMillis = 30_000L,
+                totalBudgetMs = 5_000L,
+            ),
+            nowMillis = { now },
+            preflight = fakeProbe,
+        ) { _, _, _ ->
+            calls.incrementAndGet()
+            success()
+        }
+        val first = scheduler.resolve(request(totalBudgetMs = 5_000L))
+        assertTrue(first is AggregateResolutionResult.Failure)
+        assertEquals(AggregateFailureKind.PreviewOnly, first.failure.failureKind)
+        assertEquals(AggregatePlaybackFailure.PREVIEW_ONLY, first.failure.playbackFailure)
+        val health = scheduler.healthSnapshot().single()
+        assertNull(health.cooldownUntil, "疑似试听不得冷却整个后端")
+        assertEquals(0, health.consecutiveFailures, "疑似试听不得累计后端连续失败次数")
+        // 不冷却 → 立即再解析仍会尝试该后端（即使冷却阈值=1）。
+        val second = scheduler.resolve(request(totalBudgetMs = 5_000L))
+        assertTrue(second is AggregateResolutionResult.Failure)
+        assertEquals(2, calls.get(), "疑似试听不冷却后端，下一次解析仍应尝试该后端")
+        now += 1_000L
+        val third = scheduler.resolve(request(totalBudgetMs = 5_000L))
+        assertTrue(third is AggregateResolutionResult.Failure)
+        assertEquals(3, calls.get())
     }
 }

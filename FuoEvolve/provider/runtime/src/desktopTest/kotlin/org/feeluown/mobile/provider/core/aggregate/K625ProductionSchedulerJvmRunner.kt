@@ -41,6 +41,18 @@ fun main(args: Array<String>) {
     val quality = input["quality"]?.jsonPrimitive?.content ?: "320k"
     val songs = input["songs"]!!.jsonArray
 
+    // K6.26-C：联网 runner 必须显式安装真实系统 DNS 解析器（Dispatchers.IO + 1.5s 超时），
+    // 否则默认未安装策略会跳过 DNS 校验，形成“以为开了 DNS 检查其实没查”的盲区。
+    AggregateUrlPolicy.installDnsResolver(
+        resolver = { host ->
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { java.net.InetAddress.getAllByName(host).mapNotNull { it.hostAddress } }
+                    .getOrDefault(emptyList())
+            }
+        },
+        timeoutMs = 1_500L,
+    )
+
     val client = HttpClient(OkHttp) {
         followRedirects = false
         if (proxyUrl.isNotEmpty()) {
@@ -170,6 +182,7 @@ fun main(args: Array<String>) {
             put("runner", "K625ProductionSchedulerJvmRunner (production AggregateBackendScheduler + ChineseAggregateBackendPool.Executor + KtorStreamPreflightProbe)")
             put("quality", quality)
             put("proxy_used", proxyUrl.isNotEmpty())
+            put("dns_resolver_installed", AggregateUrlPolicy.dnsResolverInstalled)
             put("evidence_level", "STREAM_VERIFIED")
             put("player_playback_verified", "NOT_RUN")
             put("device_output_verified", "NOT_RUN")

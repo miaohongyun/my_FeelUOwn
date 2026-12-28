@@ -4,7 +4,21 @@ import kotlin.concurrent.Volatile
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * K6.19 / K6.25 聚合源统一 URL 安全策略（任务 D3 + K6.25-C8）。
+ * K6.26-C：不可变 DNS 策略快照。
+ *
+ * - [resolver]：suspend DNS 解析器，返回域名解析出的全部 IP 字面量；
+ * - [timeoutMs]：解析超时（毫秒）；
+ * - [installed]：是否由组合根/联网 runner 显式安装了真实解析器；默认 false 表示离线单测环境，
+ *   此时跳过 DNS 校验（不发真实请求），所有生产网络入口必须安装并置为 true。
+ */
+data class AggregateDnsPolicy(
+    val resolver: suspend (String) -> List<String>,
+    val timeoutMs: Long,
+    val installed: Boolean,
+)
+
+/**
+ * K6.19 / K6.25 聚合源统一 URL 安全策略（任务 D3 + K6.25-C8 + K6.26-C）。
  *
  * 严格不放松现有保护：
  * - 出站 API 一律 HTTPS，强制 host 白名单；
@@ -12,6 +26,8 @@ import kotlinx.coroutines.withTimeoutOrNull
  *   2130706433 / 0177.0.0.1 等归一化变体）、非标准端口、userinfo；
  * - K6.25-C8：可注入 suspend DNS 解析器，解析后的全部 A/AAAA 记录逐一校验，
  *   拦截 IPv4 私网与 IPv6 回环/ULA/链路本地/组播/IPv4-mapped；任一条为私网即拒绝（fail-closed）；
+ * - K6.26-C：DNS 策略改为不可变 [AggregateDnsPolicy] 原子替换，仅能通过 [installDnsResolver] 安装；
+ *   已安装解析器返回空列表按 fail-closed 拒绝（防止“以为开了 DNS 检查其实永远放行”）；
  * - 对后端返回的明文 http 音频地址，只允许在已审核 CDN 主机白名单内升级为 https，
  *   升级后仍按 HTTPS-only 规则校验；不在白名单内一律拒绝，不改全局 cleartext 策略；
  * - 日志/诊断只输出脱敏后的 URL，绝不输出 query 中的 vkey/签名/令牌。
@@ -36,15 +52,50 @@ object AggregateUrlPolicy {
     )
 
     /**
-     * K6.25-C8：可注入的 suspend DNS 解析器，返回域名解析出的全部 IP 字面量。
-     * Android/Desktop 组合根注入真实系统 DNS（Dispatchers.IO + 超时）；默认空列表。
+     * K6.26-C：当前 DNS 策略（不可变对象，@Volatile 原子替换）。
+     * 默认未安装：离线单测不发真实 DNS 请求；生产组合根与联网 runner 必须调用 [installDnsResolver]。
      */
     @Volatile
-    var dnsResolver: suspend (String) -> List<String> = { emptyList() }
+    private var dnsPolicy: AggregateDnsPolicy = AggregateDnsPolicy(
+        resolver = { emptyList() },
+        timeoutMs = 1_500L,
+        installed = false,
+    )
 
-    /** DNS 解析超时（毫秒）；超时按无结果处理（字面量检查仍然生效）。 */
-    @Volatile
-    var dnsTimeoutMs: Long = 1_500L
+    /** K6.26-C：只读 DNS 解析器（测试可调用验证解析结果）。 */
+    val dnsResolver: suspend (String) -> List<String>
+        get() = dnsPolicy.resolver
+
+    /** K6.26-C：只读 DNS 解析超时（毫秒）。 */
+    val dnsTimeoutMs: Long
+        get() = dnsPolicy.timeoutMs
+
+    /** K6.26-C：是否已安装真实 DNS 解析器（生产入口必须为 true）。 */
+    val dnsResolverInstalled: Boolean
+        get() = dnsPolicy.installed
+
+    /**
+     * K6.26-C：安装真实 DNS 解析器（组合根与所有联网 runner 必须调用）。
+     * 原子替换整个不可变策略，禁止零散修改单个字段。
+     */
+    fun installDnsResolver(
+        resolver: suspend (String) -> List<String>,
+        timeoutMs: Long = 1_500L,
+    ) {
+        dnsPolicy = AggregateDnsPolicy(
+            resolver = resolver,
+            timeoutMs = timeoutMs.coerceAtLeast(1L),
+            installed = true,
+        )
+    }
+
+    /** K6.26-C：读取当前 DNS 策略快照（测试注入前保存，finally 中精确还原）。 */
+    fun currentDnsPolicy(): AggregateDnsPolicy = dnsPolicy
+
+    /** K6.26-C：还原 DNS 策略快照（连同 installed 标记一起还原）。 */
+    fun restoreDnsPolicy(policy: AggregateDnsPolicy) {
+        dnsPolicy = policy
+    }
 
     /** 校验出站 API 请求地址（同步：仅字面量/白名单/HTTPS，不含 DNS 解析）。 */
     fun apiRejectionReason(rawUrl: String, allowedHosts: Set<String>): String? {
@@ -112,22 +163,29 @@ object AggregateUrlPolicy {
     }
 
     /**
-     * K6.25-C8：解析域名并校验所有 A/AAAA 记录。
-     * 任一记录为私网/回环/链路本地/ULA/组播/IPv4-mapped 私网即拒绝；
-     * DNS 超时或异常按空结果处理，不阻塞调用协程超过 [dnsTimeoutMs]。
+     * K6.25-C8 / K6.26-C：解析域名并校验所有 A/AAAA 记录。
+     *
+     * - 未安装解析器（离线单测默认）：跳过 DNS 校验，仅保留字面量检查；
+     * - 任一记录为私网/回环/链路本地/ULA/组播/IPv4-mapped 私网即拒绝；
+     * - DNS 超时、异常或返回空列表均按 fail-closed 拒绝；
+     * - 总耗时不超过当前策略的 [AggregateDnsPolicy.timeoutMs]。
      */
     private suspend fun dnsRejectionReason(rawUrl: String): String? {
         val host = extractHost(rawUrl.trim().lowercase()) ?: return null
         if (host.isEmpty() || host.startsWith("[") || normalizeIpv4(host) != null) return null
+        val policy = dnsPolicy
+        // K6.26-C：未安装真实解析器时不做 DNS 校验（离线单测不发真实请求）；生产入口必须安装。
+        if (!policy.installed) return null
         val resolvedOrNull = try {
-            withTimeoutOrNull(dnsTimeoutMs) { dnsResolver(host) }
+            withTimeoutOrNull(policy.timeoutMs) { policy.resolver(host) }
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled
         } catch (_: Exception) {
             null
         }
-        // K6.25-C8：DNS 超时/异常按 fail-closed 拒绝，不阻塞线程，也不放过未核实归属的主机。
+        // K6.25-C8 / K6.26-C：DNS 超时、异常或明确返回空列表都按 fail-closed 拒绝，不放过未核实归属的主机。
         if (resolvedOrNull == null) return "DNS 解析超时或失败，拒绝访问"
+        if (resolvedOrNull.isEmpty()) return "DNS 无解析结果，拒绝访问"
         for (address in resolvedOrNull) {
             val verdict = unsafeResolvedAddress(address)
             if (verdict == true) return "域名解析到私网/回环/保留地址"
@@ -260,29 +318,41 @@ object AggregateUrlPolicy {
         return isUnsafeIpv4(ipv4)
     }
 
-    /** IPv6 私网/回环/链路本地/ULA/组播/IPv4-mapped 判定；null 表示非法地址。 */
+    /**
+     * K6.26-C：IPv6 私网/回环/链路本地/ULA/组播/IPv4-mapped/IPv4-compatible/6to4 内嵌私网判定。
+     *
+     * 先把压缩写法（`::ffff:7f00:1`）、完整展开写法（`0:0:0:0:0:ffff:7f00:1`）与点分尾部
+     * （`::ffff:127.0.0.1`）统一解析为 8 组 16-bit 整数，再做映射判定，杜绝字符串前缀匹配绕过。
+     * 返回 null 表示不是 IPv6 字面量；非法 IPv6 一律按不安全（true）fail-closed。
+     */
     internal fun isUnsafeIpv6(raw: String): Boolean? {
         val value = raw.trim().trim('[', ']').lowercase().substringBefore('%')
         if (!value.contains(':')) return null
-        if (value.startsWith("::ffff:")) {
-            val mapped = value.removePrefix("::ffff:")
-            if (mapped.contains('.')) {
-                val ipv4 = normalizeIpv4(mapped) ?: return true
-                return isUnsafeIpv4(ipv4)
-            }
+        val nums = parseIpv6Groups(value) ?: return true
+        // IPv4-mapped ::ffff:0:0/96 → 拼回 32 位 IPv4 交 isUnsafeIpv4 判定。
+        if (nums[0] == 0 && nums[1] == 0 && nums[2] == 0 && nums[3] == 0 && nums[4] == 0 && nums[5] == 0xffff) {
+            val ipv4 = listOf(
+                (nums[6] ushr 8) and 0xff,
+                nums[6] and 0xff,
+                (nums[7] ushr 8) and 0xff,
+                nums[7] and 0xff,
+            ).joinToString(".")
+            return isUnsafeIpv4(ipv4)
         }
-        val halves = value.split("::")
-        if (halves.size > 2) return true
-        val head = if (halves[0].isEmpty()) emptyList() else halves[0].split(':')
-        val tail = if (halves.size == 2 && halves[1].isNotEmpty()) halves[1].split(':') else emptyList()
-        if (halves.size == 1 && head.size != 8) return true
-        val missing = 8 - head.size - tail.size
-        if (missing < 0) return true
-        val groups = head + List(missing) { "0" } + tail
-        val nums = IntArray(8)
-        for (index in 0 until 8) {
-            nums[index] = groups.getOrNull(index)?.toIntOrNull(16) ?: return true
-            if (nums[index] !in 0..0xffff) return true
+        // IPv4-compatible ::/96（除 :: 与 ::1 外，如 ::127.0.0.1、::a00:1）现代公网几乎不存在，
+        // 直接 fail-closed 拒绝（:: 与 ::1 本身也属于禁止地址）。
+        if (nums[0] == 0 && nums[1] == 0 && nums[2] == 0 && nums[3] == 0 && nums[4] == 0 && nums[5] == 0) {
+            return true
+        }
+        // 6to4 2002::/16：内嵌 IPv4 若为私网/回环/保留地址则拒绝。
+        if (nums[0] == 0x2002) {
+            val embeddedIpv4 = listOf(
+                (nums[1] ushr 8) and 0xff,
+                nums[1] and 0xff,
+                (nums[2] ushr 8) and 0xff,
+                nums[2] and 0xff,
+            ).joinToString(".")
+            if (isUnsafeIpv4(embeddedIpv4)) return true
         }
         return when {
             nums.all { it == 0 } -> true // ::
@@ -292,6 +362,54 @@ object AggregateUrlPolicy {
             (nums[0] and 0xFF00) == 0xFF00 -> true // ff00::/8 组播
             else -> false
         }
+    }
+
+    /**
+     * K6.26-C：把 IPv6 字符串解析为 8 组 16-bit 整数；非法输入返回 null。
+     *
+     * 支持 `::` 压缩、完整 8 组写法、点分十进制尾部（转两个 16-bit 组）；拒绝多重 `::`、
+     * 非尾部点分、超过 4 位十六进制组与越界值。
+     */
+    private fun parseIpv6Groups(value: String): IntArray? {
+        val doubleColon = value.indexOf("::")
+        if (doubleColon >= 0 && value.indexOf("::", doubleColon + 2) >= 0) return null
+        val hasCompression = doubleColon >= 0
+        val headPart = if (hasCompression) value.substring(0, doubleColon) else value
+        val tailPart = if (hasCompression) value.substring(doubleColon + 2) else ""
+        val headTokens = if (headPart.isEmpty()) emptyList() else headPart.split(':')
+        val tailTokens = if (tailPart.isEmpty()) emptyList() else tailPart.split(':')
+
+        fun parseTokens(tokens: List<String>): List<Int>? {
+            val result = ArrayList<Int>(tokens.size + 2)
+            tokens.forEachIndexed { index, token ->
+                if (token.isEmpty()) return null
+                if (token.contains('.')) {
+                    if (index != tokens.lastIndex) return null
+                    val ipv4 = normalizeIpv4(token) ?: return null
+                    val octets = ipv4.split('.').map { it.toIntOrNull() ?: return null }
+                    if (octets.size != 4) return null
+                    result += (octets[0] shl 8) or octets[1]
+                    result += (octets[2] shl 8) or octets[3]
+                } else {
+                    if (token.length > 4) return null
+                    val num = token.toIntOrNull(16) ?: return null
+                    if (num !in 0..0xffff) return null
+                    result += num
+                }
+            }
+            return result
+        }
+
+        val head = parseTokens(headTokens) ?: return null
+        val tail = parseTokens(tailTokens) ?: return null
+        if (!hasCompression) {
+            if (head.size != 8) return null
+            return head.toIntArray()
+        }
+        val missing = 8 - head.size - tail.size
+        if (missing < 1) return null
+        val groups = head + List(missing) { 0 } + tail
+        return groups.toIntArray()
     }
 
     private data class ParsedUrl(

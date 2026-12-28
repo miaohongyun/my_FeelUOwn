@@ -313,4 +313,124 @@ class StreamPreflightProbeTest {
         assertTrue(result.lengthUnverified, "chunked 无长度须标记未验证完整长度")
         assertEquals("mp3", result.container)
     }
+
+    // ===== K6.26-C 包 C 必写预检测试：64kbps 边界、多跳共享预算、失败分类 =====
+
+    /** K6.26-C：按总字节数与期望时长构造 206 响应，验证 64kbps 试听阈值边界。 */
+    private fun probeWithRangeTotal(totalBytes: Long): KtorStreamPreflightProbe = probeWith(
+        status = HttpStatusCode.PartialContent,
+        body = bigAudioBody(mp3Head, size = 4_096),
+        contentLength = "4096",
+        contentRange = "bytes 0-4095/$totalBytes",
+    )
+
+    @Test
+    fun `K6_26 试听码率边界 240s 的 30s320k 与 45s192k 被拦而 128k 完整曲不误杀`() = runBlocking {
+        // 240s 歌曲，30s@320k 试听 = 1_200_000 字节 → 估算 40kbps < 64kbps → 拦截。
+        val preview320 = probeWithRangeTotal(1_200_000L)
+            .probe("https://m701.music.126.net/preview320.mp3", emptyMap(), expectedDurationMs = 240_000L)
+        assertFalse(preview320.ok, "240s 的 30s@320k 试听（40kbps）必须被拦下")
+        assertEquals(StreamPreflightFailureKind.PreviewBitrate, preview320.failureCategory)
+        assertTrue(preview320.reason?.contains("试听") == true, preview320.reason)
+
+        // 240s 歌曲，45s@192k 试听 = 1_080_000 字节 → 估算 36kbps < 64kbps → 拦截。
+        val preview192 = probeWithRangeTotal(1_080_000L)
+            .probe("https://m701.music.126.net/preview192.mp3", emptyMap(), expectedDurationMs = 240_000L)
+        assertFalse(preview192.ok, "240s 的 45s@192k 试听（36kbps）必须被拦下")
+        assertEquals(StreamPreflightFailureKind.PreviewBitrate, preview192.failureCategory)
+        assertTrue(preview192.reason?.contains("试听") == true, preview192.reason)
+
+        // 240s 完整 128k 曲 = 3_840_000 字节 → 估算 128kbps ≥ 64kbps → 放行。
+        val full128 = probeWithRangeTotal(3_840_000L)
+            .probe("https://m701.music.126.net/full128.mp3", emptyMap(), expectedDurationMs = 240_000L)
+        assertTrue(full128.ok, "正常 128k 完整曲不得被误杀：${full128.reason}")
+        assertEquals(128, full128.estimatedBitrateKbps)
+        assertNull(full128.failureCategory)
+
+        // 240s 完整 320k 曲 = 9_600_000 字节 → 320kbps → 放行。
+        val full320 = probeWithRangeTotal(9_600_000L)
+            .probe("https://m701.music.126.net/full320.mp3", emptyMap(), expectedDurationMs = 240_000L)
+        assertTrue(full320.ok, full320.reason)
+        assertEquals(320, full320.estimatedBitrateKbps)
+
+        // 30s 短歌（期望时长 < 60s）不按码率误杀：480_000 字节 = 128kbps 整曲。
+        val shortSong = probeWithRangeTotal(480_000L)
+            .probe("https://m701.music.126.net/short.mp3", emptyMap(), expectedDurationMs = 30_000L)
+        assertTrue(shortSong.ok, "期望时长 < 60s 的短歌不得按码率误杀：${shortSong.reason}")
+    }
+
+    @Test
+    fun `K6_26 预检多跳重定向共享同一总预算且跨域不携带凭据头`() = runBlocking {
+        val seenAuthHeaders = mutableListOf<Pair<String, String>>()
+        var requests = 0
+        val engine = MockEngine { request ->
+            requests++
+            val url = request.url.toString()
+            request.headers[HttpHeaders.Cookie]?.let { seenAuthHeaders += "cookie" to it }
+            request.headers[HttpHeaders.Authorization]?.let { seenAuthHeaders += "authorization" to it }
+            if (url.endsWith("/hop0.mp3") || url.endsWith("/hop1.mp3") || url.endsWith("/hop2.mp3") || url.endsWith("/hop3.mp3")) {
+                val nextIndex = url.substringAfterLast("/hop").substringBefore(".mp3").toInt() + 1
+                kotlinx.coroutines.delay(250L)
+                respond(
+                    byteArrayOf(),
+                    HttpStatusCode.Found,
+                    io.ktor.http.headers {
+                        append(HttpHeaders.Location, "https://cdn$nextIndex.example.com/hop$nextIndex.mp3")
+                    },
+                )
+            } else {
+                respond(
+                    bigAudioBody(mp3Head, size = 4_096),
+                    HttpStatusCode.PartialContent,
+                    io.ktor.http.headers {
+                        append(HttpHeaders.ContentRange, "bytes 0-4095/9600000")
+                        append(HttpHeaders.ContentLength, "4096")
+                    },
+                )
+            }
+        }
+        // 总超时 400ms；每跳延迟 250ms、共 4 跳（若每跳重置满额超时总耗时会 >1000ms）。
+        val probe = KtorStreamPreflightProbe(HttpClient(engine), timeoutMillis = 400L)
+        val started = System.nanoTime()
+        val result = probe.probe(
+            "https://cdn.example.com/hop0.mp3",
+            mapOf("Cookie" to "MUSIC_U=TOP_SECRET", "Authorization" to "Bearer TOP_SECRET", "Referer" to "https://music.example.com/"),
+        )
+        val elapsedMs = (System.nanoTime() - started) / 1_000_000L
+        assertFalse(result.ok, "多跳总耗时超出 400ms 总预算必须超时")
+        assertEquals(StreamPreflightFailureKind.Timeout, result.failureCategory)
+        assertTrue(elapsedMs < 900L, "多跳必须共享同一总预算，实际耗时 ${elapsedMs}ms（每跳重置将 >1000ms）")
+        assertTrue(requests <= 3, "预算耗尽后不得继续重定向，实际请求数 $requests")
+        assertTrue(seenAuthHeaders.isEmpty(), "预检请求绝不得携带 Cookie/Authorization：$seenAuthHeaders")
+    }
+
+    @Test
+    fun `K6_26 预检失败分类覆盖HTTP状态非法magic与超时`() = runBlocking {
+        val forbidden = probeWith(status = HttpStatusCode.Forbidden, body = bigAudioBody(mp3Head))
+            .probe("https://cdn.example.com/a.mp3", emptyMap())
+        assertFalse(forbidden.ok)
+        assertEquals(StreamPreflightFailureKind.HttpStatus, forbidden.failureCategory)
+
+        val html = probeWith(body = bigAudioBody("<html>403</html>".toByteArray()), contentType = "text/html")
+            .probe("https://cdn.example.com/a.mp3", emptyMap())
+        assertFalse(html.ok)
+        assertEquals(StreamPreflightFailureKind.InvalidMagic, html.failureCategory)
+
+        // 预检自身延迟 500ms，但调用方剩余预算只有 100ms → 按调用方预算超时并归类 Timeout。
+        val slowEngine = MockEngine {
+            kotlinx.coroutines.delay(500L)
+            respond(
+                bigAudioBody(mp3Head),
+                HttpStatusCode.PartialContent,
+                io.ktor.http.headers {
+                    append(HttpHeaders.ContentRange, "bytes 0-4095/9600000")
+                    append(HttpHeaders.ContentLength, "4096")
+                },
+            )
+        }
+        val timed = KtorStreamPreflightProbe(HttpClient(slowEngine), timeoutMillis = 2_500L)
+            .probe("https://cdn.example.com/slow.mp3", emptyMap(), expectedDurationMs = 240_000L, timeoutMs = 100L)
+        assertFalse(timed.ok)
+        assertEquals(StreamPreflightFailureKind.Timeout, timed.failureCategory)
+    }
 }
