@@ -8,12 +8,13 @@ import kotlin.test.assertTrue
 class SearchProviderSelectionTest {
     @Test
     fun freshInstallSearchesPrimaryAggregateWithoutRedundantNativePublicSearch() {
-        // K6.25-D：新装默认综合搜索以主聚合为主干，不再对原生 netease/qqmusic 重复公开搜。
+        // K6.25-D / K6.26-D：新装默认综合搜索只搜主聚合，不再对原生 netease/qqmusic 重复公开搜，
+        // 也不混入 bilibili 视频源（canProvideFullTrack=false，会出 MV 剪辑卡片）。
         assertEquals(
-            listOf("stellarwave-aggregate", "bilibili"),
+            listOf("stellarwave-aggregate"),
             AppSettings().comprehensiveSearchProviderIdsForFeature(),
         )
-        // 按来源搜索/已启用源列表仍保留全部默认源（含原生网易/QQ 供用户显式选用）。
+        // 按来源搜索/已启用源列表仍保留全部默认源（含原生网易/QQ/bilibili 供用户显式选用）。
         assertEquals(
             listOf("stellarwave-aggregate", "netease", "qqmusic", "bilibili"),
             AppSettings().searchProviderIdsForFeature(),

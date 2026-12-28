@@ -1,0 +1,754 @@
+{
+  "method": "ffmpeg -v info -i <url> -f null - 全曲解码 + 60s 单声道 8kHz s16le PCM 帧能量包络归一化互相关(±2s 对齐)",
+  "decode_by_backend": {
+    "gdstudio-wy": {
+      "sample_count": 8,
+      "pass_count": 7,
+      "pass_rate": 0.875,
+      "avg_decoded_duration_ms": 245616,
+      "avg_duration_ratio": 0.908,
+      "details": [
+        {
+          "title": "告白气球",
+          "backendId": "gdstudio-wy",
+          "exit_code": 0,
+          "decoded_duration_ms": 54500,
+          "duration_ratio": 0.253,
+          "pass": false
+        },
+        {
+          "title": "如愿",
+          "backendId": "gdstudio-wy",
+          "exit_code": 0,
+          "decoded_duration_ms": 265380,
+          "duration_ratio": 1.001,
+          "pass": true
+        },
+        {
+          "title": "红豆",
+          "backendId": "gdstudio-wy",
+          "exit_code": 0,
+          "decoded_duration_ms": 256089,
+          "duration_ratio": 1.0,
+          "pass": true
+        },
+        {
+          "title": "岁月神偷",
+          "backendId": "gdstudio-wy",
+          "exit_code": 0,
+          "decoded_duration_ms": 244470,
+          "duration_ratio": 1.002,
+          "pass": true
+        },
+        {
+          "title": "平凡之路",
+          "backendId": "gdstudio-wy",
+          "exit_code": 0,
+          "decoded_duration_ms": 302110,
+          "duration_ratio": 1.0,
+          "pass": true
+        },
+        {
+          "title": "成都",
+          "backendId": "gdstudio-wy",
+          "exit_code": 0,
+          "decoded_duration_ms": 328020,
+          "duration_ratio": 1.0,
+          "pass": true
+        },
+        {
+          "title": "演员",
+          "backendId": "gdstudio-wy",
+          "exit_code": 0,
+          "decoded_duration_ms": 261240,
+          "duration_ratio": 1.001,
+          "pass": true
+        },
+        {
+          "title": "丑八怪",
+          "backendId": "gdstudio-wy",
+          "exit_code": 0,
+          "decoded_duration_ms": 253120,
+          "duration_ratio": 1.004,
+          "pass": true
+        }
+      ]
+    },
+    "vkeys-v3-tx": {
+      "sample_count": 8,
+      "pass_count": 8,
+      "pass_rate": 1.0,
+      "avg_decoded_duration_ms": 266336,
+      "avg_duration_ratio": 1.001,
+      "details": [
+        {
+          "title": "成都",
+          "backendId": "vkeys-v3-tx",
+          "exit_code": 0,
+          "decoded_duration_ms": 328020,
+          "duration_ratio": 1.0,
+          "pass": true
+        },
+        {
+          "title": "演员",
+          "backendId": "vkeys-v3-tx",
+          "exit_code": 0,
+          "decoded_duration_ms": 261240,
+          "duration_ratio": 1.001,
+          "pass": true
+        },
+        {
+          "title": "模特",
+          "backendId": "vkeys-v3-tx",
+          "exit_code": 0,
+          "decoded_duration_ms": 306240,
+          "duration_ratio": 1.001,
+          "pass": true
+        },
+        {
+          "title": "年少有为",
+          "backendId": "vkeys-v3-tx",
+          "exit_code": 0,
+          "decoded_duration_ms": 279140,
+          "duration_ratio": 1.001,
+          "pass": true
+        },
+        {
+          "title": "孤勇者",
+          "backendId": "vkeys-v3-tx",
+          "exit_code": 0,
+          "decoded_duration_ms": 256000,
+          "duration_ratio": 1.0,
+          "pass": true
+        },
+        {
+          "title": "富士山下",
+          "backendId": "vkeys-v3-tx",
+          "exit_code": 0,
+          "decoded_duration_ms": 259130,
+          "duration_ratio": 1.001,
+          "pass": true
+        },
+        {
+          "title": "十年",
+          "backendId": "vkeys-v3-tx",
+          "exit_code": 0,
+          "decoded_duration_ms": 205420,
+          "duration_ratio": 1.002,
+          "pass": true
+        },
+        {
+          "title": "光年之外",
+          "backendId": "vkeys-v3-tx",
+          "exit_code": 0,
+          "decoded_duration_ms": 235500,
+          "duration_ratio": 1.002,
+          "pass": true
+        }
+      ]
+    },
+    "xinghai-kg": {
+      "sample_count": 8,
+      "pass_count": 7,
+      "pass_rate": 0.875,
+      "avg_decoded_duration_ms": 269267,
+      "avg_duration_ratio": 1.012,
+      "details": [
+        {
+          "title": "稻香",
+          "backendId": "xinghai-kg",
+          "exit_code": 0,
+          "decoded_duration_ms": 223450,
+          "duration_ratio": 1.002,
+          "pass": true
+        },
+        {
+          "title": "青花瓷",
+          "backendId": "xinghai-kg",
+          "exit_code": 0,
+          "decoded_duration_ms": 239340,
+          "duration_ratio": 1.001,
+          "pass": true
+        },
+        {
+          "title": "平凡之路",
+          "backendId": "xinghai-kg",
+          "exit_code": 0,
+          "decoded_duration_ms": 301000,
+          "duration_ratio": 0.997,
+          "pass": true
+        },
+        {
+          "title": "丑八怪",
+          "backendId": "xinghai-kg",
+          "exit_code": 0,
+          "decoded_duration_ms": 248420,
+          "duration_ratio": 0.986,
+          "pass": true
+        },
+        {
+          "title": "后来",
+          "backendId": "xinghai-kg",
+          "exit_code": 0,
+          "decoded_duration_ms": 338140,
+          "duration_ratio": 1.127,
+          "pass": false
+        },
+        {
+          "title": "倔强",
+          "backendId": "xinghai-kg",
+          "exit_code": 0,
+          "decoded_duration_ms": 261610,
+          "duration_ratio": 0.995,
+          "pass": true
+        },
+        {
+          "title": "起风了",
+          "backendId": "xinghai-kg",
+          "exit_code": 0,
+          "decoded_duration_ms": 321210,
+          "duration_ratio": 0.988,
+          "pass": true
+        },
+        {
+          "title": "慢慢喜欢你",
+          "backendId": "xinghai-kg",
+          "exit_code": 0,
+          "decoded_duration_ms": 220970,
+          "duration_ratio": 1.0,
+          "pass": true
+        }
+      ]
+    },
+    "xinghai-wy": {
+      "sample_count": 4,
+      "pass_count": 3,
+      "pass_rate": 0.75,
+      "avg_decoded_duration_ms": 261720,
+      "avg_duration_ratio": 0.999,
+      "details": [
+        {
+          "title": "告白气球",
+          "backendId": "xinghai-wy",
+          "exit_code": 3436169992,
+          "decoded_duration_ms": null,
+          "duration_ratio": null,
+          "pass": false
+        },
+        {
+          "title": "倔强",
+          "backendId": "xinghai-wy",
+          "exit_code": 0,
+          "decoded_duration_ms": 261610,
+          "duration_ratio": 0.995,
+          "pass": true
+        },
+        {
+          "title": "慢慢喜欢你",
+          "backendId": "xinghai-wy",
+          "exit_code": 0,
+          "decoded_duration_ms": 221440,
+          "duration_ratio": 1.002,
+          "pass": true
+        },
+        {
+          "title": "平凡之路",
+          "backendId": "xinghai-wy",
+          "exit_code": 0,
+          "decoded_duration_ms": 302110,
+          "duration_ratio": 1.0,
+          "pass": true
+        }
+      ]
+    },
+    "xunhuisi-qq": {
+      "sample_count": 8,
+      "pass_count": 6,
+      "pass_rate": 0.75,
+      "avg_decoded_duration_ms": 263627,
+      "avg_duration_ratio": 0.989,
+      "details": [
+        {
+          "title": "晴天",
+          "backendId": "xunhuisi-qq",
+          "exit_code": 0,
+          "decoded_duration_ms": 269750,
+          "duration_ratio": 1.003,
+          "pass": true
+        },
+        {
+          "title": "七里香",
+          "backendId": "xunhuisi-qq",
+          "exit_code": 0,
+          "decoded_duration_ms": 299220,
+          "duration_ratio": 1.001,
+          "pass": true
+        },
+        {
+          "title": "夜曲",
+          "backendId": "xunhuisi-qq",
+          "exit_code": 0,
+          "decoded_duration_ms": 226840,
+          "duration_ratio": 1.004,
+          "pass": true
+        },
+        {
+          "title": "小幸运",
+          "backendId": "xunhuisi-qq",
+          "exit_code": 0,
+          "decoded_duration_ms": 199510,
+          "duration_ratio": 0.759,
+          "pass": false
+        },
+        {
+          "title": "云烟成雨",
+          "backendId": "xunhuisi-qq",
+          "exit_code": 0,
+          "decoded_duration_ms": 240820,
+          "duration_ratio": 1.003,
+          "pass": true
+        },
+        {
+          "title": "漠河舞厅",
+          "backendId": "xunhuisi-qq",
+          "exit_code": 0,
+          "decoded_duration_ms": 334260,
+          "duration_ratio": 1.141,
+          "pass": false
+        },
+        {
+          "title": "遇见",
+          "backendId": "xunhuisi-qq",
+          "exit_code": 0,
+          "decoded_duration_ms": 210590,
+          "duration_ratio": 1.003,
+          "pass": true
+        },
+        {
+          "title": "成都",
+          "backendId": "xunhuisi-qq",
+          "exit_code": 0,
+          "decoded_duration_ms": 328030,
+          "duration_ratio": 1.0,
+          "pass": true
+        }
+      ]
+    }
+  },
+  "identity_pairs": [
+    {
+      "title": "夜曲",
+      "backendA": "xinghai-kg",
+      "backendB": "xunhuisi-qq",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "平凡之路",
+      "backendA": "gdstudio-wy",
+      "backendB": "xinghai-kg",
+      "envelope_corr_peak": 0.996,
+      "lag_frames_50ms": -4,
+      "sample_seconds": 60
+    },
+    {
+      "title": "平凡之路",
+      "backendA": "gdstudio-wy",
+      "backendB": "xinghai-wy",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "平凡之路",
+      "backendA": "xinghai-kg",
+      "backendB": "xinghai-wy",
+      "envelope_corr_peak": 0.996,
+      "lag_frames_50ms": 4,
+      "sample_seconds": 60
+    },
+    {
+      "title": "成都",
+      "backendA": "gdstudio-wy",
+      "backendB": "vkeys-v3-tx",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "成都",
+      "backendA": "gdstudio-wy",
+      "backendB": "xunhuisi-qq",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "成都",
+      "backendA": "vkeys-v3-tx",
+      "backendB": "xunhuisi-qq",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "演员",
+      "backendA": "gdstudio-wy",
+      "backendB": "vkeys-v3-tx",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "演员",
+      "backendA": "gdstudio-wy",
+      "backendB": "xunhuisi-qq",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "演员",
+      "backendA": "vkeys-v3-tx",
+      "backendB": "xunhuisi-qq",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "丑八怪",
+      "backendA": "gdstudio-wy",
+      "backendB": "xinghai-kg",
+      "envelope_corr_peak": 0.945,
+      "lag_frames_50ms": -7,
+      "sample_seconds": 60
+    },
+    {
+      "title": "模特",
+      "backendA": "gdstudio-wy",
+      "backendB": "vkeys-v3-tx",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "模特",
+      "backendA": "gdstudio-wy",
+      "backendB": "xinghai-kg",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "模特",
+      "backendA": "vkeys-v3-tx",
+      "backendB": "xinghai-kg",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "年少有为",
+      "backendA": "gdstudio-wy",
+      "backendB": "vkeys-v3-tx",
+      "envelope_corr_peak": 0.997,
+      "lag_frames_50ms": -1,
+      "sample_seconds": 60
+    },
+    {
+      "title": "年少有为",
+      "backendA": "gdstudio-wy",
+      "backendB": "xinghai-kg",
+      "envelope_corr_peak": 0.997,
+      "lag_frames_50ms": -1,
+      "sample_seconds": 60
+    },
+    {
+      "title": "年少有为",
+      "backendA": "vkeys-v3-tx",
+      "backendB": "xinghai-kg",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "孤勇者",
+      "backendA": "gdstudio-wy",
+      "backendB": "vkeys-v3-tx",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "孤勇者",
+      "backendA": "gdstudio-wy",
+      "backendB": "xinghai-kg",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "孤勇者",
+      "backendA": "vkeys-v3-tx",
+      "backendB": "xinghai-kg",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "富士山下",
+      "backendA": "gdstudio-wy",
+      "backendB": "vkeys-v3-tx",
+      "envelope_corr_peak": 0.987,
+      "lag_frames_50ms": -7,
+      "sample_seconds": 60
+    },
+    {
+      "title": "富士山下",
+      "backendA": "gdstudio-wy",
+      "backendB": "xinghai-kg",
+      "envelope_corr_peak": 0.987,
+      "lag_frames_50ms": -7,
+      "sample_seconds": 60
+    },
+    {
+      "title": "富士山下",
+      "backendA": "vkeys-v3-tx",
+      "backendB": "xinghai-kg",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "十年",
+      "backendA": "gdstudio-wy",
+      "backendB": "vkeys-v3-tx",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "十年",
+      "backendA": "gdstudio-wy",
+      "backendB": "xinghai-kg",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "十年",
+      "backendA": "vkeys-v3-tx",
+      "backendB": "xinghai-kg",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "光年之外",
+      "backendA": "gdstudio-wy",
+      "backendB": "vkeys-v3-tx",
+      "envelope_corr_peak": 0.999,
+      "lag_frames_50ms": -1,
+      "sample_seconds": 60
+    },
+    {
+      "title": "光年之外",
+      "backendA": "gdstudio-wy",
+      "backendB": "xinghai-kg",
+      "envelope_corr_peak": 0.999,
+      "lag_frames_50ms": -1,
+      "sample_seconds": 60
+    },
+    {
+      "title": "光年之外",
+      "backendA": "vkeys-v3-tx",
+      "backendB": "xinghai-kg",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "泡沫",
+      "backendA": "gdstudio-wy",
+      "backendB": "vkeys-v3-tx",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "泡沫",
+      "backendA": "gdstudio-wy",
+      "backendB": "xinghai-kg",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "泡沫",
+      "backendA": "vkeys-v3-tx",
+      "backendB": "xinghai-kg",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "倒数",
+      "backendA": "gdstudio-wy",
+      "backendB": "vkeys-v3-tx",
+      "envelope_corr_peak": 0.999,
+      "lag_frames_50ms": -1,
+      "sample_seconds": 60
+    },
+    {
+      "title": "倒数",
+      "backendA": "gdstudio-wy",
+      "backendB": "xunhuisi-qq",
+      "envelope_corr_peak": 0.999,
+      "lag_frames_50ms": -1,
+      "sample_seconds": 60
+    },
+    {
+      "title": "倒数",
+      "backendA": "vkeys-v3-tx",
+      "backendB": "xunhuisi-qq",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "后来",
+      "backendA": "gdstudio-wy",
+      "backendB": "xinghai-kg",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "后来",
+      "backendA": "gdstudio-wy",
+      "backendB": "xunhuisi-qq",
+      "envelope_corr_peak": 0.701,
+      "lag_frames_50ms": 1,
+      "sample_seconds": 60
+    },
+    {
+      "title": "后来",
+      "backendA": "xinghai-kg",
+      "backendB": "xunhuisi-qq",
+      "envelope_corr_peak": 0.701,
+      "lag_frames_50ms": 1,
+      "sample_seconds": 60
+    },
+    {
+      "title": "倔强",
+      "backendA": "gdstudio-wy",
+      "backendB": "xinghai-kg",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "倔强",
+      "backendA": "gdstudio-wy",
+      "backendB": "xinghai-wy",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "倔强",
+      "backendA": "xinghai-kg",
+      "backendB": "xinghai-wy",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "知足",
+      "backendA": "gdstudio-wy",
+      "backendB": "vkeys-v3-tx",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "知足",
+      "backendA": "gdstudio-wy",
+      "backendB": "xunhuisi-qq",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "知足",
+      "backendA": "vkeys-v3-tx",
+      "backendB": "xunhuisi-qq",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "起风了",
+      "backendA": "gdstudio-wy",
+      "backendB": "xinghai-kg",
+      "envelope_corr_peak": 0.772,
+      "lag_frames_50ms": 20,
+      "sample_seconds": 60
+    },
+    {
+      "title": "如愿",
+      "backendA": "gdstudio-wy",
+      "backendB": "xunhuisi-qq",
+      "envelope_corr_peak": 1.0,
+      "lag_frames_50ms": 0,
+      "sample_seconds": 60
+    },
+    {
+      "title": "红豆",
+      "backendA": "gdstudio-wy",
+      "backendB": "xunhuisi-qq",
+      "envelope_corr_peak": 0.999,
+      "lag_frames_50ms": -1,
+      "sample_seconds": 60
+    },
+    {
+      "title": "慢慢喜欢你",
+      "backendA": "xinghai-kg",
+      "backendB": "xinghai-wy",
+      "envelope_corr_peak": 0.992,
+      "lag_frames_50ms": -14,
+      "sample_seconds": 60
+    }
+  ],
+  "identity_pair_count": 48,
+  "identity_corr_min": 0.701,
+  "identity_corr_median": 1.0,
+  "identity_corr_max": 1.0,
+  "cross_backend_mismatch_suspected": [
+    {
+      "title": "后来",
+      "backendA": "gdstudio-wy",
+      "backendB": "xunhuisi-qq",
+      "envelope_corr_peak": 0.701,
+      "lag_frames_50ms": 1,
+      "sample_seconds": 60
+    },
+    {
+      "title": "后来",
+      "backendA": "xinghai-kg",
+      "backendB": "xunhuisi-qq",
+      "envelope_corr_peak": 0.701,
+      "lag_frames_50ms": 1,
+      "sample_seconds": 60
+    },
+    {
+      "title": "起风了",
+      "backendA": "gdstudio-wy",
+      "backendB": "xinghai-kg",
+      "envelope_corr_peak": 0.772,
+      "lag_frames_50ms": 20,
+      "sample_seconds": 60
+    }
+  ]
+}

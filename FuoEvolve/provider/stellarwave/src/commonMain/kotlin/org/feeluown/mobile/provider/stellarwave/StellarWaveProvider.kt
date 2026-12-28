@@ -6,8 +6,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.supervisorScope
@@ -110,8 +114,43 @@ class StellarWaveProvider(
         preflight = preflightProbe,
     )
 
+    /**
+     * K6.26-D：主聚合渐进上屏搜索。
+     *
+     * 保持 `suspend fun search` SPI 不变，内部收集 [AggregatePlatformSearch.searchProgressively]：
+     * 优先平台（QQ/酷狗）任一返回非空结果后，再等最多 [FIRST_SCREEN_CATCHUP_MS] 追赶窗口收其余平台，
+     * 到窗口即返回已收到的全部 hits；`coroutineScope` 正常结束后再统一 [cachePlatformIds] 落盘，
+     * 确保已收集映射不被窗口取消丢失。首屏延迟从 min(最慢平台, 3200ms) 降到「首回 + ≤800ms」。
+     */
     override suspend fun search(keyword: String): ProviderSearchResults {
-        val outcomes = searchClient.search(keyword)
+        val outcomes = mutableListOf<AggregatePlatformSearch.PlatformSearchOutcome>()
+        val priorityFirstReturnedAt = CompletableDeferred<Long>()
+        val startedAt = currentTimeMillis()
+        coroutineScope {
+            val collector = launch {
+                searchClient.searchProgressively(keyword).collect { outcome ->
+                    outcomes += outcome
+                    if (!priorityFirstReturnedAt.isCompleted &&
+                        (outcome.platform == AggregatePlatform.QQMusic || outcome.platform == AggregatePlatform.Kugou) &&
+                        outcome.hits.isNotEmpty()
+                    ) {
+                        priorityFirstReturnedAt.complete(currentTimeMillis())
+                    }
+                }
+            }
+            // 追赶窗口：优先平台首回后最多再等 800ms；若优先平台迟迟不回，最多等 3_200ms 兜底（与单平台超时对齐）。
+            while (collector.isActive) {
+                val now = currentTimeMillis()
+                val stopAt = if (priorityFirstReturnedAt.isCompleted) {
+                    priorityFirstReturnedAt.getCompleted() + FIRST_SCREEN_CATCHUP_MS
+                } else {
+                    startedAt + SEARCH_COLLECT_MAX_MS
+                }
+                if (now >= stopAt) break
+                delay(minOf(stopAt - now, 50L).coerceAtLeast(1L))
+            }
+            collector.cancel()
+        }
         val hits = outcomes.flatMap { it.hits }
         cachePlatformIds(hits)
         val queryAnchor = TrackIdentityAnchor.fromQuery(keyword)
@@ -713,8 +752,8 @@ class StellarWaveProvider(
     /**
      * K6.26-B：缓存未命中或缺失平台时的限时渐进补搜（替代旧版整批 `withTimeoutOrNull` 2s 丢弃）。
      */
-    private suspend fun recoverPlatformIds(track: MusicTrack): Map<AggregatePlatform, String> =
-        enrichPlatformIds(track, TrackIdentityAnchor.fromTrack(track), emptyMap(), 2_000L)
+    private suspend fun recoverPlatformIds(track: MusicTrack, budgetMs: Long = 2_000L): Map<AggregatePlatform, String> =
+        enrichPlatformIds(track, TrackIdentityAnchor.fromTrack(track), emptyMap(), budgetMs)
 
     /**
      * K6.26-B：渐进式补搜缺失平台 ID，边收边存。
@@ -850,12 +889,15 @@ class StellarWaveProvider(
     }
 
     /**
-     * K6.25-D：主聚合歌词跨平台兜底。
+     * K6.25-D / K6.26-D：主聚合歌词跨平台兜底。
      *
-     * 优先使用缓存中的网易 / QQ 平台 ID（无缓存时轻量补全 ≤2s），网易与 QQ 歌词接口并发，
-     * 先拿到非空有效 LRC 即返回；总超时 3s，解析失败返回 null 不抛异常。
+     * 自带歌词或缓存 ID 命中时直接返回，绝不触发补搜；仅在缺失网易/QQ ID 时做 ≤1_200ms 轻量补搜，
+     * 且补搜预算独立于歌词请求本身的 3s 超时（不挤占歌词请求）。网易与 QQ 歌词接口并发，
+     * 先拿到非空有效 LRC 即返回；解析失败返回 null 不抛异常。
      */
     override suspend fun lyrics(track: MusicTrack): String? {
+        val attached = track.lyrics?.trim()
+        if (!attached.isNullOrBlank()) return attached
         val identifier = (track.providerId ?: track.id).removePrefix("$ID:")
         val ownPlatform = AggregatePlatform.fromId(identifier.substringBefore(':'))
         val ownSongId = identifier.substringAfter(':', "").takeIf { it.isNotBlank() }
@@ -868,7 +910,7 @@ class StellarWaveProvider(
             if (hasDirectLyricId) {
                 emptyMap()
             } else {
-                runCatching { recoverPlatformIds(track) }.getOrDefault(emptyMap())
+                runCatching { recoverPlatformIds(track, LYRICS_ENRICH_BUDGET_MS) }.getOrDefault(emptyMap())
             }
         }
         val neteaseId = ids[AggregatePlatform.Netease]
@@ -876,7 +918,7 @@ class StellarWaveProvider(
         val qqMid = ids[AggregatePlatform.QQMusic]
             ?: ownSongId?.takeIf { ownPlatform == AggregatePlatform.QQMusic }
         if (neteaseId == null && qqMid == null) return null
-        return withTimeoutOrNull(3_000L) {
+        return withTimeoutOrNull(LYRICS_REQUEST_BUDGET_MS) {
             supervisorScope {
                 val pending = mutableListOf<Deferred<String?>>()
                 neteaseId?.let { id ->
@@ -990,6 +1032,12 @@ class StellarWaveProvider(
         private const val MIN_BOOTSTRAP_DURATION_MS = 60_000L
         /** K6.26-B：跨平台 ID 缓存分组上限（超出裁到一半）。 */
         private const val MAX_PLATFORM_GROUPS = 2_000
+        /** K6.26-D：渐进上屏——优先平台首回后的追赶窗口与最坏收集上限。 */
+        private const val FIRST_SCREEN_CATCHUP_MS = 800L
+        private const val SEARCH_COLLECT_MAX_MS = 3_200L
+        /** K6.26-D：歌词补搜预算（独立于歌词请求 3s 超时）与歌词请求超时。 */
+        private const val LYRICS_ENRICH_BUDGET_MS = 1_200L
+        private const val LYRICS_REQUEST_BUDGET_MS = 3_000L
         /** K6.26-B：补搜预算与查询词上限。 */
         private const val MAX_PRE_RESOLVE_ENRICH_BUDGET_MS = 2_500L
         private const val BACKGROUND_ENRICH_BUDGET_MS = 2_400L

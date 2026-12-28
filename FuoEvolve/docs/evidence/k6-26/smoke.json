@@ -1,0 +1,107 @@
+{
+    "runner": "K626ColdStartPlaybackJvmRunner (real StellarWaveProvider.search -> blind top1 -> resolve -> Range 64KB magic; no pre-filled platformIds)",
+    "proxy_used": false,
+    "dns_resolver_installed": true,
+    "evidence_level": "STREAM_VERIFIED",
+    "device_output_verified": "NOT_RUN",
+    "player_playback_verified": "NOT_RUN",
+    "summary": {
+        "count": 3,
+        "mode": "A",
+        "quality": "320k",
+        "queryStyle": "title_artist",
+        "freshProviderPerSong": false,
+        "blindTop1ArtistMatchRate": "3/3",
+        "blindTop1ArtistMatchCount": 3,
+        "wrongArtistAtTop1Count": 0,
+        "coldResolveSuccessRate": "2/3",
+        "coldResolveSuccessCount": 2,
+        "range64KbVerifiedCount": 2,
+        "clickToPayloadP50Ms": 959,
+        "clickToPayloadP90Ms": 1333,
+        "clickToPayloadMaxMs": 1333,
+        "kugouIdCoverageRate": "3/3",
+        "kuwoIdCoverageRate": "3/3",
+        "backendUsageCount": {
+            "xunhuisi-qq": 2
+        },
+        "distinctBackendCount": 1
+    },
+    "songs": [
+        {
+            "index": 1,
+            "query": "晴天 周杰伦",
+            "title": "晴天",
+            "artist": "周杰伦",
+            "expectedDurationMs": 269000,
+            "searchLatencyMs": 1146,
+            "top1Title": "晴天",
+            "top1Artists": "周杰伦",
+            "top1Tags": [],
+            "top1IsOriginal": true,
+            "wrongArtistAtTop1": false,
+            "clickToPayloadMs": 1333,
+            "backendId": "xunhuisi-qq",
+            "upstreamKey": "xunhuisi-store",
+            "audioQuality": "192k",
+            "rangeVerified": true,
+            "rangeMagic": "m4a",
+            "coveredPlatforms": [
+                "kg",
+                "kw",
+                "tx"
+            ],
+            "failure": ""
+        },
+        {
+            "index": 2,
+            "query": "七里香 周杰伦",
+            "title": "七里香",
+            "artist": "周杰伦",
+            "expectedDurationMs": 299000,
+            "searchLatencyMs": 338,
+            "top1Title": "七里香",
+            "top1Artists": "周杰伦",
+            "top1Tags": [],
+            "top1IsOriginal": true,
+            "wrongArtistAtTop1": false,
+            "clickToPayloadMs": 4606,
+            "backendId": "",
+            "upstreamKey": "",
+            "audioQuality": "",
+            "rangeVerified": false,
+            "rangeMagic": "",
+            "coveredPlatforms": [
+                "kg",
+                "tx",
+                "kw"
+            ],
+            "failure": ""
+        },
+        {
+            "index": 3,
+            "query": "夜曲 周杰伦",
+            "title": "夜曲",
+            "artist": "周杰伦",
+            "expectedDurationMs": 226000,
+            "searchLatencyMs": 277,
+            "top1Title": "夜曲",
+            "top1Artists": "周杰伦",
+            "top1Tags": [],
+            "top1IsOriginal": true,
+            "wrongArtistAtTop1": false,
+            "clickToPayloadMs": 959,
+            "backendId": "xunhuisi-qq",
+            "upstreamKey": "xunhuisi-store",
+            "audioQuality": "192k",
+            "rangeVerified": true,
+            "rangeMagic": "m4a",
+            "coveredPlatforms": [
+                "kg",
+                "tx",
+                "kw"
+            ],
+            "failure": ""
+        }
+    ]
+}

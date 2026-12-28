@@ -81,10 +81,10 @@ class K625SearchMergeBestMatchesTest {
             override suspend fun search(keyword: String): List<MusicTrack> = emptyList()
         }
 
-        // 1) 默认新装综合搜索：只调主聚合与 bilibili，不重复公开搜原生 netease/qqmusic。
+        // 1) 默认新装综合搜索：只调主聚合，不重复公开搜原生 netease/qqmusic，也不混入 bilibili 视频源。
         val defaultSettings = AppSettings()
         val defaultIds = defaultSettings.comprehensiveSearchProviderIdsForFeature()
-        assertEquals(listOf("stellarwave-aggregate", "bilibili"), defaultIds)
+        assertEquals(listOf("stellarwave-aggregate"), defaultIds)
         val controller1 = createSearchFeatureController(
             providerRepository = fakeRepo,
             localRepository = localRepo,
@@ -96,9 +96,10 @@ class K625SearchMergeBestMatchesTest {
         )
         controller1.searchText("晴天", null)
         advanceUntilIdle()
-        assertEquals(setOf("stellarwave-aggregate", "bilibili"), calledProviderIds.toSet())
+        assertEquals(setOf("stellarwave-aggregate"), calledProviderIds.toSet())
         assertFalse("netease" in calledProviderIds)
         assertFalse("qqmusic" in calledProviderIds)
+        assertFalse("bilibili" in calledProviderIds)
 
         // 2) 用户显式关闭主聚合：providerIdsForSearch 不含它，也绝不偷偷发起其搜索。
         calledProviderIds.clear()

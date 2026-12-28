@@ -375,7 +375,9 @@ private class SearchController<Track, ProviderResults>(
                             }
                             // K6.25-D：渐进上屏——任一来源完成即增量合并当前已到结果并更新 UI，
                             // 主聚合返回即可见，不必等补充源；generation 保护旧查询迟到结果不覆盖新关键词。
-                            val completed = mutableListOf<ProviderResults>()
+                            // K6.26-D：completed 记录 (providerIndex, result)，合并时按 providerIdsForSearch()
+                            // 固定下标排序，保证同样输入下代表曲目与顺序可复现，不受完成先后抖动影响。
+                            val completed = mutableMapOf<Int, ProviderResults>()
                             var progressiveLocal: List<Track> = emptyList()
                             var progressiveLocalError: String? = null
                             // 多平台无锁串行事件队列（iOS 无 synchronized）：回调只投递事件，
@@ -387,7 +389,7 @@ private class SearchController<Track, ProviderResults>(
                             fun publishIncremental() {
                                 if (generation != searchGeneration) return
                                 val merged = resultOperations.merge(
-                                    completed.toList() + listOfNotNull(
+                                    completed.toSortedMap().values.toList() + listOfNotNull(
                                         progressiveLocalError?.let { resultOperations.empty(it) },
                                     ),
                                 )
@@ -408,12 +410,12 @@ private class SearchController<Track, ProviderResults>(
                                     }
                                 }
                             }
-                            providerDeferreds.forEach { deferred ->
+                            providerDeferreds.forEachIndexed { index, deferred ->
                                 deferred.invokeOnCompletion { cause ->
                                     if (cause == null) {
                                         val item = deferred.getCompleted()
                                         incrementalEvents.trySend {
-                                            completed += item
+                                            completed[index] = item
                                             publishIncremental()
                                         }
                                     }

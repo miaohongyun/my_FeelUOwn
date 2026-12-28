@@ -21,11 +21,12 @@ val DEFAULT_SEARCH_DEPRIORITIZED_PROVIDER_IDS = setOf(
 )
 
 /**
- * K6.25-D：默认新装综合搜索不再重复公开搜索的原生中文平台。
- * 主聚合已并发搜索这两家并带统一后端池；用户切到「按来源搜索」选网易/QQ 时照常调用原生 Provider。
+ * K6.25-D / K6.26-D：默认新装综合搜索不再重复公开搜索的原生中文平台与视频源。
+ * 主聚合已并发搜索网易/QQ/酷狗/酷我并带统一后端池；bilibili 是视频源（canProvideFullTrack=false），
+ * 混进默认中文歌搜索会出 MV 剪辑卡片并浪费并发流量。用户切到「按来源搜索」显式选这些来源时照常调用。
  */
 val DEFAULT_REDUNDANT_NATIVE_PUBLIC_SEARCH_PROVIDER_IDS = setOf(
-    "netease", "qqmusic",
+    "netease", "qqmusic", "bilibili",
 )
 
 /**
@@ -53,9 +54,9 @@ fun AppSettings.searchProviderIdsForFeature(): List<String> {
 /**
  * K6.25-D：「综合搜索」（SearchScope.All / 统一曲库 SearchScope.All）使用的来源列表。
  *
- * 默认新装综合搜索以主聚合为主干（它已并发搜网易/QQ 并带后端池），不再对原生 netease/qqmusic
- * 重复发起公开搜索；用户在「按来源搜索」显式选网易/QQ、或显式指定 `searchProviderIds` 时，
- * 仍走 [searchProviderIdsForFeature] 原列表，不受影响。
+ * 默认新装综合搜索只搜主聚合（它已并发搜网易/QQ/酷狗/酷我并带后端池），不再对原生 netease/qqmusic
+ * 重复发起公开搜索，也不混入 bilibili 视频源结果；用户在「按来源搜索」显式选这些来源、或显式指定
+ * `searchProviderIds` 时，仍走 [searchProviderIdsForFeature] 原列表，不受影响。
  */
 fun AppSettings.comprehensiveSearchProviderIdsForFeature(): List<String> {
     val ordered = searchProviderIdsForFeature()

@@ -233,6 +233,10 @@ class KotlinProviderRepository :
                     track = track,
                     excludedBackendKeys = excludedBackendKeys,
                     qualityPolicy = quality,
+                    // K6.26-D：显式传入起始位置与总预算，不再依赖接口默认值 0L；
+                    // 8_000L 与 AggregateSchedulerConfig().totalBudgetMs 对齐。
+                    startPositionMs = 0L,
+                    budgetMs = AGGREGATE_FALLBACK_BUDGET_MS,
                 )
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -485,6 +489,9 @@ private fun searchHitKey(hit: ProviderSearchHit): String = when (hit) {
 }
 
 private val AGGREGATE_FALLBACK_SOURCE_IDS = setOf("netease", "qqmusic")
+
+/** K6.26-D：原生曲目跨源兜底的总预算，与 AggregateSchedulerConfig().totalBudgetMs 对齐。 */
+private const val AGGREGATE_FALLBACK_BUDGET_MS = 8_000L
 
 private const val NETEASE_PROVIDER_ID = "netease"
 private const val NETEASE_LEGACY_TOP_ARTISTS_FEATURE_ID = "netease_top_artists"

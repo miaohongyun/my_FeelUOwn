@@ -56,6 +56,31 @@ class PreloadWindowControllerTest {
     }
 
     @Test
+    fun `预载窗口第2首无源第3首无源第4首可播时当前首不被打断且下一首为第4首`() = runTest {
+        val attempts = mutableListOf<Long>()
+        val readyOrder = mutableListOf<Long>()
+        val controller = PreloadWindowController<String>(
+            scope = this,
+            resolveAndPrepare = { req ->
+                val id = req.queueEntryId!!
+                attempts += id
+                if (id in 2L..3L) throw CrossProviderPlaybackFailure(attempts = emptyList()) else "prepared-$id"
+            },
+            onReady = { _, req, prepared ->
+                readyOrder += req.queueEntryId!!
+                assertEquals("prepared-${req.queueEntryId}", prepared)
+            },
+        )
+        controller.reset(token = 11L, requests = listOf(request(2), request(3), request(4)), autoStart = true)
+        advanceUntilIdle()
+
+        assertEquals(listOf(2L, 3L, 4L), attempts, "第 2、3 首失败不得占时间线槽位，仍继续预载第 4 首")
+        assertEquals(listOf(4L), readyOrder, "下一首备好的必须是第 4 首，且不向当前首写 Error")
+        assertEquals(setOf(2L, 3L), controller.failedPreloads.keys)
+        assertTrue(4L in controller.readyEntryIds)
+    }
+
+    @Test
     fun `窗口耗尽返回空后不产生自旋循环`() = runTest {
         var callCount = 0
         val controller = PreloadWindowController<String>(
