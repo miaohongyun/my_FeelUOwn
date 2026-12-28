@@ -48,7 +48,9 @@ data class TrackIdentityAnchor(
         durationMs: Long? = null,
     ): AnchorMatchResult {
         val candidateTitle = CatalogTextNormalizer.normalizeTitle(title)
-        val candidateArtistKeys = artistKeysOf(artists)
+        // K6.27-B1：剔除「等于候选规范化标题」的歌手 key（歌名撞歌手字段，如 title=告白气球/artist=告白气球），
+        // 有效歌手集合为空时不再给中性匹配，避免歌名成为歌手的通行证。
+        val validArtistKeys = effectiveArtistKeysOf(title, artists)
         val annotationCover = SongVersionMatcher.isCoverAnnotation(title, artists)
         val candidateVersions = SongVersionMatcher.kindsOf(title, album) +
             if (annotationCover) setOf(SongVersionKind.COVER) else emptySet()
@@ -65,9 +67,9 @@ data class TrackIdentityAnchor(
             artistScore = NEUTRAL_ARTIST_SCORE
             artistMatched = false
         } else {
-            val intersection = artistKeys.intersect(candidateArtistKeys)
-            when {
-                intersection.isNotEmpty() && artistKeys == candidateArtistKeys -> {
+        val intersection = effectiveArtistIntersection(title, artists)
+        when {
+            intersection.isNotEmpty() && artistKeys == validArtistKeys -> {
                     artistScore = 0.4
                     artistMatched = true
                 }
@@ -75,11 +77,8 @@ data class TrackIdentityAnchor(
                     artistScore = 0.35
                     artistMatched = true
                 }
-                candidateArtistKeys.isEmpty() -> {
-                    artistScore = 0.05
-                    artistMatched = true
-                }
                 else -> {
+                    // K6.27-B1：有效歌手为空或交集为空一律不匹配，杜绝「歌手=歌名」或「陌生主名沾边即过」。
                     artistScore = 0.0
                     artistMatched = false
                 }
@@ -87,10 +86,10 @@ data class TrackIdentityAnchor(
         }
 
         val coverByArtist = artistKeys.isNotEmpty() &&
-            candidateArtistKeys.isNotEmpty() &&
-            artistKeys.intersect(candidateArtistKeys).isEmpty() &&
+            effectiveArtistIntersection(title, artists).isEmpty() &&
             !isEnsembleArtist(artists)
-        val isCoverMismatch = annotationCover || coverByArtist
+        val compilationEntry = isCompilationOrMultiArtistEntry(title, artists, artistKeys)
+        val isCoverMismatch = annotationCover || coverByArtist || compilationEntry
 
         val versionConflict = versionKinds != candidateVersions
 
@@ -143,7 +142,9 @@ data class TrackIdentityAnchor(
         val candidateTitle = CatalogTextNormalizer.normalizeTitle(title)
         if (titleScore(candidateTitle) < 0.4) return false
         if (SongVersionMatcher.isCoverAnnotation(title, artists)) return false
-        val candidateArtists = artistKeysOf(artists)
+        // K6.27-B1：合辑/直播剪辑/多陌生主名串一律不得绑定进干净原唱的跨平台 ID 组。
+        if (isCompilationOrMultiArtistEntry(title, artists, artistKeys)) return false
+        val candidateArtists = effectiveArtistKeysOf(title, artists)
         if (artistKeys.isNotEmpty() && candidateArtists.isNotEmpty()) {
             if (artistKeys.intersect(candidateArtists).isEmpty() && !isEnsembleArtist(artists)) return false
         }
@@ -158,6 +159,15 @@ data class TrackIdentityAnchor(
         }
         return true
     }
+
+    /**
+     * K6.27-B1：本锚点与候选的有效歌手交集（供 [match]、排序层与 runner 原唱判定共用，杜绝双标）。
+     *
+     * 先剔除候选中「等于候选自身规范化标题」的歌手 key（歌名撞歌手字段），再与锚点歌手集合求交，
+     * 避免 `title=告白气球 / artist=告白气球` 靠歌名成为歌手通行证。
+     */
+    fun effectiveArtistIntersection(hitTitle: String, hitArtist: String): Set<String> =
+        artistKeys.intersect(effectiveArtistKeysOf(hitTitle, hitArtist))
 
     /** 标题匹配分：相等 0.5；互为包含 0.45；token 交集按比例 0~0.3。 */
     private fun titleScore(candidateTitle: String): Double {
@@ -376,6 +386,66 @@ data class TrackIdentityAnchor(
             val lower = artists.lowercase()
             return ENSEMBLE_MARKERS.any { lower.contains(it) }
         }
+
+        /**
+         * K6.27-B1：有效歌手 key 集合——剔除「等于候选规范化标题」的歌手 key。
+         *
+         * 歌名撞歌手字段（如 `title=告白气球, artist=告白气球`）时，规范化标题会成为歌手 key，
+         * 若不过滤，则任意以歌名当歌手的条目都能靠这一 key 通过歌手交集门禁。
+         */
+        fun effectiveArtistKeysOf(title: String, artists: String): Set<String> {
+            val candidateTitle = CatalogTextNormalizer.normalizeTitle(title)
+            return artistKeysOf(artists).filterNot { it == candidateTitle }.toSet()
+        }
+
+        /**
+         * K6.27-B1：判断候选是否为「多歌手合辑 / 直播剪辑 / 串烧 / 陌生主名串」条目。
+         *
+         * 判定规则（满足任一即判为合辑条目，不得绑定进干净原唱的跨平台 ID 组）：
+         * 1. 标题或歌手串命中合辑/串烧/直播特征词（`直播|串烧|合辑|合集|每晚\d+点|翻自|cover[:：]`）；
+         * 2. 歌手串按分隔符拆出 ≥2 个独立片段，且存在片段的规范化主 key 不在锚点有效歌手交集里
+         *    （典型如 `Jxbb;刘若英`、`船长—每晚8点弹唱直播,孙燕姿`、`吃一颗糖,房东的猫`：
+         *    陌生主名排前、原唱名挂后）。
+         *
+         * 豁免：群星/合唱（[isEnsembleArtist]）或 `feat./ft./featuring` 明确标注且主歌手片段在锚点内
+         * 的真合唱，不按合辑一刀切死。
+         *
+         * @param title 候选标题
+         * @param artists 候选歌手串
+         * @param anchorArtistKeys 目标锚点的歌手 key 集合（为空时不做多歌手异主名判定，只查特征词）
+         */
+        fun isCompilationOrMultiArtistEntry(
+            title: String,
+            artists: String,
+            anchorArtistKeys: Set<String>,
+        ): Boolean {
+            if (isEnsembleArtist(artists)) return false
+            val combined = "$title $artists"
+            if (COMPILATION_FEATURE_REGEX.containsMatchIn(combined)) return true
+            val pieces = ARTIST_SPLIT_REGEX.split(artists)
+                .map { it.trim() }
+                .filter { it.isNotBlank() }
+            if (pieces.size < 2 || anchorArtistKeys.isEmpty()) return false
+            // feat./ft./featuring 真合唱且主歌手片段在锚点内时豁免。
+            if (FEAT_MARKER_REGEX.containsMatchIn(artists)) {
+                val primaryKey = CatalogTextNormalizer.normalizeText(pieces.first())
+                if (primaryKey.isNotBlank() && anchorArtistKeys.contains(primaryKey)) return false
+            }
+            val effectiveIntersection = anchorArtistKeys.intersect(effectiveArtistKeysOf(title, artists))
+            // 只要有一个独立片段的规范化主 key 不在有效歌手交集里，即判为陌生主名串/合辑。
+            return pieces.any { piece ->
+                val key = CatalogTextNormalizer.normalizeText(piece)
+                key.isNotBlank() && !effectiveIntersection.contains(key)
+            }
+        }
+
+        /** K6.27-B1：合辑/串烧/直播剪辑特征词（忽略大小写）。 */
+        private val COMPILATION_FEATURE_REGEX = Regex(
+            "(?i)直播|弹唱直播|串烧|合辑|合集|每晚\\d+点|翻自|cover[:：]",
+        )
+
+        /** K6.27-B1：多人真合唱标记（feat./ft./featuring）。 */
+        private val FEAT_MARKER_REGEX = Regex("(?i)\\b(?:feat\\.?|ft\\.?|featuring)\\b")
 
         private val ARTIST_SPLIT_REGEX =
             Regex("(?i)\\s*(?:、|/|\\\\|,|，|&|；|;| feat\\.?\\s+| ft\\.?\\s+| featuring\\s+)\\s*")

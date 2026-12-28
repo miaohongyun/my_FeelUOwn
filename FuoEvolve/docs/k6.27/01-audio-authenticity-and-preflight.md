@@ -60,6 +60,6 @@ coverage          = impliedDurationMs / expectedDurationMs
 
 `KtorStreamPreflightProbe` 重定向分支中 `AggregateUrlPolicy.resolveRedirectLocation(currentUrl, location) ?: currentUrl` 改为：解析失败（空串、`javascript:`、`ftp:` 等非法 scheme）直接返回 `StreamPreflightResult(ok=false, failureCategory=RedirectInvalid)`，不再回退为自身 URL 原地空转重试耗预检预算。
 
-## 4. 包 A 测试证据（`K627PreflightDurationGateTest`，93 套件用例中本文件 9 项）
+## 4. 包 A 测试证据（`K627PreflightDurationGateTest`，93 套件用例中本文件 8 项）
 
 `A3_1_54_5秒残曲拦截为PreviewOnly且不冷却后端`、`A3_2_30秒320k片段对240秒期望拦截为PreviewOnly`、`A3_3_诚实128k完整曲215秒不被误杀成为胜者`、`A3_4_VBR320k完整曲不误杀且存在非outlier硬胜者时优先选非outlier`、`A3_5_lengthUnverified不做时长硬拒但仅作soft winner`、`A3_6_declaredBitrate128即使请求320k档也按128推算不误杀`、`A3_7_重定向Location非法直接返回RedirectInvalid不原地空转`，另含 `纯函数单位校验_2_18MB在320k推算54_5秒` 与既有 `AggregateSchedulerTest` / `StreamPreflightProbeTest` 全部回归通过。
