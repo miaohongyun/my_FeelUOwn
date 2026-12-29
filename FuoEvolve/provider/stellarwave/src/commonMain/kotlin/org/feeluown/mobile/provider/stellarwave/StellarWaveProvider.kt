@@ -130,6 +130,8 @@ class StellarWaveProvider(
     // K6.28-B1.2：首屏搜索后台迟到平台（尤其 QQ）补缓存 job，按规范化查询词去重，防止串查询。
     private val backgroundSearchMutex = Mutex()
     private val inFlightSearchCacheJobs = mutableMapOf<String, InFlightSearchCache>()
+    // K6.28-B1.3：最近一次 resolveDetailed 实际送入调度器的 platformIds 诊断（按 track 身份键隔离，避免并发串扰）。
+    private val resolvePlatformIdsDiagnostics = mutableMapOf<String, Map<AggregatePlatform, String>>()
 
     /** K6.28-B1.2：同一次后台补缓存收集的状态，供并发相同查询共享迟到结果。 */
     private data class InFlightSearchCache(
@@ -978,6 +980,12 @@ class StellarWaveProvider(
         groupPlatformIdsByKey[matchedKey]?.toMap().orEmpty()
     }
 
+    /** K6.28-D1：读取本次 resolveDetailed 实际送入调度器的 platformIds 键集合（用于区分缓存值与实际使用值）。 */
+    suspend fun platformIdsUsedFor(track: MusicTrack): Map<AggregatePlatform, String> {
+        val identifier = (track.providerId ?: track.id).removePrefix("$ID:")
+        return platformIdsCacheMutex.withLock { resolvePlatformIdsDiagnostics[identifier].orEmpty() }
+    }
+
     /** K6.26-B：诊断/测试用：读取当前缓存中该曲目的跨平台 ID 映射副本。 */
     suspend fun cachedPlatformIds(track: MusicTrack): Map<AggregatePlatform, String> {
         val identifier = (track.providerId ?: track.id).removePrefix("$ID:")
@@ -1021,22 +1029,46 @@ class StellarWaveProvider(
         if (initialUpstreamCount < 2) {
             // 窄池（典型只有 {kg,kw} 落到 xinghai-kg 独苗）：起播前做一次同步限时补全，
             // 一旦 QQ 或网易补进来让独立上游数 >= 2 即提前返回开始竞速。
+            // K6.28-B1.3 修正：Ktor 同连接池实测 QQ P90=2781ms，原 2240ms 预算总在 QQ 回来前超时；
+            // 现在预算覆盖 QQ P90（8s 总预算取 45%=3600ms，5s 自然推进取 55%=2750ms），
+            // 并优先等待搜索阶段已发起的后台补缓存 job（含迟到 QQ 写缓存），避免重复请求与额外等待。
             val syncEnrichBudgetMs = if (totalBudgetMs > 0L) {
-                minOf(2_800L, (totalBudgetMs * 30 / 100).coerceAtLeast(800L))
+                minOf(3_600L, (totalBudgetMs * 55 / 100).coerceAtLeast(800L))
             } else {
-                minOf(2_800L, (totalBudgetEffective * 28 / 100)).coerceAtLeast(800L)
+                minOf(3_600L, (totalBudgetEffective * 45 / 100).coerceAtLeast(800L))
             }
             val startedAt = currentTimeMillis()
-            enrichPlatformIds(
-                track = track,
-                anchor = anchor,
-                existing = platformIds,
-                budgetMs = syncEnrichBudgetMs,
-                earlyReturn = { collected ->
-                    countReachableBackendsAndUpstreams(collected, excludedBackendIds, allowedBackendIds).second >= 2
-                },
-            ).forEach { (p, id) ->
-                if (p !in platformIds) platformIds[p] = id
+            val earlyReturn: (Map<AggregatePlatform, String>) -> Boolean = { collected ->
+                countReachableBackendsAndUpstreams(collected, excludedBackendIds, allowedBackendIds).second >= 2
+            }
+            val deadline = startedAt + syncEnrichBudgetMs
+            // 1) 若搜索阶段的后台 job 仍在跑，轮询缓存等待其迟到结果（不重复发起搜索）。
+            val primaryQueryKey = buildEnrichmentQueries(track).firstOrNull()
+                ?.let { CatalogTextNormalizer.normalizeTitle(it.trim()) }
+            val inFlightJob = primaryQueryKey?.let { key ->
+                backgroundSearchMutex.withLock { inFlightSearchCacheJobs[key]?.job }
+            }
+            if (inFlightJob != null && inFlightJob.isActive) {
+                while (currentTimeMillis() < deadline) {
+                    cachedPlatformIdsFor(identifier, track).forEach { (p, id) ->
+                        if (p !in platformIds) platformIds[p] = id
+                    }
+                    if (earlyReturn(platformIds) || !inFlightJob.isActive) break
+                    delay(40L)
+                }
+            }
+            // 2) 缓存仍不足则用剩余预算同步补搜（覆盖冷点击/后台 job 已结束的场景）。
+            val remainingEnrichMs = deadline - currentTimeMillis()
+            if (!earlyReturn(platformIds) && remainingEnrichMs >= MIN_ENRICH_QUERY_BUDGET_MS) {
+                enrichPlatformIds(
+                    track = track,
+                    anchor = anchor,
+                    existing = platformIds,
+                    budgetMs = remainingEnrichMs,
+                    earlyReturn = earlyReturn,
+                ).forEach { (p, id) ->
+                    if (p !in platformIds) platformIds[p] = id
+                }
             }
             syncEnrichElapsedMs = currentTimeMillis() - startedAt
         } else {
@@ -1051,6 +1083,10 @@ class StellarWaveProvider(
             (totalBudgetMs - syncEnrichElapsedMs).coerceAtLeast(1_000L)
         } else {
             (totalBudgetEffective - syncEnrichElapsedMs).coerceAtLeast(3_000L)
+        }
+        platformIdsCacheMutex.withLock {
+            if (resolvePlatformIdsDiagnostics.size >= 512) resolvePlatformIdsDiagnostics.clear()
+            resolvePlatformIdsDiagnostics[identifier] = platformIds.toMap()
         }
         return scheduler.resolve(
             AggregateResolveRequest(
@@ -1390,7 +1426,7 @@ class StellarWaveProvider(
         private const val MAX_PLATFORM_GROUPS = 2_000
         /** K6.26-D：渐进上屏——优先平台首回后的追赶窗口与最坏收集上限。 */
         private const val FIRST_SCREEN_CATCHUP_MS = 800L
-        private const val SEARCH_COLLECT_MAX_MS = 3_200L
+        private const val SEARCH_COLLECT_MAX_MS = 4_000L
         /** K6.28-B1.3：首批主力后端优先级分界（>=50 为实测降权兜底源）。 */
         private const val FIRST_TIER_BACKEND_PRIORITY_CUTOFF = 50
         /** K6.27-B3：Top1 非原唱时的限时定向补搜预算。 */
