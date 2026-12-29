@@ -3,6 +3,7 @@ package org.feeluown.mobile
 import android.content.ComponentName
 import android.content.Context
 import android.os.Bundle
+import androidx.core.os.bundleOf
 import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
@@ -30,6 +31,8 @@ class AndroidNativeAudioEngine(
     private var rawAudioQuality: String? = null
     private var mediaController: MediaController? = null
     private var controllerConnecting = false
+    /** K6.28-A1：controller 连接中或尚未就绪时缓存 Session Command，连接成功后按序补发，冷启动首击不丢 plan。 */
+    private val pendingControlCommands = ArrayDeque<Pair<String, Bundle>>()
 
     /** The volume the app asked for, applied again whenever the controller is rebuilt. */
     private var desiredVolume: Double = 1.0
@@ -242,7 +245,7 @@ class AndroidNativeAudioEngine(
             errorMessage = null,
         )
         persistPlaybackState(forceSession = true)
-        runCatching { FuoPlaybackService.play(context, plan.toJson()) }
+        sendControlCommand(FuoPlaybackService.ACTION_PLAY, bundleOf(FuoPlaybackService.EXTRA_PLAN to plan.toJson()))
             .onFailure { throwable ->
                 startupState.markIdle()
                 activePlan = null
@@ -274,7 +277,7 @@ class AndroidNativeAudioEngine(
             errorMessage = null,
         )
         persistPlaybackState(forceSession = true)
-        runCatching { FuoPlaybackService.play(context, resumePlan.toJson()) }
+        sendControlCommand(FuoPlaybackService.ACTION_PLAY, bundleOf(FuoPlaybackService.EXTRA_PLAN to resumePlan.toJson()))
             .onFailure { throwable ->
                 startupState.markRestored(session.currentTrack.id, session.plan.generation)
                 activePlan = session.plan
@@ -293,7 +296,7 @@ class AndroidNativeAudioEngine(
 
     override fun pause() {
         mediaController?.pause()
-        FuoPlaybackService.pause(context)
+        sendControlCommand(FuoPlaybackService.ACTION_PAUSE)
         mutableState.value = mutableState.value.copy(status = PlayerStatus.Paused)
         persistPlaybackState(forcePosition = true)
     }
@@ -307,7 +310,7 @@ class AndroidNativeAudioEngine(
         if (canResumeLiveSession) {
             startupState.markActive(currentTrackId, mutableState.value.playbackGeneration)
             controller.play()
-            FuoPlaybackService.resume(context)
+            sendControlCommand(FuoPlaybackService.ACTION_RESUME)
             mutableState.value = mutableState.value.copy(status = PlayerStatus.Playing)
             return
         }
@@ -325,7 +328,7 @@ class AndroidNativeAudioEngine(
         }
 
         controller?.play()
-        FuoPlaybackService.resume(context)
+        sendControlCommand(FuoPlaybackService.ACTION_RESUME)
         mutableState.value = mutableState.value.copy(status = PlayerStatus.Playing)
     }
 
@@ -342,7 +345,7 @@ class AndroidNativeAudioEngine(
         updateColorOsTranslationAction(false)
         clearCurrentLockScreenLyrics()
         mediaController?.stop()
-        FuoPlaybackService.stop(context)
+        sendControlCommand(FuoPlaybackService.ACTION_STOP)
         mutableState.value = mutableState.value.copy(status = PlayerStatus.Idle, positionMs = 0, audioQuality = null)
     }
 
@@ -372,15 +375,18 @@ class AndroidNativeAudioEngine(
     }
 
     override fun setStopAfterCurrentTrack(enabled: Boolean) {
-        FuoPlaybackService.setStopAfterCurrentTrack(context, enabled)
+        sendControlCommand(FuoPlaybackService.ACTION_SET_STOP_AFTER_CURRENT,
+            bundleOf(FuoPlaybackService.EXTRA_STOP_AFTER_CURRENT to enabled))
     }
 
     override fun updateLookaheadPlan(plan: PlaybackPlan) {
-        runCatching { FuoPlaybackService.updateLookahead(context, plan.toJson()) }
+        sendControlCommand(FuoPlaybackService.ACTION_UPDATE_LOOKAHEAD,
+            bundleOf(FuoPlaybackService.EXTRA_PLAN to plan.toJson()))
     }
 
     override fun setRepeatMode(repeatMode: RepeatMode) {
-        runCatching { FuoPlaybackService.setRepeatMode(context, repeatMode.name) }
+        sendControlCommand(FuoPlaybackService.ACTION_SET_REPEAT_MODE,
+            bundleOf(FuoPlaybackService.EXTRA_REPEAT_MODE to repeatMode.name))
     }
 
     internal fun republishRestoredState() {
@@ -444,6 +450,7 @@ class AndroidNativeAudioEngine(
                     .onSuccess { controller ->
                         mediaController = controller
                         controller.volume = desiredVolume.toFloat()
+                        flushPendingControlCommands()
                         applyPendingResumeSeek()
                         applyPendingLockScreenLyrics()
                     }
@@ -457,6 +464,41 @@ class AndroidNativeAudioEngine(
             },
             ContextCompat.getMainExecutor(context),
         )
+    }
+
+    /**
+     * K6.28-A1：统一通过 MediaController.sendCustomCommand 下发播放控制，
+     * 禁止播放链路再走 context.startService；controller 未连接时入队等待连接后补发。
+     */
+    private fun sendControlCommand(action: String, args: Bundle = Bundle.EMPTY): Result<Unit> {
+        val controller = mediaController
+        if (controller == null) {
+            connectController()
+            pendingControlCommands.addLast(action to args)
+            AppLogger.d(TAG, "queue control command action=$action while controller connecting")
+            return Result.success(Unit)
+        }
+        val command = androidx.media3.session.SessionCommand(action, Bundle.EMPTY)
+        return runCatching {
+            val future = controller.sendCustomCommand(command, args)
+            // 仅记录派发结果，不阻塞调用方等待 Service 完成长解析。
+            future.addListener(
+                { runCatching { future.get() }.onFailure { e ->
+                    AppLogger.w(TAG, "control command failed action=$action: ${e.javaClass.simpleName}")
+                } },
+                ContextCompat.getMainExecutor(context),
+            )
+        }.onFailure { throwable ->
+            AppLogger.w(TAG, "send control command failed action=$action: ${throwable.javaClass.simpleName}")
+        }
+    }
+
+    /** controller 连接成功后顺序补发排队的 Session Command。 */
+    private fun flushPendingControlCommands() {
+        while (pendingControlCommands.isNotEmpty()) {
+            val (action, args) = pendingControlCommands.removeFirst()
+            sendControlCommand(action, args)
+        }
     }
 
     private fun publishRestoredState(
@@ -630,7 +672,8 @@ class AndroidNativeAudioEngine(
     private fun updateColorOsTranslationAction(available: Boolean) {
         if (colorOsTranslationAvailable == available) return
         colorOsTranslationAvailable = available
-        FuoPlaybackService.setColorOsTranslationAvailable(context, available)
+        sendControlCommand(FuoPlaybackService.ACTION_SET_COLOROS_TRANSLATION_AVAILABLE,
+            bundleOf(FuoPlaybackService.EXTRA_COLOROS_TRANSLATION_AVAILABLE to available))
     }
 
     private fun MediaItem.matchesTrack(trackId: String): Boolean =

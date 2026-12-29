@@ -62,6 +62,7 @@ class K627OwnerPreloadIntegrationTest {
                             playbackGeneration = plan.generation,
                             positionMs = 2_000L,
                             preloadFailedEntryIds = setOf(entry2, entry3),
+                            preloadSkippableEntryIds = setOf(entry2, entry3),
                             preloadReadyEntryIds = setOf(entry4),
                         ),
                     )
@@ -73,6 +74,7 @@ class K627OwnerPreloadIntegrationTest {
                             playbackQueueEntryId = entry1,
                             playbackGeneration = plan.generation,
                             preloadFailedEntryIds = setOf(entry2, entry3),
+                            preloadSkippableEntryIds = setOf(entry2, entry3),
                             preloadReadyEntryIds = setOf(entry4),
                         ),
                     )
@@ -125,6 +127,7 @@ class K627OwnerPreloadIntegrationTest {
                             playbackGeneration = plan.generation,
                             positionMs = 60_000L,
                             preloadFailedEntryIds = setOf(entry2),
+                            preloadSkippableEntryIds = setOf(entry2),
                             preloadReadyEntryIds = setOf(entry3),
                         ),
                     )
@@ -136,6 +139,7 @@ class K627OwnerPreloadIntegrationTest {
                             playbackQueueEntryId = entry1,
                             playbackGeneration = plan.generation,
                             preloadFailedEntryIds = setOf(entry2),
+                            preloadSkippableEntryIds = setOf(entry2),
                             preloadReadyEntryIds = setOf(entry3),
                         ),
                     )
@@ -175,6 +179,7 @@ class K627OwnerPreloadIntegrationTest {
                             playbackGeneration = plan.generation,
                             positionMs = 1_000L,
                             preloadFailedEntryIds = failed,
+                            preloadSkippableEntryIds = failed,
                         ),
                     )
                     delay(50)
@@ -185,6 +190,7 @@ class K627OwnerPreloadIntegrationTest {
                             playbackQueueEntryId = entry1,
                             playbackGeneration = plan.generation,
                             preloadFailedEntryIds = failed,
+                            preloadSkippableEntryIds = failed,
                         ),
                     )
                 }
@@ -224,6 +230,7 @@ class K627OwnerPreloadIntegrationTest {
                             errorKind = PlaybackErrorKind.NO_SOURCE,
                             errorBackendId = "bad-backend",
                             preloadFailedEntryIds = setOf(entry2),
+                            preloadSkippableEntryIds = setOf(entry2),
                             preloadReadyEntryIds = setOf(entry3),
                         ),
                     )

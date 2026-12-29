@@ -203,99 +203,105 @@ class PreloadWindowController<T>(
         if (pumpJob?.isActive == true) return
         if (pendingQueue.isEmpty()) return
         val token = currentToken
+        // K6.28-A3：小并发预载（并发度 2）——两个 worker 各自从队首领取并 await 自己的 Deferred；
+        // 第 1 项慢 8s 不阻塞第 2 项 1s 就绪；takeInFlight 接管只移除登记表，不取消 worker 的 await。
         pumpJob = scope.launch {
-            while (true) {
-                val request = synchronized(lock) {
-                    if (token != currentToken) {
-                        pumpJob = null
-                        return@launch
-                    }
-                    val next = pendingQueue.removeFirstOrNull()
-                    if (next == null) {
-                        pumpJob = null
-                        return@launch
-                    }
-                    queuedKeys.remove(requestKeyOf(next))
-                    next.queueEntryId?.let { id ->
-                        attemptCounts[id] = (attemptCounts[id] ?: 0) + 1
-                        inFlightIdField = id
-                    }
-                    next
+            val workers = List(MAX_CONCURRENT_PRELOADS) {
+                launch { pumpWorker(token) }
+            }
+            workers.forEach { it.join() }
+            synchronized(lock) {
+                if (token == currentToken) pumpJob = null
+            }
+        }
+    }
+
+    /** 单个预载 worker：循环领取队首请求并完成一次解析，完成后继续领取下一项。 */
+    private suspend fun pumpWorker(token: Long) {
+        while (true) {
+            val request = synchronized(lock) {
+                if (token != currentToken) return@synchronized null
+                val next = pendingQueue.removeFirstOrNull() ?: return@synchronized null
+                queuedKeys.remove(requestKeyOf(next))
+                next.queueEntryId?.let { id ->
+                    attemptCounts[id] = (attemptCounts[id] ?: 0) + 1
+                    inFlightIdField = id
                 }
-                val entryId = request.queueEntryId
-                val key = requestKeyOf(request)
-                val deferred = CompletableDeferred<T>()
-                // K6.27-C1：解析放独立 lazy Job 并把异常封进 Deferred，避免失败向父作用域传播。
-                val job = scope.launch(start = CoroutineStart.LAZY) {
-                    try {
-                        deferred.complete(resolveAndPrepare(request))
-                    } catch (cancelled: CancellationException) {
-                        deferred.cancel(cancelled)
-                        throw cancelled
-                    } catch (throwable: Throwable) {
-                        deferred.completeExceptionally(throwable)
-                    }
-                }
-                val registered = synchronized(lock) {
-                    if (token != currentToken) {
-                        false
-                    } else {
-                        inFlight[key] = InFlight(deferred, job)
-                        true
-                    }
-                }
-                if (!registered) {
-                    job.cancel()
-                    synchronized(lock) {
-                        if (token == currentToken) inFlightIdField = null
-                    }
-                    continue
-                }
-                job.start()
+                next
+            } ?: return
+            val entryId = request.queueEntryId
+            val key = requestKeyOf(request)
+            val deferred = CompletableDeferred<T>()
+            // K6.27-C1：解析放独立 lazy Job 并把异常封进 Deferred，避免失败向父作用域传播。
+            val job = scope.launch(start = CoroutineStart.LAZY) {
                 try {
-                    val prepared = deferred.await()
-                    val stillCurrent = synchronized(lock) {
-                        if (inFlight[key]?.deferred === deferred) inFlight.remove(key)
-                        token == currentToken
-                    }
-                    if (stillCurrent) {
-                        if (entryId != null) {
-                            synchronized(lock) {
-                                readyIds.add(entryId)
-                                failedPreloadsById.remove(entryId)
-                            }
-                        }
-                        onReady(token, request, prepared)
-                    }
+                    deferred.complete(resolveAndPrepare(request))
                 } catch (cancelled: CancellationException) {
-                    synchronized(lock) {
-                        if (inFlight[key]?.deferred === deferred) inFlight.remove(key)
-                    }
+                    deferred.cancel(cancelled)
                     throw cancelled
                 } catch (throwable: Throwable) {
-                    val kind = classifyFailure(throwable)
-                    val stillCurrent = synchronized(lock) {
-                        if (inFlight[key]?.deferred === deferred) inFlight.remove(key)
-                        token == currentToken
-                    }
-                    if (stillCurrent) {
-                        if (entryId != null) {
-                            synchronized(lock) {
-                                failedPreloadsById[entryId] = PreloadFailureRecord(
-                                    queueEntryId = entryId,
-                                    kind = kind,
-                                    reason = throwable.message.orEmpty().take(120),
-                                    attemptCount = attemptCounts[entryId] ?: 1,
-                                )
-                            }
+                    deferred.completeExceptionally(throwable)
+                }
+            }
+            val registered = synchronized(lock) {
+                if (token != currentToken) {
+                    false
+                } else {
+                    inFlight[key] = InFlight(deferred, job)
+                    true
+                }
+            }
+            if (!registered) {
+                job.cancel()
+                synchronized(lock) {
+                    if (token == currentToken && inFlightIdField == entryId) inFlightIdField = null
+                }
+                continue
+            }
+            job.start()
+            try {
+                val prepared = deferred.await()
+                val stillCurrent = synchronized(lock) {
+                    if (inFlight[key]?.deferred === deferred) inFlight.remove(key)
+                    token == currentToken
+                }
+                if (stillCurrent) {
+                    if (entryId != null) {
+                        synchronized(lock) {
+                            readyIds.add(entryId)
+                            failedPreloadsById.remove(entryId)
                         }
-                        onPreloadFailed(token, request, kind)
                     }
-                } finally {
-                    synchronized(lock) {
-                        if (inFlight[key]?.deferred === deferred) inFlight.remove(key)
-                        if (token == currentToken && inFlightIdField == entryId) inFlightIdField = null
+                    onReady(token, request, prepared)
+                }
+            } catch (cancelled: CancellationException) {
+                synchronized(lock) {
+                    if (inFlight[key]?.deferred === deferred) inFlight.remove(key)
+                }
+                throw cancelled
+            } catch (throwable: Throwable) {
+                val kind = classifyFailure(throwable)
+                val stillCurrent = synchronized(lock) {
+                    if (inFlight[key]?.deferred === deferred) inFlight.remove(key)
+                    token == currentToken
+                }
+                if (stillCurrent) {
+                    if (entryId != null) {
+                        synchronized(lock) {
+                            failedPreloadsById[entryId] = PreloadFailureRecord(
+                                queueEntryId = entryId,
+                                kind = kind,
+                                reason = throwable.message.orEmpty().take(120),
+                                attemptCount = attemptCounts[entryId] ?: 1,
+                            )
+                        }
                     }
+                    onPreloadFailed(token, request, kind)
+                }
+            } finally {
+                synchronized(lock) {
+                    if (inFlight[key]?.deferred === deferred) inFlight.remove(key)
+                    if (token == currentToken && inFlightIdField == entryId) inFlightIdField = null
                 }
             }
         }
@@ -303,5 +309,7 @@ class PreloadWindowController<T>(
 
     companion object {
         const val DEFAULT_MAX_ATTEMPTS_PER_ENTRY: Int = 2
+        /** K6.28-A3：后台预载同时在途解析上限。 */
+        const val MAX_CONCURRENT_PRELOADS: Int = 2
     }
 }

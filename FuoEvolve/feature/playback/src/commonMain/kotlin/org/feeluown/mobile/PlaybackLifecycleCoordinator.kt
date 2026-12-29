@@ -31,6 +31,7 @@ internal class PlaybackLifecycleCoordinator(
         engineState: PlaybackState,
         currentQueueTrackId: String?,
         isRepeatSingle: Boolean = engineState.playMode == PlayMode.SingleLoop,
+        currentQueueEntryId: Long? = null,
     ): PlaybackEndAction {
         sleepTimer.onTrackChanged(currentQueueTrackId)
         return when (engineState.status) {
@@ -41,7 +42,7 @@ internal class PlaybackLifecycleCoordinator(
             }
             // 防御性分支：单曲循环正常应由原生 REPEAT_MODE_ONE 循环不发 Ended；
             // 若仍收到 Ended，autoAdvance 内部 queueOwner.next() 只会重播当前曲，绝不跳别的歌。
-            PlayerStatus.Ended -> evaluateEnded(engineState, currentQueueTrackId, isRepeatSingle)
+            PlayerStatus.Ended -> evaluateEnded(engineState, currentQueueTrackId, isRepeatSingle, currentQueueEntryId)
             else -> {
                 lastEndedTrackId = null
                 PlaybackEndAction.None
@@ -66,7 +67,13 @@ internal class PlaybackLifecycleCoordinator(
         engineState: PlaybackState,
         currentQueueTrackId: String?,
         @Suppress("UNUSED_PARAMETER") isRepeatSingle: Boolean,
+        currentQueueEntryId: Long? = null,
     ): PlaybackEndAction {
+        // K6.28-A4：迟到的 Ended（标识仍是旧队列项）不得推进当前队列。
+        val endedEntryId = engineState.endedQueueEntryId
+        if (endedEntryId != null && currentQueueEntryId != null && endedEntryId != currentQueueEntryId) {
+            return PlaybackEndAction.None
+        }
         val endedTrackId = currentQueueTrackId ?: return PlaybackEndAction.None
         if (
             endedTrackId != autoAdvanceEligibleTrackId ||

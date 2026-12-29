@@ -17,9 +17,12 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.cache.CacheDataSource
+import androidx.media3.datasource.cache.CacheWriter
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.DecoderReuseEvaluation
 import androidx.media3.exoplayer.ExoPlayer
@@ -72,6 +75,9 @@ class FuoPlaybackService : MediaSessionService() {
     private var activePlaybackHasReachedReady = false
     private var lastPlayerErrorKind: PlaybackErrorKind? = null
     private var lastPlayerErrorMessage: String? = null
+    /** K6.28-A3：每首每 generation 最多一次的 HTTP 401/403 过期签名 URL 强制重解析标记。 */
+    private val expiredUrlRefreshGate = ExpiredUrlRefreshGate()
+    private var expiredRefreshJob: Job? = null
     private var lastKnownPositionMs: Long = 0L
     private val nextTrackRecovery = NextTrackRecoveryPolicy()
     @Volatile
@@ -82,6 +88,10 @@ class FuoPlaybackService : MediaSessionService() {
             scope = serviceScope,
             resolveAndPrepare = { request -> resolvePlayback(request) },
             onReady = { token, request, prepared ->
+                // K6.28-A4：仅对预载窗口前 2 首做短预算字节预热（1MB / 2s），预热失败不否定预载成功。
+                if (fullWindowRequests.take(2).any { it.queueEntryId == request.queueEntryId }) {
+                    warmupPreloadBytes(prepared)
+                }
                 withContext(Dispatchers.Main.immediate) {
                     // K6.27-C1：预载成果只进本地注册表，绝不 addMediaSource 进 ExoPlayer 时间线。
                     // 时间线始终只有当前正在播的一个 MediaItem，由单轨调度统一消费已预载项。
@@ -99,7 +109,7 @@ class FuoPlaybackService : MediaSessionService() {
                 val key = preloadKeyOf(request)
                 serviceScope.launch {
                     withContext(Dispatchers.Main.immediate) {
-                        if (preloadRegistry.onPreloadFailed(token, activeGeneration, request)) {
+                        if (preloadRegistry.onPreloadFailed(token, activeGeneration, request, kind)) {
                             publishPlaybackState()
                         }
                     }
@@ -118,14 +128,15 @@ class FuoPlaybackService : MediaSessionService() {
 
     /** K6.27-C1：缓存预载是否可被本次请求直接消费（起播位置、替换选择与排除集合均需匹配）。 */
     private fun isPreloadUsableFor(prepared: PreparedPlayback, request: PlaybackRequest): Boolean =
-        isPreloadReusableForRequest(
-            request = request,
-            backendId = prepared.payload.backendId,
-            upstreamKey = prepared.payload.upstreamKey,
-            lineAttemptKey = prepared.payload.lineAttemptKey,
-            isSmartReplacement = prepared.payload.isSmartReplacement,
-            replacementId = prepared.payload.replacementId,
-        )
+        !isPreloadUrlExpired(prepared.payload.url) &&
+            isPreloadReusableForRequest(
+                request = request,
+                backendId = prepared.payload.backendId,
+                upstreamKey = prepared.payload.upstreamKey,
+                lineAttemptKey = prepared.payload.lineAttemptKey,
+                isSmartReplacement = prepared.payload.isSmartReplacement,
+                replacementId = prepared.payload.replacementId,
+            )
     private var stopAfterCurrentTrack = false
     private var holdAtCurrentEnd = false
     private var colorOsTranslationAvailable = false
@@ -142,8 +153,18 @@ class FuoPlaybackService : MediaSessionService() {
         val renderersFactory = DefaultRenderersFactory(this)
             .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
             .setEnableDecoderFallback(true)
+        // K6.28-A4：起播缓冲 600ms / 重缓冲 1000ms，配合预载 1MB 字节预热压缩自然切歌间隙。
+        val loadControl = DefaultLoadControl.Builder()
+            .setBufferDurationsMs(
+                10_000,
+                30_000,
+                600,
+                1_000,
+            )
+            .build()
         val exoPlayer = ExoPlayer.Builder(this)
             .setRenderersFactory(renderersFactory)
+            .setLoadControl(loadControl)
             .setAudioAttributes(MEDIA_AUDIO_ATTRIBUTES, DEFAULT_PAUSE_ON_OTHER_APP_PLAYBACK)
             .build()
             .also { player ->
@@ -230,7 +251,9 @@ class FuoPlaybackService : MediaSessionService() {
                         lastPlayerErrorKind = kind
                         lastPlayerErrorMessage = playbackErrorMessage(error)
                         AppLogger.i(TAG, "exo playback error classified kind=${kind.name} httpStatus=$statusCode")
-                        publishPlaybackState()
+                        if (!triggerExpiredUrlRefresh(kind, statusCode ?: 0)) {
+                            publishPlaybackState()
+                        }
                     }
                 })
             }
@@ -260,6 +283,7 @@ class FuoPlaybackService : MediaSessionService() {
                     val sessionCommands = MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS
                         .buildUpon()
                         .add(COLOR_OS_TRANSLATION_COMMAND)
+                        .addSessionCommands(CONTROL_SESSION_COMMANDS)
                         .build()
                     return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
                         .setAvailableSessionCommands(sessionCommands)
@@ -276,6 +300,13 @@ class FuoPlaybackService : MediaSessionService() {
                     if (customCommand.customAction == COLOR_OS_TOGGLE_TRANSLATION_ACTION) {
                         // Bridge/SystemUI owns the visual translation toggle. The player only needs
                         // to keep this public action present in the platform PlaybackState.
+                        return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+                    }
+                    if (CONTROL_SESSION_COMMANDS.any { it.customAction == customCommand.customAction }) {
+                        // K6.28-A1：在 Service 主线程分发控制指令，立即返回成功，不把长 resolve 挂进 future。
+                        android.os.Handler(android.os.Looper.getMainLooper()).post {
+                            handleControlIntent(Intent().setAction(customCommand.customAction).putExtras(args))
+                        }
                         return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
                     }
                     return super.onCustomCommand(session, controller, customCommand, args)
@@ -299,6 +330,12 @@ class FuoPlaybackService : MediaSessionService() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
+        // K6.28-A1：仅保留系统/通知恢复入口，播放控制全部走 onCustomCommand（MediaController 通道）。
+        return START_STICKY
+    }
+
+    /** K6.28-A1：MediaSession.Callback.onCustomCommand 的主线程分发入口，复用原控制逻辑与 generation 守卫。 */
+    private fun handleControlIntent(intent: Intent?) {
         when (intent?.action) {
             ACTION_PLAY -> runCatching {
                 val rawPlan = intent.getStringExtra(EXTRA_PLAN) ?: error("Missing playback plan")
@@ -392,7 +429,6 @@ class FuoPlaybackService : MediaSessionService() {
                 stopSelf()
             }
         }
-        return START_STICKY
     }
 
     /** The receiver runs on the service main thread, where all ExoPlayer and load-gate updates live. */
@@ -482,6 +518,9 @@ class FuoPlaybackService : MediaSessionService() {
         activePlaybackHasReachedReady = false
         lastPlayerErrorKind = null
         lastPlayerErrorMessage = null
+        expiredUrlRefreshGate.reset()
+        expiredRefreshJob?.cancel()
+        expiredRefreshJob = null
         lastKnownPositionMs = 0L
         holdAtCurrentEnd = false
         pauseRequestedDuringLoad = false
@@ -500,6 +539,8 @@ class FuoPlaybackService : MediaSessionService() {
         val pendingPreloadWindow = preloadWindow.filterNot { request ->
             preloadRegistry.peekUsable(request, ::isPreloadUsableFor)
         }
+        // K6.28-A2：重新入队的待预载项清掉旧失败标记，与控制器真实待重试队列保持一致。
+        pendingPreloadWindow.forEach(preloadRegistry::clearFailedForRetry)
         preloadController.reset(
             token = plan.generation,
             requests = pendingPreloadWindow,
@@ -517,6 +558,7 @@ class FuoPlaybackService : MediaSessionService() {
             playMode = if (activeRepeatMode == RepeatMode.SINGLE) PlayMode.SingleLoop else PlayMode.ListLoop,
             preloadReadyEntryIds = preloadRegistry.readyEntryIds(),
             preloadFailedEntryIds = preloadRegistry.failedEntryIds(),
+            preloadSkippableEntryIds = preloadRegistry.skippablePreloadFailedEntryIds(),
         )
         loadJob = serviceScope.launch {
             var ownedInFlight: Deferred<PreparedPlayback>? = null
@@ -579,6 +621,7 @@ class FuoPlaybackService : MediaSessionService() {
                     errorLineAttemptKey = null,
                     preloadReadyEntryIds = preloadRegistry.readyEntryIds(),
                     preloadFailedEntryIds = preloadRegistry.failedEntryIds(),
+            preloadSkippableEntryIds = preloadRegistry.skippablePreloadFailedEntryIds(),
                 )
             }
         }
@@ -818,6 +861,116 @@ class FuoPlaybackService : MediaSessionService() {
         }
     }
 
+    /**
+     * K6.28-A3：播放期 HTTP 401/403 先强制重解析一次再报 Error，避免预载 URL 过期导致误跳歌。
+     *
+     * 每首每 generation 最多 1 次；排除刚 403 的 backendId，保留当前播放 position。
+     * 返回 true 表示已进入异步刷新流程（状态暂转 Loading），由刷新协程最终发布结果。
+     */
+    private fun triggerExpiredUrlRefresh(kind: PlaybackErrorKind, statusCode: Int): Boolean {
+        val prepared = activePlayback
+        if (prepared == null || player == null) return false
+        if (!expiredUrlRefreshGate.shouldRefresh(activeGeneration, kind, statusCode)) return false
+        val generation = activeGeneration
+        val positionMs = player?.currentPosition?.coerceAtLeast(0L) ?: lastKnownPositionMs
+        val failedBackendId = prepared.payload.backendId
+        val excluded = buildSet {
+            addAll(prepared.request.excludedBackendKeys)
+            if (!failedBackendId.isNullOrBlank()) add(failedBackendId)
+        }
+        val refreshedRequest = prepared.request.copy(
+            excludedBackendKeys = excluded,
+            startPositionMs = 0L,
+        )
+        lastPlayerErrorKind = null
+        lastPlayerErrorMessage = null
+        mutablePlaybackState.value = mutablePlaybackState.value.copy(
+            status = PlayerStatus.Loading,
+            errorMessage = null,
+            errorKind = null,
+            errorBackendId = null,
+            errorUpstreamKey = null,
+            errorLineAttemptKey = null,
+        )
+        AppLogger.i(
+            TAG,
+            "expired url refresh generation=$generation trackId=${prepared.track.id} " +
+                "status=$statusCode excludedBackend=$failedBackendId position=$positionMs",
+        )
+        expiredRefreshJob?.cancel()
+        expiredRefreshJob = serviceScope.launch {
+            try {
+                val refreshed = resolvePlayback(refreshedRequest)
+                withContext(Dispatchers.Main.immediate) {
+                    if (activeGeneration != generation) return@withContext
+                    preloadRegistry.clearFailedForRetry(prepared.request)
+                    activePlayback = refreshed
+                    preparedItems[refreshed.mediaItem.mediaId] = refreshed
+                    player?.run {
+                        setMediaSource(
+                            refreshed.mediaSource,
+                            positionMs.takeIf { it > 0L } ?: C.TIME_UNSET,
+                        )
+                        prepare()
+                        if (!pauseRequestedDuringLoad) play()
+                    }
+                    publishPlaybackState()
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (throwable: Throwable) {
+                AppLogger.w(TAG, "expired url refresh failed: ${throwable.javaClass.simpleName}")
+                withContext(Dispatchers.Main.immediate) {
+                    if (activeGeneration != generation) return@withContext
+                    lastPlayerErrorKind = kind
+                    lastPlayerErrorMessage = throwable.message?.take(120) ?: "音频资源暂时无法访问，请稍后重试"
+                    publishPlaybackState()
+                }
+            }
+        }
+        return true
+    }
+
+    /**
+     * K6.28-A4：把预载曲目前 1MB（或 2s 预算内）音频头预热进 ExoPlayer Cache，
+     * 与 [createMediaItem] 使用同一 [mediaCacheKey]，下一首起播直接命中本地缓冲。
+     * 只带清洗后的 CDN 头，不新增跨域 Cookie/Authorization 透传。
+     */
+    private suspend fun warmupPreloadBytes(prepared: PreparedPlayback) {
+        val url = prepared.payload.url
+        if (!url.isRemoteUrl() || isHlsPlaybackUrl(url)) return
+        val cache = AndroidResourceCache.audioCache(this)
+        val key = mediaCacheKey(prepared.track.id, prepared.payload.backendId, url)
+        val dataSpec = DataSpec.Builder()
+            .setUri(url)
+            .setKey(key)
+            .setPosition(0L)
+            .setLength(PRELOAD_WARMUP_BYTES)
+            .build()
+        val upstreamFactory = DefaultHttpDataSource.Factory()
+            .setConnectTimeoutMs(8_000)
+            .setReadTimeoutMs(10_000)
+            .setAllowCrossProtocolRedirects(false)
+            .setDefaultRequestProperties(sanitizeCdnHeadersForPlayer(prepared.payload.headers))
+        // K6.28-A4：CacheWriter 需要包装了同一 Cache 与清洗头 upstream 的 CacheDataSource；
+        // DataSpec.key 已设 mediaCacheKey，默认 CacheKeyFactory 直接复用该 key，起播命中同一缓存条目。
+        withTimeoutOrNull(PRELOAD_WARMUP_TIMEOUT_MS) {
+            withContext(Dispatchers.IO) {
+                val cacheDataSource = CacheDataSource.Factory()
+                    .setCache(cache)
+                    .setUpstreamDataSourceFactory(upstreamFactory)
+                    .createDataSource()
+                try {
+                    CacheWriter(cacheDataSource, dataSpec, ByteArray(64 * 1024), null).cache()
+                } catch (_: Exception) {
+                    // 预热失败不否定预载成功，只少命中缓存。
+                } finally {
+                    runCatching { cacheDataSource.close() }
+                }
+            }
+        }
+    }
+
     private fun publishPlaybackState() {
         val currentPlayer = player ?: return
         val prepared = activePlayback
@@ -830,6 +983,7 @@ class FuoPlaybackService : MediaSessionService() {
                 status = if (ended) PlayerStatus.Ended else current.status,
                 preloadReadyEntryIds = preloadRegistry.readyEntryIds(),
                 preloadFailedEntryIds = preloadRegistry.failedEntryIds(),
+            preloadSkippableEntryIds = preloadRegistry.skippablePreloadFailedEntryIds(),
             )
             if (next != current) mutablePlaybackState.value = next
             return
@@ -883,6 +1037,7 @@ class FuoPlaybackService : MediaSessionService() {
             endedQueueEntryId = if (status == PlayerStatus.Ended) prepared.request.queueEntryId else null,
             preloadReadyEntryIds = preloadReadyIds,
             preloadFailedEntryIds = preloadFailedIds,
+            preloadSkippableEntryIds = preloadRegistry.skippablePreloadFailedEntryIds(),
         )
     }
 
@@ -1078,26 +1233,43 @@ class FuoPlaybackService : MediaSessionService() {
     }
 
     companion object {
-        private const val ACTION_PLAY = "org.feeluown.mobile.action.PLAY"
-        private const val ACTION_PAUSE = "org.feeluown.mobile.action.PAUSE"
-        private const val ACTION_RESUME = "org.feeluown.mobile.action.RESUME"
-        private const val ACTION_SET_STOP_AFTER_CURRENT = "org.feeluown.mobile.action.SET_STOP_AFTER_CURRENT"
-        private const val ACTION_SET_COLOROS_TRANSLATION_AVAILABLE =
+        internal const val ACTION_PLAY = "org.feeluown.mobile.action.PLAY"
+        internal const val ACTION_PAUSE = "org.feeluown.mobile.action.PAUSE"
+        internal const val ACTION_RESUME = "org.feeluown.mobile.action.RESUME"
+        internal const val ACTION_SET_STOP_AFTER_CURRENT = "org.feeluown.mobile.action.SET_STOP_AFTER_CURRENT"
+        internal const val ACTION_SET_COLOROS_TRANSLATION_AVAILABLE =
             "org.feeluown.mobile.action.SET_COLOROS_TRANSLATION_AVAILABLE"
-        private const val ACTION_STOP = "org.feeluown.mobile.action.STOP"
-        private const val ACTION_UPDATE_LOOKAHEAD = "org.feeluown.mobile.action.UPDATE_LOOKAHEAD"
-        private const val ACTION_SET_REPEAT_MODE = "org.feeluown.mobile.action.SET_REPEAT_MODE"
-        private const val EXTRA_PLAN = "plan"
-        private const val EXTRA_REPEAT_MODE = "repeat_mode"
-        private const val EXTRA_STOP_AFTER_CURRENT = "stop_after_current"
-        private const val EXTRA_COLOROS_TRANSLATION_AVAILABLE = "coloros_translation_available"
+        internal const val ACTION_STOP = "org.feeluown.mobile.action.STOP"
+        internal const val ACTION_UPDATE_LOOKAHEAD = "org.feeluown.mobile.action.UPDATE_LOOKAHEAD"
+        internal const val ACTION_SET_REPEAT_MODE = "org.feeluown.mobile.action.SET_REPEAT_MODE"
+        internal const val EXTRA_PLAN = "plan"
+        internal const val EXTRA_REPEAT_MODE = "repeat_mode"
+        internal const val EXTRA_STOP_AFTER_CURRENT = "stop_after_current"
+        internal const val EXTRA_COLOROS_TRANSLATION_AVAILABLE = "coloros_translation_available"
         /** K6.26-A：单次当前曲解析默认预算 8s（同曲换线可经 resolveBudgetMs 收紧，不超过该上限）。 */
         internal const val PLAYBACK_RESOLVE_TIMEOUT_MS = 8_000L
+        /** K6.28-A4：预载字节预热上限与超时，失败不否定预载成功。 */
+        internal const val PRELOAD_WARMUP_BYTES: Long = 1_048_576L
+        internal const val PRELOAD_WARMUP_TIMEOUT_MS: Long = 2_000L
         private const val TAG = "FuoPlaybackService"
         private val COLOR_OS_TRANSLATION_COMMAND = SessionCommand(
             COLOR_OS_TOGGLE_TRANSLATION_ACTION,
             Bundle.EMPTY,
         )
+        /**
+         * K6.28-A1：所有播放控制统一走 MediaController.sendCustomCommand 的 Session Command 通道，
+         * 不再依赖后台裸 startService（Android 8+ 后台启动限制会导致锁屏/后台切歌失败）。
+         */
+        internal val CONTROL_SESSION_COMMANDS: List<SessionCommand> = listOf(
+            ACTION_PLAY,
+            ACTION_PAUSE,
+            ACTION_RESUME,
+            ACTION_SET_STOP_AFTER_CURRENT,
+            ACTION_SET_COLOROS_TRANSLATION_AVAILABLE,
+            ACTION_STOP,
+            ACTION_UPDATE_LOOKAHEAD,
+            ACTION_SET_REPEAT_MODE,
+        ).map { SessionCommand(it, Bundle.EMPTY) }
         private val MEDIA_AUDIO_ATTRIBUTES = AudioAttributes.Builder()
             .setUsage(C.USAGE_MEDIA)
             .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
@@ -1126,65 +1298,6 @@ class FuoPlaybackService : MediaSessionService() {
 
         private val mutablePlaybackState = MutableStateFlow(PlaybackState())
         val playbackState: StateFlow<PlaybackState> = mutablePlaybackState.asStateFlow()
-
-        fun play(context: Context, plan: String) {
-            start(context, Intent(context, FuoPlaybackService::class.java).apply {
-                action = ACTION_PLAY
-                putExtra(EXTRA_PLAN, plan)
-            })
-        }
-
-        /** 滚动补充当前 Plan 的后续预载窗口（不重启当前曲）。 */
-        fun updateLookahead(context: Context, plan: String) {
-            start(context, Intent(context, FuoPlaybackService::class.java).apply {
-                action = ACTION_UPDATE_LOOKAHEAD
-                putExtra(EXTRA_PLAN, plan)
-            })
-        }
-
-        /** 即时同步列表循环模式（RepeatMode.name）到播放器原生 repeatMode 与预载时间线。 */
-        fun setRepeatMode(context: Context, repeatMode: String) {
-            start(context, Intent(context, FuoPlaybackService::class.java).apply {
-                action = ACTION_SET_REPEAT_MODE
-                putExtra(EXTRA_REPEAT_MODE, repeatMode)
-            })
-        }
-
-        fun pause(context: Context) {
-            start(context, Intent(context, FuoPlaybackService::class.java).setAction(ACTION_PAUSE))
-        }
-
-        fun resume(context: Context) {
-            start(context, Intent(context, FuoPlaybackService::class.java).setAction(ACTION_RESUME))
-        }
-
-        fun setStopAfterCurrentTrack(context: Context, enabled: Boolean) {
-            start(
-                context,
-                Intent(context, FuoPlaybackService::class.java).apply {
-                    action = ACTION_SET_STOP_AFTER_CURRENT
-                    putExtra(EXTRA_STOP_AFTER_CURRENT, enabled)
-                },
-            )
-        }
-
-        fun setColorOsTranslationAvailable(context: Context, available: Boolean) {
-            start(
-                context,
-                Intent(context, FuoPlaybackService::class.java).apply {
-                    action = ACTION_SET_COLOROS_TRANSLATION_AVAILABLE
-                    putExtra(EXTRA_COLOROS_TRANSLATION_AVAILABLE, available)
-                },
-            )
-        }
-
-        fun stop(context: Context) {
-            start(context, Intent(context, FuoPlaybackService::class.java).setAction(ACTION_STOP))
-        }
-
-        private fun start(context: Context, intent: Intent) {
-            context.startService(intent)
-        }
 
         @OptIn(UnstableApi::class)
         private fun mediaButtonPreferences(includeTranslation: Boolean): List<CommandButton> = buildList {

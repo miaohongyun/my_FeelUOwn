@@ -120,6 +120,8 @@ private class DefaultPlaybackFeatureOwner(
     private var appendQueueFeatureTask: Deferred<Int>? = null
     // K6.27-C1：最近一次引擎状态中的后台预载失败队列项 ID，自动推进统一跳过。
     private var lastPreloadFailedEntryIds: Set<Long> = emptySet()
+    /** K6.28-A2：仅确定全池无源（NO_SOURCE）的预载失败项才允许预跳过。 */
+    private var lastPreloadSkippableEntryIds: Set<Long> = emptySet()
     // K6.27-C1：自然播完推进期间临时下发的解析预算（≤5s），起播调用后立即清空。
     private var pendingNaturalAdvanceResolveBudgetMs: Long? = null
 
@@ -327,6 +329,7 @@ private class DefaultPlaybackFeatureOwner(
     private fun onEngineState(engineState: PlaybackState) {
         // K6.27-C1：同步后台预载失败队列项集合，供自然播完与无源跳过统一过滤。
         lastPreloadFailedEntryIds = engineState.preloadFailedEntryIds
+        lastPreloadSkippableEntryIds = engineState.preloadSkippableEntryIds
         // K6.24-E：迟到的旧线路错误回调（lineAttemptKey 与当前活动线路不一致）直接忽略，不覆盖状态也不换线。
         if (engineState.status == PlayerStatus.Error) {
             val reportedLine = engineState.errorLineAttemptKey
@@ -367,6 +370,7 @@ private class DefaultPlaybackFeatureOwner(
             engineState.copy(currentTrack = logicalEngineTrack),
             currentQueueTrackId,
             isRepeatSingle = queueState.repeatMode == RepeatMode.SINGLE,
+            currentQueueEntryId = queueState.currentQueueEntryId(),
         )
         val entryAdvanced = engineState.playbackQueueEntryId != null &&
             engineState.playbackQueueEntryId != lastObservedEngineQueueEntryId
@@ -436,6 +440,8 @@ private class DefaultPlaybackFeatureOwner(
         startPositionMs: Long = 0L,
         resolveBudgetMs: Long? = null,
     ) {
+        // K6.28-A4：手动/新曲起播先清理旧曲自动推进资格，避免迟到 Ended 触发连跳。
+        lifecycleOwner.clearAutoAdvanceEligibility()
         val logicalId = track.logicalPlaybackTrack().id
         if (!isLineRecovery) {
             // 非恢复起播：终止旧恢复标志。只有用户主动点播/切歌才清零连跳守卫，自动推进绝不重置。
@@ -802,7 +808,7 @@ private class DefaultPlaybackFeatureOwner(
     private fun handleNaturalTrackEnded() {
         if (userPausedDuringRecovery) return
         advanceGuard.onTrackPlaying()
-        val failedIds = lastPreloadFailedEntryIds
+        val failedIds = lastPreloadSkippableEntryIds
         pendingNaturalAdvanceResolveBudgetMs = NATURAL_ADVANCE_RESOLVE_TIMEOUT_MS
         val advanced = try {
             queueOwner.nextSkipping(failedIds)
@@ -871,7 +877,7 @@ private class DefaultPlaybackFeatureOwner(
         }
 
         val maxSkipsReached = advanceGuard.consecutiveFailedAdvances >= MAX_AUTOMATIC_UNAVAILABLE_SKIPS
-        val preloadFailedIds = lastPreloadFailedEntryIds
+        val preloadFailedIds = lastPreloadSkippableEntryIds
         val remainingCandidates = if (maxSkipsReached) {
             emptyList()
         } else {
@@ -882,7 +888,7 @@ private class DefaultPlaybackFeatureOwner(
         }
         val nextCandidate = remainingCandidates.firstOrNull()
             ?: if (!maxSkipsReached && queueState.repeatMode == RepeatMode.QUEUE) {
-                queueState.mainQueueEntries().firstOrNull { entry ->
+                queueState.displayQueueEntries().firstOrNull { entry ->
                     entry.id != failedEntryId &&
                         entry.id !in preloadFailedIds &&
                         !advanceGuard.isVisited(entry.id, fallbackKeyFor(entry.id, entry.track.id))

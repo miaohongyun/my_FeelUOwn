@@ -94,6 +94,11 @@ data class PlaybackState(
      * 自动推进必须跳过这些项，避免切到必然失败的下一首。
      */
     val preloadFailedEntryIds: Set<Long> = emptySet(),
+    /**
+     * K6.28-A2：仅确定全池无源（NO_SOURCE）的预载失败队列项 ID，自然切歌时允许预跳过；
+     * 瞬时 TIMEOUT / NETWORK 失败不在此集合，仍应获得试播机会。
+     */
+    val preloadSkippableEntryIds: Set<Long> = emptySet(),
 )
 
 data class PlaybackQueueSnapshot(
