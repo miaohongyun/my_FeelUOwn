@@ -84,7 +84,9 @@ class K627PreflightDurationGateTest {
     }
 
     @Test
-    fun `纯函数单位校验_2_18MB在320k推算54_5秒`() {
+    fun `纯函数单位校验_2_18MB按保守128k下限推算136_25秒并硬拒`() {
+        // K6.28-C1：旧断言按 320k 推算 54_500ms 已过时——硬拒改为按保守 128k 地板推算，
+        // 既保留 54.5s@320k 残曲的硬拒能力，又避免 VBR 180kbps 完整曲被误杀。
         val assessment = evaluateDurationCoverage(
             totalBytes = 2_180_000L,
             expectedDurationMs = 215_000L,
@@ -93,8 +95,9 @@ class K627PreflightDurationGateTest {
             isLossless = false,
             container = "mp3",
         )
-        assertEquals(54_500L, assessment.impliedDurationMs, "2180000*8/320 = 54500ms，单位必须是毫秒")
-        assertTrue(assessment.rejectAsPreview, "54.5/215=0.253<0.70 应硬拒")
+        assertEquals(136_250L, assessment.impliedDurationMs, "2180000*8/128 = 136250ms，单位必须是毫秒")
+        assertEquals(0.6337, assessment.hardCoverage ?: -1.0, 0.001, "136.25/215=0.634<0.70 应硬拒")
+        assertTrue(assessment.rejectAsPreview, "54.5s@320k 伪装残曲仍应硬拒")
         assertFalse(assessment.durationOutlier)
     }
 

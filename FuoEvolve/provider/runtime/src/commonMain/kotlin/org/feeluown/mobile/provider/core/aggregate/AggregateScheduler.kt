@@ -149,7 +149,9 @@ class AggregateBackendScheduler(
                 request,
                 requestedQuality,
                 kind,
-                if (kind == AggregateFailureKind.Timeout) "总预算 ${budgetMs}ms 内无可用线路" else "可用线路均暂不可用",
+                if (kind == AggregateFailureKind.Timeout) {
+                    "可用线路均超时或退出竞速（尝试了 ${snapshot.size} 条，预算 ${budgetMs}ms）"
+                } else "可用线路均暂不可用（尝试了 ${snapshot.size} 条，已耗 ${nowMillis() - (deadline - budgetMs)}ms）",
                 snapshot,
             )
         }
@@ -392,11 +394,25 @@ class AggregateBackendScheduler(
         val healthPenalty: Int = 0,
     )
 
+    /** 候选及其冷却元信息，供解析路径半开兜底选择。 */
+    private data class CandidateWithCooldown(
+        val candidate: Candidate,
+        val cooldownRemainingMs: Long,
+        val halfOpenProbed: Boolean,
+    )
+
+    /**
+     * K6.28-B2：构造候选并做解析路径半开兜底。
+     *
+     * 非冷却候选为空时，从冷却候选中挑「剩余冷却最短且尚未半开试探」的 1 个候选，
+     * 在 healthMutex 内原子置 `halfOpenProbed = true` 后放行一次真实解析；
+     * 避免冷却期 0ms 拒绝并伪装成 Timeout 触发上层 20s 同曲空转。
+     */
     private suspend fun candidates(request: AggregateResolveRequest, requestedQuality: String): List<Candidate> =
         healthMutex.withLock {
             val now = nowMillis()
             val ids = request.effectivePlatformIds
-            val ordered = specs
+            val all = specs
                 .asSequence()
                 .filter { it.sourceId == request.sourceId }
                 // K6.24-A：后端只要支持 platformIds 中任意一个平台即可参与调度，
@@ -414,28 +430,44 @@ class AggregateBackendScheduler(
                 .mapNotNull { (spec, platformId) ->
                     val state = health[healthKey(spec.sourceId, spec.backendId)]
                     if (state?.healthStatus == AggregateHealthStatus.Disabled) return@mapNotNull null
+                    val selected = selectQuality(spec.qualitySupport, requestedQuality) ?: return@mapNotNull null
                     val cooldownUntil = state?.cooldownUntil
-                    if (cooldownUntil != null && now < cooldownUntil) return@mapNotNull null
-                    val selected = selectQuality(spec.qualitySupport, requestedQuality)
-                        ?: return@mapNotNull null
-                    Candidate(
-                        spec = spec,
-                        quality = selected,
-                        degraded = qualityRank(selected) > qualityRank(requestedQuality),
-                        resolvedPlatform = platformId.first,
-                        sourceIdUsed = platformId.second,
-                        healthPenalty = state?.consecutiveFailures ?: 0,
+                    val remaining = if (cooldownUntil != null && now < cooldownUntil) cooldownUntil - now else 0L
+                    CandidateWithCooldown(
+                        candidate = Candidate(
+                            spec = spec,
+                            quality = selected,
+                            degraded = qualityRank(selected) > qualityRank(requestedQuality),
+                            resolvedPlatform = platformId.first,
+                            sourceIdUsed = platformId.second,
+                            healthPenalty = state?.consecutiveFailures ?: 0,
+                        ),
+                        cooldownRemainingMs = remaining,
+                        halfOpenProbed = state?.halfOpenProbed ?: false,
                     )
                 }
                 .sortedWith(
-                    compareBy<Candidate> { it.degraded }
-                        .thenBy { it.healthPenalty }
-                        .thenBy { it.spec.priority }
-                        .thenBy { it.spec.backendId },
+                    compareBy<CandidateWithCooldown> { it.candidate.degraded }
+                        .thenBy { it.candidate.healthPenalty }
+                        .thenBy { it.candidate.spec.priority }
+                        .thenBy { it.candidate.spec.backendId },
                 )
                 .toList()
+            val active = all.filter { it.cooldownRemainingMs == 0L }.map { it.candidate }
+            val chosen = if (active.isNotEmpty()) {
+                active
+            } else {
+                // 单次仅放行 1 个半开候选，避免冷却恢复瞬间并发打爆上游。
+                val probe = all.filter { !it.halfOpenProbed }
+                    .minByOrNull { it.cooldownRemainingMs }
+                if (probe != null) {
+                    val key = healthKey(probe.candidate.spec.sourceId, probe.candidate.spec.backendId)
+                    health[key]?.let { health[key] = it.copy(halfOpenProbed = true) }
+                    listOf(probe.candidate)
+                } else emptyList()
+            }
             // K6.20：同一底层上游（upstreamKey 相同）在一次解析中只尝试一次，避免重复调用同一 API。
-            ordered.distinctBy { it.spec.upstreamKey }
+            chosen.distinctBy { it.spec.upstreamKey }
         }
 
     /** 取后端支持的平台与 platformIds 交集的第一个有效 ID（按后端声明顺序优先）。 */
@@ -482,10 +514,11 @@ class AggregateBackendScheduler(
                     it.lastFailureKind == AggregateFailureKind.RateLimited ||
                         it.healthStatus == AggregateHealthStatus.RateLimited
                 }
+                // K6.28-B2：禁止把「全冷却 0ms 拒绝」伪装成 Timeout（会让上层误入 20s 同曲重试空转）。
                 return@withLock if (rateLimited) {
                     AggregateFailureKind.RateLimited to "全部可用后端处于限流冷却中"
                 } else {
-                    AggregateFailureKind.Timeout to "全部可用后端处于失败冷却中"
+                    AggregateFailureKind.RateLimited to "全部可用后端处于冷却中，暂不可用"
                 }
             }
             AggregateFailureKind.UnsupportedPlatform to "无符合条件的已审计后端"
@@ -599,6 +632,7 @@ class AggregateBackendScheduler(
                     outcome = "success",
                     elapsedMs = nowMillis() - started,
                     durationCoverage = outcome.durationCoverage,
+                    hardDurationCoverage = outcome.hardDurationCoverage,
                 )
                 is AggregateBackendOutcome.Failure -> AggregateBackendAttempt(
                     backendId = spec.backendId,
@@ -696,6 +730,7 @@ class AggregateBackendScheduler(
                         preflightTotalBytes = totalBytes,
                         impliedDurationMs = coverage.impliedDurationMs,
                         durationCoverage = coverage.coverage,
+                        hardDurationCoverage = coverage.hardCoverage,
                         durationOutlier = coverage.durationOutlier,
                         note = listOf(
                             raw.note,
@@ -708,6 +743,7 @@ class AggregateBackendScheduler(
                         preflightTotalBytes = totalBytes,
                         impliedDurationMs = coverage.impliedDurationMs,
                         durationCoverage = coverage.coverage,
+                        hardDurationCoverage = coverage.hardCoverage,
                         durationOutlier = coverage.durationOutlier,
                     )
                 }

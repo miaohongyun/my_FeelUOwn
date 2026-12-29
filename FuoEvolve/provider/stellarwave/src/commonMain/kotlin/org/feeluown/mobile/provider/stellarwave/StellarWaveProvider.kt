@@ -2,9 +2,15 @@ package org.feeluown.mobile.provider.stellarwave
 
 import kotlin.concurrent.Volatile
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.ClosedReceiveChannelException
+import kotlinx.coroutines.selects.onTimeout
+import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
@@ -46,6 +52,7 @@ import org.feeluown.mobile.provider.core.KotlinMusicProvider
 import org.feeluown.mobile.provider.core.KotlinProviderFactory
 import org.feeluown.mobile.provider.core.ProviderCredentialStore
 import org.feeluown.mobile.provider.core.ProviderRuntimeDependencies
+import org.feeluown.mobile.provider.core.aggregate.AggregateBackendDisposition
 import org.feeluown.mobile.provider.core.aggregate.AggregateBackendScheduler
 import org.feeluown.mobile.provider.core.aggregate.AggregateFailureKind
 import org.feeluown.mobile.provider.core.aggregate.AggregatePlatform
@@ -87,6 +94,13 @@ class StellarWaveProvider(
     private val progressiveSearchOverride: ((String) -> Flow<AggregatePlatformSearch.PlatformSearchOutcome>)? = null,
     // K6.27-B2：追赶窗口时钟注入点，仅供虚拟时钟时序测试，生产用系统时钟。
     private val clock: () -> Long = { currentTimeMillis() },
+    // K6.28-B1.2：后台迟到搜索补缓存作用域注入点，仅供虚拟时钟时序测试，生产用默认后台作用域。
+    private val backgroundScopeOverride: CoroutineScope? = null,
+    // K6.28-B1.3：调度器上游执行器注入点，仅供记录 resolveDetailed 实际透传的 platformIds 单测，生产为 null。
+    private val schedulerExecutorOverride: (
+        suspend (org.feeluown.mobile.provider.core.aggregate.AggregateBackendSpec,
+            AggregateResolveRequest, String) -> org.feeluown.mobile.provider.core.aggregate.AggregateBackendOutcome
+    )? = null,
 ) : BaseKotlinProvider(
     http = dependencies.http,
     credentials = providerCredentials,
@@ -112,7 +126,17 @@ class StellarWaveProvider(
     private val inFlightEnrichmentKeys = mutableSetOf<String>()
     private val enrichmentDiagnostics = ArrayDeque<PlatformEnrichmentDiagnostic>()
     // K6.26-B：后台增量补搜作用域（已有可解析平台 ID 时立即起播，缺失平台在后台补全写缓存）。
-    private val backgroundScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val backgroundScope = backgroundScopeOverride ?: CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    // K6.28-B1.2：首屏搜索后台迟到平台（尤其 QQ）补缓存 job，按规范化查询词去重，防止串查询。
+    private val backgroundSearchMutex = Mutex()
+    private val inFlightSearchCacheJobs = mutableMapOf<String, InFlightSearchCache>()
+
+    /** K6.28-B1.2：同一次后台补缓存收集的状态，供并发相同查询共享迟到结果。 */
+    private data class InFlightSearchCache(
+        val channel: Channel<AggregatePlatformSearch.PlatformSearchOutcome>,
+        val priorityFirstReturnedAt: CompletableDeferred<Long>,
+        val job: Job,
+    )
     // K6.24-A：统一中文后端池（gdstudio/vkeys/巡回寺/北雷镇/星海），由单一主源承载。
     private val backendExecutor = ChineseAggregateBackendPool.Executor(dependencies.http.client)
     // K6.24-C：流预检作为竞速胜出条件；只带清洗后的 CDN 头与 Range，不下载整曲。
@@ -121,70 +145,137 @@ class StellarWaveProvider(
     val scheduler = AggregateBackendScheduler(
         specs = ChineseAggregateBackendPool.UNIFIED_BACKEND_SPECS,
         config = schedulerConfig,
-        executor = backendExecutor::execute,
+        executor = { spec, request, quality ->
+            schedulerExecutorOverride?.invoke(spec, request, quality) ?: backendExecutor.execute(spec, request, quality)
+        },
         preflight = preflightProbe,
     )
 
     /**
-     * K6.26-D：主聚合渐进上屏搜索。
+     * K6.28-B1.2：为本次查询键发起独立后台收集 job，首屏窗口到点不取消它，
+     * 让迟到的 QQ（~2.7s）等平台结果继续增量写入跨平台 ID 缓存。
      *
-     * 保持 `suspend fun search` SPI 不变，内部收集 [AggregatePlatformSearch.searchProgressively]：
-     * 优先平台（QQ/酷狗）任一返回非空结果后，再等最多 [FIRST_SCREEN_CATCHUP_MS] 追赶窗口收其余平台，
-     * 到窗口即返回已收到的全部 hits；`coroutineScope` 正常结束后再统一 [cachePlatformIds] 落盘，
-     * 确保已收集映射不被窗口取消丢失。首屏延迟从 min(最慢平台, 3200ms) 降到「首回 + ≤800ms」。
+     * 去重键为规范化查询词；每个 job 只收集自身 `progressiveSearch(keyword)` 的输出，
+     * 不复用其它关键词的结果，天然防止串查询与覆盖竞态。
      */
-    override suspend fun search(keyword: String): ProviderSearchResults {
-        val outcomes = mutableListOf<AggregatePlatformSearch.PlatformSearchOutcome>()
+    private suspend fun launchBackgroundSearchCache(
+        keyword: String,
+        queryKey: String,
+        dispatcher: CoroutineDispatcher,
+    ): InFlightSearchCache = backgroundSearchMutex.withLock {
+        val existing = inFlightSearchCacheJobs[queryKey]
+        if (existing != null && existing.job.isActive) return@withLock existing
+        val outcomeChannel = Channel<AggregatePlatformSearch.PlatformSearchOutcome>(Channel.UNLIMITED)
         val priorityFirstReturnedAt = CompletableDeferred<Long>()
-        val startedAt = clock()
-        // K6.27-B2：以「窗口截止时间」为唯一退出条件，替代 `while (collector.isActive)`。
-        // channelFlow 在所有子协程完成时立即关闭；旧写法一旦部分平台快速完成/失败使 flow 提前结束，
-        // collector.isActive 立刻变 false，追赶窗口形同虚设。改为每轮按最新首回时刻重算 stopAt，
-        // 仅当「collector 真正收齐全部平台」或「窗口到点」才退出，保证慢平台等满追赶窗口。
-        coroutineScope {
-            val collector = launch {
-                progressiveSearch(keyword).collect { outcome ->
-                    outcomes += outcome
-                    if (!priorityFirstReturnedAt.isCompleted &&
-                        (outcome.platform == AggregatePlatform.QQMusic || outcome.platform == AggregatePlatform.Kugou) &&
-                        outcome.hits.isNotEmpty()
-                    ) {
-                        priorityFirstReturnedAt.complete(clock())
+        // 未注入后台作用域时继承调用方 dispatcher（仅取 dispatcher、用独立 SupervisorJob），
+        // 这样虚拟时钟单测不会因后台 job 落在别的调度器而错过首屏窗口；生产不受首屏 scope 取消影响。
+        val effectiveScope = backgroundScopeOverride ?: CoroutineScope(SupervisorJob() + dispatcher)
+        val job = effectiveScope.launch {
+            val state = InFlightSearchCache(outcomeChannel, priorityFirstReturnedAt, coroutineContext[Job]!!)
+            try {
+                withTimeoutOrNull(SEARCH_COLLECT_MAX_MS) {
+                    progressiveSearch(keyword).collect { outcome ->
+                        outcomeChannel.send(outcome)
+                        if (outcome.hits.isNotEmpty()) {
+                            // 边收边增量写缓存：首屏已写入的 {kg,kw} 不会因 QQ 迟到 {tx} 合并而丢失。
+                            cachePlatformIds(outcome.hits)
+                            if (!priorityFirstReturnedAt.isCompleted &&
+                                (outcome.platform == AggregatePlatform.QQMusic ||
+                                    outcome.platform == AggregatePlatform.Kugou)
+                            ) {
+                                priorityFirstReturnedAt.complete(clock())
+                            }
+                        }
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // 后台补缓存失败不阻断首屏上屏
+            } finally {
+                outcomeChannel.close()
+                backgroundSearchMutex.withLock {
+                    if (inFlightSearchCacheJobs[queryKey] === state) {
+                        inFlightSearchCacheJobs.remove(queryKey)
                     }
                 }
             }
-            // 追赶窗口：优先平台首回后最多再等 800ms；若优先平台迟迟不回，最多等 3_200ms 兜底。
-            while (true) {
-                val now = clock()
-                val stopAt = if (priorityFirstReturnedAt.isCompleted) {
-                    priorityFirstReturnedAt.getCompleted() + FIRST_SCREEN_CATCHUP_MS
-                } else {
-                    startedAt + SEARCH_COLLECT_MAX_MS
-                }
-                val remaining = stopAt - now
-                if (remaining <= 0L) break
-                // 收齐所有平台才提前结束；否则一直守到窗口到点，不用 collector.isActive 提前 break。
-                if (collector.isCompleted) break
-                delay(minOf(remaining, 50L).coerceAtLeast(1L))
+        }
+        val state = InFlightSearchCache(outcomeChannel, priorityFirstReturnedAt, job)
+        inFlightSearchCacheJobs[queryKey] = state
+        state
+    }
+
+    /**
+     * K6.26-D / K6.28-B1.2：主聚合渐进上屏搜索。
+     *
+     * 首屏收集 [AggregatePlatformSearch.searchProgressively] 至「优先平台首回 + 800ms」追赶窗口
+     * 即返回；与 K6.27 不同，窗口到点只停止等待上屏，**不再 cancel 后台收集**，
+     * 迟到的 QQ `tx` 等平台结果继续由独立 job 增量写入跨平台 ID 缓存，消除 QQ ID 饥饿。
+     */
+    @OptIn(kotlin.ExperimentalStdlibApi::class)
+    override suspend fun search(keyword: String): ProviderSearchResults {
+        val queryKey = CatalogTextNormalizer.normalizeTitle(keyword.trim())
+        val outcomes = mutableListOf<AggregatePlatformSearch.PlatformSearchOutcome>()
+        val startedAt = clock()
+        val dispatcher = coroutineContext[CoroutineDispatcher] ?: Dispatchers.Default
+        val cache = launchBackgroundSearchCache(keyword, queryKey, dispatcher)
+        // 追赶窗口：优先平台首回后最多再等 800ms；若优先平台迟迟不回，最多等 3_200ms 兜底。
+        // 只等待上屏，不取消后台补缓存 job；单次 receive 超时只代表暂无新结果，必须继续轮询至窗口到点。
+        while (true) {
+            val now = clock()
+            val stopAt = if (cache.priorityFirstReturnedAt.isCompleted) {
+                cache.priorityFirstReturnedAt.getCompleted() + FIRST_SCREEN_CATCHUP_MS
+            } else {
+                startedAt + SEARCH_COLLECT_MAX_MS
             }
-            collector.cancel()
+            val remaining = stopAt - now
+            if (remaining <= 0L) break
+            val received = try {
+                // 用 select 的原子 onReceive/onTimeout，绝不让超时取消 receive() 时吞掉已缓冲的 outcome。
+                select<AggregatePlatformSearch.PlatformSearchOutcome?> {
+                    cache.channel.onReceive { item -> item }
+                    onTimeout(minOf(remaining, 50L).coerceAtLeast(1L)) { null }
+                }
+            } catch (_: ClosedReceiveChannelException) {
+                break
+            }
+            if (received != null) {
+                outcomes += received
+            } else if (cache.channel.isClosedForReceive && cache.channel.isEmpty) {
+                break
+            }
+        }
+        while (true) {
+            val buffered = cache.channel.tryReceive().getOrNull() ?: break
+            outcomes += buffered
         }
         var hits = outcomes.flatMap { it.hits }
         cachePlatformIds(hits)
         val queryAnchor = TrackIdentityAnchor.fromQuery(keyword)
-        // K6.26-B：单词查询（如「晴天」）先按跨平台共识自举有效歌手锚点，翻唱不参与自举。
+        val hasExplicitArtistAnchor = queryAnchor.artistKeys.isNotEmpty()
+        // K6.26-B：单词查询（如「晴天」）先按跨平台共识自举有效歌手锚点，仅作排序参考，
+        // K6.28-B4：绝不拿自举歌手给非自举歌手的干净原唱贴「翻唱」标签。
         var effectiveAnchor = bootstrapEffectiveAnchor(queryAnchor, hits)
-        var rankedHits = rankSearchHits(hits, effectiveAnchor)
-        // K6.27-B3：若首条是翻唱/合辑/非原唱，用剩余预算做一次限时原唱定向补搜，
-        // 把新拿到的干净原唱并入后再重排，确保存在干净原唱时它一定排在 tier 2 之前。
-        val rescue = rescueOriginalCandidates(keyword, rankedHits, effectiveAnchor)
+        var rankedHits = rankSearchHits(hits, effectiveAnchor, hasExplicitArtistAnchor)
+        // K6.27-B3 / K6.28-B4：若首条是翻唱/合辑/非原唱，用剩余预算做一次限时原唱定向补搜；
+        // 纯歌名且 Top1 已是干净录音时不再补搜，避免多余延迟。
+        val top = rankedHits.firstOrNull()
+        val topKinds = top?.let { SongVersionMatcher.kindsOf(it.title, it.album) }.orEmpty()
+        val topClean = top != null &&
+            !SongVersionMatcher.isCoverAnnotation(top.title, top.artist) &&
+            SongVersionKind.COVER !in topKinds && SongVersionKind.LIVE !in topKinds &&
+            SongVersionKind.INSTRUMENTAL !in topKinds && SongVersionKind.KARAOKE !in topKinds &&
+            !TrackIdentityAnchor.isCompilationOrMultiArtistEntry(top.title, top.artist, effectiveAnchor.artistKeys)
+        val rescueAnchor = if (hasExplicitArtistAnchor || !topClean) effectiveAnchor else queryAnchor
+        val rescue = rescueOriginalCandidates(keyword, rankedHits, rescueAnchor)
         if (rescue.isNotEmpty()) {
             val merged = (hits + rescue).distinctBy { it.identity }
             if (merged.size != hits.size) {
                 hits = merged
                 cachePlatformIds(rescue)
                 effectiveAnchor = bootstrapEffectiveAnchor(queryAnchor, hits)
-                rankedHits = rankSearchHits(hits, effectiveAnchor)
+                rankedHits = rankSearchHits(hits, effectiveAnchor, hasExplicitArtistAnchor)
             }
         }
         val tracks = rankedHits.map { hit ->
@@ -196,8 +287,11 @@ class StellarWaveProvider(
             val compilation = TrackIdentityAnchor.isCompilationOrMultiArtistEntry(
                 hit.title, hit.artist, effectiveAnchor.artistKeys,
             )
-            val coverMismatch = effectiveAnchor.artistKeys.isNotEmpty() &&
-                effectiveAnchor.match(hit.title, hit.artist, hit.album, hit.durationMs).isCoverMismatch
+            // K6.28-B4：仅「用户显式指定歌手」或「条目自身带翻唱注记/版本词」才贴翻唱标签；
+            // 纯歌名查询的自举共识歌手（如周深/白静晨）绝不能反手把真原唱贴成翻唱。
+            val coverMismatch = (hasExplicitArtistAnchor &&
+                effectiveAnchor.match(hit.title, hit.artist, hit.album, hit.durationMs).isCoverMismatch) ||
+                versionTag == "翻唱"
             val tag = when {
                 compilation -> "合辑"
                 coverMismatch -> "翻唱"
@@ -320,11 +414,12 @@ class StellarWaveProvider(
             val enrichBudgetMs = if (platformIds.isEmpty()) {
                 minOf(2_000L, totalBudget)
             } else {
-                minOf(1_000L, (totalBudget * 15 / 100).coerceAtLeast(400L))
+                minOf(1_200L, (totalBudget * 15 / 100).coerceAtLeast(400L))
             }
+            // K6.28-B1.3：不再以「平台个数 >=2」提前返回（可能两个平台都落到慢/坏上游），
+            // 改以「可触达独立 upstreamKey >=3 或已覆盖全部后端支持平台」为准。
             val earlyReturn: (Map<AggregatePlatform, String>) -> Boolean = { collected ->
-                val covered = collected.keys.count { it in BACKEND_SUPPORTED_PLATFORMS }
-                covered >= 2 || (AggregatePlatform.QQMusic in collected && AggregatePlatform.Kugou in collected) ||
+                countReachableBackendsAndUpstreams(collected, excludedBackendKeys).second >= 3 ||
                     BACKEND_SUPPORTED_PLATFORMS.all { it in collected }
             }
             enrichPlatformIds(track, anchor, platformIds, enrichBudgetMs, earlyReturn)
@@ -418,6 +513,7 @@ class StellarWaveProvider(
     private fun rankSearchHits(
         hits: List<AggregateSongHit>,
         anchor: TrackIdentityAnchor,
+        hasExplicitArtistAnchor: Boolean = true,
     ): List<AggregateSongHit> {
         if (hits.isEmpty()) return hits
         val effectiveAnchor = bootstrapEffectiveAnchor(anchor, hits)
@@ -429,6 +525,14 @@ class StellarWaveProvider(
                 CatalogTextNormalizer.normalizeArtist(hit.artist)
             groups.getOrPut(key) { mutableListOf() }.add(hit)
         }
+        // K6.28-B4：记录每个平台结果内的原始排名，供纯歌名「跨平台 Top1 共识」打分。
+        val platformRankByIdentity = HashMap<String, Int>()
+        val perPlatformSeen = HashMap<AggregatePlatform, Int>()
+        hits.forEach { hit ->
+            val rank = perPlatformSeen[hit.platform] ?: 0
+            platformRankByIdentity.putIfAbsent(hit.identity, rank)
+            perPlatformSeen[hit.platform] = rank + 1
+        }
         data class RankedGroup(
             val tier: Int,
             val score: Double,
@@ -437,6 +541,7 @@ class StellarWaveProvider(
         )
         val queryWantsLive = SongVersionKind.LIVE in effectiveAnchor.versionKinds
         val artistConfirmed = effectiveAnchor.artistKeys.isNotEmpty()
+        // 纯歌名查询下不使用翻唱堆量当第一信号，也不因自举歌手把真原唱打成 tier 2。
         val ranked = groups.values.map { group ->
             val scored = group.map { hit ->
                 hit to effectiveAnchor.match(hit.title, hit.artist, hit.album, hit.durationMs)
@@ -444,26 +549,54 @@ class StellarWaveProvider(
             val best = scored.maxByOrNull { it.second.score } ?: (group.first() to scored.first().second)
             val representative = best.first
             val match = best.second
-            // K6.27-B1/B3：排序层复用生产身份 helper，剔除歌名撞歌手 key 并识别合辑/多陌生主名串，
-            // 杜绝「有任意一个歌手交集非空」就把合辑/直播串判成原唱。
-            val cover = match.isCoverMismatch || TrackIdentityAnchor.isCompilationOrMultiArtistEntry(
-                representative.title,
-                representative.artist,
-                effectiveAnchor.artistKeys,
+            val kinds = SongVersionMatcher.kindsOf(representative.title, representative.album)
+            val explicitCover = SongVersionMatcher.isCoverAnnotation(representative.title, representative.artist) ||
+                SongVersionKind.COVER in kinds
+            val compilation = TrackIdentityAnchor.isCompilationOrMultiArtistEntry(
+                representative.title, representative.artist, effectiveAnchor.artistKeys,
             )
-            val live = SongVersionKind.LIVE in SongVersionMatcher.kindsOf(representative.title, representative.album)
-            val artistMatched = artistConfirmed &&
-                effectiveAnchor.effectiveArtistIntersection(representative.title, representative.artist).isNotEmpty()
+            val live = SongVersionKind.LIVE in kinds
             val hasBackendPlatform = group.any { it.platform in BACKEND_SUPPORTED_PLATFORMS }
-            val versionClean = !(live && !queryWantsLive)
-            val tier = when {
-                !cover && artistMatched && versionClean && hasBackendPlatform -> 0
-                !cover && artistMatched && versionClean -> 1
-                // 未自举出歌手锚点时（artistConfirmed=false）保守放第二梯队，绝不进 tier 0 冒充原唱。
-                !cover && !artistConfirmed && versionClean && hasBackendPlatform -> 1
-                else -> 2
+            val versionClean = !(live && !queryWantsLive) &&
+                SongVersionKind.INSTRUMENTAL !in kinds && SongVersionKind.KARAOKE !in kinds
+            if (!hasExplicitArtistAnchor) {
+                // K6.28-B4：纯歌名——只有自身带翻唱/合辑注记或版本冲突才算 cover，
+                // 自举共识歌手（如周深/白静晨）不得反手把王菲/田馥甄/买辣椒也用券原版打成翻唱。
+                val cover = explicitCover || compilation
+                val durations = group.mapNotNull { it.durationMs?.takeIf { d -> d > 0L } }.sorted()
+                val medianDuration = durations.getOrNull(durations.size / 2)
+                val durationReasonable = medianDuration == null ||
+                    durations.all { kotlin.math.abs(it - medianDuration) <= medianDuration * 0.25 }
+                val platforms = group.map { it.platform }.toSet()
+                val topRankScore = platforms.maxOfOrNull { platform ->
+                    val bestRank = group.filter { it.platform == platform }
+                        .minOfOrNull { platformRankByIdentity[it.identity] ?: 20 } ?: 20
+                    (20 - bestRank.coerceAtMost(19)) / 20.0
+                } ?: 0.0
+                val originalAnnotationBonus = if (SongVersionMatcher.originalArtistAnnotation(representative.title) != null) {
+                    2.0
+                } else 0.0
+                val score = originalAnnotationBonus + platforms.size * 1.2 + topRankScore +
+                    (if (durationReasonable) 0.5 else -0.5) + (if (versionClean) 0.5 else 0.0)
+                val tier = when {
+                    !cover && versionClean && durationReasonable && hasBackendPlatform -> 0
+                    !cover && versionClean -> 1
+                    else -> 2
+                }
+                RankedGroup(tier, score, representative, group)
+            } else {
+                // K6.27-B1/B3：显式歌手锚点保持原有严格身份门禁，防止翻唱/歌名撞车/合辑回归。
+                val cover = match.isCoverMismatch || compilation
+                val artistMatched = artistConfirmed &&
+                    effectiveAnchor.effectiveArtistIntersection(representative.title, representative.artist).isNotEmpty()
+                val tier = when {
+                    !cover && artistMatched && versionClean && hasBackendPlatform -> 0
+                    !cover && artistMatched && versionClean -> 1
+                    !cover && !artistConfirmed && versionClean && hasBackendPlatform -> 1
+                    else -> 2
+                }
+                RankedGroup(tier, match.score, representative, group)
             }
-            RankedGroup(tier, match.score, representative, group)
         }.sortedWith(
             compareBy<RankedGroup> { it.tier }
                 .thenByDescending { it.score }
@@ -879,20 +1012,45 @@ class StellarWaveProvider(
             if (cachedPlatform !in platformIds) platformIds[cachedPlatform] = cachedSongId
         }
         val anchor = TrackIdentityAnchor.fromTrack(track)
-        val missingPlatforms = BACKEND_SUPPORTED_PLATFORMS.filter { it !in platformIds }
-        if (missingPlatforms.isNotEmpty()) {
-            val hasResolvablePlatform = platformIds.keys.any { it in BACKEND_SUPPORTED_PLATFORMS }
-            if (!hasResolvablePlatform) {
-                // 只有酷我（暂无后端）或空映射：起播前做一次限时增量补搜，边收边存，绝不整批丢弃。
-                val enrichBudgetMs = enrichmentBudgetFor(totalBudgetMs)
-                enrichPlatformIds(track, anchor, platformIds, enrichBudgetMs).forEach { (p, id) ->
-                    if (p !in platformIds) platformIds[p] = id
-                }
+        val totalBudgetEffective = totalBudgetMs.takeIf { it > 0L } ?: schedulerConfig.totalBudgetMs
+        // K6.28-B1.3：真正决定竞速冗余的是可触达独立 upstreamKey 数（调度器按 upstreamKey 去重）。
+        val initialUpstreamCount = countReachableBackendsAndUpstreams(
+            platformIds, excludedBackendIds, allowedBackendIds,
+        ).second
+        var syncEnrichElapsedMs = 0L
+        if (initialUpstreamCount < 2) {
+            // 窄池（典型只有 {kg,kw} 落到 xinghai-kg 独苗）：起播前做一次同步限时补全，
+            // 一旦 QQ 或网易补进来让独立上游数 >= 2 即提前返回开始竞速。
+            val syncEnrichBudgetMs = if (totalBudgetMs > 0L) {
+                minOf(2_800L, (totalBudgetMs * 30 / 100).coerceAtLeast(800L))
             } else {
-                // 已有 QQ/酷狗/网易等可解析平台 ID：立即起播，绝不串行等补搜；
-                // 缺失平台在后台增量补齐写入缓存，供后续换线与下次点击使用。
+                minOf(2_800L, (totalBudgetEffective * 28 / 100)).coerceAtLeast(800L)
+            }
+            val startedAt = currentTimeMillis()
+            enrichPlatformIds(
+                track = track,
+                anchor = anchor,
+                existing = platformIds,
+                budgetMs = syncEnrichBudgetMs,
+                earlyReturn = { collected ->
+                    countReachableBackendsAndUpstreams(collected, excludedBackendIds, allowedBackendIds).second >= 2
+                },
+            ).forEach { (p, id) ->
+                if (p !in platformIds) platformIds[p] = id
+            }
+            syncEnrichElapsedMs = currentTimeMillis() - startedAt
+        } else {
+            // 已有 >=2 个独立上游参与竞速：毫秒级起播，缺失平台走后台增量补全写缓存。
+            val missingPlatforms = BACKEND_SUPPORTED_PLATFORMS.filter { it !in platformIds }
+            if (missingPlatforms.isNotEmpty()) {
                 scheduleBackgroundEnrichment(identifier, track, anchor, platformIds.toMap())
             }
+        }
+        // 同步补全耗时从总预算扣减：外层硬预算优先，默认 8s 时至少保留 3s 给竞速（实际约 5.6s）。
+        val remainingBudgetMs = if (totalBudgetMs > 0L) {
+            (totalBudgetMs - syncEnrichElapsedMs).coerceAtLeast(1_000L)
+        } else {
+            (totalBudgetEffective - syncEnrichElapsedMs).coerceAtLeast(3_000L)
         }
         return scheduler.resolve(
             AggregateResolveRequest(
@@ -907,9 +1065,37 @@ class StellarWaveProvider(
                 platformIds = platformIds,
                 allowedBackendIds = allowedBackendIds,
                 disabledBackendIds = excludedBackendIds,
-                totalBudgetMs = totalBudgetMs,
+                totalBudgetMs = remainingBudgetMs,
             ),
         )
+    }
+
+    /**
+     * K6.28-B1.3：按生产 [ChineseAggregateBackendPool.UNIFIED_BACKEND_SPECS] 规则统计
+     * 给定 platformIds 可触达的后端数与独立 upstreamKey 数（与调度器 candidates 同口径）。
+     *
+     * 只统计首批主力线路（priority < 50，即 vkeys / xunhuisi / bileizhen）：K6.28 矩阵实测
+     * xinghai-kg/xinghai-wy 0/5、gdstudio-wy 长期超时，均已降权为第二梯队兜底，
+     * 不应把“只挂了降权兜底源”误判成有多上游冗余而跳过跨平台补全。
+     */
+    private fun countReachableBackendsAndUpstreams(
+        platformIds: Map<AggregatePlatform, String>,
+        excludedBackendKeys: Set<String>,
+        allowedBackendIds: Set<String> = emptySet(),
+    ): Pair<Int, Int> {
+        val backends = HashSet<String>()
+        val upstreams = HashSet<String>()
+        ChineseAggregateBackendPool.UNIFIED_BACKEND_SPECS.forEach { spec ->
+            if (spec.disposition != AggregateBackendDisposition.Enabled) return@forEach
+            if (spec.priority >= FIRST_TIER_BACKEND_PRIORITY_CUTOFF) return@forEach
+            if (spec.backendId in excludedBackendKeys) return@forEach
+            if (allowedBackendIds.isNotEmpty() && spec.backendId !in allowedBackendIds) return@forEach
+            if (spec.effectivePlatforms.any { !platformIds[it].isNullOrBlank() }) {
+                backends += spec.backendId
+                upstreams += spec.upstreamKey
+            }
+        }
+        return backends.size to upstreams.size
     }
 
     /**
@@ -1205,6 +1391,8 @@ class StellarWaveProvider(
         /** K6.26-D：渐进上屏——优先平台首回后的追赶窗口与最坏收集上限。 */
         private const val FIRST_SCREEN_CATCHUP_MS = 800L
         private const val SEARCH_COLLECT_MAX_MS = 3_200L
+        /** K6.28-B1.3：首批主力后端优先级分界（>=50 为实测降权兜底源）。 */
+        private const val FIRST_TIER_BACKEND_PRIORITY_CUTOFF = 50
         /** K6.27-B3：Top1 非原唱时的限时定向补搜预算。 */
         private const val ORIGINAL_RESCUE_BUDGET_MS = 1_200L
         /** K6.26-D：歌词补搜预算（独立于歌词请求 3s 超时）与歌词请求超时。 */

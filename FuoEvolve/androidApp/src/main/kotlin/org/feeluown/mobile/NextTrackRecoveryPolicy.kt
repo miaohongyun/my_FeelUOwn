@@ -30,7 +30,9 @@ class NextTrackRecoveryPolicy(
         val explicitTimeout = chain.any { it is TimeoutCancellationException || it is PlaybackResolveTimeoutException }
         return when {
             explicitTimeout || joined.contains("超时") || joined.contains("timeout") -> PlaybackErrorKind.TIMEOUT
-            chain.any { it is CrossProviderPlaybackFailure } ||
+            // K6.28-B2：后端冷却中暂不可用属于「当前无源」，不得按网络超时进入 20s 同曲空转。
+            joined.contains("冷却中") ||
+                chain.any { it is CrossProviderPlaybackFailure } ||
                 joined.contains("候选全部失败") ||
                 joined.contains("没有可播放的来源") ||
                 joined.contains("没有可用来源") ||

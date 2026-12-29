@@ -244,8 +244,10 @@ data class AggregateBackendAttempt(
     val reason: String? = null,
     val elapsedMs: Long = 0,
     val quality: AggregateQualityDeclaration? = null,
-    /** K6.27-A2：成功尝试的时长覆盖率（推算时长/期望时长），供证据定位残曲与偏离版本。 */
+    /** K6.27-A2：成功尝试的软时长覆盖率（推算时长/期望时长），供证据定位偏离版本。 */
     val durationCoverage: Double? = null,
+    /** K6.28-C1：成功尝试的保守下限硬拒覆盖率，供证据如实输出双口径。 */
+    val hardDurationCoverage: Double? = null,
 )
 
 /** 统一解析结果（成功）。 */
@@ -307,10 +309,12 @@ sealed interface AggregateBackendOutcome {
         val preflightTotalBytes: Long? = null,
         /** K6.27-A1：按质量档参考码率由总字节数推算的播放时长（毫秒）；残曲/试听门禁依据。 */
         val impliedDurationMs: Long? = null,
-        /** K6.27-A1：推算时长与期望时长之比；<0.70 硬拒，[0.70,0.85) 或 >1.20 软降级。 */
-        val durationCoverage: Double? = null,
-        /** K6.27-A2：时长偏离（非硬拒）标志，竞速中归入 soft winner 层，优先选非 outlier 硬胜者。 */
-        val durationOutlier: Boolean = false,
+    /** K6.27-A1：按质量档参考码率推算的软覆盖率；[0.70,0.85) 或 >1.20 软降级。 */
+    val durationCoverage: Double? = null,
+    /** K6.28-C1：按保守 128k 下限推算的硬拒覆盖率；<0.70 硬拒为 PreviewOnly。 */
+    val hardDurationCoverage: Double? = null,
+    /** K6.27-A2：时长偏离（非硬拒）标志，竞速中归入 soft winner 层，优先选非 outlier 硬胜者。 */
+    val durationOutlier: Boolean = false,
     ) : AggregateBackendOutcome
 
     data class Failure(
@@ -366,8 +370,9 @@ data class AggregateSongHit(
 /** 调度器可观测统计。 */
 data class AggregateSchedulerConfig(
     val maxConcurrent: Int = 3,
-    val failureCooldownThreshold: Int = 2,
-    val cooldownBaseMillis: Long = 30_000L,
+    // K6.28-B2：连续失败满 3 次才冷却；Timeout/Network 基础冷却 12s，避免单曲慢源拖垮整盘。
+    val failureCooldownThreshold: Int = 3,
+    val cooldownBaseMillis: Long = 12_000L,
     val cooldownMaxMillis: Long = 5 * 60_000L,
     val maxResponseBytes: Int = 512 * 1024,
     val maxJsonDepth: Int = 32,

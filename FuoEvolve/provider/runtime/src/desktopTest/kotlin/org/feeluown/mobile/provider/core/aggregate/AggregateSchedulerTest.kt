@@ -195,10 +195,14 @@ class AggregateSchedulerTest {
             assertTrue(scheduler.resolve(request()) is AggregateResolutionResult.Failure)
             assertTrue(scheduler.resolve(request()) is AggregateResolutionResult.Failure)
             assertEquals(AggregateHealthStatus.CoolingDown, scheduler.healthSnapshot().single().healthStatus)
-            // 冷却期内直接跳过，不触发上游调用。
+            // K6.28-B2：旧断言「冷却期内 0ms 拒绝、0 次上游调用」已过时——
+            // 新行为为解析路径半开兜底，每次解析最多放行 1 个半开候选，杜绝 0ms 假 Timeout 级联。
             now += 10_000L
-            assertTrue(scheduler.resolve(request()) is AggregateResolutionResult.Failure)
-            assertEquals(2, calls.get())
+            val halfOpen = scheduler.resolve(request())
+            assertTrue(halfOpen is AggregateResolutionResult.Failure)
+            assertTrue((halfOpen as AggregateResolutionResult.Failure).failure.attempts.isNotEmpty())
+            assertEquals(3, calls.get())
+            assertFalse(scheduler.healthSnapshot().single().halfOpenProbed, "半开失败后需复位探针标志")
             // 冷却到期后允许重新探测并恢复健康。
             now += 30_000L
             shouldFail = false
@@ -227,14 +231,17 @@ class AggregateSchedulerTest {
             assertEquals(120_000L, health.lastRetryAfterMillis)
             assertEquals(now + 120_000L, health.cooldownUntil)
             assertEquals(AggregatePlaybackFailure.RATE_LIMITED, first.failure.playbackFailure)
-            // Retry-After 窗口内绝不再次请求上游。
+            // K6.28-B2：旧断言「Retry-After 窗口内 0 次上游调用」已过时——
+            // 新行为为窗口内最多放行 1 次半开探测，且失败后仍维持 Retry-After 冷却。
             now += 60_000L
-            assertTrue(scheduler.resolve(request()) is AggregateResolutionResult.Failure)
-            assertEquals(1, calls.get())
-            // 窗口结束后才允许再次尝试。
-            now += 60_000L
-            assertTrue(scheduler.resolve(request()) is AggregateResolutionResult.Failure)
+            val halfOpen = scheduler.resolve(request())
+            assertTrue(halfOpen is AggregateResolutionResult.Failure)
+            assertEquals(AggregatePlaybackFailure.RATE_LIMITED, halfOpen.failure.playbackFailure)
             assertEquals(2, calls.get())
+            // 窗口结束后才允许常规重新尝试。
+            now += 60_000L
+            assertTrue(scheduler.resolve(request()) is AggregateResolutionResult.Failure)
+            assertEquals(3, calls.get())
         }
     }
 

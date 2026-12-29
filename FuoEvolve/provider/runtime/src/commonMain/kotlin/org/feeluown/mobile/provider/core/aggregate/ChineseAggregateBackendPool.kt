@@ -69,12 +69,13 @@ object ChineseAggregateBackendPool {
             backendId = "xunhuisi-qq",
             platform = AggregatePlatform.QQMusic,
             supportedPlatforms = setOf(AggregatePlatform.QQMusic),
-            priority = 20,
+            // K6.28-B3：低频 5 样本矩阵有效 ID 3/3 成功（P50 73ms），升至仅次于 vkeys 的首批快源。
+            priority = 15,
             qualitySupport = setOf("192k"),
             upstreamKey = "xunhuisi-store",
             operatorName = "巡回寺 API（api.xunhuisi.store，第三方公开接口，条款未核实）",
             endpointHost = XUNHUISI_HOST,
-            notes = "QQ 音乐 Song.php 返回 AAC-LC m4a 直链，ffprobe 实测约 192kbps；按实测保守声明。",
+            notes = "QQ 音乐 Song.php 返回 AAC-LC m4a 直链，ffprobe 实测约 192kbps；K6.28 矩阵有效 ID 3/3 成功（P50 73ms）。",
         ),
         spec(
             backendId = "bileizhen-wy",
@@ -91,24 +92,25 @@ object ChineseAggregateBackendPool {
             backendId = "xinghai-wy",
             platform = AggregatePlatform.Netease,
             supportedPlatforms = setOf(AggregatePlatform.Netease),
-            priority = 40,
+            // K6.28-B3：直连 5 样本 0/5（4 次超时 + 1 次网络错误），降权为第二梯队补位。
+            priority = 60,
             qualitySupport = setOf("128k", "320k", "flac"),
             upstreamKey = "xinghai-kxwa-wy",
             operatorName = "星海音乐源（yy.kxwa.top，第三方统一接口，条款未核实）",
             endpointHost = XINGHAI_HOST,
-            notes = "types=url source=netease；与 xinghai-kg 同源不同平台入口，单独 upstreamKey 避免互相去重锁死。",
+            notes = "types=url source=netease；K6.28 直连实测成功率 0/5，降权补位避免占首批槽位与触发跨曲冷却；单独 upstreamKey 避免与 xinghai-kg 去重锁死。",
         ),
         spec(
             backendId = "xinghai-kg",
             platform = AggregatePlatform.Kugou,
             supportedPlatforms = setOf(AggregatePlatform.Kugou),
-            // K6.26-B：酷狗 hash 命中后 xinghai-kg 是当前唯一的酷狗解析后端，提到首批优先级稳定参战。
-            priority = 10,
+            // K6.28-B3：直连 5 样本 0/5 全超时，移出首批前 3 优先级序列，降权补位。
+            priority = 60,
             qualitySupport = setOf("320k"),
             upstreamKey = "xinghai-kxwa-kg",
             operatorName = "星海音乐源（yy.kxwa.top，第三方统一接口，条款未核实）",
             endpointHost = XINGHAI_HOST,
-            notes = "types=url source=kugou 返回 320k mp3（fsandroid.tx.kugou.com）；K6.26 提到 priority=10 稳定进入首批竞速。",
+            notes = "types=url source=kugou 返回 320k mp3（fsandroid.tx.kugou.com）；K6.28 直连实测成功率 0/5（5 次全超时），降权补位避免占首批槽位与触发跨曲冷却。",
         ),
     )
 

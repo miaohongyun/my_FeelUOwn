@@ -88,29 +88,39 @@ interface StreamPreflightProbe {
 }
 
 /**
- * K6.27-A1：时长覆盖率判定结果。
+ * K6.28-C1：时长覆盖率判定结果（硬拒与软 outlier 双参考码率分离）。
  *
- * [impliedDurationMs] 为按质量档参考码率由真实总字节数推算的播放时长；
- * [coverage] = impliedDurationMs / expectedDurationMs；
- * [rejectAsPreview] 为覆盖率 < 0.70 的残曲/试听片段硬拒标志（映射为 PreviewOnly，不冷却整个后端）；
- * [durationOutlier] 为 [0.70, 0.85) 或 > 1.20 的偏离软降级标志（视同 lengthUnverified 归入 soft winner）。
+ * [impliedDurationMs] / [hardCoverage] 为按保守物理下限（128k 地板）推算的结果，用于硬拒；
+ * [coverage] 为按质量档参考码率推算的软覆盖率（兼容旧测试字段），用于 [durationOutlier] 软降级；
+ * [rejectAsPreview] 为 [hardCoverage] < 0.70 的残曲/试听片段硬拒标志（映射为 PreviewOnly，不冷却整个后端）；
+ * [durationOutlier] 为 [coverage] 不在 [0.85, 1.20] 的偏离软降级标志（视同 lengthUnverified 归入 soft winner）。
  */
 internal data class DurationCoverageAssessment(
     val impliedDurationMs: Long? = null,
     val coverage: Double? = null,
+    val hardCoverage: Double? = null,
     val rejectAsPreview: Boolean = false,
     val durationOutlier: Boolean = false,
     val reason: String? = null,
 )
 
 /**
- * K6.27-A1 纯函数：用真实总字节数与质量档参考码率推算“这段字节数对应的播放时长”，
- * 拦截 64kbps 摊薄下限挡不住的短残曲（如 54.5s 的 320k 片段摊到 215s 期望仍有约 81kbps）。
+ * K6.28-C1 纯函数：把「确定无源残曲的硬拒」与「VBR 音质偏离的软降级」分开判定。
  *
- * 单位校验：`totalBytes * 8.0 / refBitrateKbps` 的结果为毫秒
- * （bits ÷ kbits/s = 秒 × 1000 = 毫秒）；例：2_180_000 B @ 320kbps = 54_500ms。
+ * 硬拒只看保守物理下限 [HARD_REJECT_FLOOR_KBPS]（128k，后端诚实声明更低码率时尊重声明）：
+ * 只有按最保守码率推算都装不下期望时长 70% 时才判 PreviewOnly；软 outlier 仍按质量档参考码率
+ * （320k→320、192k→192、其余→128）计算，保持 K6.27 的 soft winner 优先逻辑。
  *
- * 防误杀口径：按候选质量档标称码率取参考值，尊重后端诚实的更低码率声明；
+ * 数学自检：
+ * - 54.5s@320k 伪装残曲 2,180,000 B：按 128k 推算 2,180,000*8/128 = 136,250ms，
+ *   对 215s 覆盖率 0.634 < 0.70 → 依然硬拒成功；
+ * - 30s@320k 试听 1,200,000 B 对 240s：按 128k 推算 75,000ms，覆盖率 0.3125 → 硬拒；
+ * - LAME V0 平均 180kbps 的完整 215s 曲目（4,837,500 B，标称 320k）：按 128k 推算 302.3s，
+ *   硬覆盖率 1.41 ≥ 0.70 → 绝不硬拒（软覆盖率 0.563 只可能标 durationOutlier，不剥夺试播）。
+ *
+ * 单位校验：`totalBytes * 8.0 / bitrateKbps` 的结果为毫秒
+ * （bits ÷ kbits/s = 秒 × 1000 = 毫秒）。
+ *
  * 无损（flac 容器 + 无损声明）只记录推算时长、不做硬拒也不判 outlier，避免误杀压缩率差异。
  */
 internal fun evaluateDurationCoverage(
@@ -134,36 +144,44 @@ internal fun evaluateDurationCoverage(
         else -> 128.0
     }
     // 无损压缩率差异大，仅用宽松参考码率记录推算时长，不硬拒不判 outlier。
-    val effectiveBitrateKbps = if (lossless) {
-        LOSSLESS_REFERENCE_KBPS
-    } else {
-        val declared = declaredBitrateKbps?.takeIf { it in 1..qualityRef.toInt() }?.toDouble()
-        declared ?: qualityRef
-    }
-    val impliedDurationMs = (totalBytes.toDouble() * 8.0 / effectiveBitrateKbps).toLong()
-    val coverage = impliedDurationMs.toDouble() / expectedDurationMs.toDouble()
     if (lossless) {
+        val impliedDurationMs = (totalBytes.toDouble() * 8.0 / LOSSLESS_REFERENCE_KBPS).toLong()
+        val coverage = impliedDurationMs.toDouble() / expectedDurationMs.toDouble()
         return DurationCoverageAssessment(impliedDurationMs = impliedDurationMs, coverage = coverage)
     }
-    if (coverage < DURATION_COVERAGE_HARD_REJECT) {
+    val honestLow = declaredBitrateKbps?.takeIf { it in 1..qualityRef.toInt() }?.toDouble()
+    val hardFloorKbps = declaredBitrateKbps?.takeIf { it in 1..HARD_REJECT_FLOOR_KBPS.toInt() }?.toDouble()
+        ?: HARD_REJECT_FLOOR_KBPS
+    val softRefKbps = honestLow ?: qualityRef
+    // 硬拒口径：按保守 128k 下限推算可播时长（下限口径，越宽松越不容易误杀）。
+    val hardImpliedDurationMs = (totalBytes.toDouble() * 8.0 / hardFloorKbps).toLong()
+    val hardCoverage = hardImpliedDurationMs.toDouble() / expectedDurationMs.toDouble()
+    if (hardCoverage < DURATION_COVERAGE_HARD_REJECT) {
         return DurationCoverageAssessment(
-            impliedDurationMs = impliedDurationMs,
-            coverage = coverage,
+            impliedDurationMs = hardImpliedDurationMs,
+            coverage = hardCoverage,
+            hardCoverage = hardCoverage,
             rejectAsPreview = true,
-            reason = "推算时长约 ${impliedDurationMs / 1000}s，低于期望 ${expectedDurationMs / 1000}s 的 " +
-                "${(DURATION_COVERAGE_HARD_REJECT * 100).toInt()}%（覆盖率 ${(coverage * 100).toInt()}%），疑似残曲/试听片段",
+            reason = "按保守 ${hardFloorKbps.toInt()}k 下限推算可播 ${hardImpliedDurationMs / 1000}s，" +
+                "低于期望 ${expectedDurationMs / 1000}s 的 ${(DURATION_COVERAGE_HARD_REJECT * 100).toInt()}%" +
+                "（覆盖率 ${(hardCoverage * 100).toInt()}%），疑似残曲/试听片段",
         )
     }
-    val outlier = coverage < DURATION_COVERAGE_OUTLIER_LOW || coverage > DURATION_COVERAGE_OUTLIER_HIGH
+    // 软降级口径：按质量档参考码率计算，只影响 soft winner 优先级，不硬拒。
+    val softImpliedDurationMs = (totalBytes.toDouble() * 8.0 / softRefKbps).toLong()
+    val softCoverage = softImpliedDurationMs.toDouble() / expectedDurationMs.toDouble()
+    val outlier = softCoverage < DURATION_COVERAGE_OUTLIER_LOW || softCoverage > DURATION_COVERAGE_OUTLIER_HIGH
     return DurationCoverageAssessment(
-        impliedDurationMs = impliedDurationMs,
-        coverage = coverage,
+        impliedDurationMs = hardImpliedDurationMs,
+        coverage = softCoverage,
+        hardCoverage = hardCoverage,
         durationOutlier = outlier,
     )
 }
 
-/** K6.27-A1：时长覆盖率门禁阈值（仅期望时长 >= 60s 时启用，避免误杀短歌）。 */
+/** K6.28-C1：时长覆盖率门禁阈值（仅期望时长 >= 60s 时启用，避免误杀短歌）。 */
 private const val DURATION_COVERAGE_MIN_EXPECTED_MS = 60_000L
+private const val HARD_REJECT_FLOOR_KBPS = 128.0
 private const val DURATION_COVERAGE_HARD_REJECT = 0.70
 private const val DURATION_COVERAGE_OUTLIER_LOW = 0.85
 private const val DURATION_COVERAGE_OUTLIER_HIGH = 1.20
