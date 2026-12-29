@@ -1,0 +1,6 @@
+{
+  "quality": "320k",
+  "intervalMs": 3000,
+  "source": "netease",
+  "limit": 15
+}

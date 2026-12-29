@@ -26,6 +26,11 @@ import kotlin.test.assertTrue
  * + `PlaybackLifecycleCoordinator` 与可控 fake 引擎/仓储，使用 runTest 虚拟时间验证跨 serial 连跳守卫、
  * 单曲循环、20s 同曲换线预算与滚动预载窗口，绝非纯函数 for 循环。
  */
+/** 跨端单调行尝试序号（Kotlin/Native 无 System.nanoTime）。 */
+private var lineAttemptSeq = 0L
+
+private fun nextLineAttemptSeq(): Long = ++lineAttemptSeq
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlaybackFeatureOwnerRecoveryIntegrationTest {
 
@@ -379,7 +384,7 @@ class PlaybackFeatureOwnerRecoveryIntegrationTest {
         source = track.source,
         durationMs = track.durationMs,
         backendId = backendId,
-        lineAttemptKey = "${track.id}:$backendId:${System.nanoTime()}",
+        lineAttemptKey = "${track.id}:$backendId:${nextLineAttemptSeq()}",
         startPositionMs = start.takeIf { it > 0L },
     )
 
@@ -458,7 +463,7 @@ class PlaybackFeatureOwnerRecoveryIntegrationTest {
                 source = track.source,
                 durationMs = track.durationMs,
                 backendId = backendId,
-                lineAttemptKey = "${track.id}:$backendId:$start:${System.nanoTime()}",
+                lineAttemptKey = "${track.id}:$backendId:$start:${nextLineAttemptSeq()}",
                 startPositionMs = start.takeIf { it > 0L },
             )
         }

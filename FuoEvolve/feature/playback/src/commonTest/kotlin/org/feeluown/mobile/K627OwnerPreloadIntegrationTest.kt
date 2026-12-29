@@ -20,6 +20,11 @@ import kotlin.test.assertEquals
  * K6.27-C1 包 C 真实驱动集成测试：组装生产 `PlaybackFeatureOwner` 与 fake `PlaybackEngine`，
  * 验证自然播完与无源跳过都会排除 `PlaybackState.preloadFailedEntryIds` 中的后台预载失败项。
  */
+/** 跨端单调行尝试序号（Kotlin/Native 无 System.nanoTime）。 */
+private var k627LineAttemptSeqValue = 0L
+
+private fun k627LineAttemptSeq(): Long = ++k627LineAttemptSeqValue
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class K627OwnerPreloadIntegrationTest {
 
@@ -30,7 +35,7 @@ class K627OwnerPreloadIntegrationTest {
         val entryIdByTrack = mutableMapOf<String, Long>()
         val fx = fixture(policy = UnavailablePlaybackPolicy.Skip, tracks = tracks) { plan, engine ->
             plans += plan
-            plan.requests.forEach { req -> req.queueEntryId?.let { entryIdByTrack.putIfAbsent(req.track.id, it) } }
+            plan.requests.forEach { req -> req.queueEntryId?.let { if (!entryIdByTrack.containsKey(req.track.id)) entryIdByTrack[req.track.id] = it } }
             val first = plan.requests.first()
             if (first.track.id == tracks[0].id) {
                 val entry1 = first.queueEntryId!!
@@ -94,7 +99,7 @@ class K627OwnerPreloadIntegrationTest {
         val entryIdByTrack = mutableMapOf<String, Long>()
         val fx = fixture(policy = UnavailablePlaybackPolicy.Skip, tracks = tracks) { plan, engine ->
             plans += plan
-            plan.requests.forEach { req -> req.queueEntryId?.let { entryIdByTrack.putIfAbsent(req.track.id, it) } }
+            plan.requests.forEach { req -> req.queueEntryId?.let { if (!entryIdByTrack.containsKey(req.track.id)) entryIdByTrack[req.track.id] = it } }
             val first = plan.requests.first()
             if (first.track.id == tracks[0].id) {
                 val entry1 = first.queueEntryId!!
@@ -202,7 +207,7 @@ class K627OwnerPreloadIntegrationTest {
         val entryIdByTrack = mutableMapOf<String, Long>()
         val fx = fixture(policy = UnavailablePlaybackPolicy.Skip, tracks = tracks) { plan, engine ->
             plans += plan
-            plan.requests.forEach { req -> req.queueEntryId?.let { entryIdByTrack.putIfAbsent(req.track.id, it) } }
+            plan.requests.forEach { req -> req.queueEntryId?.let { if (!entryIdByTrack.containsKey(req.track.id)) entryIdByTrack[req.track.id] = it } }
             val first = plan.requests.first()
             if (first.track.id == tracks[0].id) {
                 val entry1 = first.queueEntryId!!
@@ -312,7 +317,7 @@ class K627OwnerPreloadIntegrationTest {
                 source = track.source,
                 durationMs = track.durationMs,
                 backendId = backendId,
-                lineAttemptKey = "${track.id}:$backendId:$start:${System.nanoTime()}",
+                lineAttemptKey = "${track.id}:$backendId:$start:${k627LineAttemptSeq()}",
                 startPositionMs = start.takeIf { it > 0L },
             )
         }

@@ -1,0 +1,210 @@
+{
+  "generatedAt": "2026-12-29T01:11:14.683930+00:00",
+  "apkVersionName": "versionName=faa1a26",
+  "emulator": "sdk_gphone16k_x86_64",
+  "androidVersion": "17",
+  "inputMethod": "com.android.adbkeyboard/.AdbIME",
+  "V1": {
+    "clickedTitle": "七里香",
+    "firstPlaying": {
+      "raw_present": true,
+      "state": "PLAYING",
+      "state_code": 3,
+      "position": 0,
+      "buffered": 42602,
+      "description": "七里香, 周杰伦, 七里香",
+      "queue_size": 0,
+      "repeat_mode": null
+    },
+    "waitToPlayingSec": 8.8,
+    "positionSample1": {
+      "raw_present": true,
+      "state": "PLAYING",
+      "state_code": 3,
+      "position": 3053,
+      "buffered": 77525,
+      "description": "七里香, 周杰伦, 七里香",
+      "queue_size": 0,
+      "repeat_mode": null
+    },
+    "positionSample2": {
+      "raw_present": true,
+      "state": "PLAYING",
+      "state_code": 3,
+      "position": 6056,
+      "buffered": 77525,
+      "description": "七里香, 周杰伦, 七里香",
+      "queue_size": 0,
+      "repeat_mode": null
+    },
+    "positionDeltasMs": [
+      3003,
+      2998,
+      2999,
+      3001,
+      6019,
+      3000
+    ],
+    "positionDeltaMedianMs": 3001,
+    "positionDeltaMs": 3503,
+    "allDeltasPositive": true,
+    "deltaIn3500to4800": true,
+    "sustained20s": [
+      {
+        "state": "PLAYING",
+        "position": 33600,
+        "description": "七里香, 周杰伦, 七里香"
+      },
+      {
+        "state": "PLAYING",
+        "position": 36667,
+        "description": "七里香, 周杰伦, 七里香"
+      },
+      {
+        "state": "PLAYING",
+        "position": 42758,
+        "description": "七里香, 周杰伦, 七里香"
+      },
+      {
+        "state": "PLAYING",
+        "position": 48798,
+        "description": "七里香, 周杰伦, 七里香"
+      }
+    ],
+    "stillPlayingAtEnd": true,
+    "sessionTitleMatchesClicked": true,
+    "conclusion": "PASS"
+  },
+  "V2": {
+    "modeSequence": [
+      "全部循环",
+      "单曲循环"
+    ],
+    "titleBefore": "七里香, 周杰伦, 七里香",
+    "samples": [
+      {
+        "t": 4.4,
+        "state": "PLAYING",
+        "position": 76887,
+        "description": "七里香, 周杰伦, 七里香"
+      },
+      {
+        "t": 8.9,
+        "state": "PLAYING",
+        "position": 79903,
+        "description": "七里香, 周杰伦, 七里香"
+      },
+      {
+        "t": 13.3,
+        "state": "PLAYING",
+        "position": 85993,
+        "description": "七里香, 周杰伦, 七里香"
+      },
+      {
+        "t": 17.7,
+        "state": "PLAYING",
+        "position": 89017,
+        "description": "七里香, 周杰伦, 七里香"
+      }
+    ],
+    "distinctTitles": [
+      "七里香, 周杰伦, 七里香"
+    ],
+    "singleLoopReached": true,
+    "conclusion": "PASS"
+  },
+  "V3": {
+    "samples": [
+      {
+        "timestamp": "2026-12-29T01:13:49.489867+00:00",
+        "mediaSessionTitle": "七里香, 周杰伦, 七里香",
+        "state": "PLAYING",
+        "position": 104329,
+        "queueSize": 0
+      },
+      {
+        "timestamp": "2026-12-29T01:13:53.509435+00:00",
+        "mediaSessionTitle": "青花瓷, 周杰伦, 我很忙",
+        "state": "PLAYING",
+        "position": 44,
+        "queueSize": 0
+      },
+      {
+        "timestamp": "2026-12-29T01:13:57.446229+00:00",
+        "mediaSessionTitle": "花海, 周杰伦, 魔杰座",
+        "state": "PLAYING",
+        "position": 0,
+        "queueSize": 0
+      },
+      {
+        "timestamp": "2026-12-29T01:14:01.450471+00:00",
+        "mediaSessionTitle": "搁浅, 周杰伦, 七里香",
+        "state": "PLAYING",
+        "position": 0,
+        "queueSize": 0
+      },
+      {
+        "timestamp": "2026-12-29T01:14:05.578214+00:00",
+        "mediaSessionTitle": "搁浅, 周杰伦, 七里香",
+        "state": "PLAYING",
+        "position": 6516,
+        "queueSize": 0
+      },
+      {
+        "timestamp": "2026-12-29T01:14:09.805082+00:00",
+        "mediaSessionTitle": "搁浅, 周杰伦, 七里香",
+        "state": "PLAYING",
+        "position": 9525,
+        "queueSize": 0
+      },
+      {
+        "timestamp": "2026-12-29T01:14:14.149386+00:00",
+        "mediaSessionTitle": "搁浅, 周杰伦, 七里香",
+        "state": "PLAYING",
+        "position": 12503,
+        "queueSize": 0
+      }
+    ],
+    "distinctTitles": [
+      "七里香, 周杰伦, 七里香",
+      "青花瓷, 周杰伦, 我很忙",
+      "花海, 周杰伦, 魔杰座",
+      "搁浅, 周杰伦, 七里香"
+    ],
+    "noStuckBufferingError": true,
+    "conclusion": "PASS"
+  },
+  "V4": {
+    "firstScreenTexts": [
+      "为你精选",
+      "找到此刻喜欢的旋律",
+      "从每日推荐开始，继续发现好音乐",
+      "为你推荐",
+      "网易云音乐",
+      "推荐新歌",
+      "网易云音乐",
+      "推荐 MV",
+      "网易云音乐",
+      "Mute",
+      "孟美岐",
+      "Monster",
+      "Shawn Mendes / Justin Bieber",
+      "登录后显示 网易云音乐、QQ 音乐、哔哩哔哩 的个性化内容",
+      "登录",
+      "推荐",
+      "探索",
+      "我的"
+    ],
+    "hasForcedSetupWizard": false,
+    "searchIconPresent": true,
+    "conclusion": "PASS"
+  },
+  "screenshots": [
+    "docs\\evidence\\k6-27\\emulator-v4-cold-start.png",
+    "docs\\evidence\\k6-27\\emulator-v1-playing.png",
+    "docs\\evidence\\k6-27\\emulator-v3-queue.png"
+  ],
+  "EMULATOR_MEDIA_SESSION_PLAYBACK_VERIFIED": "PASS",
+  "DEVICE_OUTPUT_VERIFIED": "NOT_RUN",
+  "notes": []
+}

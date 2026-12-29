@@ -28,8 +28,11 @@ class PlaybackErrorClassificationTest {
         assertEquals(PlaybackErrorKind.NO_SOURCE, classifyPlaybackError("网络原因导致无可用音源，请稍后再试"))
         assertEquals(PlaybackErrorKind.NO_SOURCE, classifyPlaybackError("网络波动，当前歌曲没有可播放的来源"))
         assertEquals(PlaybackErrorKind.TIMEOUT, classifyPlaybackError(null, "CONNECT_TIMEOUT"))
-        assertEquals(PlaybackErrorKind.TIMEOUT, IllegalStateException("outer").let { it.initCause(PlaybackResolveTimeoutException("解析超时")) }.run { toPlaybackErrorKind() })
+        assertEquals(PlaybackErrorKind.TIMEOUT, ChainedThrowable("outer", PlaybackResolveTimeoutException("解析超时")).toPlaybackErrorKind())
     }
+
+    /** 跨端可用的带 cause 异常（Kotlin/Native 无 Throwable.initCause）。 */
+    private class ChainedThrowable(message: String, override val cause: Throwable) : Exception(message)
 
     @Test
     fun expiredLinkAndTimeoutRetrySameTrackInsteadOfAdvancingQueue() {

@@ -20,7 +20,9 @@ import kotlin.test.assertTrue
  * K6.26-B：原生网易/QQ 曲目走主聚合池兜底时的来源开关回归测试。
  *
  * 用户显式关闭主聚合源（`stellarwave-aggregate`）时绝不触发主源兜底与关键词补搜；
- * 启用主源且曲目自带平台 ID 时直接用已知 ID 走池子，不重搜关键词。
+ * 启用主源且曲目自带平台 ID 时直接用已知 ID 走池子。K6.27-C3 起自带单平台 ID 会做 ≤1s
+ * 快速部分收获跨平台补全（可发关键词补搜，但必须走包 B 收紧后的 isBindable 身份绑定），
+ * 因此本测试改为校验：自带 ID 仍命中 gdstudio-wy 流，且补搜不得把陌生/翻唱 ID 混入平台映射。
  */
 class K626AggregateFallbackSourceSwitchTest {
 
@@ -87,7 +89,7 @@ class K626AggregateFallbackSourceSwitchTest {
     }
 
     @Test
-    fun `启用主聚合源时原生网易曲目自带ID走池子且不触发关键词补搜`() = runBlocking {
+    fun `启用主聚合源时原生网易曲目自带ID走池子且C3补搜不污染平台映射`() = runBlocking {
         val requested = mutableListOf<String>()
         val repo = repository(requested)
         repo.updateEnabledProviders(setOf("netease", StellarWaveProvider.ID))
@@ -100,12 +102,9 @@ class K626AggregateFallbackSourceSwitchTest {
             requested.any { it.contains("music-api.gdstudio.xyz") && it.contains("id=347230") },
             "后端池必须收到曲目自带的网易 ID 347230：$requested",
         )
-        val keywordSearches = requested.filter { url ->
-            url.contains("songsearch.kugou.com") ||
-                url.contains("c.y.qq.com/soso") ||
-                url.contains("search.kuwo.cn") ||
-                url.contains("music.163.com/api/search/get")
-        }
-        assertTrue(keywordSearches.isEmpty(), "已有已知平台 ID 时不得触发关键词补搜：$keywordSearches")
+        // K6.27-C3：自带单平台 ID 允许 ≤1s 快速部分收获补搜，但 mock 对关键词补搜返回空 JSON，
+        // 因此补搜拿不到任何跨平台 ID，最终胜者仍须是自带网易 ID 347230 的 gdstudio-wy 流，
+        // 不得因补搜误绑而改用其他平台/后端。
+        assertEquals("https://m701.music.126.net/full-song.mp3", payload.url)
     }
 }
