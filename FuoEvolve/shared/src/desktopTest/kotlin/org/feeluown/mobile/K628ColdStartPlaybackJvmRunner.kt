@@ -238,6 +238,11 @@ fun main(args: Array<String>) {
                     }
                     failureStage = "native_direct_and_aggregate_fallback_failed"
                 }
+                val fallbackPlatformIds = repo.aggregatePlatformIdsUsedFor(track)
+                val fallbackPlatformMap = fallbackPlatformIds.mapNotNull { (id, songId) ->
+                    AggregatePlatform.fromId(id)?.let { it to songId }
+                }.toMap()
+                val fallbackReach = reachableBackendsAndUpstreams(fallbackPlatformMap)
                 val record = buildJsonObject {
                     put("index", index)
                     put("chartName", chart.chartName)
@@ -260,6 +265,19 @@ fun main(args: Array<String>) {
                     put("failure", failure ?: "")
                     put("failureStage", failureStage)
                     put("diagnosticFallbackFailureKind", diagnosticFailureKind)
+                    put("platformIdsUsed", buildJsonObject {
+                        fallbackPlatformIds.forEach { (id, songId) -> put(id, songId) }
+                    })
+                    put("platformIdPlatformSet", buildJsonArray {
+                        fallbackPlatformIds.keys.forEach { add(it) }
+                    })
+                    put("candidateBackends", buildJsonArray {
+                        fallbackReach.first.forEach { add(it) }
+                    })
+                    put("candidateBackendCount", fallbackReach.first.size)
+                    put("candidateUpstreamKeys", buildJsonArray {
+                        fallbackReach.second.forEach { add(it) }
+                    })
                 }
                 records += record
                 println(

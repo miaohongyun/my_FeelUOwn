@@ -250,6 +250,15 @@ class KotlinProviderRepository :
     }
 
     /**
+     * K6.28-D1：Mode B 证据诊断——读取跨源兜底解析时实际送入调度器的 platformIds（平台 id → songId）。
+     * 仅用于桌面验证 runner 逐条输出，不参与任何业务判定；未走聚合兜底时返回空映射。
+     */
+    internal suspend fun aggregatePlatformIdsUsedFor(track: MusicTrack): Map<String, String> {
+        val provider = providerMap[StellarWaveProvider.ID]?.value as? StellarWaveProvider ?: return emptyMap()
+        return provider.platformIdsUsedFor(track).mapKeys { it.key.id }
+    }
+
+    /**
      * Resolves a track with an explicit quality policy, ignoring the app-wide policy.
      *
      * This is what the download quality picker uses: the user picked a tier for this download, so

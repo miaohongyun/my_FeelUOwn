@@ -434,6 +434,11 @@ class StellarWaveProvider(
         val remainingBudgetMs = budgetMs.takeIf { it > 0L }?.let {
             (it - (currentTimeMillis() - startedAt)).coerceAtLeast(1_000L)
         } ?: 0L
+        // K6.28-D1：记录本次跨源兜底实际送入调度器的 platformIds 集合（供 Mode B 证据逐条输出，不参与业务判定）。
+        platformIdsCacheMutex.withLock {
+            if (resolvePlatformIdsDiagnostics.size >= 512) resolvePlatformIdsDiagnostics.clear()
+            resolvePlatformIdsDiagnostics[rawIdentifier] = platformIds.toMap()
+        }
         val result = scheduler.resolve(
             AggregateResolveRequest(
                 sourceId = ID,
