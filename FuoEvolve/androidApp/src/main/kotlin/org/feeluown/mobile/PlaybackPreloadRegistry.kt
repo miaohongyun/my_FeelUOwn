@@ -1,9 +1,7 @@
 package org.feeluown.mobile
 
-import android.net.Uri
-
 /**
- * K6.27-C1 / K6.28-A2/A3：后台预载结果注册表（纯 Kotlin + Android Uri，不依赖 ExoPlayer）。
+ * K6.27-C1 / K6.28-A2/A3：后台预载结果注册表（纯 Kotlin，不依赖 Android Uri 与 ExoPlayer，可被 JVM 单测直接驱动）。
  *
  * 预载键为 `queueEntryId:partIndex`（无 queueEntryId 的兜底请求退回 `track.id:partIndex`）。
  * 职责：
@@ -166,10 +164,14 @@ class PlaybackPreloadRegistry<T>(
  */
 fun isPreloadUrlExpired(url: String?, nowMs: Long = System.currentTimeMillis()): Boolean {
     if (url.isNullOrBlank()) return true
-    val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return true
+    // 纯 Kotlin 解析 query：避免 android.net.Uri 在本地 JVM 单测中抛 "Stub!" 被误判为已过期。
+    val query = url.substringAfter('?', "").substringBefore('#')
+    if (query.isEmpty()) return false
     val expiryKeys = setOf("expires", "expire", "deadline", "timestamp", "exp", "ts")
-    for (name in expiryKeys) {
-        val raw = uri.getQueryParameter(name) ?: continue
+    for (part in query.split('&')) {
+        val name = part.substringBefore('=', "").trim()
+        if (name !in expiryKeys) continue
+        val raw = part.substringAfter('=', "").trim()
         val numeric = raw.toLongOrNull() ?: continue
         val expiryMs = if (numeric < 10_000_000_000L) numeric * 1_000L else numeric
         if (expiryMs < nowMs + PlaybackPreloadRegistry.URL_EXPIRY_SAFETY_MARGIN_MS) return true
