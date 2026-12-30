@@ -7,6 +7,8 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.test.runTest
 import org.feeluown.mobile.provider.core.InMemoryProviderCredentialStore
 import org.feeluown.mobile.provider.core.network.ProviderHttpClient
@@ -75,10 +77,12 @@ class K66CommunitySearchToPlaybackFlowTest {
         respond(body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "text/html"))
 
     private fun repository(requests: MutableList<String>, failFma: Boolean = false): Pair<KotlinProviderRepository, HttpClient> {
+        // K6.28：MockEngine handler 可能在不同线程并发执行，请求日志必须加锁，避免 ArrayList 并发写入丢元素造成偶发假失败。
+        val requestLogLock = Mutex()
         val raw = HttpClient(
             MockEngine { request ->
                 val url = request.url.toString()
-                requests += url
+                requestLogLock.withLock { requests += url }
                 when {
                     url.startsWith("https://freemusicarchive.org/search") ->
                         if (failFma) respond("boom", HttpStatusCode.InternalServerError) else html(fmaSearchHtml)
