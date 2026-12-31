@@ -18,6 +18,7 @@ import org.feeluown.mobile.provider.core.network.ProviderPersistentCache
 import org.feeluown.mobile.provider.community.resolveInternetArchivePlaybackUrl
 import org.feeluown.mobile.provider.lx.LxScriptMusicProvider
 import org.feeluown.mobile.provider.stellarwave.StellarWaveProvider
+import org.feeluown.mobile.provider.stellarwave.toPlaybackSourceResolveException
 
 /**
  * Concrete application-side implementation of the provider capability interfaces. It intentionally
@@ -199,7 +200,23 @@ class KotlinProviderRepository :
     override suspend fun resolveTrack(track: MusicTrack): PlaybackPayload? =
         resolveTrackExcluding(track, emptySet())
 
-    override suspend fun resolveTrackExcluding(track: MusicTrack, excludedBackendKeys: Set<String>): PlaybackPayload? {
+    override suspend fun resolveTrackExcluding(track: MusicTrack, excludedBackendKeys: Set<String>): PlaybackPayload? =
+        resolveTrackExcludingInternal(track, excludedBackendKeys, propagateStructured = false)
+
+    /**
+     * K6.29-A1：解析主体。
+     *
+     * [propagateStructured] 为 true 时（仅播放链路 resolveTrackForPlayback 使用），
+     * StellarWave 走 [StellarWaveProvider.resolveForPlayback] / [StellarWaveProvider.resolveUsingAggregatePoolForPlayback]
+     * 直通路径，聚合失败直接抛 [PlaybackSourceResolveException]，
+     * 不再被 catch(Exception) 吞成 null 后在旁路 Map 无记录的情况下塌缩成 NO_SOURCE；
+     * 为 false 时保持原可空返回契约（投屏/下载/诊断 Runner 等调用方不受影响）。
+     */
+    private suspend fun resolveTrackExcludingInternal(
+        track: MusicTrack,
+        excludedBackendKeys: Set<String>,
+        propagateStructured: Boolean,
+    ): PlaybackPayload? {
         initialize()
         val quality = if (isCellularConnection()) cellularAudioQualityPolicy.policy else wifiAudioQualityPolicy.policy
         val sourceId = providerIdFor(track)
@@ -208,13 +225,17 @@ class KotlinProviderRepository :
         // 此时直接用其已知平台 ID 走主聚合后端池，不重搜关键词、不虚构身份。
         // 用户显式关闭主聚合源时不做兜底，尊重其选择。
         val directPayload = try {
-            if (provider is BackendExcludingPlaybackProvider && excludedBackendKeys.isNotEmpty()) {
-                provider.resolveWithExcludedBackends(track, quality, excludedBackendKeys)
-            } else {
-                provider.resolve(track, quality)
+            when {
+                propagateStructured && provider is StellarWaveProvider ->
+                    provider.resolveForPlayback(track, quality, excludedBackendKeys)
+                provider is BackendExcludingPlaybackProvider && excludedBackendKeys.isNotEmpty() ->
+                    provider.resolveWithExcludedBackends(track, quality, excludedBackendKeys)
+                else -> provider.resolve(track, quality)
             }
         } catch (cancelled: CancellationException) {
             throw cancelled
+        } catch (structured: PlaybackSourceResolveException) {
+            if (propagateStructured) throw structured else null
         } catch (error: Exception) {
             null
         }
@@ -229,17 +250,29 @@ class KotlinProviderRepository :
             val fallback = providerMap[StellarWaveProvider.ID]?.value as? ChineseBackendFallbackResolver
                 ?: return null
             try {
-                fallback.resolveUsingAggregatePool(
-                    track = track,
-                    excludedBackendKeys = excludedBackendKeys,
-                    qualityPolicy = quality,
-                    // K6.26-D：显式传入起始位置与总预算，不再依赖接口默认值 0L；
-                    // 8_000L 与 AggregateSchedulerConfig().totalBudgetMs 对齐。
-                    startPositionMs = 0L,
-                    budgetMs = AGGREGATE_FALLBACK_BUDGET_MS,
-                )
+                if (propagateStructured && fallback is StellarWaveProvider) {
+                    fallback.resolveUsingAggregatePoolForPlayback(
+                        track = track,
+                        excludedBackendKeys = excludedBackendKeys,
+                        qualityPolicy = quality,
+                        startPositionMs = 0L,
+                        budgetMs = AGGREGATE_FALLBACK_BUDGET_MS,
+                    )
+                } else {
+                    fallback.resolveUsingAggregatePool(
+                        track = track,
+                        excludedBackendKeys = excludedBackendKeys,
+                        qualityPolicy = quality,
+                        // K6.26-D：显式传入起始位置与总预算，不再依赖接口默认值 0L；
+                        // 8_000L 与 AggregateSchedulerConfig().totalBudgetMs 对齐。
+                        startPositionMs = 0L,
+                        budgetMs = AGGREGATE_FALLBACK_BUDGET_MS,
+                    )
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
+            } catch (structured: PlaybackSourceResolveException) {
+                if (propagateStructured) throw structured else null
             } catch (error: Exception) {
                 null
             }
@@ -247,6 +280,37 @@ class KotlinProviderRepository :
         // K6.10：实际播放边界再次经受控网络层逐跳校验并固定 Internet Archive 最终地址；
         // 校验失败直接返回 null，不把未验证重定向链交给播放器。
         return resolveInternetArchivePlaybackUrl(internetArchivePlaybackClient, payload)
+    }
+
+    /**
+     * K6.29-A1：播放链路解析入口，把聚合失败的结构化原因向上抛给播放层，
+     * 不让 `AggregateFailureKind` 在 `catch { null }` 中塌缩成裸 `null` / `NO_SOURCE`。
+     *
+     * 保留 [resolveTrack] / [resolveTrackExcluding] 的可空返回契约供投屏、下载与诊断 Runner 使用。
+     * 结构化异常由 [resolveTrackExcludingInternal] 的 propagateStructured 分支直通抛出；
+     * 旁路 Map（lastResolveFailureFor）仅作兜底，不再作为主通道。
+     */
+    override suspend fun resolveTrackForPlayback(
+        track: MusicTrack,
+        excludedBackendKeys: Set<String>,
+    ): PlaybackPayload? {
+        initialize()
+        val sourceId = providerIdFor(track)
+        if (sourceId !in enabledProviderIds || providerMap[sourceId] == null) {
+            throw PlaybackSourceResolveException(
+                PlaybackSourceFailureKind.USER_DISABLED_SOURCE,
+                message = "已关闭该音乐来源，请先在设置中开启",
+            )
+        }
+        val payload = resolveTrackExcludingInternal(track, excludedBackendKeys, propagateStructured = true)
+        if (payload != null) return payload
+        val stellarwave = providerMap[StellarWaveProvider.ID]?.value as? StellarWaveProvider
+        val failure = stellarwave?.lastResolveFailureFor(track)
+        if (failure != null) throw failure.toPlaybackSourceResolveException()
+        throw PlaybackSourceResolveException(
+            PlaybackSourceFailureKind.NO_SOURCE,
+            message = "没有可播放的来源",
+        )
     }
 
     /**

@@ -11,11 +11,15 @@ package org.feeluown.mobile
  * - 新 Plan 到达时保留仍在窗口内的预载成果并清理窗口外旧项；
  * - 消费首项预载时校验可用性（起播位置、替换选择、排除集合），不匹配则丢弃。
  *
- * 线程约定：所有方法须在单线程（Service 主线程）调用，内部不加锁。
+ * K6.29-A3：所有公开方法由同一把锁保护，允许主线程与预载 IO 线程并发访问；
+ * 过期清理一律先收集 key 快照再删除，绝不在迭代器活跃期间修改 map。
  */
 class PlaybackPreloadRegistry<T>(
     private val clock: () -> Long = { System.currentTimeMillis() },
+    /** K6.29-A3：预载 URL 是否已过期；默认 false 保持旧构造行为，Service 注入 isPreloadUrlExpired。 */
+    private val urlExpired: (T) -> Boolean = { false },
 ) {
+    private val registryLock = Any()
     private val readyByKey = linkedMapOf<String, T>()
     private val readyAtMsByKey = mutableMapOf<String, Long>()
     private val failedKeys = linkedSetOf<String>()
@@ -43,16 +47,18 @@ class PlaybackPreloadRegistry<T>(
         }
     }
 
+    private inline fun <R> guarded(block: () -> R): R = synchronized(registryLock, block)
+
     /** 预载成功回调：仅接受属于当前 generation 窗口的键，返回是否被接纳。 */
-    fun onReady(token: Long, activeGeneration: Long, request: PlaybackRequest, prepared: T): Boolean {
-        if (token != activeGeneration) return false
+    fun onReady(token: Long, activeGeneration: Long, request: PlaybackRequest, prepared: T): Boolean = guarded {
+        if (token != activeGeneration) return@guarded false
         val key = keyOf(request)
-        if (generationByKey[key] != activeGeneration) return false
+        if (generationByKey[key] != activeGeneration) return@guarded false
         readyByKey[key] = prepared
         readyAtMsByKey[key] = clock()
         failedKeys.remove(key)
         failedKindByKey.remove(key)
-        return true
+        true
     }
 
     /** 预载失败回调：仅接受属于当前 generation 窗口的键，返回是否被记录。 */
@@ -61,19 +67,19 @@ class PlaybackPreloadRegistry<T>(
         activeGeneration: Long,
         request: PlaybackRequest,
         kind: PlaybackErrorKind = PlaybackErrorKind.UNKNOWN,
-    ): Boolean {
-        if (token != activeGeneration) return false
+    ): Boolean = guarded {
+        if (token != activeGeneration) return@guarded false
         val key = keyOf(request)
-        if (generationByKey[key] != activeGeneration) return false
+        if (generationByKey[key] != activeGeneration) return@guarded false
         failedKeys.add(key)
         failedKindByKey[key] = kind
         readyByKey.remove(key)
         readyAtMsByKey.remove(key)
-        return true
+        true
     }
 
     /** 新 Plan 到达时清理不在新窗口内的旧预载/失败标记/generation，保留仍在窗口内的就绪成果。 */
-    fun retainWindow(plan: PlaybackPlan) {
+    fun retainWindow(plan: PlaybackPlan) = guarded {
         val windowEntryIds = plan.requests.mapNotNullTo(mutableSetOf()) { it.queueEntryId }
         val windowTrackIds = plan.requests.mapTo(mutableSetOf()) { it.track.id }
         fun keep(key: String): Boolean {
@@ -91,52 +97,72 @@ class PlaybackPreloadRegistry<T>(
     /** 取出并消费首项预载：键命中、未过期且可用才返回，同时清除该项的失败/代次标记。 */
     fun consume(request: PlaybackRequest, usable: (T, PlaybackRequest) -> Boolean): T? {
         val key = keyOf(request)
-        val cached = readyByKey.remove(key)
-        val readyAt = readyAtMsByKey.remove(key)
-        failedKeys.remove(key)
-        failedKindByKey.remove(key)
-        generationByKey.remove(key)
-        if (cached == null || readyAt == null || isExpired(key, readyAt)) return null
+        // K6.29-A3：锁内只读写集合并取走候选快照；usable/过期判定等外部回调一律出锁后调用，
+        // 避免持锁期间回调重入注册表造成死锁或长时间占锁。
+        val snapshot = guarded {
+            val cached = readyByKey.remove(key)
+            val readyAt = readyAtMsByKey.remove(key)
+            failedKeys.remove(key)
+            failedKindByKey.remove(key)
+            generationByKey.remove(key)
+            if (cached == null || readyAt == null) null else cached to readyAt
+        } ?: return null
+        val (cached, readyAt) = snapshot
+        if (isExpiredAt(readyAt, cached)) return null
         return cached.takeIf { usable(it, request) }
     }
 
     /** 某项是否已有可用预载（用于窗口去重，不消费）。 */
     fun peekUsable(request: PlaybackRequest, usable: (T, PlaybackRequest) -> Boolean): Boolean {
         val key = keyOf(request)
-        val cached = readyByKey[key] ?: return false
-        val readyAt = readyAtMsByKey[key] ?: return false
-        if (isExpired(key, readyAt)) return false
+        val snapshot = guarded {
+            val prepared = readyByKey[key]
+            val readyAt = readyAtMsByKey[key]
+            if (prepared == null || readyAt == null) null else prepared to readyAt
+        } ?: return false
+        val (cached, readyAt) = snapshot
+        if (isExpiredAt(readyAt, cached)) {
+            // 仅当该键仍指向同一对象时才清理，避免误删期间被 onReady 刷新的新条目。
+            guarded {
+                if (readyByKey[key] === cached) {
+                    readyByKey.remove(key)
+                    readyAtMsByKey.remove(key)
+                }
+            }
+            return false
+        }
         return usable(cached, request)
     }
 
     /** 已就绪且未过期的预载队列项 ID 集合（无 queueEntryId 的兜底键不发布）。 */
-    fun readyEntryIds(): Set<Long> =
-        readyByKey.keys.filter { key ->
-            val readyAt = readyAtMsByKey[key]
-            readyAt != null && !isExpired(key, readyAt)
-        }.mapNotNullTo(mutableSetOf()) { entryIdByKey[it] }
+    fun readyEntryIds(): Set<Long> {
+        val liveKeys = pruneExpiredKeys()
+        return guarded { liveKeys.mapNotNullTo(mutableSetOf()) { entryIdByKey[it] } }
+    }
 
     /** 预载失败的队列项 ID 集合（无 queueEntryId 的兜底键不发布）。 */
-    fun failedEntryIds(): Set<Long> =
+    fun failedEntryIds(): Set<Long> = guarded {
         failedKeys.mapNotNullTo(mutableSetOf()) { entryIdByKey[it] }
+    }
 
     /**
      * K6.28-A2：仅「确定全池无源」的预载失败项允许自然切歌时预跳过；
      * TIMEOUT / NETWORK / ADDRESS_EXPIRED 等瞬时失败不剥夺曲目试播权。
      */
-    fun skippablePreloadFailedEntryIds(): Set<Long> =
+    fun skippablePreloadFailedEntryIds(): Set<Long> = guarded {
         failedKeys.filter { failedKindByKey[it] == PlaybackErrorKind.NO_SOURCE }
             .mapNotNullTo(mutableSetOf()) { entryIdByKey[it] }
+    }
 
     /** K6.28-A2：重新入队重试时只清失败标记，不动已就绪预载。 */
-    fun clearFailedForRetry(request: PlaybackRequest) {
+    fun clearFailedForRetry(request: PlaybackRequest) = guarded {
         val key = keyOf(request)
         failedKeys.remove(key)
         failedKindByKey.remove(key)
     }
 
     /** 清理全部预载与标记（停止播放时调用）。 */
-    fun clear() {
+    fun clear() = guarded {
         readyByKey.clear()
         readyAtMsByKey.clear()
         failedKeys.clear()
@@ -145,31 +171,57 @@ class PlaybackPreloadRegistry<T>(
         entryIdByKey.clear()
     }
 
-    /** TTL 与 URL 过期参数双重校验，过期项即从 readyByKey 清理。 */
-    private fun isExpired(key: String, readyAtMs: Long): Boolean {
+    /**
+     * K6.29-A3：先收集过期 key 快照（锁内只做集合复制，urlExpired 回调在锁外判定），
+     * 再统一删除，绝不在 readyByKey.keys 的迭代器活跃期间 remove。
+     * 返回当前未过期 key 集合。
+     */
+    private fun pruneExpiredKeys(): Set<String> {
         val now = clock()
-        val ttlExpired = now - readyAtMs > PRELOAD_TTL_MS
-        if (!ttlExpired) return false
-        readyByKey.remove(key)
-        readyAtMsByKey.remove(key)
-        return true
+        val snapshot = guarded {
+            readyByKey.map { (key, prepared) -> key to (prepared to readyAtMsByKey[key]) }
+        }
+        val expiredKeys = snapshot.mapNotNull { (key, pair) ->
+            val (prepared, readyAt) = pair
+            val expired = readyAt == null || now - readyAt > PRELOAD_TTL_MS || urlExpired(prepared)
+            if (expired) key to readyAt else null
+        }
+        if (expiredKeys.isNotEmpty()) {
+            guarded {
+                expiredKeys.forEach { (key, snapshotReadyAt) ->
+                    // 仅当快照见到的过期项期间未被 onReady 刷新才删除，防止误杀新条目。
+                    if (readyAtMsByKey[key] == snapshotReadyAt) {
+                        readyByKey.remove(key)
+                        readyAtMsByKey.remove(key)
+                    }
+                }
+            }
+        }
+        return guarded { readyByKey.keys.toSet() }
+    }
+
+    /** TTL 与 URL 过期参数双重校验（纯判定，不修改集合；调用方需在锁外调用）。 */
+    private fun isExpiredAt(readyAtMs: Long, prepared: T): Boolean {
+        val now = clock()
+        return now - readyAtMs > PRELOAD_TTL_MS || urlExpired(prepared)
     }
 }
 
 /**
- * K6.28-A3：检查预载 URL query 中的过期时间戳参数是否已在 10s 安全余量内过期。
+ * K6.28-A3 / K6.29-A3：检查预载 URL query 中的过期时间戳参数是否已在 10s 安全余量内过期。
  *
- * 支持秒级与毫秒级时间戳（expires / expire / deadline / timestamp / exp / ts），
- * 以及 `MUSIC_U`-style 无所谓；仅判断数值型过期字段，不解析签名明文。
+ * 仅认明确的过期语义键（expires / expire / exp / deadline），支持秒级与毫秒级时间戳；
+ * **绝不把 ts / timestamp 当过期时间**（它们通常是签发/请求时间，K6.28 误加会误杀刚生成的 URL）。
+ * 不解析签名明文，大小写不敏感。
  */
 fun isPreloadUrlExpired(url: String?, nowMs: Long = System.currentTimeMillis()): Boolean {
     if (url.isNullOrBlank()) return true
     // 纯 Kotlin 解析 query：避免 android.net.Uri 在本地 JVM 单测中抛 "Stub!" 被误判为已过期。
     val query = url.substringAfter('?', "").substringBefore('#')
     if (query.isEmpty()) return false
-    val expiryKeys = setOf("expires", "expire", "deadline", "timestamp", "exp", "ts")
+    val expiryKeys = setOf("expires", "expire", "exp", "deadline")
     for (part in query.split('&')) {
-        val name = part.substringBefore('=', "").trim()
+        val name = part.substringBefore('=', "").trim().lowercase()
         if (name !in expiryKeys) continue
         val raw = part.substringAfter('=', "").trim()
         val numeric = raw.toLongOrNull() ?: continue
@@ -216,17 +268,20 @@ fun isPreloadReusableForRequest(
  * 每首每 generation 最多放行 1 次强制重解析；第二次失败直接发布 Error 交 Owner 处理。
  */
 class ExpiredUrlRefreshGate {
-    private var refreshedGeneration: Long = Long.MIN_VALUE
+    private val refreshedGenerations = mutableSetOf<Long>()
 
     fun shouldRefresh(generation: Long, kind: PlaybackErrorKind, statusCode: Int): Boolean {
-        if (refreshedGeneration == generation) return false
         val isExpired = kind == PlaybackErrorKind.ADDRESS_EXPIRED || statusCode in 401..403
         if (!isExpired) return false
-        refreshedGeneration = generation
-        return true
+        return refreshedGenerations.add(generation)
+    }
+
+    /** 仅清理小于当前活跃代际的旧记录，防止同一 generation 重入无限刷新。 */
+    fun pruneForActiveGeneration(currentGeneration: Long) {
+        refreshedGenerations.removeAll { it < currentGeneration }
     }
 
     fun reset() {
-        refreshedGeneration = Long.MIN_VALUE
+        refreshedGenerations.clear()
     }
 }

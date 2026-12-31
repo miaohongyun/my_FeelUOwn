@@ -21,7 +21,9 @@ fun createPlaybackProviderPort(
     enabledProviderIds: () -> Set<String>? = { null },
     providerOrder: () -> List<String> = { emptyList() },
     /** 单候选 resolve 超时（毫秒）；<=0 表示禁用（供 runTest 虚拟时钟 + MockEngine 确定性测试关闭）。 */
-    perCandidateTimeoutMs: Long = 6_000L,
+    perCandidateTimeoutMs: Long = 8_500L,
+    /** K6.29-A2：单首解析整体软总预算（毫秒）；<=0 表示禁用（仅测试用）。 */
+    overallBudgetMs: Long = 9_000L,
 ): PlaybackProviderPort = DefaultPlaybackProviderPort(
     registry = registry,
     search = search,
@@ -33,6 +35,7 @@ fun createPlaybackProviderPort(
     enabledProviderIds = enabledProviderIds,
     providerOrder = providerOrder,
     perCandidateTimeoutMs = perCandidateTimeoutMs,
+    overallBudgetMs = overallBudgetMs,
 )
 
 private class DefaultPlaybackProviderPort(
@@ -44,8 +47,9 @@ private class DefaultPlaybackProviderPort(
     override val providerHealth: ProviderHealthTracker,
     private val sourceCapabilities: SourceCapabilityRegistry,
     private val enabledProviderIds: () -> Set<String>?,
-    private val providerOrder: () -> List<String>,
-    perCandidateTimeoutMs: Long = 6_000L,
+    private val     providerOrder: () -> List<String>,
+    perCandidateTimeoutMs: Long = 8_500L,
+    overallBudgetMs: Long = 9_000L,
 ) : PlaybackProviderPort,
     PlaybackProviderHealthPort,
     PlaybackUnifiedRouteDiagnosticPort,
@@ -58,6 +62,7 @@ private class DefaultPlaybackProviderPort(
         resolve = { track -> source.resolveTrack(track) },
         search = { keyword, providerId -> search.search(keyword, providerId) },
         perCandidateTimeoutMs = perCandidateTimeoutMs,
+        overallBudgetMs = overallBudgetMs,
     )
 
     private val routePlanner = UnifiedPlaybackRoutePlanner(
@@ -194,13 +199,18 @@ private class DefaultPlaybackProviderPort(
                     if (candidateTrack.id in excludedCandidateTrackIds) {
                         null
                     } else {
-                        source.resolveTrackExcluding(candidateTrack, excluded)
+                        // K6.29-A1：播放链路专用入口，保证聚合失败原因不被塌缩成裸 null。
+                        source.resolveTrackForPlayback(candidateTrack, excluded)
                     }
                 },
             )
         } catch (failure: CrossProviderPlaybackFailure) {
-            // 用户选择“跳过”时保持原有错误文案，让上层继续走跳过队列逻辑，不伪造替换结果。
+            // 用户选择“跳过”时保持原有跳过语义；若已有结构化来源失败（限流/用户关源/源超时）则原样透传，
+            // 不塌缩成 media not found 误报版权受限。
             if (unavailablePolicy == UnavailablePlaybackPolicy.Skip) {
+                val structured = generateSequence(failure.cause) { it.cause }
+                    .firstNotNullOfOrNull { it as? PlaybackSourceResolveException }
+                if (structured != null) throw structured
                 error("media not found: ${original.id}")
             }
             throw failure

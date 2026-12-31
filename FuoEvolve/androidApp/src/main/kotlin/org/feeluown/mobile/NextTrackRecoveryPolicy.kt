@@ -25,6 +25,13 @@ class NextTrackRecoveryPolicy(
     /** 解析阶段失败的结构化分类（显式识别 TimeoutCancellationException 与类型化超时异常）。 */
     fun classifyResolveFailure(throwable: Throwable): PlaybackErrorKind {
         val chain = generateSequence(throwable) { it.cause }.toList()
+        // K6.29-A1：结构化来源失败优先于文案猜测，避免限流/用户关源被误判成 PARSING 或 NO_SOURCE。
+        val structured = chain.firstNotNullOfOrNull { it as? PlaybackSourceResolveException }
+        if (structured != null) return structured.toPlaybackErrorKind()
+        val budgetExceeded = chain.firstNotNullOfOrNull { it as? CrossProviderPlaybackFailure }
+        if (budgetExceeded != null && budgetExceeded.overallBudgetExceeded) {
+            return budgetExceeded.toPlaybackErrorKind()
+        }
         val messages = chain.mapNotNull { it.message }
         val joined = messages.joinToString(" ").lowercase()
         val explicitTimeout = chain.any { it is TimeoutCancellationException || it is PlaybackResolveTimeoutException }
@@ -54,6 +61,7 @@ class NextTrackRecoveryPolicy(
     fun userFacingResolveError(throwable: Throwable): String = when (classifyResolveFailure(throwable)) {
         PlaybackErrorKind.TIMEOUT -> "网络不佳，换线仍未成功"
         PlaybackErrorKind.NO_SOURCE -> "这首歌暂时没有可播放的来源"
+        PlaybackErrorKind.RATE_LIMITED -> "当前线路请求较忙，稍后自动重试或切下一首"
         else -> "音频资源加载失败，请稍后重试"
     }
 
@@ -70,6 +78,7 @@ class NextTrackRecoveryPolicy(
         if (isRepeatSingle) return NextTrackEndDecision.HoldNoSource
         val recoverable = failureKind == PlaybackErrorKind.NO_SOURCE ||
             failureKind == PlaybackErrorKind.TIMEOUT ||
+            failureKind == PlaybackErrorKind.RATE_LIMITED ||
             failureKind == PlaybackErrorKind.PARSING
         if (!recoverable) return NextTrackEndDecision.StopWithError("音频资源加载失败，请稍后重试")
         if (!hasMoreTracks || consecutiveSkips >= maxConsecutiveSkips) {

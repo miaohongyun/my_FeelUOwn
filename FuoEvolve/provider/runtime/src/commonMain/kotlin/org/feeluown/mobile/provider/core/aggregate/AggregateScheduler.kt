@@ -350,7 +350,7 @@ class AggregateBackendScheduler(
         if (cooldownUntil != null && now < cooldownUntil) return null
         val quality = selectQuality(spec.qualitySupport, normalizePolicy(request.requestedQuality)) ?: return null
         val platformId = matchingPlatformId(spec, request.effectivePlatformIds) ?: return null
-        if (!tryAcquireHalfOpen(spec)) return null
+        if (!tryAcquireHalfOpen(spec, requireGlobalSingle = true)) return null
         val effectiveRequest = request.copy(
             platform = platformId.first,
             songId = platformId.second,
@@ -374,9 +374,15 @@ class AggregateBackendScheduler(
 
     /**
      * K6.29-C2：后台探测入口的半开名额获取（需持有 healthMutex 的 [tryAcquireHalfOpenLocked] 包装）。
+     *
+     * K6.29-A 收口：探测与解析共享同一全池名额（requireGlobalSingle 默认 true），
+     * 与文件头“全池同一时刻最多 1 个半开在飞”的约束保持一致，避免后台探测与解析并发各占一个半开。
      */
-    private suspend fun tryAcquireHalfOpen(spec: AggregateBackendSpec): Boolean = healthMutex.withLock {
-        tryAcquireHalfOpenLocked(spec, nowMillis())
+    private suspend fun tryAcquireHalfOpen(
+        spec: AggregateBackendSpec,
+        requireGlobalSingle: Boolean = true,
+    ): Boolean = healthMutex.withLock {
+        tryAcquireHalfOpenLocked(spec, nowMillis(), requireGlobalSingle)
     }
 
     /**

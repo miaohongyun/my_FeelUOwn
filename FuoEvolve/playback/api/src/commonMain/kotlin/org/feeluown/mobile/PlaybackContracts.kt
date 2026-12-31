@@ -13,6 +13,32 @@ enum class AudioQualityPolicy(
     Low("省流量", "lq<>"),
 }
 
+/**
+ * K6.29-A1：跨源解析失败的粗分类，供播放层区分「歌曲本身无完整音源」与「源侧暂时不可用」。
+ *
+ * 不依赖 provider:runtime 具体实现，message 只放脱敏中文原因，绝不拼接完整音频 URL 或签名参数。
+ */
+enum class PlaybackSourceFailureKind {
+    /** 明确全池无完整可用音源（空结果、试听拒绝、无该平台支持）：可快速推进队列下一首。 */
+    NO_SOURCE,
+    /** 网络/超时/源暂时冷却：源侧故障而非歌曲不存在，允许排除失败后端后有限同曲换线。 */
+    SOURCE_TRANSIENT,
+    /** 明确被上游限流：不应伪装成无源连跳烧光歌单，也不应显示假「版权受限」。 */
+    RATE_LIMITED,
+    /** 用户主动关闭了该来源（尊重用户选择，不自动偷偷重开）。 */
+    USER_DISABLED_SOURCE,
+}
+
+/**
+ * K6.29-A1：带明确来源失败类别的解析异常，避免把聚合 Timeout/Network 塌缩成裸 null 后一律归 NO_SOURCE。
+ */
+class PlaybackSourceResolveException(
+    val reasonKind: PlaybackSourceFailureKind,
+    val retryAfterMs: Long? = null,
+    message: String,
+    cause: Throwable? = null,
+) : IllegalStateException(message, cause)
+
 @Serializable
 enum class UnavailablePlaybackPolicy(
     val label: String,

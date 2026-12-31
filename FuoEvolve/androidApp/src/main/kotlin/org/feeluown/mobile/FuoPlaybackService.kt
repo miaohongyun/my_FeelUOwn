@@ -49,6 +49,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
@@ -70,7 +71,9 @@ class FuoPlaybackService : MediaSessionService() {
     private var loadJob: Job? = null
     private val preparedItems = mutableMapOf<String, PreparedPlayback>()
     // K6.27-C1：后台预载结果注册表（key = queueEntryId:partIndex），就绪媒体源绝不进 ExoPlayer 时间线。
-    private val preloadRegistry = PlaybackPreloadRegistry<PreparedPlayback>()
+    private val preloadRegistry = PlaybackPreloadRegistry<PreparedPlayback>(
+        urlExpired = { prepared -> isPreloadUrlExpired(prepared.payload.url) },
+    )
     private var activePlayback: PreparedPlayback? = null
     private var activePlaybackHasReachedReady = false
     private var lastPlayerErrorKind: PlaybackErrorKind? = null
@@ -82,16 +85,15 @@ class FuoPlaybackService : MediaSessionService() {
     private val nextTrackRecovery = NextTrackRecoveryPolicy()
     @Volatile
     private var activeRepeatMode: RepeatMode = RepeatMode.QUEUE
+    @Volatile
     private var fullWindowRequests: List<PlaybackRequest> = emptyList()
     private val preloadController: PreloadWindowController<PreparedPlayback> by lazy {
         PreloadWindowController(
             scope = serviceScope,
             resolveAndPrepare = { request -> resolvePlayback(request) },
             onReady = { token, request, prepared ->
-                // K6.28-A4：仅对预载窗口前 2 首做短预算字节预热（1MB / 2s），预热失败不否定预载成功。
-                if (fullWindowRequests.take(2).any { it.queueEntryId == request.queueEntryId }) {
-                    warmupPreloadBytes(prepared)
-                }
+                // K6.29-A3：先登记注册表再异步字节预热，避免 0~2s 预热阻塞预载可见性。
+                val warmupWindow = fullWindowRequests.take(2)
                 withContext(Dispatchers.Main.immediate) {
                     // K6.27-C1：预载成果只进本地注册表，绝不 addMediaSource 进 ExoPlayer 时间线。
                     // 时间线始终只有当前正在播的一个 MediaItem，由单轨调度统一消费已预载项。
@@ -102,6 +104,10 @@ class FuoPlaybackService : MediaSessionService() {
                         )
                         publishPlaybackState()
                     }
+                }
+                // K6.28-A4：仅对预载窗口前 2 首做短预算字节预热（1MB / 2s），预热失败不否定预载成功。
+                if (warmupWindow.any { it.queueEntryId == request.queueEntryId }) {
+                    warmupPreloadBytes(prepared)
                 }
             },
             onPreloadFailed = { token, request, kind ->
@@ -518,7 +524,13 @@ class FuoPlaybackService : MediaSessionService() {
         activePlaybackHasReachedReady = false
         lastPlayerErrorKind = null
         lastPlayerErrorMessage = null
-        expiredUrlRefreshGate.reset()
+        // K6.29-A3：仅开启新播放会话（新 generation）才放行刷新门；同 generation 重入只清理旧代际记录，
+        // 杜绝 401/403 在同一首上无限重解析。
+        if (plan.generation != activeGeneration) {
+            expiredUrlRefreshGate.reset()
+        } else {
+            expiredUrlRefreshGate.pruneForActiveGeneration(plan.generation)
+        }
         expiredRefreshJob?.cancel()
         expiredRefreshJob = null
         lastKnownPositionMs = 0L
@@ -607,22 +619,27 @@ class FuoPlaybackService : MediaSessionService() {
             } catch (throwable: Throwable) {
                 if (activeGeneration != plan.generation) return@launch
                 AppLogger.e(TAG, "resolve failed trackId=${first.track.id} generation=${plan.generation}", throwable)
-                // 解析失败 state 明确属于本次 first.track，线路 ID 为空绝不串上一首后端。
-                mutablePlaybackState.value = PlaybackState(
-                    status = PlayerStatus.Error,
-                    currentTrack = first.track,
-                    playbackGeneration = plan.generation,
-                    playbackQueueEntryId = first.queueEntryId,
-                    playMode = if (activeRepeatMode == RepeatMode.SINGLE) PlayMode.SingleLoop else PlayMode.ListLoop,
-                    errorMessage = nextTrackRecovery.userFacingResolveError(throwable),
-                    errorKind = nextTrackRecovery.classifyResolveFailure(throwable),
-                    errorBackendId = null,
-                    errorUpstreamKey = null,
-                    errorLineAttemptKey = null,
-                    preloadReadyEntryIds = preloadRegistry.readyEntryIds(),
-                    preloadFailedEntryIds = preloadRegistry.failedEntryIds(),
-            preloadSkippableEntryIds = preloadRegistry.skippablePreloadFailedEntryIds(),
-                )
+                // K6.29-A3：与 onReady/onPreloadFailed 保持一致，状态发布统一切回 Main.immediate；
+                // 预载注册表内部虽已加锁，但状态快照读写保持主线程单一入口，消除跨线程裸读写竞争。
+                withContext(Dispatchers.Main.immediate) {
+                    if (activeGeneration != plan.generation) return@withContext
+                    // 解析失败 state 明确属于本次 first.track，线路 ID 为空绝不串上一首后端。
+                    mutablePlaybackState.value = PlaybackState(
+                        status = PlayerStatus.Error,
+                        currentTrack = first.track,
+                        playbackGeneration = plan.generation,
+                        playbackQueueEntryId = first.queueEntryId,
+                        playMode = if (activeRepeatMode == RepeatMode.SINGLE) PlayMode.SingleLoop else PlayMode.ListLoop,
+                        errorMessage = nextTrackRecovery.userFacingResolveError(throwable),
+                        errorKind = nextTrackRecovery.classifyResolveFailure(throwable),
+                        errorBackendId = null,
+                        errorUpstreamKey = null,
+                        errorLineAttemptKey = null,
+                        preloadReadyEntryIds = preloadRegistry.readyEntryIds(),
+                        preloadFailedEntryIds = preloadRegistry.failedEntryIds(),
+                        preloadSkippableEntryIds = preloadRegistry.skippablePreloadFailedEntryIds(),
+                    )
+                }
             }
         }
     }
@@ -955,18 +972,24 @@ class FuoPlaybackService : MediaSessionService() {
         // K6.28-A4：CacheWriter 需要包装了同一 Cache 与清洗头 upstream 的 CacheDataSource；
         // DataSpec.key 已设 mediaCacheKey，默认 CacheKeyFactory 直接复用该 key，起播命中同一缓存条目。
         withTimeoutOrNull(PRELOAD_WARMUP_TIMEOUT_MS) {
-            withContext(Dispatchers.IO) {
-                val cacheDataSource = CacheDataSource.Factory()
-                    .setCache(cache)
-                    .setUpstreamDataSourceFactory(upstreamFactory)
-                    .createDataSource()
-                try {
-                    CacheWriter(cacheDataSource, dataSpec, ByteArray(64 * 1024), null).cache()
-                } catch (_: Exception) {
-                    // 预热失败不否定预载成功，只少命中缓存。
-                } finally {
-                    runCatching { cacheDataSource.close() }
+            // K6.29-A3：CacheWriter.cache() 是阻塞 IO，普通协程取消不会打断阻塞中的读；
+            // 必须用 runInterruptible 包裹，2s 预算超时或任务取消时通过线程中断真正终止底层读取。
+            try {
+                runInterruptible(Dispatchers.IO) {
+                    val cacheDataSource = CacheDataSource.Factory()
+                        .setCache(cache)
+                        .setUpstreamDataSourceFactory(upstreamFactory)
+                        .createDataSource()
+                    try {
+                        CacheWriter(cacheDataSource, dataSpec, ByteArray(64 * 1024), null).cache()
+                    } finally {
+                        runCatching { cacheDataSource.close() }
+                    }
                 }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // 预热失败不否定预载成功，只少命中缓存。
             }
         }
     }
@@ -983,7 +1006,7 @@ class FuoPlaybackService : MediaSessionService() {
                 status = if (ended) PlayerStatus.Ended else current.status,
                 preloadReadyEntryIds = preloadRegistry.readyEntryIds(),
                 preloadFailedEntryIds = preloadRegistry.failedEntryIds(),
-            preloadSkippableEntryIds = preloadRegistry.skippablePreloadFailedEntryIds(),
+                preloadSkippableEntryIds = preloadRegistry.skippablePreloadFailedEntryIds(),
             )
             if (next != current) mutablePlaybackState.value = next
             return

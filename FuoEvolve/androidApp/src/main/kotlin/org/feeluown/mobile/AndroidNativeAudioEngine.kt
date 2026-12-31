@@ -31,8 +31,9 @@ class AndroidNativeAudioEngine(
     private var rawAudioQuality: String? = null
     private var mediaController: MediaController? = null
     private var controllerConnecting = false
-    /** K6.28-A1：controller 连接中或尚未就绪时缓存 Session Command，连接成功后按序补发，冷启动首击不丢 plan。 */
-    private val pendingControlCommands = ArrayDeque<Pair<String, Bundle>>()
+    /** K6.28-A1 / K6.29-A4：controller 连接中缓存 Session Command，按 action 合并去重，连接成功后补发。 */
+    private val pendingCommandLock = Any()
+    private var pendingControlCommands = mutableListOf<Pair<String, Bundle>>()
 
     /** The volume the app asked for, applied again whenever the controller is rebuilt. */
     private var desiredVolume: Double = 1.0
@@ -295,8 +296,9 @@ class AndroidNativeAudioEngine(
     }
 
     override fun pause() {
-        mediaController?.pause()
-        sendControlCommand(FuoPlaybackService.ACTION_PAUSE)
+        // K6.29-A4：controller 直调与 Session Command 二选一，避免冷启动/连接态重复下发暂停。
+        val controller = mediaController
+        if (controller != null) controller.pause() else sendControlCommand(FuoPlaybackService.ACTION_PAUSE)
         mutableState.value = mutableState.value.copy(status = PlayerStatus.Paused)
         persistPlaybackState(forcePosition = true)
     }
@@ -310,7 +312,6 @@ class AndroidNativeAudioEngine(
         if (canResumeLiveSession) {
             startupState.markActive(currentTrackId, mutableState.value.playbackGeneration)
             controller.play()
-            sendControlCommand(FuoPlaybackService.ACTION_RESUME)
             mutableState.value = mutableState.value.copy(status = PlayerStatus.Playing)
             return
         }
@@ -327,8 +328,9 @@ class AndroidNativeAudioEngine(
             if (startRestoredSession(session, session.plan.generation, session.positionMs)) return
         }
 
-        controller?.play()
-        sendControlCommand(FuoPlaybackService.ACTION_RESUME)
+        // 重新读取一次：恢复会话过程中 mediaController 可能已重建，不能复用函数开头的旧引用。
+        val currentController = mediaController
+        if (currentController != null) currentController.play() else sendControlCommand(FuoPlaybackService.ACTION_RESUME)
         mutableState.value = mutableState.value.copy(status = PlayerStatus.Playing)
     }
 
@@ -344,8 +346,8 @@ class AndroidNativeAudioEngine(
         rawAudioQuality = null
         updateColorOsTranslationAction(false)
         clearCurrentLockScreenLyrics()
-        mediaController?.stop()
-        sendControlCommand(FuoPlaybackService.ACTION_STOP)
+        val controller = mediaController
+        if (controller != null) controller.stop() else sendControlCommand(FuoPlaybackService.ACTION_STOP)
         mutableState.value = mutableState.value.copy(status = PlayerStatus.Idle, positionMs = 0, audioQuality = null)
     }
 
@@ -474,7 +476,17 @@ class AndroidNativeAudioEngine(
         val controller = mediaController
         if (controller == null) {
             connectController()
-            pendingControlCommands.addLast(action to args)
+            synchronized(pendingCommandLock) {
+                pendingControlCommands = PlaybackControlCommandQueue.merge(
+                    pending = pendingControlCommands,
+                    action = action,
+                    args = args,
+                    playAction = FuoPlaybackService.ACTION_PLAY,
+                    pauseAction = FuoPlaybackService.ACTION_PAUSE,
+                    stopAction = FuoPlaybackService.ACTION_STOP,
+                    resumeAction = FuoPlaybackService.ACTION_RESUME,
+                ).toMutableList()
+            }
             AppLogger.d(TAG, "queue control command action=$action while controller connecting")
             return Result.success(Unit)
         }
@@ -493,12 +505,14 @@ class AndroidNativeAudioEngine(
         }
     }
 
-    /** controller 连接成功后顺序补发排队的 Session Command。 */
+    /** controller 连接成功后顺序补发排队的 Session Command；先取快照再清空，避免发送中重入导致 CME。 */
     private fun flushPendingControlCommands() {
-        while (pendingControlCommands.isNotEmpty()) {
-            val (action, args) = pendingControlCommands.removeFirst()
-            sendControlCommand(action, args)
+        val snapshot = synchronized(pendingCommandLock) {
+            val copy = pendingControlCommands.toList()
+            pendingControlCommands = mutableListOf()
+            copy
         }
+        snapshot.forEach { (action, args) -> sendControlCommand(action, args) }
     }
 
     private fun publishRestoredState(

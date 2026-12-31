@@ -34,6 +34,9 @@ enum class PlaybackErrorKind {
     /** K6.25-C：解析阶段候选全部为空/无可用来源，重跑 4 轮同曲换线无意义。 */
     NO_SOURCE,
 
+    /** K6.29-A1：全局限流；同一批后端都在限流时同曲换线只是重复撞墙。 */
+    RATE_LIMITED,
+
     UNKNOWN,
 }
 
@@ -49,6 +52,7 @@ fun PlaybackErrorKind.prefersSameTrackSwitch(): Boolean = when (this) {
     -> true
     PlaybackErrorKind.RIGHTS_OR_PREVIEW,
     PlaybackErrorKind.NO_SOURCE,
+    PlaybackErrorKind.RATE_LIMITED,
     -> false
 }
 
@@ -104,6 +108,8 @@ data class SameTrackSwitchDecisionInput(
     val failedTrackId: String,
     val isRepeatSingle: Boolean = false,
     val isUserControlledPause: Boolean = false,
+    /** K6.29-A1：自动连播推进时下一首可能走不同平台 ID 与未冷却后端，避免同曲空转重试。 */
+    val isAutoAdvance: Boolean = false,
 )
 
 enum class SameTrackSwitchAction {
@@ -144,6 +150,14 @@ fun decideSameTrackSwitch(input: SameTrackSwitchDecisionInput): SameTrackSwitchA
     if (input.isLocalOrDownloaded || input.errorKind == PlaybackErrorKind.RIGHTS_OR_PREVIEW) {
         return SameTrackSwitchAction.HOLD_ERROR
     }
+    // K6.29-A1：限流与自动连播的超时/网络失败直接推进队列，不先卡在同曲重试上耗尽预算。
+    if (input.errorKind == PlaybackErrorKind.RATE_LIMITED ||
+        (input.isAutoAdvance && input.errorKind in setOf(
+            PlaybackErrorKind.TIMEOUT, PlaybackErrorKind.NETWORK, PlaybackErrorKind.HTTP_ERROR,
+        ))
+    ) {
+        return if (input.isRepeatSingle) SameTrackSwitchAction.HOLD_ERROR else SameTrackSwitchAction.ADVANCE_QUEUE
+    }
     if (input.errorKind.prefersSameTrackSwitch() && input.alreadyRetriedCount < input.maxRetries.coerceAtLeast(1)) {
         return SameTrackSwitchAction.RETRY_SAME_TRACK
     }
@@ -161,14 +175,35 @@ fun shouldRecoverEngineErrorByKind(policy: UnavailablePlaybackPolicy, errorKind:
 /** K6.26-A：带明确类型与错误分类的解析超时异常，替代拼接中文超时文案猜测。 */
 class PlaybackResolveTimeoutException(message: String) : Exception(message)
 
-/** 将异常对象（含异常链）归类为结构化 [PlaybackErrorKind]，优先识别超时与跨源无源。 */
+/** 将异常对象（含异常链）归类为结构化 [PlaybackErrorKind]，优先识别结构化来源失败。 */
 fun Throwable.toPlaybackErrorKind(): PlaybackErrorKind {
     var current: Throwable? = this
+    // K6.29-A1：先全链扫描结构化来源失败，避免被外层 CrossProviderPlaybackFailure 塌缩成 NO_SOURCE。
+    while (current != null) {
+        if (current is PlaybackSourceResolveException) {
+            return when (current.reasonKind) {
+                PlaybackSourceFailureKind.NO_SOURCE -> PlaybackErrorKind.NO_SOURCE
+                PlaybackSourceFailureKind.SOURCE_TRANSIENT -> PlaybackErrorKind.TIMEOUT
+                PlaybackSourceFailureKind.RATE_LIMITED -> PlaybackErrorKind.RATE_LIMITED
+                PlaybackSourceFailureKind.USER_DISABLED_SOURCE -> PlaybackErrorKind.NO_SOURCE
+            }
+        }
+        current = current.cause
+    }
+    current = this
     while (current != null) {
         if (current is PlaybackResolveTimeoutException || current is TimeoutCancellationException) {
             return PlaybackErrorKind.TIMEOUT
         }
-        if (current is CrossProviderPlaybackFailure) return PlaybackErrorKind.NO_SOURCE
+        if (current is CrossProviderPlaybackFailure) {
+            return if (current.overallBudgetExceeded &&
+                current.attempts.any { it.outcome == PlaybackFailoverAttemptOutcome.EXCEPTION }
+            ) {
+                PlaybackErrorKind.TIMEOUT
+            } else {
+                PlaybackErrorKind.NO_SOURCE
+            }
+        }
         current = current.cause
     }
     return classifyPlaybackError(message)

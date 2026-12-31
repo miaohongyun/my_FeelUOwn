@@ -744,6 +744,8 @@ private class DefaultPlaybackFeatureOwner(
                 failedTrackId = failedTrack.id,
                 isRepeatSingle = queueState.repeatMode == RepeatMode.SINGLE,
                 isUserControlledPause = userPausedDuringRecovery,
+                // K6.29-A1：复用队列事务的 AUTO_NEXT 起播原因，自动连播优先推进下一首而非在同曲空转。
+                isAutoAdvance = queueState.activePlaybackTransaction()?.reason == PlaybackStartReason.AUTO_NEXT,
             ),
         )
         if (decision == SameTrackSwitchAction.RETRY_SAME_TRACK &&
@@ -772,6 +774,12 @@ private class DefaultPlaybackFeatureOwner(
             updatePlaybackState { it.copy(status = PlayerStatus.Paused, errorMessage = null) }
             return
         }
+        // K6.29-A1：用户主动关闭来源时绝不自动跨源重开或跳歌，仅发布明确关源提示并停在当前曲。
+        if (isUserDisabledSourceFailure(throwable)) {
+            lineRecoveryPending = false
+            publishPlaybackError(playbackFailureMessage(throwable), errorKind)
+            return
+        }
         val attemptCount = providerFailoverRetries[failedTrack.id] ?: 0
         val resumePositionMs = currentResumePositionMs(failedTrack.id, 0L)
         val decision = decideSameTrackSwitch(
@@ -785,6 +793,7 @@ private class DefaultPlaybackFeatureOwner(
                 failedTrackId = failedTrack.id,
                 isRepeatSingle = queueState.repeatMode == RepeatMode.SINGLE,
                 isUserControlledPause = userPausedDuringRecovery,
+                isAutoAdvance = queueState.activePlaybackTransaction()?.reason == PlaybackStartReason.AUTO_NEXT,
             ),
         )
         if (decision == SameTrackSwitchAction.RETRY_SAME_TRACK &&
@@ -1016,10 +1025,16 @@ private class DefaultPlaybackFeatureOwner(
     ): Boolean {
         if (track.sourceType != TrackSourceType.Provider) return false
         if (currentSettings().unavailablePlaybackPolicy == UnavailablePlaybackPolicy.Skip) return true
-        // K6.25-C：解析阶段 NO_SOURCE 允许按队列推进一次，但不进入同曲换线循环。
-        if (errorKind == PlaybackErrorKind.NO_SOURCE) return true
+        // K6.25-C / K6.29-A1：解析阶段 NO_SOURCE 与全局限流允许按队列推进一次，但不进入同曲换线循环。
+        if (errorKind == PlaybackErrorKind.NO_SOURCE || errorKind == PlaybackErrorKind.RATE_LIMITED) return true
         return shouldRecoverEngineErrorByKind(currentSettings().unavailablePlaybackPolicy, errorKind)
     }
+
+    private fun isUserDisabledSourceFailure(throwable: Throwable): Boolean =
+        generateSequence(throwable) { it.cause }.any { error ->
+            error is PlaybackSourceResolveException &&
+                error.reasonKind == PlaybackSourceFailureKind.USER_DISABLED_SOURCE
+        }
 
     override fun notifyUserPauseRequested() {
         userPausedDuringRecovery = true
@@ -1043,15 +1058,18 @@ private class DefaultPlaybackFeatureOwner(
         return true
     }
 
-    /** 结构化失败分类（NO_SOURCE/PARSING/超时）判定，英文 media not found 仅作旧文案兜底。 */
+    /** 结构化失败分类（NO_SOURCE/PARSING/超时/限流）判定，英文 media not found 仅作旧文案兜底。 */
     private fun shouldSkipUnavailable(throwable: Throwable): Boolean {
         val policy = currentSettings().unavailablePlaybackPolicy
         if (policy != UnavailablePlaybackPolicy.Skip && policy != UnavailablePlaybackPolicy.SmartReplace) return false
+        // K6.29-A1：用户主动关源不得借 NO_SOURCE 自动跳过整条歌单。
+        if (isUserDisabledSourceFailure(throwable)) return false
         val kind = throwable.toPlaybackErrorKind()
         return throwable is CrossProviderPlaybackFailure ||
             kind == PlaybackErrorKind.NO_SOURCE ||
             kind == PlaybackErrorKind.PARSING ||
             kind == PlaybackErrorKind.TIMEOUT ||
+            kind == PlaybackErrorKind.RATE_LIMITED ||
             throwable.isMediaNotFound()
     }
 

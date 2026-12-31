@@ -2,6 +2,8 @@ package org.feeluown.mobile
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -57,6 +59,8 @@ data class PlaybackFailoverResult(
 class CrossProviderPlaybackFailure(
     val attempts: List<PlaybackFailoverAttempt>,
     cause: Throwable? = null,
+    /** K6.29-A2：整体软预算耗尽；用于区分「超时」与「明确无源」，禁止把源故障烧光歌单。 */
+    val overallBudgetExceeded: Boolean = false,
 ) : IllegalStateException(
     // K6.16-E：异常文案绝不拼接 cause.message，避免带签名的播放 URL、Cookie 或 token 外泄。
     buildString {
@@ -81,8 +85,13 @@ class CrossProviderPlaybackFailover(
     private val resolve: suspend (MusicTrack) -> PlaybackPayload?,
     private val search: suspend (keyword: String, providerId: String) -> List<MusicTrack>,
     private val maxCandidates: Int = PLAYBACK_MAX_CANDIDATES,
-    /** K6.25-C：单候选解析超时上限，避免无超时顺序 await 拖死起播。 */
-    private val perCandidateTimeoutMs: Long = 6_000L,
+    /** K6.25-C / K6.29-A2：单候选解析超时上限，与 resolveDetailed 内部单一 deadline 对齐。 */
+    private val perCandidateTimeoutMs: Long = 8_500L,
+    /**
+     * K6.29-A2：原曲 + 跨源搜索 + 替换候选尝试的整体软总预算（毫秒）；<=0 表示不额外加总帽（仅测试用）。
+     * 用 withTimeoutOrNull 实现，兼容 runTest 虚拟时钟，禁止墙钟时间源。
+     */
+    private val overallBudgetMs: Long = 9_000L,
 ) {
 
     /**
@@ -104,76 +113,191 @@ class CrossProviderPlaybackFailover(
         excludedCandidateTrackIds: Set<String> = emptySet(),
         resolveOverride: (suspend (MusicTrack, Set<String>) -> PlaybackPayload?)? = null,
     ): PlaybackFailoverResult {
-        val attempts = mutableListOf<PlaybackFailoverAttempt>()
-        val seen = HashSet<String>()
-        var lastFailure: Throwable? = null
+        val log = FailoverAttemptLog()
+        val result = if (overallBudgetMs > 0L) {
+            try {
+                withTimeoutOrNull(overallBudgetMs) {
+                    resolveWithCandidatesInternal(
+                        original = original,
+                        preferredTracks = preferredTracks,
+                        providerIds = providerIds,
+                        minScore = minScore,
+                        allowProviderSearch = allowProviderSearch,
+                        preferPreferredTracks = preferPreferredTracks,
+                        preRankedCandidates = preRankedCandidates,
+                        excludedBackendKeys = excludedBackendKeys,
+                        excludedCandidateTrackIds = excludedCandidateTrackIds,
+                        resolveOverride = resolveOverride,
+                        log = log,
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                // 用户主动取消/停止必须原样上抛，绝不当成总预算超时。
+                throw cancelled
+            }
+        } else {
+            resolveWithCandidatesInternal(
+                original = original,
+                preferredTracks = preferredTracks,
+                providerIds = providerIds,
+                minScore = minScore,
+                allowProviderSearch = allowProviderSearch,
+                preferPreferredTracks = preferPreferredTracks,
+                preRankedCandidates = preRankedCandidates,
+                excludedBackendKeys = excludedBackendKeys,
+                excludedCandidateTrackIds = excludedCandidateTrackIds,
+                resolveOverride = resolveOverride,
+                log = log,
+            )
+        }
+        if (result != null) return result
+        // 总预算耗尽：保留共享 attempts 快照；有异常/超时记录说明是源故障，否则是明确无源。
+        throw CrossProviderPlaybackFailure(
+            log.snapshot(),
+            log.currentFailure(),
+            overallBudgetExceeded = true,
+        )
+    }
 
-        suspend fun tryCandidates(candidates: List<PlaybackCandidate>): PlaybackFailoverResult? {
-            for (candidate in candidates) {
-                if (candidate.track.id in excludedCandidateTrackIds) {
-                    attempts += PlaybackFailoverAttempt(
+    private suspend fun resolveWithCandidatesInternal(
+        original: MusicTrack,
+        preferredTracks: List<MusicTrack>,
+        providerIds: Collection<String>,
+        minScore: Double,
+        allowProviderSearch: Boolean,
+        preferPreferredTracks: Boolean,
+        preRankedCandidates: List<PlaybackCandidate>,
+        excludedBackendKeys: Set<String>,
+        excludedCandidateTrackIds: Set<String>,
+        resolveOverride: (suspend (MusicTrack, Set<String>) -> PlaybackPayload?)?,
+        log: FailoverAttemptLog,
+    ): PlaybackFailoverResult {
+        val seen = HashSet<String>()
+
+        fun addAttempt(attempt: PlaybackFailoverAttempt) = log.add(attempt)
+
+        fun snapshotAttempts(): List<PlaybackFailoverAttempt> = log.snapshot()
+
+        fun recordFailure(error: Throwable) = log.recordFailure(error)
+
+        fun currentFailure(): Throwable? = log.currentFailure()
+
+        fun prefilter(candidate: PlaybackCandidate): Boolean {
+            if (candidate.track.id in excludedCandidateTrackIds || !synchronized(seen) { seen.add(candidate.track.id) }) {
+                addAttempt(
+                    PlaybackFailoverAttempt(
                         candidate.track.id, candidate.providerId, candidate.origin,
                         PlaybackFailoverAttemptOutcome.SKIPPED_DUPLICATE,
-                    )
-                    continue
-                }
-                if (!seen.add(candidate.track.id)) {
-                    attempts += PlaybackFailoverAttempt(
-                        candidate.track.id, candidate.providerId, candidate.origin,
-                        PlaybackFailoverAttemptOutcome.SKIPPED_DUPLICATE,
-                    )
-                    continue
-                }
-                if (!health.isUsable(candidate.providerId)) {
-                    attempts += PlaybackFailoverAttempt(
+                    ),
+                )
+                return false
+            }
+            if (!health.isUsable(candidate.providerId)) {
+                addAttempt(
+                    PlaybackFailoverAttempt(
                         candidate.track.id, candidate.providerId, candidate.origin,
                         PlaybackFailoverAttemptOutcome.SKIPPED_HEALTH,
-                    )
-                    continue
-                }
-                var attemptFailure: Throwable? = null
-                val payload = try {
-                    val resolveOne: suspend () -> PlaybackPayload? = {
-                        if (resolveOverride != null) {
-                            resolveOverride.invoke(candidate.track, excludedBackendKeys)
-                        } else {
-                            resolve(candidate.track)
-                        }
-                    }
-                    // K6.25-C：每候选有界超时；<=0 时保持旧行为（供确定性虚拟时钟测试）。
-                    if (perCandidateTimeoutMs > 0L) {
-                        withTimeoutOrNull(perCandidateTimeoutMs) { resolveOne() }
-                            ?: throw IllegalStateException("candidate resolve timed out")
+                    ),
+                )
+                return false
+            }
+            return true
+        }
+
+        suspend fun tryOne(candidate: PlaybackCandidate): PlaybackFailoverResult? {
+            if (!prefilter(candidate)) return null
+            var attemptFailure: Throwable? = null
+            val payload = try {
+                val resolveOne: suspend () -> PlaybackPayload? = {
+                    if (resolveOverride != null) {
+                        resolveOverride.invoke(candidate.track, excludedBackendKeys)
                     } else {
-                        resolveOne()
+                        resolve(candidate.track)
                     }
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (error: Exception) {
-                    attemptFailure = error
-                    lastFailure = error
-                    null
                 }
-                if (payload != null) {
-                    health.recordSuccess(candidate.providerId)
-                    return PlaybackFailoverResult(
-                        payload, candidate,
-                        attempts + PlaybackFailoverAttempt(
-                            candidate.track.id, candidate.providerId, candidate.origin,
-                            PlaybackFailoverAttemptOutcome.RESOLVED,
-                        ),
-                    )
+                // K6.25-C：每候选有界超时；<=0 时保持旧行为（供确定性虚拟时钟测试）。
+                if (perCandidateTimeoutMs > 0L) {
+                    withTimeoutOrNull(perCandidateTimeoutMs) { resolveOne() }
+                        ?: throw PlaybackResolveTimeoutException("candidate resolve timed out")
+                } else {
+                    resolveOne()
                 }
-                attempts += PlaybackFailoverAttempt(
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                attemptFailure = error
+                recordFailure(error)
+                null
+            }
+            if (payload != null) {
+                health.recordSuccess(candidate.providerId)
+                addAttempt(
+                    PlaybackFailoverAttempt(
+                        candidate.track.id, candidate.providerId, candidate.origin,
+                        PlaybackFailoverAttemptOutcome.RESOLVED,
+                    ),
+                )
+                return PlaybackFailoverResult(payload, candidate, snapshotAttempts())
+            }
+            addAttempt(
+                PlaybackFailoverAttempt(
                     candidate.track.id, candidate.providerId, candidate.origin,
                     if (attemptFailure == null) PlaybackFailoverAttemptOutcome.NO_PAYLOAD
                     else PlaybackFailoverAttemptOutcome.EXCEPTION,
+                ),
+            )
+            // K6.25-C：超时/异常属于源故障，可触发冷却；无 payload 返回属于内容不可用，不冷却。
+            health.recordFailure(
+                candidate.providerId,
+                if (attemptFailure == null) ProviderFailureKind.ContentUnavailable else ProviderFailureKind.Network,
+            )
+            // K6.29-A1：全局限流与用户主动关源不得继续跨源探测，否则会偷偷绕过用户设置或撞同一批限流后端。
+            val structured = attemptFailure as? PlaybackSourceResolveException
+            if (structured != null &&
+                structured.reasonKind in setOf(
+                    PlaybackSourceFailureKind.RATE_LIMITED,
+                    PlaybackSourceFailureKind.USER_DISABLED_SOURCE,
                 )
-                // K6.25-C：超时/异常属于源故障，可触发冷却；无 payload 返回属于内容不可用，不冷却。
-                health.recordFailure(
-                    candidate.providerId,
-                    if (attemptFailure == null) ProviderFailureKind.ContentUnavailable else ProviderFailureKind.Network,
-                )
+            ) {
+                throw structured
+            }
+            return null
+        }
+
+        suspend fun tryCandidates(candidates: List<PlaybackCandidate>): PlaybackFailoverResult? {
+            for (candidate in candidates) {
+                tryOne(candidate)?.let { return it }
+            }
+            return null
+        }
+
+        /**
+         * K6.29-A2：跨源搜索候选最多前 2 个并发竞速、最多 2 轮，共享外层单一总预算。
+         * 最先解析出真实 payload 者胜出，其余在飞候选立即取消；绝不串行累加 N×6s。
+         */
+        suspend fun raceSearchedCandidates(candidates: List<PlaybackCandidate>): PlaybackFailoverResult? {
+            val rounds = listOf(candidates.take(2), candidates.drop(2).take(2))
+            for (round in rounds) {
+                if (round.isEmpty()) break
+                val winner = coroutineScope {
+                    val jobs = round.map { candidate -> async { tryOne(candidate) } }
+                    var remaining = jobs
+                    var found: PlaybackFailoverResult? = null
+                    while (remaining.isNotEmpty() && found == null) {
+                        val outcome = select<PlaybackFailoverResult?> {
+                            remaining.forEach { job -> job.onAwait { result -> result } }
+                        }
+                        if (outcome != null) {
+                            found = outcome
+                        } else {
+                            remaining = remaining.filterNot { it.isCompleted }
+                        }
+                    }
+                    jobs.filterNot { it.isCompleted }.forEach { it.cancel() }
+                    jobs.forEach { runCatching { it.join() } }
+                    found
+                }
+                if (winner != null) return winner
             }
             return null
         }
@@ -182,29 +306,39 @@ class CrossProviderPlaybackFailover(
         tryCandidates(primary)?.let { return it }
         // K6.16-E：本地文件与已下载文件不能被自动替换为在线曲目，即使调用方允许跨来源搜索。
         val isLocalOrDownloaded = original.sourceType != TrackSourceType.Provider
-        if (!allowProviderSearch || isLocalOrDownloaded) throw CrossProviderPlaybackFailure(attempts, lastFailure)
+        if (!allowProviderSearch || isLocalOrDownloaded) {
+            throw CrossProviderPlaybackFailure(snapshotAttempts(), currentFailure())
+        }
 
         val remaining = maxCandidates.coerceAtLeast(1) - primary.size
-        if (remaining <= 0) throw CrossProviderPlaybackFailure(attempts, lastFailure)
+        if (remaining <= 0) throw CrossProviderPlaybackFailure(snapshotAttempts(), currentFailure())
         val searched = if (preRankedCandidates.isNotEmpty()) {
             preRankedCandidates
-                .filter { candidate ->
-                    candidate.track.id != original.id &&
-                        candidate.track.sourceType == TrackSourceType.Provider &&
-                        !isPreviewLike(original, candidate.track) &&
-                        isReplacementCompatible(original, candidate.track)
-                }
+                .filter { candidate -> isStrictSearchCandidate(original, candidate) }
                 .take(remaining)
         } else {
             buildSearchCandidates(
                 original = original,
                 providerIds = health.usableProviderIds(providerIds),
                 minScore = minScore,
-                attempts = attempts,
+                attempts = log,
             ).take(remaining)
         }
-        tryCandidates(searched)?.let { return it }
-        throw CrossProviderPlaybackFailure(attempts, lastFailure)
+        raceSearchedCandidates(searched)?.let { return it }
+        throw CrossProviderPlaybackFailure(snapshotAttempts(), currentFailure())
+    }
+
+    /** K6.29-A2：搜索候选必须过严格身份与版本门禁，绝不让翻唱/DJ/Live/错标题借更快响应抢跑。 */
+    private fun isStrictSearchCandidate(original: MusicTrack, candidate: PlaybackCandidate): Boolean {
+        val track = candidate.track
+        if (track.id == original.id || track.sourceType != TrackSourceType.Provider) return false
+        if (isPreviewLike(original, track)) return false
+        if (!isReplacementCompatible(original, track)) return false
+        if (track.source == BILIBILI_PROVIDER_ID) return true
+        val anchor = TrackIdentityAnchor.fromTrack(original)
+        val match = anchor.match(track.title, track.artists, track.album, track.durationMs)
+        return anchor.isBindable(track.title, track.artists, track.album, track.durationMs) &&
+            match.titleMatched && !match.versionConflict && !match.isCoverMismatch
     }
 
     private fun buildPrimaryCandidates(
@@ -234,7 +368,7 @@ class CrossProviderPlaybackFailover(
         original: MusicTrack,
         providerIds: List<String>,
         minScore: Double,
-        attempts: MutableList<PlaybackFailoverAttempt>,
+        attempts: FailoverAttemptLog,
     ): List<PlaybackCandidate> = supervisorScope {
         val keyword = "${original.title} ${original.artists}".trim()
         val concurrencyLimit = maxCandidates.coerceAtLeast(1)
@@ -259,16 +393,19 @@ class CrossProviderPlaybackFailover(
         results.forEachIndexed { index, result ->
             val providerId = distinctProviders[index]
             if (result.failed) {
-                attempts += PlaybackFailoverAttempt(
-                    providerId, providerId, PlaybackCandidateOrigin.PROVIDER_SEARCH,
-                    PlaybackFailoverAttemptOutcome.SEARCH_FAILED,
+                attempts.add(
+                    PlaybackFailoverAttempt(
+                        providerId, providerId, PlaybackCandidateOrigin.PROVIDER_SEARCH,
+                        PlaybackFailoverAttemptOutcome.SEARCH_FAILED,
+                    ),
                 )
             }
             result.hits.filter { candidate ->
+                val playbackCandidate = PlaybackCandidate(candidate, PlaybackCandidateOrigin.PROVIDER_SEARCH)
                 candidate.id != original.id &&
                     candidate.sourceType == TrackSourceType.Provider &&
                     !isPreviewLike(original, candidate) &&
-                    isReplacementCompatible(original, candidate)
+                    isStrictSearchCandidate(original, playbackCandidate)
             }.forEach { searched += it }
         }
         sortReplacementScoreTies(
@@ -293,6 +430,19 @@ class CrossProviderPlaybackFailover(
 }
 
 private const val PRIMARY_CHINESE_AGGREGATE_PROVIDER_ID = "stellarwave-aggregate"
+private const val BILIBILI_PROVIDER_ID = "bilibili"
+
+/** K6.29-A2：并发候选竞争时共享的线程安全尝试日志，保证总预算超时也能保留完整尝试链。 */
+private class FailoverAttemptLog {
+    private val lock = Any()
+    private val attempts = mutableListOf<PlaybackFailoverAttempt>()
+    private var lastFailureValue: Throwable? = null
+
+    fun add(attempt: PlaybackFailoverAttempt) = synchronized(lock) { attempts += attempt }
+    fun snapshot(): List<PlaybackFailoverAttempt> = synchronized(lock) { attempts.toList() }
+    fun recordFailure(error: Throwable) = synchronized(lock) { lastFailureValue = error }
+    fun currentFailure(): Throwable? = synchronized(lock) { lastFailureValue }
+}
 
 /**
  * K6.16-E：把明显偏短的试听候选保守排除。

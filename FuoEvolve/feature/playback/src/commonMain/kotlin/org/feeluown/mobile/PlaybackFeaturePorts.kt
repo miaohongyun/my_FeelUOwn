@@ -13,6 +13,14 @@ interface PlaybackProviderSourcePort {
     suspend fun resolveTrackExcluding(track: MusicTrack, excludedBackendKeys: Set<String>): PlaybackPayload? =
         resolveTrack(track)
 
+    /**
+     * K6.29-A1：播放链路专用解析入口；无 payload 时抛出带结构化来源原因的
+     * [PlaybackSourceResolveException]，避免聚合失败被塌缩成裸 null。
+     * 默认委托 [resolveTrackExcluding] 保持测试 fake 与下载/投屏旧调用零破坏。
+     */
+    suspend fun resolveTrackForPlayback(track: MusicTrack, excludedBackendKeys: Set<String>): PlaybackPayload? =
+        resolveTrackExcluding(track, excludedBackendKeys)
+
     suspend fun lyrics(track: MusicTrack): String? = null
     suspend fun lyricsSearchKeyword(track: MusicTrack): String? = null
 }

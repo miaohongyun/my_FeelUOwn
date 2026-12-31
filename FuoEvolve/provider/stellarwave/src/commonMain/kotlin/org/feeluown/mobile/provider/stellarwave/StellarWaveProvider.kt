@@ -38,6 +38,8 @@ import org.feeluown.mobile.AudioQualityTier
 import org.feeluown.mobile.CatalogTextNormalizer
 import org.feeluown.mobile.MusicTrack
 import org.feeluown.mobile.PlaybackPayload
+import org.feeluown.mobile.PlaybackSourceFailureKind
+import org.feeluown.mobile.PlaybackSourceResolveException
 import org.feeluown.mobile.ProviderCapabilities
 import org.feeluown.mobile.ProviderFailure
 import org.feeluown.mobile.ProviderFailureKind
@@ -58,6 +60,7 @@ import org.feeluown.mobile.provider.core.aggregate.AggregatePlatform
 import org.feeluown.mobile.provider.core.aggregate.AggregatePlatformSearch
 import org.feeluown.mobile.provider.core.aggregate.AggregateQualityEvidenceLevel
 import org.feeluown.mobile.provider.core.aggregate.AggregateResolveRequest
+import org.feeluown.mobile.provider.core.aggregate.AggregateResolutionFailure
 import org.feeluown.mobile.provider.core.aggregate.AggregateResolutionResult
 import org.feeluown.mobile.provider.core.aggregate.AggregateSchedulerConfig
 import org.feeluown.mobile.provider.core.aggregate.AggregateSongHit
@@ -75,6 +78,52 @@ data class PlatformEnrichmentDiagnostic(
     val bindableByPlatform: Map<AggregatePlatform, Int>,
     val topRejectionReason: String?,
 )
+
+/**
+ * K6.29-A1：把聚合解析失败逐分支映射为播放层可见的结构化来源异常。
+ *
+ * message 只使用固定脱敏中文文案，绝不拼接失败原因里的域名、URL 或签名参数。
+ * - EmptyResult / PreviewOnly / UnsupportedQuality → 明确全池无完整音源，可快速推进队列；
+ * - UnsupportedPlatform / RejectedByPolicy 且提示用户关闭 → 用户主动关源，禁止自动跨源重开；
+ * - RateLimited → 上游限流，不伪装成「无源」连跳烧光歌单；
+ * - Timeout / Network / HttpError / AuthRequired / ParseError / 其它 → 源侧暂时故障，允许有限换线。
+ */
+fun AggregateResolutionFailure.toPlaybackSourceResolveException(): PlaybackSourceResolveException {
+    val userDisabled = message.contains("用户已关闭") || message.contains("未允许启用")
+    val reasonKind = when (failureKind) {
+        AggregateFailureKind.EmptyResult,
+        AggregateFailureKind.PreviewOnly,
+        AggregateFailureKind.UnsupportedQuality,
+        -> PlaybackSourceFailureKind.NO_SOURCE
+        AggregateFailureKind.UnsupportedPlatform ->
+            if (userDisabled) PlaybackSourceFailureKind.USER_DISABLED_SOURCE else PlaybackSourceFailureKind.NO_SOURCE
+        AggregateFailureKind.RateLimited -> PlaybackSourceFailureKind.RATE_LIMITED
+        AggregateFailureKind.Timeout,
+        AggregateFailureKind.Network,
+        AggregateFailureKind.HttpError,
+        AggregateFailureKind.AuthRequired,
+        AggregateFailureKind.ParseError,
+        AggregateFailureKind.RejectedByPolicy,
+        AggregateFailureKind.Cancelled,
+        AggregateFailureKind.Unknown,
+        -> if (userDisabled) PlaybackSourceFailureKind.USER_DISABLED_SOURCE
+        else PlaybackSourceFailureKind.SOURCE_TRANSIENT
+    }
+    val retryAfterMs = if (failureKind == AggregateFailureKind.Network ||
+        failureKind == AggregateFailureKind.RateLimited
+    ) {
+        Regex("(\\d+)\\s*秒").find(message)?.groupValues?.getOrNull(1)?.toLongOrNull()?.times(1_000L)
+    } else {
+        null
+    }
+    val safeMessage = when (reasonKind) {
+        PlaybackSourceFailureKind.NO_SOURCE -> "没有可播放的来源"
+        PlaybackSourceFailureKind.SOURCE_TRANSIENT -> "当前线路暂时不可用"
+        PlaybackSourceFailureKind.RATE_LIMITED -> "当前线路请求较忙，稍后自动重试或切下一首"
+        PlaybackSourceFailureKind.USER_DISABLED_SOURCE -> "已关闭该音乐来源，请先在设置中开启"
+    }
+    return PlaybackSourceResolveException(reasonKind, retryAfterMs, safeMessage)
+}
 
 /**
  * K6.19 / K6.24 / K6.25 星澜（StellarWave）聚合音源 FuoEvolve 适配器。
@@ -131,6 +180,17 @@ class StellarWaveProvider(
     private val inFlightSearchCacheJobs = mutableMapOf<String, InFlightSearchCache>()
     // K6.28-B1.3：最近一次 resolveDetailed 实际送入调度器的 platformIds 诊断（按 track 身份键隔离，避免并发串扰）。
     private val resolvePlatformIdsDiagnostics = mutableMapOf<String, Map<AggregatePlatform, String>>()
+    // K6.29-A1：按曲目身份键记录最近一次聚合解析失败，供上游播放层结构化识别失败原因（成功即清除）。
+    private val resolveFailureLock = Any()
+    private val lastResolveFailureByKey = mutableMapOf<String, AggregateResolutionFailure>()
+
+    /** K6.29-A1：读取指定曲目最近一次聚合解析失败；成功解析后返回 null。 */
+    fun lastResolveFailureFor(track: MusicTrack): AggregateResolutionFailure? = synchronized(resolveFailureLock) {
+        lastResolveFailureByKey[resolveFailureKey(track)]
+    }
+
+    private fun resolveFailureKey(track: MusicTrack): String =
+        (track.providerId ?: track.id).removePrefix("$ID:")
 
     /**
      * K6.29-B4：同一次后台补缓存收集的状态，供并发相同查询共享迟到结果。
@@ -387,7 +447,67 @@ class StellarWaveProvider(
         qualityPolicy: String,
         startPositionMs: Long,
         budgetMs: Long,
+    ): PlaybackPayload? = resolveUsingAggregatePoolDetailed(
+        track = track,
+        excludedBackendKeys = excludedBackendKeys,
+        qualityPolicy = qualityPolicy,
+        budgetMs = budgetMs,
+    )?.let { result ->
+        toPlaybackPayload(track, result)?.copy(
+            startPositionMs = startPositionMs.takeIf { it > 0L },
+        )
+    }
+
+    /**
+     * K6.29-A1：播放链路专用聚合兜底入口 —— 失败直接抛结构化 [PlaybackSourceResolveException]，
+     * 不再只写 per-track 旁路失败 Map 后返 null。旁路 Map 以曲目身份为键，同一曲目并发用不同
+     * excludedBackendKeys 解析时，成功方的 remove 会抹掉失败方记录，导致失败被上游误报成 NO_SOURCE。
+     */
+    suspend fun resolveUsingAggregatePoolForPlayback(
+        track: MusicTrack,
+        excludedBackendKeys: Set<String>,
+        qualityPolicy: String,
+        startPositionMs: Long,
+        budgetMs: Long,
     ): PlaybackPayload? {
+        val result = resolveUsingAggregatePoolDetailed(
+            track = track,
+            excludedBackendKeys = excludedBackendKeys,
+            qualityPolicy = qualityPolicy,
+            budgetMs = budgetMs,
+        ) ?: throw PlaybackSourceResolveException(
+            PlaybackSourceFailureKind.NO_SOURCE,
+            message = "没有可播放的来源",
+        )
+        return when (result) {
+            is AggregateResolutionResult.Success -> toPlaybackPayload(track, result)?.copy(
+                startPositionMs = startPositionMs.takeIf { it > 0L },
+            )
+            is AggregateResolutionResult.Failure -> throw result.failure.toPlaybackSourceResolveException()
+        }
+    }
+
+    /**
+     * K6.29-A1：播放链路专用解析入口 —— 聚合全败直接抛结构化 [PlaybackSourceResolveException] 走直通路径，
+     * 不再依赖旁路失败 Map；非播放调用方（投屏/下载/诊断 Runner）仍走可空返回的 [resolve] 契约。
+     */
+    suspend fun resolveForPlayback(
+        track: MusicTrack,
+        qualityPolicy: String,
+        excludedBackendKeys: Set<String>,
+    ): PlaybackPayload? =
+        when (val result = resolveDetailed(track, qualityPolicy, excludedBackendIds = excludedBackendKeys)) {
+            is AggregateResolutionResult.Success -> toPlaybackPayload(track, result)
+            is AggregateResolutionResult.Failure -> throw result.failure.toPlaybackSourceResolveException()
+        }
+
+    /** K6.29-A1：聚合兜底解析主体（抽出返回原始结果，供可空契约与播放直通两条入口复用）。 */
+    private suspend fun resolveUsingAggregatePoolDetailed(
+        track: MusicTrack,
+        excludedBackendKeys: Set<String>,
+        qualityPolicy: String,
+        budgetMs: Long,
+    ): AggregateResolutionResult? {
         val rawIdentifier = (track.providerId ?: track.id).removePrefix("$ID:")
         val known = knownPlatformId(track)
         val cached = cachedPlatformIdsFor(rawIdentifier, track)
@@ -460,9 +580,7 @@ class StellarWaveProvider(
                 totalBudgetMs = remainingBudgetMs,
             ),
         )
-        return toPlaybackPayload(track, result)?.copy(
-            startPositionMs = startPositionMs.takeIf { it > 0L },
-        )
+        return result
     }
 
     /** 从原生中文平台曲目 ID 提取确定的平台与歌曲 ID；不猜测、不伪造。 */
@@ -484,7 +602,19 @@ class StellarWaveProvider(
     private fun toPlaybackPayload(
         track: MusicTrack,
         result: AggregateResolutionResult,
-    ): PlaybackPayload? = (result as? AggregateResolutionResult.Success)?.let { success ->
+    ): PlaybackPayload? {
+        // K6.29-A1：结构化失败留痕；成功立即清理，避免同曲后续失败读到陈旧原因。
+        val failureKey = resolveFailureKey(track)
+        synchronized(resolveFailureLock) {
+            when (result) {
+                is AggregateResolutionResult.Success -> lastResolveFailureByKey.remove(failureKey)
+                is AggregateResolutionResult.Failure -> {
+                    if (lastResolveFailureByKey.size >= 256) lastResolveFailureByKey.clear()
+                    lastResolveFailureByKey[failureKey] = result.failure
+                }
+            }
+        }
+        return (result as? AggregateResolutionResult.Success)?.let { success ->
         val audio = success.audio
         val provenLevel = audio.quality.evidenceLevel.rank >= AggregateQualityEvidenceLevel.DecodeVerified.rank
         val lossless = audio.quality.isLosslessClaim
@@ -511,6 +641,7 @@ class StellarWaveProvider(
             upstreamKey = audio.upstreamKey,
             lineAttemptKey = "$ID:${audio.backendId}:${++lineAttemptSequence}",
         )
+        }
     }
 
     @Volatile
