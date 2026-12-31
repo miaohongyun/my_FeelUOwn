@@ -525,8 +525,8 @@
 12-31 19:43:01.308  1060  1060 I bluetooth: system/btif/avrcp/avrcp_service.cc:533 SendMediaUpdate: track_changed=false :  play_state=true :  queue=false
 12-31 19:43:02.679   589  6213 D AidlBufferPool: bufferpool2 0x7eb0ffe3ca78 : 11(45056 size) total buffers - 6(24576 size) used buffers - 460/471 (recycle/alloc) - 13/470 (fetch/transfer)
 12-31 19:43:02.776  5140  6212 D AidlBufferPool: bufferpool2 0x7eee8726edb8 : 5(40960 size) total buffers - 4(32768 size) used buffers - 477/482 (recycle/alloc) - 5/479 (fetch/transfer)
-12-31 19:43:03.024  1024  6227 D NetworkMonitor/101: PROBE_DNS connectivitycheck.gstatic.com 8ms OK 120.253.253.226,2409:8720:4c00:59::1002
-12-31 19:43:03.027  1024  6226 D NetworkMonitor/101: PROBE_DNS www.google.com 12ms OK 174.132.167.252,2001::1
+12-31 19:43:03.024  1024  6227 D NetworkMonitor/101: PROBE_DNS connectivitycheck.gstatic.com 8ms OK 120.253.x.x,2409:8720:4c00:59::1002
+12-31 19:43:03.027  1024  6226 D NetworkMonitor/101: PROBE_DNS www.google.com 12ms OK 174.132.x.x,2001::1
 12-31 19:43:03.179   683   861 I AdbWifiNetworkMonitor: Wi-Fi network available
 12-31 19:43:03.179   683   861 I AdbWifiNetworkMonitor: Received the same Wi-Fi SSID. Ignoring.
 12-31 19:43:03.181   683   837 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
@@ -1220,8 +1220,8 @@
 12-31 19:43:25.932   683  1793 W UriGrantsManagerService: No permission grants found for com.google.android.apps.photos
 12-31 19:43:25.940   683  1793 W UriGrantsManagerService: No permission grants found for com.google.android.apps.photos
 12-31 19:43:25.940   683  1793 W UriGrantsManagerService: No permission grants found for com.google.android.apps.photos
-12-31 19:43:26.810  1024  6266 D NetworkMonitor/101: PROBE_DNS www.google.com 4ms OK 174.132.167.252,2001::1
-12-31 19:43:26.813  1024  6267 D NetworkMonitor/101: PROBE_DNS connectivitycheck.gstatic.com 7ms OK 120.253.253.226,2409:8720:4c00:59::1002
+12-31 19:43:26.810  1024  6266 D NetworkMonitor/101: PROBE_DNS www.google.com 4ms OK 174.132.x.x,2001::1
+12-31 19:43:26.813  1024  6267 D NetworkMonitor/101: PROBE_DNS connectivitycheck.gstatic.com 7ms OK 120.253.x.x,2409:8720:4c00:59::1002
 12-31 19:43:27.220   683   861 I AdbWifiNetworkMonitor: Wi-Fi network available
 12-31 19:43:27.220   683   861 I AdbWifiNetworkMonitor: Received the same Wi-Fi SSID. Ignoring.
 12-31 19:43:27.221   683   821 I HalDevMgr: bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
@@ -1393,8 +1393,8 @@
 12-31 19:43:54.274  1298  1680 I NullBinder: NullBinder for android.net.action.RECOMMEND_NETWORKS triggering remote TransactionTooLargeException due to Service without Chimera impl, calling uid: 1000, calling pid: 0
 12-31 19:43:54.274  1298  1680 W libbinder.Binder: Large reply transaction of 1056768 bytes, interface descriptor , function: UNKNOWN_FUNCTION_NAME, code: 1, flags: 17
 12-31 19:43:57.275   683   821 I HalDevMgr: bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
-12-31 19:43:58.584  1024  6290 D NetworkMonitor/101: PROBE_DNS connectivitycheck.gstatic.com 6ms OK 120.253.253.226,2409:8720:4c00:59::1002
-12-31 19:43:58.586  1024  6289 D NetworkMonitor/101: PROBE_DNS www.google.com 8ms OK 174.132.167.252,2001::1
+12-31 19:43:58.584  1024  6290 D NetworkMonitor/101: PROBE_DNS connectivitycheck.gstatic.com 6ms OK 120.253.x.x,2409:8720:4c00:59::1002
+12-31 19:43:58.586  1024  6289 D NetworkMonitor/101: PROBE_DNS www.google.com 8ms OK 174.132.x.x,2001::1
 12-31 19:43:59.414  1024  6290 D NetworkMonitor/101: PROBE_HTTP http://connectivitycheck.gstatic.com/generate_204 time=829ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Cache-Control=[no-store], Connection=[close], X-Android-Received-Millis=[1798746239414], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1798746238659]}
 12-31 19:43:59.839  1090  1215 D SatelliteController: isInCarrierRoamingNbIotNtn: satellite is disabled
 12-31 19:43:59.839  1090  1215 D SatelliteController: getCarrierRoamingNtnConnectType: Checking connect type from PLMN config for subId: 1
@@ -1481,8 +1481,8 @@
 12-31 19:44:03.287   683   837 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
 12-31 19:44:03.289  1298  1317 I NullBinder: NullBinder for android.net.action.RECOMMEND_NETWORKS triggering remote TransactionTooLargeException due to Service without Chimera impl, calling uid: 1000, calling pid: 0
 12-31 19:44:03.290  1298  1317 W libbinder.Binder: Large reply transaction of 1056768 bytes, interface descriptor , function: UNKNOWN_FUNCTION_NAME, code: 1, flags: 17
-12-31 19:44:03.379  1024  6311 D NetworkMonitor/102: PROBE_DNS www.google.com 7ms OK 174.132.167.252,2001::1
-12-31 19:44:03.383  1024  6312 D NetworkMonitor/102: PROBE_DNS connectivitycheck.gstatic.com 10ms OK 120.253.253.226,2409:8720:4c00:59::1002
+12-31 19:44:03.379  1024  6311 D NetworkMonitor/102: PROBE_DNS www.google.com 7ms OK 174.132.x.x,2001::1
+12-31 19:44:03.383  1024  6312 D NetworkMonitor/102: PROBE_DNS connectivitycheck.gstatic.com 10ms OK 120.253.x.x,2409:8720:4c00:59::1002
 12-31 19:44:03.472  1024  6312 D NetworkMonitor/102: PROBE_HTTP http://connectivitycheck.gstatic.com/generate_204 time=87ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Connection=[close], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Thu, 31 Dec 2026 19:44:02 GMT], X-Android-Received-Millis=[1798746243472], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1798746243416]}
 12-31 19:44:06.292   683   821 I HalDevMgr: bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
 12-31 19:44:06.294  1024  1147 D IpClient/wlan0: interfaceLinkStateChanged: ifindex 16 up
@@ -1842,8 +1842,8 @@
 12-31 19:44:42.365  1024  1147 D IpClient/wlan0: interfaceLinkStateChanged: ifindex 16 up
 12-31 19:44:44.331   922   922 I wpa_supplicant: wlan0: CTRL-EVENT-BEACON-LOSS 
 12-31 19:44:45.356   683   821 I HalDevMgr: bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
-12-31 19:44:46.472  1024  6343 D NetworkMonitor/101: PROBE_DNS connectivitycheck.gstatic.com 9ms OK 120.253.253.226,2409:8720:4c00:59::1002
-12-31 19:44:46.475  1024  6342 D NetworkMonitor/101: PROBE_DNS www.google.com 12ms OK 174.132.167.252,2001::1
+12-31 19:44:46.472  1024  6343 D NetworkMonitor/101: PROBE_DNS connectivitycheck.gstatic.com 9ms OK 120.253.x.x,2409:8720:4c00:59::1002
+12-31 19:44:46.475  1024  6342 D NetworkMonitor/101: PROBE_DNS www.google.com 12ms OK 174.132.x.x,2001::1
 12-31 19:44:46.967  5140  5158 E TestRunner: failed: v3bSub2TimeoutTrackGetsRealAuditionThenAdvances(org.feeluown.mobile.K629PlaybackInstrumentedTest)
 12-31 19:44:46.967  5140  5158 E TestRunner: ----- begin exception -----
 12-31 19:44:46.967  5140  5158 E TestRunner: java.lang.AssertionError: 子场景2 A 须起播，实际=title= artist= state=1 pos=0 duration=-9223372036854775807 playing=false
@@ -2301,8 +2301,8 @@
 12-31 19:46:03.489  1024  1147 D IpClient/wlan0: interfaceLinkStateChanged: ifindex 16 up
 12-31 19:46:04.253   683   713 D OomAdjuster: Not killing cached processes
 12-31 19:46:04.460   922   922 I wpa_supplicant: wlan0: CTRL-EVENT-BEACON-LOSS 
-12-31 19:46:06.257  1024  6373 D NetworkMonitor/101: PROBE_DNS www.google.com 5ms OK 174.132.167.252,2001::1
-12-31 19:46:06.262  1024  6374 D NetworkMonitor/101: PROBE_DNS connectivitycheck.gstatic.com 10ms OK 120.253.253.226,2409:8720:4c00:59::1002
+12-31 19:46:06.257  1024  6373 D NetworkMonitor/101: PROBE_DNS www.google.com 5ms OK 174.132.x.x,2001::1
+12-31 19:46:06.262  1024  6374 D NetworkMonitor/101: PROBE_DNS connectivitycheck.gstatic.com 10ms OK 120.253.x.x,2409:8720:4c00:59::1002
 12-31 19:46:06.486   683   861 I AdbWifiNetworkMonitor: Wi-Fi network available
 12-31 19:46:06.486   683   861 I AdbWifiNetworkMonitor: Received the same Wi-Fi SSID. Ignoring.
 12-31 19:46:06.487   683   821 I HalDevMgr: bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
@@ -3297,7 +3297,7 @@
 12-31 19:46:49.717   938   938 D TileServices: Couldn't find tile for ComponentInfo{com.google.android.apps.wellbeing/com.google.android.apps.wellbeing.focusmode.quicksettings.FocusModeTileService}(0)
 12-31 19:46:49.756   938   938 D TileServices: Couldn't find tile for ComponentInfo{com.google.android.apps.wellbeing/com.google.android.apps.wellbeing.focusmode.quicksettings.FocusModeTileService}(0)
 12-31 19:46:49.774  3698  3740 W PlayCommon: [60] No account for auth token provided
-12-31 19:46:49.774  3698  3740 I PlayCommon: [60] Connecting to server: https://play.googleapis.com/play/log?format=raw&proto_v2=true
+12-31 19:46:49.774  3698  3740 I PlayCommon: [60] Connecting to server: https://play.googleapis.com/play/log?query=redacted
 12-31 19:46:49.842  1090  1215 D SatelliteController: isInCarrierRoamingNbIotNtn: satellite is disabled
 12-31 19:46:49.842  1090  1215 D SatelliteController: getCarrierRoamingNtnConnectType: Checking connect type from PLMN config for subId: 1
 12-31 19:46:49.842  1090  1215 D TelephonyConfigUpdateInstallReceiver: getConfigParser: domain=satellite

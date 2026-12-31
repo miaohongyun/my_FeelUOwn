@@ -5,7 +5,7 @@
   "evidenceChain": [
     {
       "step": 1,
-      "finding": "生产搜索绑定正确：QQ 搜索『岁月神偷 金玟岐』录音室版唯一候选 mid=0038xeEm103Cy3（专辑《完美世界》，interval 244s，无 Live/Remaster/DJ 版本标签）；冷启动 d4 #28 top1Title=岁月神偷 top1Artists=金玟岐 top1Album=完美世界 top1DurationMs=244478 strictOriginalTop1=true，身份门禁未误放行。",
+      "finding": "生产搜索绑定正确：QQ 搜索『岁月神偷 金玟岐』录音室版唯一候选 mid=<masked>（专辑《完美世界》，interval 244s，无 Live/Remaster/DJ 版本标签）；冷启动 d4 #28 top1Title=岁月神偷 top1Artists=金玟岐 top1Album=完美世界 top1DurationMs=244478 strictOriginalTop1=true，身份门禁未误放行。",
       "source": "c.y.qq.com/soso/fcgi-bin/search_for_qq_cp?w=岁月神偷 金玟岐 + cold-start-direct-320k-d4.json #28"
     },
     {
@@ -15,7 +15,7 @@
     },
     {
       "step": 3,
-      "finding": "串曲直链实测：api.xunhuisi.store Song.php?mid=0038xeEm103Cy3 返回 music_url=https://isure6.stream.qqmusic.qq.com/C600002I4cnT4cR1hL.m4a?…（title=岁月神偷 singer=金玟岐 为请求 mid 的元数据，非下发文件元数据）；ffprobe Range 实测 duration=248.314195s，与解码实测 248250ms 与 Live 声明 248s 三方吻合。",
+      "finding": "串曲直链实测：api.xunhuisi.store Song.php?mid=<masked> 返回 music_link=<已按脱敏纪律移除直链> singer=金玟岐 为请求 mid 的元数据，非下发文件元数据）；ffprobe Range 实测 duration=248.314195s，与解码实测 248250ms 与 Live 声明 248s 三方吻合。",
       "source": "2026-12-31 23:0x 直连实测"
     },
     {
