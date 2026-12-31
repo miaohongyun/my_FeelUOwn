@@ -8,7 +8,7 @@
 - `onCustomCommand`（`:294`）在 Service 主线程 `Handler(Looper.getMainLooper()).post` 分发到既有 `handleControlIntent`（`:337`），复用原 `playPlan`、generation 守卫与 repeat/lookahead 逻辑；立即返回 `SessionResult(RESULT_SUCCESS)`，不把长 resolve 挂进同步 future。
 - `AndroidNativeAudioEngine.sendControlCommand`（`AndroidNativeAudioEngine.kt:473`）统一经已连接 `MediaController.sendCustomCommand` 发送；controller 未就绪时入队 `pendingControlCommands`，连接成功后 `flushPendingControlCommands` 顺序补发（`:497`）。发送/回调失败用 `AppLogger.w` 记录，不再静默吞错。
 - 前台服务：依赖 Media3 `MediaSessionService` 对 controller 触发播放的原生前台管理与后台启动豁免，不手动调用 `startForeground`。
-- **D2.1 仪器化息屏后台实测（AVD Medium_Phone / Android 17，`v4_backgroundAndScreenOff_naturalAdvanceAndRepeatSwitchSurvive`）**：HOME 切后台 + `KEYCODE_SLEEP` 息屏后保持息屏 9.6s，自然切歌 `晴天 -> 七里香`，position 由 4ms 推进到 606ms；仍处后台经 `setAppRepeatMode(SINGLE)` 与 `ACTION_UPDATE_LOOKAHEAD` 通道生效（`repeatModeAfter=1`）；logcat 中 `FATAL EXCEPTION` / `BackgroundServiceStartNotAllowedException` / `ForegroundServiceDidNotStartInTimeException` / 应用进程 `SecurityException` 均为 0（系统级 SELinux HAL 探测噪声 1 条单独记录）。**物理真机 ColorOS/MIUI 后台保活仍需用户实测（DEVICE_OUTPUT_VERIFIED = NOT_RUN）。**
+- **D2.1 仪器化息屏后台实测（AVD Medium_Phone / Android 17，`v4_backgroundAndScreenOff_naturalAdvanceAndRepeatSwitchSurvive`）**：HOME 切后台 + `KEYCODE_SLEEP` 息屏后保持息屏后台 11.883s，自然切歌 `晴天 -> 七里香`，检查点 position 由 5ms 推进到 606ms；仍处后台经 `setAppRepeatMode(SINGLE)` 与 `ACTION_UPDATE_LOOKAHEAD` 通道生效（`repeatModeAfter=1`）；logcat 中 `FATAL EXCEPTION` / `BackgroundServiceStartNotAllowedException` / `ForegroundServiceDidNotStartInTimeException` / 应用进程 `SecurityException` 均为 0（系统级 SELinux HAL 探测噪声 1 条单独记录）。**物理真机 ColorOS/MIUI 后台保活仍需用户实测（DEVICE_OUTPUT_VERIFIED = NOT_RUN）。**
 
 ## A2 预载失败分级
 
@@ -31,7 +31,7 @@
 - 字节预热：预载 `onReady` 前调用 `warmupPreloadBytes`（`:939`），对远程非 HLS 曲目用 `CacheDataSource` + `CacheWriter` 在 2s 超时内（`PRELOAD_WARMUP_TIMEOUT_MS=2_000`）拉取前 `1_048_576` 字节进与 `createMediaItem` 相同的 `mediaCacheKey`；只带 `sanitizeCdnHeadersForPlayer` 清洗后的头；失败只吞掉预热异常，不否定预载成功。
 - 队列展示顺序：`PlaybackQueueCoordinator.nextSkipping` 与 `PlaybackFeatureOwner.handleTrackExhausted` 的绕回候选改为 `displayQueueEntries()`。
 - `PlaybackLifecycleCoordinator.evaluateEnded` 增加 `currentQueueEntryId` 参数：`engineState.endedQueueEntryId != null && currentQueueEntryId != null && 两者不等` 时返回 `PlaybackEndAction.None`；`PlaybackFeatureOwner.startPlayback` 开头调用 `lifecycleOwner.clearAutoAdvanceEligibility()`。
-- **D2.1 仪器化自然切歌间隙实测**（`v3a_naturalEndAdvance_advancesExactlyOnceWithMeasuredGap`，3 次真实自然过渡 `晴天→七里香→夜曲→晴天`）：原始 `gapMs = [279, 493, 370]`，中位数 370ms（≤1500ms），最大 493ms（≤2500ms），单 MediaItem 时间线项数 1；`v2` 单曲循环真实回绕 `299032ms → 300ms` 且标题未变；`v3b` 无源预跳过 498ms 到达曲 3、连续 8 首无源推进 0 次且未绕回首曲。
+- **D2.1 仪器化自然切歌间隙实测**（`v3a_naturalEndAdvance_advancesExactlyOnceWithMeasuredGap`，3 次真实自然过渡 `晴天→七里香→夜曲→晴天`）：原始 `gapMs = [201, 441, 245]`，中位数 245ms（≤1500ms），最大 441ms（≤2500ms），单 MediaItem 时间线项数 1；`v2` 单曲循环真实回绕 `298860ms → 96ms` 且标题未变；`v3b` 无源预跳过 403ms 到达曲 3、连续 8 首无源推进 0 次且未绕回首曲。
 
 ## A5 测试
 
