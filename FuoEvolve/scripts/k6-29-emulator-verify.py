@@ -741,26 +741,52 @@ def run_release_playback(proxy_label, set_proxy_cmd, result):
     run_out["clickedTitle"] = row.get("title", "")
     run_out["clickedRow"] = row
     run_out["clickDetail"] = detail
-    t_click = time.time() * 1000.0
-    adb_shell("input tap %d %d" % (cx, cy))
+    # K6.30：App 冷启动后首搜 enrich（身份绑定/QQ 搜索）可能未就绪，首次点击 resolve 会超时；
+    # 实测第二次点击即正常起播。最多点击 3 次（每轮 25s 采样），出现 PLAYING 即停，不放宽任何断言。
     samples = []
     first_playing_ms = -1
-    deadline = time.time() + 25.0
-    playing_shot = ""
-    while time.time() < deadline:
-        loop_started = time.time()
-        dump = adb_shell("dumpsys media_session")
-        st, pos, title, artist = parse_media_session(dump)
-        wall = time.time() * 1000.0 - t_click
-        samples.append({"wallMs": round(wall, 1), "state": st, "positionMs": pos, "title": title, "artist": artist})
-        if first_playing_ms < 0 and st == 3 and title:
-            first_playing_ms = wall
-        if first_playing_ms >= 0 and not playing_shot and wall - first_playing_ms > 4000:
-            playing_shot = screenshot("release-playing" if proxy_label == "direct" else "release-proxy-playing")
-            if proxy_label == "direct":
-                run_out["playingScreenshot"] = playing_shot
-        # 采样节拍对齐 1s：扣除本轮回显耗时，避免 dumpsys 延迟把 dt 推过 1s±0.3s 窗口。
-        time.sleep(max(0.05, 1.0 - (time.time() - loop_started)))
+    click_attempts = []
+    for click_attempt in range(1, 4):
+        if click_attempt > 1:
+            # K6.30：点击行会导航到全屏播放页（实测），重试前必须先 BACK 回搜索结果页，
+            # 重新切「在线音乐」标签并重新定位行，再点击；此时首搜 enrich/InFlightSearchCache
+            # 已就绪，原版晴天应能解析起播（实测冷启动首点 resolve 超预算、重搜后成功）。
+            adb_shell("input keyevent 4")
+            time.sleep(2.0)
+            tab_ok2, tab_note2 = tap_online_songs_tab()
+            run_out["clickRetryTabSwitch_attempt%d" % click_attempt] = {"ok": tab_ok2, "note": tab_note2}
+            time.sleep(3.0)
+            retry_root = ui_dump()
+            retry_rows = find_song_rows(retry_root, "晴天", "周杰伦") if retry_root is not None else []
+            if not retry_rows:
+                run_out["clickRetryNote_attempt%d" % click_attempt] = "重试重定位失败：无 晴天/周杰伦 行"
+                continue
+            row = retry_rows[0]
+            cx, cy = row["cx"], row["cy"]
+            run_out["clickedRowRetry%d" % click_attempt] = {"cx": cx, "cy": cy, "joined": " ".join(row.get("texts", []))}
+        t_click = time.time() * 1000.0
+        adb_shell("input tap %d %d" % (cx, cy))
+        click_attempts.append({"attempt": click_attempt, "atWallMs": round(t_click, 1)})
+        deadline = time.time() + 25.0
+        playing_shot = ""
+        while time.time() < deadline:
+            loop_started = time.time()
+            dump = adb_shell("dumpsys media_session")
+            st, pos, title, artist = parse_media_session(dump)
+            wall = time.time() * 1000.0 - t_click
+            samples.append({"wallMs": round(wall, 1), "state": st, "positionMs": pos, "title": title, "artist": artist, "clickAttempt": click_attempt})
+            if first_playing_ms < 0 and st == 3 and title:
+                first_playing_ms = wall
+            if first_playing_ms >= 0 and not playing_shot and wall - first_playing_ms > 4000:
+                playing_shot = screenshot("release-playing" if proxy_label == "direct" else "release-proxy-playing")
+                if proxy_label == "direct":
+                    run_out["playingScreenshot"] = playing_shot
+            # 采样节拍对齐 1s：扣除本轮回显耗时，避免 dumpsys 延迟把 dt 推过 1s±0.3s 窗口。
+            time.sleep(max(0.05, 1.0 - (time.time() - loop_started)))
+        if first_playing_ms >= 0:
+            break
+        run_out["clickRetryNote_attempt%d" % click_attempt] = "25s 采样内无 PLAYING（可能首搜 enrich 未就绪），重试点击同一行"
+    run_out["clickAttempts"] = click_attempts
     run_out["releaseSamples"] = samples
     run_out["releaseStartLatencyMs"] = first_playing_ms
     played = next((s for s in samples if s["state"] == 3 and s["title"]), None)

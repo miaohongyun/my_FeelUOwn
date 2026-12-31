@@ -156,8 +156,11 @@ class K629PlaybackInstrumentedTest {
         }
         onMain {
             val c = controller ?: error("应用自身的 MediaController 未连接（FuoPlaybackService 未就绪）")
-            // K6.30：不再用会触发 stopSelf() 的 ACTION_STOP 做用例间清理，避免 Service 异步销毁与下一用例 startPlan 竞态。
+            // K6.30：不再用会触发 stopSelf() 的 ACTION_STOP 做用例间清理，避免 Service 异步销毁与下一用例 startPlan 竞态；
+            // ACTION_PAUSE 只暂停会残留 PAUSED 态（实测 v2/v4 startPlan 挂在 state in (IDLE,READY)），
+            // 因此 pause 后再 controller.stop()：回 IDLE、进度归零、Service 与 session 保持存活。
             c.sendCustomCommand(SessionCommand(FuoPlaybackService.ACTION_PAUSE, Bundle.EMPTY), Bundle.EMPTY)
+            c.stop()
             c.setRepeatMode(Player.REPEAT_MODE_OFF)
         }
     }
@@ -170,6 +173,7 @@ class K629PlaybackInstrumentedTest {
                     SessionCommand(FuoPlaybackService.ACTION_PAUSE, Bundle.EMPTY),
                     Bundle.EMPTY,
                 )
+                controller?.stop()
             }
         }
         controller = null
@@ -370,6 +374,7 @@ class K629PlaybackInstrumentedTest {
         }
         // 门槛判定用未过滤全样本稳态窗（wallMs >= firstReadyPlayingMs + 1000）的 1s 配对速率，停顿计入分母；
         // 旧相邻对口径保留在 rateStatsLegacyAdjacent 仅供对照，不再用于断言。
+        val steady = samples.filter { it.first >= firstReadyPlayingMs + 1_000L }
         val steadyUnfiltered = fullSamples.filter { it.getLong("wallMs") >= firstReadyPlayingMs + 1_000L }
             .map { it.getLong("wallMs") to it.getLong("positionMs") }
         val stats = rateStats1s(steadyUnfiltered)
