@@ -1,0 +1,19 @@
+{
+  "generatedAt": "2026-12-31T14:09:07Z",
+  "purpose": "K6.30 第0步：模拟器国内直连网络预检（不用 google.com 探活判断网络好坏）",
+  "avd": "Medium_Phone",
+  "sdkInt": "37",
+  "androidRelease": "17",
+  "proxySettingRaw": "null",
+  "privateDnsMode": "null",
+  "linkPropertiesDns": "10.0.2.3 (WIFI network 100 / MOBILE network 101, dumpsys connectivity)",
+  "ipRoute": "10.0.2.0/24 dev wlan0 proto kernel scope link src 10.0.2.16 \n10.0.2.0/24 dev eth0 proto kernel scope link src 10.0.2.15",
+  "probes": {
+    "ping_music_163_com": "PING bd-l7-online-tob-default-ipv6.s.bdsa.cdnbuild.net (111.6.201.100) 56(84) bytes of data.\n64 bytes from 111.6.201.100: icmp_seq=1 ttl=255 time=206 ms\n\n--- bd-l7-online-tob-default-ipv6.s.bdsa.cdnbuild.net ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 206.786/206.786/206.786/0.000 ms",
+    "ping_y_qq_com": "PING y.qq.com.sched.skalego-dk.tdnsstic1.cn (183.204.107.105) 56(84) bytes of data.\n64 bytes from 183.204.107.105: icmp_seq=1 ttl=255 time=12.5 ms\n\n--- y.qq.com.sched.skalego-dk.tdnsstic1.cn ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 12.537/12.537/12.537/0.000 ms",
+    "ping_c_y_qq_com": "PING c.y.qq.com (221.181.98.242) 56(84) bytes of data.\n64 bytes from  (221.181.98.242): icmp_seq=1 ttl=255 time=398 ms\n\n--- c.y.qq.com ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 398.003/398.003/398.003/0.000 ms",
+    "nc_10_0_2_2_7897": "connected (exit 0, no output)",
+    "nc_10_0_2_3_53": "connected (exit 0, no output)"
+  },
+  "conclusion": "模拟器无全局代理（http_proxy 为 null，G14a 直接进入直连模式）；国内 DNS 解析与 ICMP 到国内站点正常，NAT 到大陆 HTTPS 目标可达；不需要再因 google.com/generate_204 System NetworkMonitor 探活超时误判 App 直连阻断。"
+}

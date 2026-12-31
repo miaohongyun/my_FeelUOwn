@@ -1,0 +1,1790 @@
+{
+  "searchQuery": "晴天 周杰伦",
+  "searchResultCount": 128,
+  "top1Title": "晴天",
+  "top1NormalizedTitle": "晴天",
+  "top1Artists": "周杰伦",
+  "top1ProviderId": "stellarwave-aggregate:tx:0039MnYb0qxYhV",
+  "top1Source": "stellarwave-aggregate",
+  "top1DurationMs": 269000,
+  "playingTitle": "晴天",
+  "playingArtist": "周杰伦",
+  "firstReadyPlayingMs": 1617,
+  "rateMedian": 1,
+  "rateMin": 0.8385598141695703,
+  "rateMax": 1.2009864364981504,
+  "rateSampleCount": 199,
+  "mediaItemCount": 1,
+  "fatalExceptionCount": 0,
+  "samples": [
+    {
+      "wallMs": 11,
+      "state": 1,
+      "isPlaying": false,
+      "positionMs": 0,
+      "title": "",
+      "artist": ""
+    },
+    {
+      "wallMs": 510,
+      "state": 1,
+      "isPlaying": false,
+      "positionMs": 0,
+      "title": "",
+      "artist": ""
+    },
+    {
+      "wallMs": 773,
+      "state": 1,
+      "isPlaying": false,
+      "positionMs": 0,
+      "title": "",
+      "artist": ""
+    },
+    {
+      "wallMs": 965,
+      "state": 2,
+      "isPlaying": true,
+      "positionMs": 114,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 1617,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 257,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 1752,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 357,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 1854,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 459,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 1955,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 563,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 2058,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 666,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 2161,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 768,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 2264,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 871,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 2366,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 974,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 2469,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 1076,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 2572,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 1179,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 2675,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 1283,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 2779,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 1386,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 2881,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 1488,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 2985,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 1591,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 3087,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 1694,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 3190,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 1798,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 3293,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 1900,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 3396,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 2003,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 3499,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 2106,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 3602,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 2210,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 3705,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 2312,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 3808,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 2416,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 3912,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 2519,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 4015,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 2622,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 4117,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 2724,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 4221,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 2826,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 4321,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 2926,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 4423,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 3028,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 4524,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 3269,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 4767,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 3372,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 4870,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 3475,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 4973,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 3578,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 5076,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 3682,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 5180,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 3785,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 5283,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 3888,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 5385,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 3991,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 5489,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 4093,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 5591,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 4197,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 5695,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 4300,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 5798,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 4403,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 5901,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 4507,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 6005,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 4610,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 6107,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 4713,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 6211,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 4816,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 6314,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 4919,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 6417,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 5022,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 6520,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 5246,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 6744,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 5349,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 6847,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 5452,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 6949,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 5554,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 7052,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 5657,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 7155,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 5760,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 7258,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 5863,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 7361,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 5967,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 7464,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 6073,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 7571,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 6170,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 7674,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 6273,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 7777,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 6376,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 7880,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 6479,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 7984,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 6581,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 8086,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 6683,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 8187,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 6784,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 8288,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 6886,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 8390,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 6990,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 8493,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 7208,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 8712,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 7311,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 8814,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 7414,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 8917,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 7516,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 9021,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 7620,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 9124,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 7723,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 9227,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 7825,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 9328,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 7926,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 9429,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 8027,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 9530,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 8129,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 9633,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 8232,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 9736,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 8333,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 9838,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 8437,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 9941,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 8541,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 10045,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 8642,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 10146,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 8744,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 10247,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 8844,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 10348,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 8946,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 10449,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 9046,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 10550,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 9256,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 10761,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 9360,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 10864,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 9462,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 10967,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 9565,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 11070,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 9667,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 11173,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 9770,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 11274,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 9870,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 11375,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 9973,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 11477,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 10084,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 11589,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 10187,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 11691,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 10289,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 11794,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 10390,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 11895,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 10491,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 11996,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 10593,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 12098,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 10694,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 12200,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 10796,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 12301,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 10897,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 12403,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 10999,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 12504,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 11100,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 12605,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 11201,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 12707,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 11303,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 12809,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 11406,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 12910,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 11507,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 13012,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 11608,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 13114,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 11710,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 13216,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 11814,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 13319,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 11917,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 13422,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 12020,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 13525,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 12247,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 13745,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 12350,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 13848,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 12453,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 13951,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 12554,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 14052,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 12655,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 14153,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 12759,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 14256,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 12862,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 14361,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 12964,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 14462,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 13067,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 14564,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 13167,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 14665,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 13269,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 14766,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 13370,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 14868,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 13471,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 14969,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 13572,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 15070,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 13673,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 15171,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 13774,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 15272,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 13877,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 15375,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 13981,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 15479,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 14085,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 15584,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 14298,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 15795,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 14399,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 15897,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 14500,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 15998,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 14601,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 16099,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 14702,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 16199,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 14803,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 16300,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 14905,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 16404,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 15009,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 16507,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 15117,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 16614,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 15219,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 16718,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 15321,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 16820,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 15422,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 16921,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 15524,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 17023,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 15627,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 17125,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 15729,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 17229,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 15833,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 17333,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 15937,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 17435,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 16038,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 17537,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 16248,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 17746,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 16351,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 17849,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 16453,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 17953,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 16557,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 18055,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 16659,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 18158,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 16763,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 18262,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 16866,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 18366,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 16970,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 18469,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 17073,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 18572,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 17174,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 18673,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 17276,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 18775,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 17378,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 18877,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 17481,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 18980,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 17584,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 19084,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 17686,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 19185,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 17789,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 19288,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 17890,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 19388,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 17991,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 19490,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 18092,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 19590,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 18308,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 19812,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 18409,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 19915,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 18511,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 20016,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 18614,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 20118,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 18716,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 20222,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 18819,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 20324,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 18922,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 20428,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 19025,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 20532,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 19130,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 20636,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 19233,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 20738,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 19336,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 20841,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 19438,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 20943,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 19541,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 21046,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 19643,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 21148,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 19745,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 21250,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 19848,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 21354,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 19951,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 21456,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 20055,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 21560,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 20158,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 21662,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 20260,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 21766,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 20364,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 21869,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 20467,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 21972,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 20570,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 22075,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 20673,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 22179,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 20777,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 22282,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 20880,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 22386,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 20984,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 22489,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 21086,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 22591,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 21306,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 22813,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 21410,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 22916,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 21512,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 23018,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 21613,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 23118,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 21716,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 23222,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 21817,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 23322,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 21919,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 23425,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 22022,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 23529,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 22128,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 23635,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 22230,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 23736,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 22332,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 23838,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 22433,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 23940,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 22535,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 24041,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 22637,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 24143,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 22738,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 24244,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 22839,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 24345,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 22941,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 24446,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 23041,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 24547,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 23306,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 24812,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 23407,
+      "title": "晴天",
+      "artist": "周杰伦"
+    },
+    {
+      "wallMs": 24913,
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 23508,
+      "title": "晴天",
+      "artist": "周杰伦"
+    }
+  ],
+  "rateStatsLegacyAdjacent": {
+    "median": 0.6846846846846847,
+    "min": 0.5547169811320755,
+    "max": 0.7272727272727273,
+    "count": 10
+  },
+  "pass": false,
+  "testMethod": "v1RealSearchTop1ClickPlaysOriginalContinuously",
+  "collectedAtMs": 354890
+}

@@ -1,60 +1,54 @@
 <?xml version='1.0' encoding='UTF-8' ?>
-<testsuites tests="7" failures="7" errors="0" skipped="0" time="261.879" timestamp="2026-12-31T11:39:16" hostname="localhost">
-  <testsuite name="org.feeluown.mobile.K629PlaybackInstrumentedTest" tests="7" failures="7" errors="0" skipped="0" time="259.73" timestamp="2026-12-31T11:39:16" hostname="localhost">
+<testsuites tests="7" failures="6" errors="0" skipped="0" time="291.64" timestamp="2026-12-31T17:05:17" hostname="localhost">
+  <testsuite name="org.feeluown.mobile.K629PlaybackInstrumentedTest" tests="7" failures="6" errors="0" skipped="0" time="288.495" timestamp="2026-12-31T17:05:17" hostname="localhost">
     <properties>
       <property name="device" value="Medium_Phone(AVD) - 17" />
       <property name="flavor" value="" />
       <property name="project" value=":androidApp" />
     </properties>
-    <testcase name="v3aNaturalTransitionsHaveMeasuredAudibleGap" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="65.169">
-      <failure>java.lang.AssertionError: 过渡须观测到 晴天 READY，实际=title=七里香 artist=周杰伦 state=3 pos=23518 duration=299281 playing=true
+    <testcase name="v3aNaturalTransitionsHaveMeasuredAudibleGap" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="89.66">
+      <failure>java.lang.AssertionError: 过渡须观测到 夜曲 READY，实际=title=七里香 artist=周杰伦 state=4 pos=299239 duration=299232 playing=false
 at org.junit.Assert.fail(Assert.java:89)
 at org.junit.Assert.assertTrue(Assert.java:42)
-at org.feeluown.mobile.K629PlaybackInstrumentedTest.measureTransition(K629PlaybackInstrumentedTest.kt:489)
-at org.feeluown.mobile.K629PlaybackInstrumentedTest.measureTransition$default(K629PlaybackInstrumentedTest.kt:447)
-at org.feeluown.mobile.K629PlaybackInstrumentedTest.v3aNaturalTransitionsHaveMeasuredAudibleGap(K629PlaybackInstrumentedTest.kt:534)
+at org.feeluown.mobile.K629PlaybackInstrumentedTest.measureTransition(K629PlaybackInstrumentedTest.kt:544)
+at org.feeluown.mobile.K629PlaybackInstrumentedTest.measureTransition$default(K629PlaybackInstrumentedTest.kt:484)
+at org.feeluown.mobile.K629PlaybackInstrumentedTest.v3aNaturalTransitionsHaveMeasuredAudibleGap(K629PlaybackInstrumentedTest.kt:589)
 </failure>
     </testcase>
-    <testcase name="v4BackgroundNaturalTransitionAndRepeatCommandVerified" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="15.174">
-      <failure>java.lang.AssertionError: 发送 SINGLE 后本地 repeatMode 须为 SINGLE(1)，实际=QUEUE
-at org.junit.Assert.fail(Assert.java:89)
-at org.junit.Assert.assertTrue(Assert.java:42)
-at org.feeluown.mobile.K629PlaybackInstrumentedTest.v4BackgroundNaturalTransitionAndRepeatCommandVerified(K629PlaybackInstrumentedTest.kt:1189)
-</failure>
-    </testcase>
-    <testcase name="v3bSub1PreloadedNoSourceIsSkippedWithoutAudiblePlayback" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="30.35">
+    <testcase name="v4BackgroundNaturalTransitionAndRepeatCommandVerified" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="18.267" />
+    <testcase name="v3bSub1PreloadedNoSourceIsSkippedWithoutAudiblePlayback" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="30.23">
       <failure>java.lang.AssertionError: 子场景1 A 须起播，实际=title=七里香 artist= state=1 pos=0 duration=-9223372036854775807 playing=false
 at org.junit.Assert.fail(Assert.java:89)
 at org.junit.Assert.assertTrue(Assert.java:42)
-at org.feeluown.mobile.K629PlaybackInstrumentedTest.v3bSub1PreloadedNoSourceIsSkippedWithoutAudiblePlayback(K629PlaybackInstrumentedTest.kt:822)
+at org.feeluown.mobile.K629PlaybackInstrumentedTest.v3bSub1PreloadedNoSourceIsSkippedWithoutAudiblePlayback(K629PlaybackInstrumentedTest.kt:877)
 </failure>
     </testcase>
-    <testcase name="v1RealSearchTop1ClickPlaysOriginalContinuously" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="28.49">
-      <failure>java.lang.AssertionError: 稳态速率中位须 ∈[0.95,1.05]，实际=0.6637554585152838
+    <testcase name="v1RealSearchTop1ClickPlaysOriginalContinuously" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="29.772">
+      <failure>java.lang.AssertionError: 稳态速率最小值须 ≥0.90，实际=0.8385598141695703
 at org.junit.Assert.fail(Assert.java:89)
 at org.junit.Assert.assertTrue(Assert.java:42)
-at org.feeluown.mobile.K629PlaybackInstrumentedTest.v1RealSearchTop1ClickPlaysOriginalContinuously(K629PlaybackInstrumentedTest.kt:357)
+at org.feeluown.mobile.K629PlaybackInstrumentedTest.v1RealSearchTop1ClickPlaysOriginalContinuously(K629PlaybackInstrumentedTest.kt:417)
 </failure>
     </testcase>
-    <testcase name="v3bSub3ConsecutiveNoSourceGuardVisitsN1ToN5ThenStops" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="30.206">
+    <testcase name="v3bSub3ConsecutiveNoSourceGuardVisitsN1ToN5ThenStops" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="30.253">
       <failure>java.lang.AssertionError: X 须起播，实际=title=晴天 artist= state=1 pos=0 duration=-9223372036854775807 playing=false
 at org.junit.Assert.fail(Assert.java:89)
 at org.junit.Assert.assertTrue(Assert.java:42)
-at org.feeluown.mobile.K629PlaybackInstrumentedTest.v3bSub3ConsecutiveNoSourceGuardVisitsN1ToN5ThenStops(K629PlaybackInstrumentedTest.kt:1011)
+at org.feeluown.mobile.K629PlaybackInstrumentedTest.v3bSub3ConsecutiveNoSourceGuardVisitsN1ToN5ThenStops(K629PlaybackInstrumentedTest.kt:1066)
 </failure>
     </testcase>
-    <testcase name="v3bSub2TimeoutTrackGetsRealAuditionThenAdvances" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="30.132">
+    <testcase name="v3bSub2TimeoutTrackGetsRealAuditionThenAdvances" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="30.142">
       <failure>java.lang.AssertionError: 子场景2 A 须起播，实际=title= artist= state=1 pos=0 duration=-9223372036854775807 playing=false
 at org.junit.Assert.fail(Assert.java:89)
 at org.junit.Assert.assertTrue(Assert.java:42)
-at org.feeluown.mobile.K629PlaybackInstrumentedTest.v3bSub2TimeoutTrackGetsRealAuditionThenAdvances(K629PlaybackInstrumentedTest.kt:913)
+at org.feeluown.mobile.K629PlaybackInstrumentedTest.v3bSub2TimeoutTrackGetsRealAuditionThenAdvances(K629PlaybackInstrumentedTest.kt:968)
 </failure>
     </testcase>
-    <testcase name="v2SingleRepeatWrapsAtRealTrackEnd" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="60.209">
+    <testcase name="v2SingleRepeatWrapsAtRealTrackEnd" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="60.171">
       <failure>java.lang.AssertionError: 起播须成功，实际 title= artist= state=1 pos=0 duration=-9223372036854775807 playing=false
 at org.junit.Assert.fail(Assert.java:89)
-at org.feeluown.mobile.K629PlaybackInstrumentedTest.startPlan(K629PlaybackInstrumentedTest.kt:236)
-at org.feeluown.mobile.K629PlaybackInstrumentedTest.v2SingleRepeatWrapsAtRealTrackEnd(K629PlaybackInstrumentedTest.kt:390)
+at org.feeluown.mobile.K629PlaybackInstrumentedTest.startPlan(K629PlaybackInstrumentedTest.kt:246)
+at org.feeluown.mobile.K629PlaybackInstrumentedTest.v2SingleRepeatWrapsAtRealTrackEnd(K629PlaybackInstrumentedTest.kt:427)
 </failure>
     </testcase>
   </testsuite>

@@ -1,0 +1,49 @@
+{
+  "generatedAt": "2026-12-31T15:25:00Z",
+  "title": "G13 岁月神偷跨后端低相关（corr=0.397）上游串曲调查与针对性治理",
+  "conclusion": "xunhuisi 上游按歌名二次搜索下发『同曲异条目』直链；岁月神偷被串成王源&金玟岐 Live 版录音，属上游串曲而非身份门禁误放行。已实现 xunhuisi 专属 m4a 实际时长一致性门禁（可判定才拒，fail-open），G13 该配对待治理后重跑定性。",
+  "evidenceChain": [
+    {
+      "step": 1,
+      "finding": "生产搜索绑定正确：QQ 搜索『岁月神偷 金玟岐』录音室版唯一候选 mid=0038xeEm103Cy3（专辑《完美世界》，interval 244s，无 Live/Remaster/DJ 版本标签）；冷启动 d4 #28 top1Title=岁月神偷 top1Artists=金玟岐 top1Album=完美世界 top1DurationMs=244478 strictOriginalTop1=true，身份门禁未误放行。",
+      "source": "c.y.qq.com/soso/fcgi-bin/search_for_qq_cp?w=岁月神偷 金玟岐 + cold-start-direct-320k-d4.json #28"
+    },
+    {
+      "step": 2,
+      "finding": "xunhuisi 下发直链文件名内嵌 mid 与请求 mid 全部不一致：10/10 主组样本（夜曲/稻香/青花瓷/成都/演员/模特/后来/漠河舞厅/红豆/岁月神偷），上游按歌名二次搜索返回同曲异条目文件。其中 9 首解码后跨后端同一性 corr≥0.90（同一录音），仅岁月神偷下发 C600002I4cnT4cR1hL.m4a = 002I4cnT4cR1hL = QQ 搜索『岁月神偷 (Live) 王源&金玟岐』（天赐的声音第六季，interval 248s）。",
+      "source": "decode-urls-direct-320k.jsonl 文件名 mid 提取 + QQ 搜索候选对照"
+    },
+    {
+      "step": 3,
+      "finding": "串曲直链实测：api.xunhuisi.store Song.php?mid=0038xeEm103Cy3 返回 music_url=https://isure6.stream.qqmusic.qq.com/C600002I4cnT4cR1hL.m4a?…（title=岁月神偷 singer=金玟岐 为请求 mid 的元数据，非下发文件元数据）；ffprobe Range 实测 duration=248.314195s，与解码实测 248250ms 与 Live 声明 248s 三方吻合。",
+      "source": "2026-12-31 23:0x 直连实测"
+    },
+    {
+      "step": 4,
+      "finding": "时长差统计：xunhuisi 13 首解码样本中 12 首实际时长与声明偏差 ≤840ms（同曲异条目转码差异），唯岁月神偷 +3772ms；xinghai-kg『后来』-3260ms 为同录音异条目（corr=1.0），故校验必须限定 xunhuisi 单后端。",
+      "source": "decode-inline.jsonl vs cold-start top1DurationMs"
+    },
+    {
+      "step": 5,
+      "finding": "mid 层校验不可行（会 10/10 全拒废掉正常通路）；A 离线定性（前 4.0s 纯静音、扣前导后 r=0.365、6 对阳性对照 r≥0.9995）证明是异录音。唯一精准可判定规则：xunhuisi 专属 m4a mvhd 实际时长 vs 声明时长偏差 >2s 拒绝（3772ms 串曲样本与 ≤840ms 正常样本之间有干净间隔），解析不到/无声明时长/请求失败一律 fail-open 放行。",
+      "source": "本调查"
+    }
+  ],
+  "governance": {
+    "file": "provider/runtime/src/commonMain/kotlin/org/feeluown/mobile/provider/core/aggregate/ChineseAggregateBackendPool.kt",
+    "functions": [
+      "xunhuisiDurationMismatchReason (internal suspend, 4s 预算 Range 前 1MB)",
+      "m4aDurationMismatchReason (internal 纯判定，阈值 2000ms)",
+      "parseM4aHeaderDuration (internal 纯解析，moov→mvhd v0/v1)",
+      "fetchM4aHeaderDuration (private Range GET)"
+    ],
+    "constants": {
+      "XUNHUISI_M4A_DURATION_TOLERANCE_MS": 2000,
+      "XUNHUISI_M4A_PROBE_BYTES": 1048576,
+      "XUNHUISI_M4A_PROBE_BUDGET_MS": 4000
+    },
+    "failureKind": "ParseError（映射 SOURCE_TRANSIENT，交由调度换其它后端的正确录音）",
+    "tests": "provider/runtime/src/desktopTest/.../K630XunhuisiM4aDurationGuardTest.kt 13 用例（mvhd v0/v1/整除/缺 moov/垃圾字节/阈值边界/负偏差/MockEngine 请求级 串曲拒绝/小偏差放行/fail-open×2）"
+  },
+  "g13Disposition": "治理后重跑同一配对集合：岁月神偷 xunhuisi-qq 侧将被拒并换源，若新胜出后端（如 xinghai-wy）可采到 32 对全 corr≥0.90 则 G13 真 PASS；若 QQ 侧经全部可用通路客观只有 Live 串曲文件可用，则如实记录该配对上游受限未达成，严禁删样本凑全绿。"
+}

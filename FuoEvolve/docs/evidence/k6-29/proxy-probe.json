@@ -1,0 +1,27 @@
+{
+  "generatedAt": "2026-12-31T14:09:38Z",
+  "purpose": "K6.30 第1步 G11 代理可用性探针（无任何音乐凭据，仅只读出口信息接口；不落盘明文 IP）",
+  "direct": {
+    "ok": true,
+    "egress_hash_sha256_12": "dd34b5d2a6a9",
+    "country": "China",
+    "region": "Henan",
+    "isp": "China Mobile communications corporation",
+    "exception": ""
+  },
+  "proxy7897": {
+    "ok": true,
+    "egress_hash_sha256_12": "bbd84740f0eb",
+    "country": "United States",
+    "region": "New York",
+    "isp": "Black Mesa Corporation",
+    "exception": ""
+  },
+  "negativeControl127_0_0_1_9": {
+    "ok": false,
+    "egress_hash_sha256_12": null,
+    "exception": "URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>"
+  },
+  "status": "PROXY_AVAILABLE",
+  "decision": "本机 127.0.0.1:7897 代理可用且出口 hash 与直连不同，按 G11 第一分支真实跑代理组 30 首；127.0.0.1:9 作为不可用代理负对照留档。"
+}

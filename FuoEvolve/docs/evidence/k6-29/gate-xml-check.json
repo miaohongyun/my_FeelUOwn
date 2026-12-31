@@ -1,21 +1,21 @@
 {
-  "gateStart": "2026-12-31T10:51:09Z",
-  "gateEnd": "2026-12-31T11:04:24Z",
+  "gateStart": "2026-12-31T16:07:17Z",
+  "gateEnd": "2026-12-31T16:26:50Z",
   "gateWindowValid": true,
   "segments": [
     {
       "name": "seg1",
       "command": "./gradlew.bat ciArchitectureCheck ciAndroidTest --rerun-tasks --no-build-cache",
       "exitCode": 0,
-      "startedAt": "2026-12-31T10:51:09Z",
-      "endedAt": "2026-12-31T10:56:20Z"
+      "startedAt": "2026-12-31T16:07:17Z",
+      "endedAt": "2026-12-31T16:14:45Z"
     },
     {
       "name": "seg2",
       "command": "./gradlew.bat ciDesktopTest :desktopApp:test --rerun-tasks --no-build-cache",
       "exitCode": 0,
-      "startedAt": "2026-12-31T10:56:20Z",
-      "endedAt": "2026-12-31T11:04:24Z"
+      "startedAt": "2026-12-31T16:14:45Z",
+      "endedAt": "2026-12-31T16:26:50Z"
     }
   ],
   "segmentsFromLogFallback": false,
@@ -318,6 +318,7 @@
     "provider/runtime/build/test-results/desktopTest/TEST-org.feeluown.mobile.provider.core.aggregate.K628PreflightCoverageTest.xml",
     "provider/runtime/build/test-results/desktopTest/TEST-org.feeluown.mobile.provider.core.aggregate.K629AggregateSchedulerHealthTest.xml",
     "provider/runtime/build/test-results/desktopTest/TEST-org.feeluown.mobile.provider.core.aggregate.K629AggregateUrlPolicyDetailTest.xml",
+    "provider/runtime/build/test-results/desktopTest/TEST-org.feeluown.mobile.provider.core.aggregate.K630XunhuisiM4aDurationGuardTest.xml",
     "provider/runtime/build/test-results/desktopTest/TEST-org.feeluown.mobile.provider.core.aggregate.StreamPreflightProbeTest.xml",
     "provider/sourceupdate/build/test-results/desktopTest/TEST-org.feeluown.mobile.sourceupdate.BoundedHttpBodyTest.xml",
     "provider/sourceupdate/build/test-results/desktopTest/TEST-org.feeluown.mobile.sourceupdate.CatalogIndexCorruptionTest.xml",
@@ -491,19 +492,21 @@
     "shared/build/test-results/desktopTest/TEST-org.feeluown.mobile.source.SourceUpdateHostRuntimeReleaseTest.xml",
     "shared/build/test-results/desktopTest/TEST-org.feeluown.mobile.source.StoreLxInstalledScriptSourceTest.xml"
   ],
-  "xmlFilesTotal": 444,
+  "xmlFilesTotal": 445,
   "excludedAndroidTestXmlCount": 0,
   "excludedAndroidTestXml": [],
   "totals": {
-    "tests": 2547,
+    "tests": 2561,
     "failures": 0,
     "errors": 0,
     "skipped": 0
   },
-  "uniqueTestClasses": 443,
+  "uniqueTestClasses": 444,
   "baselineTestClassCount": 443,
   "missingTestClasses": [],
-  "extraTestClasses": [],
+  "extraTestClasses": [
+    "org.feeluown.mobile.provider.core.aggregate.K630XunhuisiM4aDurationGuardTest"
+  ],
   "groups": {
     ":androidApp:testDebugUnitTest": {
       "files": 31,
@@ -577,7 +580,7 @@
     },
     ":feature:playback:desktopTest": {
       "files": 52,
-      "tests": 218,
+      "tests": 219,
       "failures": 0,
       "errors": 0,
       "skipped": 0
@@ -737,8 +740,8 @@
       "skipped": 0
     },
     ":provider:runtime:desktopTest": {
-      "files": 18,
-      "tests": 116,
+      "files": 19,
+      "tests": 129,
       "failures": 0,
       "errors": 0,
       "skipped": 0
@@ -772,10 +775,10 @@
       "skipped": 0
     }
   },
-  "xmlTimestampInGateWindowCount": 444,
-  "xmlTimestampTotal": 444,
-  "xmlTimestampMin": "2026-12-31T10:56:07.748Z",
-  "xmlTimestampMax": "2026-12-31T11:04:23.402Z",
+  "xmlTimestampInGateWindowCount": 445,
+  "xmlTimestampTotal": 445,
+  "xmlTimestampMin": "2026-12-31T16:14:30.318Z",
+  "xmlTimestampMax": "2026-12-31T16:26:48.091Z",
   "timestampsOutOfWindow": [],
   "testTaskLinesTotal": 38,
   "cacheOrUpToDateLineCount": 0,

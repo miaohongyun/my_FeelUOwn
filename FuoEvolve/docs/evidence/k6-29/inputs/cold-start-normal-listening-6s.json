@@ -1,0 +1,79 @@
+{
+  "quality": "320k",
+  "intervalMs": 6000,
+  "note": "K6.30 补充观测：模拟正常听歌间隔（每首解析后间隔 6s，超过 recentWinnerSpreadWindowMs=5.5s），12 首，不作为新硬门槛。",
+  "songs": [
+    {
+      "index": 1,
+      "title": "晴天",
+      "artist": "周杰伦",
+      "expectedDurationMs": 269000
+    },
+    {
+      "index": 2,
+      "title": "七里香",
+      "artist": "周杰伦",
+      "expectedDurationMs": 299000
+    },
+    {
+      "index": 3,
+      "title": "夜曲",
+      "artist": "周杰伦",
+      "expectedDurationMs": 226000
+    },
+    {
+      "index": 4,
+      "title": "告白气球",
+      "artist": "周杰伦",
+      "expectedDurationMs": 215000
+    },
+    {
+      "index": 5,
+      "title": "稻香",
+      "artist": "周杰伦",
+      "expectedDurationMs": 223000
+    },
+    {
+      "index": 6,
+      "title": "青花瓷",
+      "artist": "周杰伦",
+      "expectedDurationMs": 239000
+    },
+    {
+      "index": 7,
+      "title": "平凡之路",
+      "artist": "朴树",
+      "expectedDurationMs": 302000
+    },
+    {
+      "index": 8,
+      "title": "成都",
+      "artist": "赵雷",
+      "expectedDurationMs": 328000
+    },
+    {
+      "index": 9,
+      "title": "演员",
+      "artist": "薛之谦",
+      "expectedDurationMs": 261000
+    },
+    {
+      "index": 10,
+      "title": "丑八怪",
+      "artist": "薛之谦",
+      "expectedDurationMs": 252000
+    },
+    {
+      "index": 11,
+      "title": "模特",
+      "artist": "李荣浩",
+      "expectedDurationMs": 306000
+    },
+    {
+      "index": 12,
+      "title": "年少有为",
+      "artist": "李荣浩",
+      "expectedDurationMs": 279000
+    }
+  ]
+}
