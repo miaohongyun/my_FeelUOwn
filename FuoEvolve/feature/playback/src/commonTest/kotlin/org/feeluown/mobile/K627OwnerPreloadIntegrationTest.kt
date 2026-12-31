@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -449,5 +450,19 @@ class K627OwnerPreloadIntegrationTest {
         )
         advanceUntilIdle()
         assertEquals(RepeatMode.OFF, fx.owner.transport.repeatMode, "IPC 生效后仍须保持 OFF")
+
+        // 3s 保护窗彻底过期后，ListLoop 也不得把「不循环(OFF)」改回 QUEUE。
+        advanceTimeBy(4_000L)
+        runCurrent()
+        fx.engine.emit(
+            PlaybackState(
+                status = PlayerStatus.Playing,
+                currentTrack = track,
+                positionMs = 5_000L,
+                playMode = PlayMode.ListLoop,
+            ),
+        )
+        advanceUntilIdle()
+        assertEquals(RepeatMode.OFF, fx.owner.transport.repeatMode, "保护窗过期后 ListLoop 仍不得覆盖 OFF")
     }
 }

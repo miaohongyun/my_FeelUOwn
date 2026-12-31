@@ -313,6 +313,23 @@ class K629PlaybackInstrumentedTest {
         return RateStats(sorted[sorted.size / 2], sorted.first(), sorted.last(), rates.size)
     }
 
+    /** 1s±0.2s 间隔配对速率：每样本配首个墙钟间隔 >=800ms 的后续样本，分母用完整真实墙钟（不剔除停顿）。 */
+    private fun rateStats1s(samples: List<Pair<Long, Long>>): RateStats {
+        val rates = mutableListOf<Double>()
+        var j = 1
+        for (i in 0 until samples.size) {
+            if (j <= i) j = i + 1
+            while (j < samples.size && samples[j].first - samples[i].first < 800L) j++
+            if (j >= samples.size) break
+            val dw = samples[j].first - samples[i].first
+            val dp = samples[j].second - samples[i].second
+            if (dw in 800L..1_200L && dp >= 0) rates += dp.toDouble() / dw.toDouble()
+        }
+        if (rates.isEmpty()) return RateStats(0.0, 0.0, 0.0, 0)
+        val sorted = rates.sorted()
+        return RateStats(sorted[sorted.size / 2], sorted.first(), sorted.last(), rates.size)
+    }
+
     // ---------------------------------------------------------------------------------------------
     // v1：真实搜索 Top1 起播，25s 稳态速率
     // ---------------------------------------------------------------------------------------------
@@ -351,8 +368,12 @@ class K629PlaybackInstrumentedTest {
                 .put("title", title).put("artist", artist)
             Thread.sleep(100L)
         }
-        val steady = samples.filter { it.first >= firstReadyPlayingMs + 1_000L }
-        val stats = rateStats(steady)
+        // 门槛判定用未过滤全样本稳态窗（wallMs >= firstReadyPlayingMs + 1000）的 1s 配对速率，停顿计入分母；
+        // 旧相邻对口径保留在 rateStatsLegacyAdjacent 仅供对照，不再用于断言。
+        val steadyUnfiltered = fullSamples.filter { it.getLong("wallMs") >= firstReadyPlayingMs + 1_000L }
+            .map { it.getLong("wallMs") to it.getLong("positionMs") }
+        val stats = rateStats1s(steadyUnfiltered)
+        val legacyStats = rateStats(steady)
         val logcat = shell("logcat -d -v brief")
         val fatal = Regex("FATAL EXCEPTION").findAll(logcat).count()
         // K6.30：先落盘未过滤连续 fullSamples 再执行原断言，失败时 A 也能离线重算速率/停顿根因。
@@ -378,6 +399,8 @@ class K629PlaybackInstrumentedTest {
             put("mediaItemCount", ctrl().mediaItemCount)
             put("fatalExceptionCount", fatal)
             put("samples", JSONArray(fullSamples))
+            put("rateStatsLegacyAdjacent", JSONObject().put("median", legacyStats.median)
+                .put("min", legacyStats.min).put("max", legacyStats.max).put("count", legacyStats.count))
             put("pass", passFlag)
         })
         assertEquals("点击起播标题必须等于 晴天", "晴天", titleOf())
@@ -505,6 +528,9 @@ class K629PlaybackInstrumentedTest {
             put("firstGrowingWall", firstGrowingWall - t0)
             put("stateDiag", stateDiag())
             put("pass", newReadyAtMs > 0 && firstGrowingWall > 0)
+            // K6.30：落盘队列快照，便于 A 离线核对过渡时队列实际顺序/游标。
+            put("queueTitles", JSONArray(appOwner().playbackState.value.queue.map { it.title }))
+            put("queueIndex", appOwner().playbackState.value.queueIndex)
             put("samples", JSONArray(raw.map {
                 JSONObject().put("tMs", it.relMs).put("title", it.title).put("state", it.state)
                     .put("isPlaying", it.isPlaying).put("positionMs", it.positionMs)

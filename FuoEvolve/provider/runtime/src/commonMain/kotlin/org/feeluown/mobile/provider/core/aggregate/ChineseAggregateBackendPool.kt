@@ -4,6 +4,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.readRawBytes
 import io.ktor.http.HttpHeaders
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
@@ -44,6 +45,16 @@ object ChineseAggregateBackendPool {
 
     /** K6.29-C4：单跳请求上限（仍受总预算进一步收紧）。 */
     private const val BILEIZHEN_PER_HOP_BUDGET_MS = 6_000L
+
+    /** K6.30-G13：xunhuisi m4a 实际时长与声明时长的可判定偏差上限（实测 12 首正常曲目偏差 ≤840ms，
+     *  唯一串曲样本偏差 3772ms；取 2s 精准拦截异录音串曲，不误伤同曲异条目的转码差异）。 */
+    private const val XUNHUISI_M4A_DURATION_TOLERANCE_MS = 2_000L
+
+    /** K6.30-G13：m4a 头部探测的 Range 字节数（faststart 的 moov 在头 1MB 内；否则 fail-open 放行）。 */
+    private const val XUNHUISI_M4A_PROBE_BYTES = 1 shl 20
+
+    /** K6.30-G13：m4a 头部探测总预算（xunhuisi 是最快线路，探测不得显著拖慢解析）。 */
+    private const val XUNHUISI_M4A_PROBE_BUDGET_MS = 4_000L
 
     /** 统一后端池：网易 / QQ / 酷狗三方向，按 upstreamKey 去重。 */
     val UNIFIED_BACKEND_SPECS: List<AggregateBackendSpec> = listOf(
@@ -264,6 +275,14 @@ object ChineseAggregateBackendPool {
             val shortClip = declaredDurationSec != null && declaredDurationSec in 1..45 &&
                 (referenceDurationMs == null || declaredDurationSec * 1_000L < referenceDurationMs * 0.6)
             if (shortClip) return AggregateBackendOutcome.Failure(AggregateFailureKind.PreviewOnly, "xunhuisi 返回短于 45s 的试听片段")
+            // K6.30-G13：xunhuisi 实测按歌名二次搜索下发「同曲异条目」直链（10/10 文件名 mid 与请求 mid
+            // 不同，其中岁月神偷被串成王源&金玟岐 Live 版 C600002I4cnT4cR1hL.m4a：实际 248.3s vs 声明
+            // 244.5s，跨后端同一性 corr=0.397）。mid 层校验会误伤 12 首同录音异条目曲目，因此只做
+            // 「下发文件实际时长 vs 声明时长」可判定校验（m4a 头部 mvhd 解析）：偏差 >2s 判串曲并交由
+            // 调度换其它后端的正确录音；解析不到/无声明时长/请求失败一律放行，不误伤正常曲目。
+            xunhuisiDurationMismatchReason(audioUrl, request.durationMs)?.let { reason ->
+                return AggregateBackendOutcome.Failure(AggregateFailureKind.ParseError, reason)
+            }
             // K6.25-B：不再盲信硬编码 192k——若响应给出 size 且曲目时长已知，用实测总长估算码率；
             // 偏差过大按 128k 降档声明，估算不出才保守用 192k。
             val declaredSize = root["size"]?.jsonPrimitive?.contentOrNull?.toLongOrNull()
@@ -283,6 +302,96 @@ object ChineseAggregateBackendPool {
                 sourceIdUsed = songMid,
                 note = "QQ 音乐 AAC(m4a) 直链；码率按响应 size/时长估算（无 size 时按实测约 192k 保守声明）",
             )
+        }
+
+        /** K6.30-G13：xunhuisi m4a 时长一致性校验入口（可判定才拒绝，fail-open）。 */
+        internal suspend fun xunhuisiDurationMismatchReason(url: String, declaredMs: Long?): String? {
+            if (declaredMs == null || declaredMs <= 0L) return null
+            if (!url.substringBefore('?').endsWith(".m4a")) return null
+            val actualMs = try {
+                withTimeoutOrNull(XUNHUISI_M4A_PROBE_BUDGET_MS) { fetchM4aHeaderDuration(url) }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                null
+            } ?: return null
+            return m4aDurationMismatchReason(actualMs, declaredMs)
+        }
+
+        /** K6.30-G13：纯判定——实际时长与声明时长偏差超过阈值时给出串曲拒绝理由，区间外放行。 */
+        internal fun m4aDurationMismatchReason(actualMs: Long, declaredMs: Long): String? {
+            val diff = actualMs - declaredMs
+            return if (kotlin.math.abs(diff) > XUNHUISI_M4A_DURATION_TOLERANCE_MS) {
+                "xunhuisi 下发文件实际时长 ${actualMs}ms 与声明 ${declaredMs}ms 偏差 ${diff}ms" +
+                    "（>${XUNHUISI_M4A_DURATION_TOLERANCE_MS}ms），疑似上游串曲，已拒绝并交由调度换源"
+            } else null
+        }
+
+        /** K6.30-G13：Range 取 m4a 头部（前 1MB），解析顶层 moov→mvhd 得实际时长；探测失败返回 null。 */
+        private suspend fun fetchM4aHeaderDuration(url: String): Long? {
+            val resp = client.get(url) {
+                header(HttpHeaders.UserAgent, BROWSER_UA)
+                header(HttpHeaders.Referrer, "https://y.qq.com/")
+                header(HttpHeaders.Range, "bytes=0-${XUNHUISI_M4A_PROBE_BYTES - 1}")
+            }
+            if (resp.status.value != 206 && resp.status.value != 200) return null
+            return parseM4aHeaderDuration(resp.readRawBytes())
+        }
+
+        /** K6.30-G13：纯解析——从 m4a 头部字节遍历顶层 box 找 moov/mvhd（v0 与 v1 双版本），解析不出返回 null。 */
+        internal fun parseM4aHeaderDuration(bytes: ByteArray): Long? {
+            var off = 0
+            while (off + 8 <= bytes.size) {
+                val size = u32be(bytes, off)
+                if (size < 8L) return null
+                if (boxTypeIs(bytes, off + 4, 'm', 'o', 'o', 'v')) {
+                    var inner = off + 8
+                    val moovEnd = minOf(off + size, bytes.size.toLong())
+                    while (inner + 8 <= moovEnd) {
+                        val isz = u32be(bytes, inner.toInt())
+                        if (isz < 8L) return null
+                        if (boxTypeIs(bytes, inner.toInt() + 4, 'm', 'v', 'h', 'd')) {
+                            return mvhdDurationMs(bytes, inner.toInt())
+                        }
+                        inner += isz.toInt()
+                    }
+                    return null
+                }
+                if (off + size > bytes.size) return null // 头部被截断且尚未到 moov：fail-open
+                off += size.toInt()
+            }
+            return null
+        }
+
+        /** K6.30-G13：解析 mvhd box（version 0 为 32 位时长，version 1 为 64 位时长）→ 毫秒。 */
+        private fun mvhdDurationMs(bytes: ByteArray, off: Int): Long? {
+            val version = bytes[off + 8].toInt() and 0xFF
+            val timescaleOff = off + 8 + 4 + (if (version == 1) 16 else 8)
+            val durationOff = timescaleOff + 4
+            if (durationOff + (if (version == 1) 8 else 4) > bytes.size) return null
+            val timescale = u32be(bytes, timescaleOff)
+            if (timescale <= 0L) return null
+            val duration = if (version == 1) u64be(bytes, durationOff) else u32be(bytes, durationOff)
+            if (duration <= 0L) return null
+            return duration * 1000L / timescale
+        }
+
+        private fun u32be(b: ByteArray, p: Int): Long =
+            ((b[p].toLong() and 0xFF) shl 24) or ((b[p + 1].toLong() and 0xFF) shl 16) or
+                ((b[p + 2].toLong() and 0xFF) shl 8) or (b[p + 3].toLong() and 0xFF)
+
+        private fun u64be(b: ByteArray, p: Int): Long {
+            var v = 0L
+            for (i in 0 until 8) v = (v shl 8) or (b[p + i].toLong() and 0xFF)
+            return v
+        }
+
+        /** K6.30-G13：字节级 box 类型比较（commonMain 不依赖 Charsets.US_ASCII，K/N 可用）。 */
+        private fun boxTypeIs(b: ByteArray, p: Int, vararg letters: Char): Boolean {
+            for (i in letters.indices) {
+                if ((b[p + i].toInt() and 0xFF) != letters[i].code) return false
+            }
+            return true
         }
 
         /**

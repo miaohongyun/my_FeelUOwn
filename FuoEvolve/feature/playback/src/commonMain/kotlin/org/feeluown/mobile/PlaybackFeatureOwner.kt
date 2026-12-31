@@ -335,18 +335,24 @@ private class DefaultPlaybackFeatureOwner(
     private fun onEngineState(engineState: PlaybackState) {
         // K6.30：通知栏/锁屏/外设通过 IPC 改循环模式时，Service 发布的 playMode 是权威来源；
         // 仅在当前有活动曲目时同步回队列状态，保证 App 内循环按钮与 ExoPlayer 实际模式一致。
-        val engineRepeatMode = if (engineState.playMode == PlayMode.SingleLoop) RepeatMode.SINGLE else RepeatMode.QUEUE
+        val engineIsSingle = engineState.playMode == PlayMode.SingleLoop
+        // playMode 只有 ListLoop/SingleLoop：OFF 与 QUEUE 均映射为 ListLoop，不能把 ListLoop 当成 QUEUE 覆盖 OFF。
         val pendingLocal = pendingLocalRepeatMode
-        if (pendingLocal != null && (
-                engineRepeatMode == pendingLocal || nowMillis() - pendingLocalRepeatModeAtMs > 3_000L
-            )
-        ) {
+        val pendingStillWaiting = pendingLocal != null &&
+            ((pendingLocal == RepeatMode.SINGLE) != engineIsSingle) &&
+            nowMillis() - pendingLocalRepeatModeAtMs <= 3_000L
+        if (pendingLocal != null && !pendingStillWaiting) {
             pendingLocalRepeatMode = null
         }
-        if (engineState.currentTrack != null && pendingLocalRepeatMode == null &&
-            queueState.repeatMode != engineRepeatMode
+        val syncedRepeatMode: RepeatMode? = when {
+            engineIsSingle -> RepeatMode.SINGLE
+            queueState.repeatMode == RepeatMode.SINGLE -> RepeatMode.QUEUE
+            else -> null
+        }
+        if (engineState.currentTrack != null && !pendingStillWaiting &&
+            syncedRepeatMode != null && queueState.repeatMode != syncedRepeatMode
         ) {
-            queueState.repeatMode = engineRepeatMode
+            queueState.repeatMode = syncedRepeatMode
             updatePlaybackQueueState()
         }
         // K6.27-C1：同步后台预载失败队列项集合，供自然播完与无源跳过统一过滤。
