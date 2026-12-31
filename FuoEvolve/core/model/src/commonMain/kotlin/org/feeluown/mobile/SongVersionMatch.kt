@@ -22,6 +22,8 @@ enum class SongVersionKind(val label: String) {
     SPEED_CHANGED("变速版"),
     REMASTER("重制版"),
     LANGUAGE_VARIANT("语言版本"),
+    /** K6.29-B1：非录音室标准原唱的人声/编曲变体（女声版、童声版、深情版、乐团版、重生版等）；用户明确搜索该版本时除外。 */
+    VERSION_VARIANT("改编 / 人声变体"),
 }
 
 /**
@@ -137,7 +139,14 @@ object SongVersionMatcher {
             val inner = match.groupValues[1]
             // K6.25-A：「原唱 XXX」注记不是版本标记，但同样不能进入规范化标题，
             // 否则 `晴天 (原唱 周杰伦)` 无法与 `晴天` 归到同一首歌。
-            if (kindsOf(inner).isNotEmpty() || ORIGINAL_ARTIST_INNER_PATTERN.containsMatchIn(inner)) {
+            // K6.29-B1：括号内「女声/男声/童声」或影视/综艺/游戏主题曲等非版本后缀，
+            // 只从规范化标题剥离，不向 kindsOf 增加版本冲突（避免把电影主题曲原唱误判成变体）。
+            val innerLower = inner.lowercase()
+            val bracketStrippable = kindsOf(inner).isNotEmpty() ||
+                ORIGINAL_ARTIST_INNER_PATTERN.containsMatchIn(inner) ||
+                BRACKET_VARIANT_INNER_KEYWORDS.any { inner.contains(it) } ||
+                MEDIA_SUFFIX_KEYWORDS.any { innerLower.contains(it) }
+            if (bracketStrippable) {
                 val candidate = text.removeRange(match.range).trim()
                 if (candidate.isNotBlank()) text = candidate
             }
@@ -179,8 +188,14 @@ object SongVersionMatcher {
     private fun trailingLatinMarker(value: String): Regex =
         Regex("(?i)(?:\\s+|^)${Regex.escape(value)}(?:\\s*版|\\s*version)?\\s*$")
 
-    private fun trailingCjkMarker(value: String): Regex =
-        Regex("${Regex.escape(value)}版?\\s*$")
+    /**
+     * K6.29-B1：构造 CJK 版本后缀正则；若词条本身已带「版」字则直接匹配该词，否则允许可选「版」字。
+     * 避免旧实现给「dj版」拼成「dj版版?」导致连「dj版」本身都剥不掉的问题。
+     */
+    private fun trailingCjkMarker(value: String): Regex {
+        val core = Regex.escape(value)
+        return if (value.endsWith("版")) Regex("${core}\\s*$") else Regex("${core}版?\\s*$")
+    }
 
     private const val FULLWIDTH_ASCII_START = 0xFF01
     private const val FULLWIDTH_ASCII_END = 0xFF5E
@@ -188,6 +203,19 @@ object SongVersionMatcher {
     private const val IDEOGRAPHIC_SPACE = 0x3000
 
     private val BRACKET_SEGMENT_PATTERN = Regex("[（(\\[【]([^）)\\]】]*)[）)\\]】]")
+
+    /** K6.29-B1：括号内裸「女声/男声/童声」等修饰词，仅剥标题、不加 VERSION_VARIANT（避免误伤歌名）。 */
+    private val BRACKET_VARIANT_INNER_KEYWORDS = listOf("女声", "男声", "童声")
+
+    /** K6.29-B1：影视/综艺/游戏等非版本来源后缀，仅剥标题、不加 versionKinds。 */
+    private val MEDIA_SUFFIX_KEYWORDS = listOf(
+        "主题曲", "片尾曲", "插曲", "推广曲", "宣传曲", "电影", "电视剧", "影视剧", "网剧",
+        "动漫", "动画", "游戏", "ost",
+    )
+
+    /** K6.29-B1：无括号裸写的 DJ 定制尾巴（如「云烟成雨 DJ 阿若版」「匆匆那年 dj版」）。 */
+    private val TRAILING_DJ_TAIL_PATTERN =
+        Regex("(?i)(?:\\s+|^)dj(?:\\s*[\\u4e00-\\u9fa5A-Za-z0-9]{1,8})?\\s*版?\\s*$")
 
     /** K6.25-A：括号内「原唱 XXX」标注识别（全角/半角括号、冒号可选）。 */
     private val ORIGINAL_ARTIST_INNER_PATTERN = Regex("^\\s*原唱\\s*[:：]?.*$")
@@ -207,12 +235,17 @@ object SongVersionMatcher {
         "不插电", "不插電", "小样", "小樣", "独唱", "獨唱",
         "加速版", "慢速版", "降速", "倍速", "重制", "重製",
         "中文版", "国语版", "國語版", "英语版", "英語版", "日文版", "韩语版", "韓語版", "粤语版", "粵語版",
-    ).map(::trailingCjkMarker)
+        "女声版", "男声版", "童声版", "温柔女声版", "温柔男声版", "深情版", "催泪版", "和声版",
+        "氛围和声版", "乐团版", "乐队版", "重生版", "烟嗓版", "戏腔版", "抒情版", "新版", "改版",
+    ).map(::trailingCjkMarker) + listOf(TRAILING_DJ_TAIL_PATTERN)
 
     private val LATIN_MARKERS: List<Pair<SongVersionKind, Regex>> = listOf(
         SongVersionKind.LIVE to latinWord("live"),
         SongVersionKind.COVER to latinWord("cover"),
         SongVersionKind.REMIX to latinWord("remix"),
+        // K6.29-B1：DJ 作为拉丁整词覆盖「DJ 阿若版」「DJ阿若」「dj 版」；
+        // 中文/空格/括号都不是 a-z0-9，因此词边界成立，普通英文词内部字母组合不会误命中。
+        SongVersionKind.REMIX to latinWord("dj"),
         SongVersionKind.INSTRUMENTAL to latinWord("instrumental"),
         SongVersionKind.INSTRUMENTAL to latinWord("off vocal"),
         SongVersionKind.INSTRUMENTAL to latinWord("off-vocal"),
@@ -274,5 +307,24 @@ object SongVersionMatcher {
         SongVersionKind.LANGUAGE_VARIANT to "韓語版",
         SongVersionKind.LANGUAGE_VARIANT to "粤语版",
         SongVersionKind.LANGUAGE_VARIANT to "粵語版",
+        // K6.29-B1：只收带「版」的完整后缀，避免把《深情》《女声》《温柔》等正常歌名判成变体；
+        // 「完整版」永不入表（它通常意味着完整录音，不是变体）。
+        SongVersionKind.VERSION_VARIANT to "女声版",
+        SongVersionKind.VERSION_VARIANT to "男声版",
+        SongVersionKind.VERSION_VARIANT to "童声版",
+        SongVersionKind.VERSION_VARIANT to "温柔女声版",
+        SongVersionKind.VERSION_VARIANT to "温柔男声版",
+        SongVersionKind.VERSION_VARIANT to "深情版",
+        SongVersionKind.VERSION_VARIANT to "催泪版",
+        SongVersionKind.VERSION_VARIANT to "和声版",
+        SongVersionKind.VERSION_VARIANT to "氛围和声版",
+        SongVersionKind.VERSION_VARIANT to "乐团版",
+        SongVersionKind.VERSION_VARIANT to "乐队版",
+        SongVersionKind.VERSION_VARIANT to "重生版",
+        SongVersionKind.VERSION_VARIANT to "烟嗓版",
+        SongVersionKind.VERSION_VARIANT to "戏腔版",
+        SongVersionKind.VERSION_VARIANT to "抒情版",
+        SongVersionKind.VERSION_VARIANT to "新版",
+        SongVersionKind.VERSION_VARIANT to "改版",
     )
 }

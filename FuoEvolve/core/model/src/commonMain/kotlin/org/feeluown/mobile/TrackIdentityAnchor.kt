@@ -15,6 +15,16 @@ data class AnchorMatchResult(
     val isIdentityMatch: Boolean,
     val isCoverMismatch: Boolean,
     val reason: String,
+    /** K6.29-B2：标题匹配分（0~0.5），供排序层直接加权使用。 */
+    val titleScore: Double = 0.0,
+    /** K6.29-B2：标题是否达到绑定级匹配（精确相等或满足严格子串规则，非模糊 token）。 */
+    val titleMatched: Boolean = false,
+    /** K6.29-B2：候选规范化标题是否精确等于锚点目标标题键之一。 */
+    val titleExact: Boolean = false,
+    /** K6.29-B2：标题级版本 kinds 是否与锚点期望版本 kinds 冲突（不受专辑名干扰）。 */
+    val versionConflict: Boolean = false,
+    /** K6.29-B2：有效歌手是否与锚点歌手集合匹配（锚点 artistKeys 为空时恒为 false）。 */
+    val artistMatched: Boolean = false,
 )
 
 /**
@@ -52,11 +62,14 @@ data class TrackIdentityAnchor(
         // 有效歌手集合为空时不再给中性匹配，避免歌名成为歌手的通行证。
         val validArtistKeys = effectiveArtistKeysOf(title, artists)
         val annotationCover = SongVersionMatcher.isCoverAnnotation(title, artists)
-        val candidateVersions = SongVersionMatcher.kindsOf(title, album) +
+        // K6.29-B2：版本冲突只看歌曲标题本身：专辑叫《演唱会》不代表里面每首都是 Live 录音，
+        // 与 isBindable 的语义保持一致，避免误杀录音室版本。
+        val candidateVersions = SongVersionMatcher.kindsOf(title) +
             if (annotationCover) setOf(SongVersionKind.COVER) else emptySet()
 
-        val titleScore = titleScore(candidateTitle)
+        val titleScore = strictTitleScore(candidateTitle)
         val titleMatched = titleScore >= 0.4
+        val titleExact = titleCandidates.ifEmpty { setOf(normalizedTitle) }.contains(candidateTitle)
 
         val artistMatched: Boolean
         val artistScore: Double
@@ -117,12 +130,18 @@ data class TrackIdentityAnchor(
             append(",versionConflict=$versionConflict")
             append(",durationConflict=$durationConflict")
             append(",cover=$isCoverMismatch")
+            append(",titleExact=$titleExact")
         }
         return AnchorMatchResult(
             score = score,
             isIdentityMatch = identityMatch,
             isCoverMismatch = isCoverMismatch,
             reason = reason,
+            titleScore = titleScore,
+            titleMatched = titleMatched,
+            titleExact = titleExact,
+            versionConflict = versionConflict,
+            artistMatched = artistMatched,
         )
     }
 
@@ -140,18 +159,29 @@ data class TrackIdentityAnchor(
         durationMs: Long? = null,
     ): Boolean {
         val candidateTitle = CatalogTextNormalizer.normalizeTitle(title)
-        if (titleScore(candidateTitle) < 0.4) return false
+        // K6.29-B2：跨平台 ID 绑定只接受精确 0.5 或严格子串 0.45，token 0.3 一律不允许，
+        // 杜绝同歌手不同歌互绑（如《岁月神偷》/金玟岐绑到《腻味》/金玟岐）。
+        if (strictTitleScore(candidateTitle) < 0.45) return false
         if (SongVersionMatcher.isCoverAnnotation(title, artists)) return false
         // K6.27-B1：合辑/直播剪辑/多陌生主名串一律不得绑定进干净原唱的跨平台 ID 组。
         if (isCompilationOrMultiArtistEntry(title, artists, artistKeys)) return false
         val candidateArtists = effectiveArtistKeysOf(title, artists)
+        if (artistKeys.isNotEmpty() && candidateArtists.isEmpty() && !isEnsembleArtist(artists)) return false
         if (artistKeys.isNotEmpty() && candidateArtists.isNotEmpty()) {
             if (artistKeys.intersect(candidateArtists).isEmpty() && !isEnsembleArtist(artists)) return false
         }
-        val hardKinds = setOf(SongVersionKind.COVER, SongVersionKind.INSTRUMENTAL, SongVersionKind.KARAOKE)
-        val anchorHard = versionKinds.intersect(hardKinds)
-        val candidateHard = SongVersionMatcher.kindsOf(title, album).intersect(hardKinds)
-        if (anchorHard != candidateHard) return false
+        // K6.29-B2：跨平台绑定要求标题级版本族一致：录音室锚点只绑录音室候选
+        // （不带 LIVE/REMIX/COVER/变体/伴奏/变速/Demo 等），专辑名不参与比较。
+        // REMASTER 与 LANGUAGE_VARIANT 暂不放进硬拒绝集，避免误杀官方重制版专辑同录音；
+        // 时长 max(3s,2%) 门禁会拦下不同录音。
+        val relevantKinds = setOf(
+            SongVersionKind.COVER, SongVersionKind.LIVE, SongVersionKind.INSTRUMENTAL,
+            SongVersionKind.KARAOKE, SongVersionKind.REMIX, SongVersionKind.VERSION_VARIANT,
+            SongVersionKind.DEMO, SongVersionKind.ACOUSTIC, SongVersionKind.SPEED_CHANGED,
+        )
+        val anchorRelevant = versionKinds.intersect(relevantKinds)
+        val candidateRelevant = SongVersionMatcher.kindsOf(title).intersect(relevantKinds)
+        if (anchorRelevant != candidateRelevant) return false
         if (expectedDurationMs != null && durationMs != null && expectedDurationMs > 0 && durationMs > 0) {
             val delta = abs(expectedDurationMs - durationMs)
             val threshold = maxOf(3_000L, (expectedDurationMs * 0.02).toLong())
@@ -169,18 +199,22 @@ data class TrackIdentityAnchor(
     fun effectiveArtistIntersection(hitTitle: String, hitArtist: String): Set<String> =
         artistKeys.intersect(effectiveArtistKeysOf(hitTitle, hitArtist))
 
-    /** 标题匹配分：相等 0.5；互为包含 0.45；token 交集按比例 0~0.3。 */
-    private fun titleScore(candidateTitle: String): Double {
+    /** 标题匹配分：相等 0.5；严格子串 0.45；token 交集按比例 0~0.3（match 与 isBindable 共用）。 */
+    private fun strictTitleScore(candidateTitle: String): Double {
         if (candidateTitle.isBlank()) return 0.0
         val candidates = titleCandidates.ifEmpty { setOf(normalizedTitle) }
         return candidates.maxOfOrNull { titleScoreAgainst(it, candidateTitle) } ?: 0.0
     }
 
-    /** 单个目标标题键与候选标题的相似度（0~0.5）。 */
+    /** 单个目标标题键与候选标题的相似度（0~0.5）；收紧子串，堵死 2 字歌名撞别歌。 */
     private fun titleScoreAgainst(anchorTitle: String, candidateTitle: String): Double {
         if (anchorTitle.isBlank() || candidateTitle.isBlank()) return 0.0
         if (anchorTitle == candidateTitle) return 0.5
-        if (candidateTitle.length >= 2 &&
+        // 子串加分仅允许较短串 >=4 字且长度占比 >=60%，杜绝「夜曲」⊂「月半小夜曲」、
+        // 「后来」⊂「后来的我们」这类 2 字核心词撞别歌。
+        val shorter = minOf(anchorTitle.length, candidateTitle.length)
+        val longer = maxOf(anchorTitle.length, candidateTitle.length)
+        if (shorter >= 4 && shorter.toDouble() / longer.toDouble() >= 0.6 &&
             (anchorTitle.contains(candidateTitle) || candidateTitle.contains(anchorTitle))
         ) {
             return 0.45
@@ -315,7 +349,8 @@ data class TrackIdentityAnchor(
                 normalizedTitle = CatalogTextNormalizer.normalizeTitle(title),
                 artistKeys = artistKeysOf(artists),
                 expectedDurationMs = durationMs?.takeIf { it > 0 },
-                versionKinds = SongVersionMatcher.kindsOf(title, album) +
+                // K6.29-B2：版本只看标题，专辑名不参与版本冲突（与 match/isBindable 统一）。
+                versionKinds = SongVersionMatcher.kindsOf(title) +
                     if (annotationCover) setOf(SongVersionKind.COVER) else emptySet(),
             )
         }
