@@ -537,7 +537,10 @@ class StellarWaveProvider(
         val perPlatformSeen = HashMap<AggregatePlatform, Int>()
         hits.forEach { hit ->
             val rank = perPlatformSeen[hit.platform] ?: 0
-            platformRankByIdentity.putIfAbsent(hit.identity, rank)
+            // Kotlin/Native 无 java.util.Map.putIfAbsent，用显式 containsKey 保持跨端一致且保留首次排名。
+            if (!platformRankByIdentity.containsKey(hit.identity)) {
+                platformRankByIdentity[hit.identity] = rank
+            }
             perPlatformSeen[hit.platform] = rank + 1
         }
         data class RankedGroup(

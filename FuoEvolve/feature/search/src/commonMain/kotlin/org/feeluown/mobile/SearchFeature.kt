@@ -389,7 +389,7 @@ private class SearchController<Track, ProviderResults>(
                             fun publishIncremental() {
                                 if (generation != searchGeneration) return
                                 val merged = resultOperations.merge(
-                                    completed.toSortedMap().values.toList() + listOfNotNull(
+                                    completed.keys.sorted().mapNotNull { completed[it] } + listOfNotNull(
                                         progressiveLocalError?.let { resultOperations.empty(it) },
                                     ),
                                 )
