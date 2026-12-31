@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T12:00:03Z",
+  "generatedAt": "2026-12-31T12:01:17Z",
   "evidenceDir": "docs/evidence/k6-29",
   "scanned_files_total": 42,
   "evidence_dir_actual_file_count": 42,
@@ -21,7 +21,7 @@
   ],
   "hit_count": 0,
   "hits": [],
-  "trackedFilesTotal": 2699,
+  "trackedFilesTotal": 2744,
   "sensitiveTrackedFiles": [],
   "pass": true
 }
