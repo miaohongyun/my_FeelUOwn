@@ -64,6 +64,8 @@ class AggregateBackendScheduler(
     private val inFlightMutex = Mutex()
     private val attemptsMutex = Mutex()
     private val health = LinkedHashMap<String, AggregateBackendHealth>()
+    /** K6.29-D-3：各后端最近一次作为胜出者的时刻（ms），仅在开启 recentWinnerSpreadWindowMs 时使用。 */
+    private val lastWinnerAt = LinkedHashMap<String, Long>()
     private val inFlight = LinkedHashMap<String, InFlightEntry>()
     private val userDisabledBackendIds = mutableSetOf<String>()
 
@@ -91,6 +93,7 @@ class AggregateBackendScheduler(
     /** 重置健康状态（测试用）。 */
     suspend fun resetHealth() = healthMutex.withLock {
         userDisabledBackendIds.clear()
+        lastWinnerAt.clear()
         specs.forEach { spec ->
             health[healthKey(spec.sourceId, spec.backendId)] = initialHealth(spec)
         }
@@ -177,6 +180,13 @@ class AggregateBackendScheduler(
                 "后端返回的地址未通过 HTTPS/SSRF 安全校验",
                 attemptsMutex.withLock { attempts.toList() },
             )
+        // K6.29-D-3：仅当返回地址通过安全校验并真正胜出时记录「最近胜出」，供下一首开启降权轮换。
+        if (config.recentWinnerSpreadWindowMs > 0L) {
+            val wonAt = nowMillis()
+            healthMutex.withLock {
+                lastWinnerAt[healthKey(entry.spec.sourceId, entry.spec.backendId)] = wonAt
+            }
+        }
         val quality = assessQuality(
             request = request,
             requestedQuality = requestedQuality,
@@ -252,13 +262,34 @@ class AggregateBackendScheduler(
         // 不再为了凑满不同 platform 把同平台但不同 upstream 的高优先级快源推到 2s 后第二批。
         val firstWaveSize = config.maxConcurrent.coerceAtLeast(1)
         val firstWave = candidates.take(firstWaveSize)
-        val remainingAfterFirst = candidates.drop(firstWave.size)
-        val secondWaveSize = (config.maxTotalConcurrent - firstWave.size)
-            .coerceAtLeast(1)
-            .coerceAtMost(remainingAfterFirst.size)
-        val secondWave = remainingAfterFirst.take(secondWaveSize)
-        val restWave = remainingAfterFirst.drop(secondWave.size)
-        val waves = listOf(firstWave, secondWave, restWave).filter { it.isNotEmpty() }
+        val waves: List<List<Candidate>> = if (candidates.none { it.suppressedByRecentWinner }) {
+            val remainingAfterFirst = candidates.drop(firstWave.size)
+            val secondWaveSize = (config.maxTotalConcurrent - firstWave.size)
+                .coerceAtLeast(1)
+                .coerceAtMost(remainingAfterFirst.size)
+            val secondWave = remainingAfterFirst.take(secondWaveSize)
+            val restWave = remainingAfterFirst.drop(secondWave.size)
+            listOf(firstWave, secondWave, restWave).filter { it.isNotEmpty() }
+        } else {
+            // K6.29-D-3：存在「最近胜出降权」候选时按层级分波——首批之后先跑完所有新鲜同档候选，
+            // 再用降级候选兜底，最后才轮到降权候选，避免降级源与新鲜同档源同波把后者淘汰。
+            val laterLimit = (config.maxTotalConcurrent - firstWave.size).coerceAtLeast(1)
+            val tail = candidates.drop(firstWave.size)
+            val tierWaves = mutableListOf<List<Candidate>>()
+            listOf(
+                tail.filter { !it.degraded && !it.suppressedByRecentWinner },
+                tail.filter { it.degraded },
+                tail.filter { !it.degraded && it.suppressedByRecentWinner },
+            ).forEach { tier ->
+                var pos = 0
+                while (pos < tier.size) {
+                    val take = minOf(laterLimit, tier.size - pos)
+                    tierWaves += tier.subList(pos, pos + take)
+                    pos += take
+                }
+            }
+            (listOf(firstWave) + tierWaves).filter { it.isNotEmpty() }
+        }
 
         var waveIndex = 0
         while (waveIndex < waves.size) {
@@ -426,6 +457,8 @@ class AggregateBackendScheduler(
         val sourceIdUsed: String,
         /** K6.25-B：近期连续失败次数，用于同优先级内动态降权。 */
         val healthPenalty: Int = 0,
+        /** K6.29-D-3：该候选处于「最近胜出降权窗口」内，仅作同档候选耗尽后的兜底。 */
+        val suppressedByRecentWinner: Boolean = false,
     )
 
     /** 候选及其冷却元信息，供解析路径半开兜底选择。 */
@@ -517,7 +550,22 @@ class AggregateBackendScheduler(
                 } else emptyList()
             }
             // K6.20：同一底层上游（upstreamKey 相同）在一次解析中只尝试一次，避免重复调用同一 API。
-            chosen.distinctBy { it.spec.upstreamKey }
+            val deduped = chosen.distinctBy { it.spec.upstreamKey }
+            // K6.29-D-3：开启最近胜出降权时，把窗口内刚胜出的非降级后端排到「新鲜同档候选 + 降级兜底」之后，
+            // 让其它健康 320k 源先获得竞速机会；若无其它新鲜非降级候选则保持原序（单源可用时不空等）。
+            if (config.recentWinnerSpreadWindowMs <= 0L || deduped.size <= 1) return@withLock deduped
+            fun isFreshNonDegraded(candidate: Candidate): Boolean {
+                if (candidate.degraded) return false
+                val wonAt = lastWinnerAt[healthKey(candidate.spec.sourceId, candidate.spec.backendId)]
+                    ?: return true
+                return now - wonAt >= config.recentWinnerSpreadWindowMs
+            }
+            val freshNonDegraded = deduped.filter { isFreshNonDegraded(it) }
+            if (freshNonDegraded.isEmpty()) return@withLock deduped
+            val degradedFallback = deduped.filter { it.degraded }
+            val recentNonDegraded = deduped.filter { !it.degraded && !isFreshNonDegraded(it) }
+                .map { it.copy(suppressedByRecentWinner = true) }
+            freshNonDegraded + degradedFallback + recentNonDegraded
         }
 
     /**

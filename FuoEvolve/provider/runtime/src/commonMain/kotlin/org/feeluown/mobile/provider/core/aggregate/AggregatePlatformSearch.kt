@@ -2,6 +2,8 @@ package org.feeluown.mobile.provider.core.aggregate
 
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.http.HttpHeaders
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
@@ -93,7 +95,17 @@ class AggregatePlatformSearch(
             return PlatformSearchOutcome(platform, emptyList(), AggregateFailureKind.RejectedByPolicy, rejection)
         }
         val body = withTimeoutOrNull(SEARCH_TIMEOUT_MS) {
-            when (val read = readProviderBodyBounded(client.get(url), config.maxResponseBytes)) {
+            // K6.29-D-2.2：c.y.qq.com 的 client_search_cp 现已退化（响应 5s+ 后 500 空包，3.2s 预算必截断），
+            // 同域 search_for_qq_cp 需带 Referer: https://y.qq.com/ 才不返回「禁止跨域访问」，返回结构一致。
+            val read = readProviderBodyBounded(
+                client.get(url) {
+                    if (platform == AggregatePlatform.QQMusic) {
+                        header(HttpHeaders.Referrer, "https://y.qq.com/")
+                    }
+                },
+                config.maxResponseBytes,
+            )
+            when (read) {
                 is BoundedBodyRead.Ok -> read.text
                 is BoundedBodyRead.TooLarge -> null
             }
@@ -128,7 +140,7 @@ class AggregatePlatformSearch(
         AggregatePlatform.Netease ->
             "https://music.163.com/api/search/get?s=${encode(query)}&type=1&offset=0&limit=$limit"
         AggregatePlatform.QQMusic ->
-            "https://c.y.qq.com/soso/fcgi-bin/client_search_cp?w=${encode(query)}&p=1&n=$limit&format=json"
+            "https://c.y.qq.com/soso/fcgi-bin/search_for_qq_cp?w=${encode(query)}&format=json&p=1&n=$limit"
         AggregatePlatform.Kuwo ->
             "https://search.kuwo.cn/r.s?all=${encode(query)}&client=kt&uid=794762570" +
                 "&ver=kwplayer_ar_9.2.2.1&vipver=1&show_copyright_off=1&newver=1&ft=music" +

@@ -33,6 +33,9 @@ PKG = "org.feeluown.mobile"
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EVIDENCE_DIR = os.path.join(REPO, "docs", "evidence", "k6-29")
 SCREENSHOT_DIR = os.path.join(EVIDENCE_DIR, "screenshots")
+# K6.29-D-4：每轮运行独立截图目录，只统计本轮产物，绝不 glob 历史 release-*.png。
+RUN_ID = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+RUN_SCREENSHOT_DIR = os.path.join(SCREENSHOT_DIR, "run-" + RUN_ID)
 INSTRUMENTED_TEST = os.path.join(
     REPO, "androidApp", "src", "androidTest", "kotlin", "org", "feeluown", "mobile",
     "K629PlaybackInstrumentedTest.kt",
@@ -112,10 +115,10 @@ def ensure_adbkeyboard():
 
 
 def screenshot(name):
-    os.makedirs(SCREENSHOT_DIR, exist_ok=True)
+    os.makedirs(RUN_SCREENSHOT_DIR, exist_ok=True)
     remote = "/data/local/tmp/" + name + ".png"
     adb_shell("screencap -p " + remote)
-    dst = os.path.join(SCREENSHOT_DIR, name + ".png")
+    dst = os.path.join(RUN_SCREENSHOT_DIR, name + ".png")
     adb("pull", remote, dst)
     adb_shell("rm -f " + remote)
     return os.path.relpath(dst, REPO).replace("\\", "/") if os.path.exists(dst) else ""
@@ -312,35 +315,14 @@ def _row_texts(node):
     return texts
 
 
-def find_song_rows(root, anchor_title="晴天"):
-    """K6.29-D-2.4：以「晴天」结果卡片为锚点，定位搜索结果列表中的全部可点击歌曲卡片。
+def find_song_rows(root, anchor_title="晴天", anchor_artist=None):
+    """K6.29-D-4：定位搜索结果列表中的全部可点击歌曲卡片（按屏幕从上到下排序）。
 
-    搜索结果卡片是同一列垂直排列的可点击容器（与锚点行水平范围重叠、高度 100~800px）。
-    用锚点行几何关系找下方第 2 首，避免依赖 Compose 文本合并形态，也避免把首页/按钮误当卡片。
+    以含 anchor_title 的卡片为锚点，收集与其同列、垂直相邻的整段列表卡片，**包含锚点上方的行**，
+    因此返回值 [0] 就是列表视觉第一位，调用方不得跳过首位去下方挑同名原唱。
+    anchor_artist 仅用于优先挑选「标题+歌手」都匹配的卡片作为锚点，不用于过滤返回列表。
     """
-    parent_map = {c: p for p in root.iter("node") for c in p}
-    anchor_rect = None
-    anchor_area = None
-    for node in root.iter("node"):
-        segments = _text_segments(node.attrib.get("text"))
-        if anchor_title not in segments:
-            continue
-        cur = node
-        for _ in range(6):
-            if cur is None:
-                break
-            if cur.attrib.get("clickable") == "true":
-                r = _clickable_rect(cur)
-                if r and 100 <= (r[3] - r[1]) <= 800:
-                    area = (r[2] - r[0]) * (r[3] - r[1])
-                    if anchor_rect is None or area < anchor_area:
-                        anchor_rect, anchor_area = r, area
-                break
-            cur = parent_map.get(cur)
-    if anchor_rect is None:
-        return []
-    ax1, ay1, ax2, ay2 = anchor_rect
-    rows = []
+    candidates = []
     seen = set()
     for node in root.iter("node"):
         if node.attrib.get("clickable") != "true":
@@ -352,11 +334,6 @@ def find_song_rows(root, anchor_title="晴天"):
         height = y2 - y1
         if height < 100 or height > 800:
             continue
-        overlap = min(x2, ax2) - max(x1, ax1)
-        if overlap <= 0 or overlap < 0.6 * min(x2 - x1, ax2 - ax1):
-            continue
-        if y1 < ay1 - 80:
-            continue
         descs = [(c.attrib.get("content-desc") or "").strip() for c in node.iter("node")]
         if any(d in ("下一首", "上一首") for d in descs):
             continue
@@ -365,19 +342,44 @@ def find_song_rows(root, anchor_title="晴天"):
             continue
         seen.add(key)
         texts = _row_texts(node)
-        title = texts[0] if texts else ""
-        if not title:
+        if not texts:
             continue
-        rows.append({
-            "cx": (x1 + x2) // 2,
-            "cy": (y1 + y2) // 2,
-            "top": y1,
-            "bottom": y2,
-            "title": title,
-            "texts": texts[:6],
+        candidates.append({
+            "x1": x1, "y1": y1, "x2": x2, "y2": y2,
+            "cx": (x1 + x2) // 2, "cy": (y1 + y2) // 2,
+            "top": y1, "bottom": y2,
+            "title": texts[0], "texts": texts[:6],
+            "joined": " ".join(texts) + " " + " ".join(descs),
         })
-    rows.sort(key=lambda r: r["top"])
-    return rows
+
+    # 去掉被外层卡片完整包含的嵌套可点击子节点（如卡片内的更多按钮），只保留卡片本身。
+    def _contains(a, b):
+        return (a["x1"] <= b["x1"] and a["y1"] <= b["y1"]
+                and a["x2"] >= b["x2"] and a["y2"] >= b["y2"]
+                and (a["x1"], a["y1"], a["x2"], a["y2"]) != (b["x1"], b["y1"], b["x2"], b["y2"]))
+    candidates = [c for c in candidates if not any(_contains(d, c) for d in candidates if d is not c)]
+
+    def _title_matches(c):
+        return c["title"] == anchor_title or anchor_title in _text_segments(c["title"])
+    anchor = next((c for c in candidates if _title_matches(c) and anchor_artist and anchor_artist in c["joined"]), None)
+    if anchor is None:
+        anchor = next((c for c in candidates if _title_matches(c)), None)
+    if anchor is None:
+        return []
+
+    ax1, ax2 = anchor["x1"], anchor["x2"]
+    def _same_column(c):
+        ov = min(c["x2"], ax2) - max(c["x1"], ax1)
+        return ov > 0 and ov >= 0.6 * min(c["x2"] - c["x1"], ax2 - ax1)
+    column = sorted([c for c in candidates if _same_column(c)], key=lambda c: c["top"])
+    ai = column.index(anchor)
+    lo = ai
+    while lo > 0 and (column[lo]["top"] - column[lo - 1]["bottom"]) <= 200:
+        lo -= 1
+    hi = ai
+    while hi + 1 < len(column) and (column[hi + 1]["top"] - column[hi]["bottom"]) <= 200:
+        hi += 1
+    return column[lo:hi + 1]
 
 
 def find_repeat_label(root):
@@ -513,25 +515,17 @@ def verify_second_track_and_repeat(proxy_label, run_out):
         time.sleep(1.5)
         root = ui_dump()
         rows = find_song_rows(root, "晴天") if root is not None else []
-    out["resultRows"] = [{"title": r["title"], "top": r["top"]} for r in rows[:10]]
+    out["resultRows"] = [{"title": r["title"], "top": r["top"]} for r in rows[:12]]
     second_row = None
     anchor_row = next((r for r in rows if _norm_title(r["title"]) == "晴天"), None)
     if anchor_row is not None:
-        # 真实列表顺序：锚点（第 1 首）下方紧邻的第一张卡片即第 2 首
-        below = [r for r in rows if r["top"] > anchor_row["top"] + 60]
-        if below:
-            second_row = below[0]
+        anchor_idx = rows.index(anchor_row)
+        if anchor_idx + 1 < len(rows):
+            second_row = rows[anchor_idx + 1]
     if second_row is None:
         for r in rows:
             if _norm_title(r["title"]) and _norm_title(r["title"]) != "晴天":
                 second_row = r
-                break
-    if second_row is None:
-        # 兜底：按常见周杰伦曲目在结果卡片中定位（仍走真实 UI 文本，不伪造）
-        for cand in ("七里香", "夜曲", "稻香", "青花瓷", "简单爱", "告白气球", "搁浅", "彩虹", "一路向北", "枫"):
-            hit = find_song_row(root, cand, "周杰伦") if root is not None else None
-            if hit:
-                second_row = {"cx": hit[0], "cy": hit[1], "title": cand, "texts": [cand, hit[2]]}
                 break
     if second_row is None:
         second_out["note"] = "未在搜索结果 UI 中定位到第 2 首歌曲卡片"
@@ -644,15 +638,22 @@ def run_release_playback(proxy_label, set_proxy_cmd, result):
     shot_result = screenshot("release-search-result" if proxy_label == "direct" else "release-proxy-search-result")
     run_out["searchResultScreenshot"] = shot_result
     root = ui_dump()
-    row = find_song_row(root, "晴天", "周杰伦") if root is not None else None
-    if row is None:
-        run_out["clickError"] = "未在 UI 树中找到 晴天/周杰伦 结果卡片"
+    rows = find_song_rows(root, "晴天", "周杰伦") if root is not None else []
+    row = rows[0] if rows else None
+    row_joined = " ".join(row.get("texts", [])) if row else ""
+    # K6.29-D-4：只允许点击搜索列表视觉第一位，且必须严格是 晴天/周杰伦；
+    # 排序回归时若首位不是原唱直接判失败，禁止跳过首位去下方找同名原唱顶替。
+    if row is None or _norm_title(row.get("title", "")) != "晴天" or "周杰伦" not in row_joined:
+        run_out["clickError"] = "搜索结果第一位不是 晴天/周杰伦 原唱卡片: %s" % (
+            json.dumps(row, ensure_ascii=False) if row else "no-row")
         run_out["networkErrorLogcat"] = adb_shell(
             "logcat -d -v brief | grep -iE 'UnknownHostException|ConnectException|SocketTimeout|SSLException' | tail -40")
         screenshot("release-%s-unavailable" % proxy_label)
         return run_out
-    cx, cy, detail = row
-    run_out["clickedTitle"] = "晴天"
+    cx, cy = row["cx"], row["cy"]
+    detail = " | ".join(row.get("texts", []))
+    run_out["clickedTitle"] = row.get("title", "")
+    run_out["clickedRow"] = row
     run_out["clickDetail"] = detail
     t_click = time.time() * 1000.0
     adb_shell("input tap %d %d" % (cx, cy))
@@ -780,6 +781,8 @@ def main():
     apk = os.path.abspath(args.apk)
     result = {
         "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "runId": RUN_ID,
+        "screenshotDir": os.path.relpath(RUN_SCREENSHOT_DIR, REPO).replace("\\", "/"),
         "avd": args.avd,
         "releaseApk": {
             "path": apk,
@@ -954,19 +957,18 @@ def main():
                 REPO, "androidApp", "build", "outputs",
                 "connected_android_test_additional_output", "**", "k629-instrumented", "*.png"), recursive=True)))
             screenshots = list(result.get("screenshots", []))
+            os.makedirs(RUN_SCREENSHOT_DIR, exist_ok=True)
             for src in png_files:
-                os.makedirs(SCREENSHOT_DIR, exist_ok=True)
-                dst = os.path.join(SCREENSHOT_DIR, os.path.basename(src))
+                dst = os.path.join(RUN_SCREENSHOT_DIR, os.path.basename(src))
                 shutil.copy2(src, dst)
                 rel = os.path.relpath(dst, REPO).replace("\\", "/")
                 if rel not in screenshots:
                     screenshots.append(rel)
-            for pattern in (os.path.join(SCREENSHOT_DIR, "release-*.png"),
-                            os.path.join(EVIDENCE_DIR, "release-*.png")):
-                for existing in sorted(glob.glob(pattern)):
-                    rel = os.path.relpath(existing, REPO).replace("\\", "/")
-                    if rel not in screenshots:
-                        screenshots.append(rel)
+            # K6.29-D-4：只统计本轮 RUN_SCREENSHOT_DIR 内的截图，历史轮次截图不混入。
+            for existing in sorted(glob.glob(os.path.join(RUN_SCREENSHOT_DIR, "*.png"))):
+                rel = os.path.relpath(existing, REPO).replace("\\", "/")
+                if rel not in screenshots:
+                    screenshots.append(rel)
             result["screenshots"] = screenshots
     finally:
         # 收尾：恢复代理/输入法/亮屏，重装最终 Release APK 并启动确认
@@ -993,12 +995,16 @@ def main():
             result["finallyError"] = str(exc)
 
     out_path = os.path.join(EVIDENCE_DIR, "emulator-instrumented-results.json")
+    # K6.29-D-4：按最终验收 pass 返回 0/1（跳过项不参与失败判定），避免外层脚本把失败当成功。
+    release_ok = bool(args.skip_release) or result.get("releaseStatus") == "PASS"
+    instr_ok = bool(args.skip_instrumentation) or result.get("instrumentationStatus") == "PASS"
+    result["finalPass"] = bool(release_ok and instr_ok)
     with open(out_path, "w", encoding="utf-8") as fh:
         json.dump(result, fh, ensure_ascii=False, indent=2)
     print(json.dumps({k: v for k, v in result.items()
                       if k not in ("suites", "instrumentedAssertions", "releaseDirect", "releaseProxy")},
                      ensure_ascii=False, indent=2))
-    return 0
+    return 0 if result["finalPass"] else 1
 
 
 if __name__ == "__main__":

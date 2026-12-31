@@ -397,4 +397,10 @@ data class AggregateSchedulerConfig(
     val preflightTimeoutMs: Long = 2_500L,
     /** K6.29-C2：冷却未到期时两次半开探测的最小间隔（毫秒），避免故障上游被反复硬闯。 */
     val halfOpenMinIntervalMs: Long = 8_000L,
+    /**
+     * K6.29-D-3：同质量档「最近胜出降权」窗口（毫秒）；>0 时刚胜出的非降级后端在窗口内
+     * 排到其它健康候选（含降级候选）之后，让同档多源轮换承接请求、避免单源长期独占与单点限流。
+     * 0 表示关闭（默认，保持既有确定性排序与单测语义）。
+     */
+    val recentWinnerSpreadWindowMs: Long = 0L,
 )

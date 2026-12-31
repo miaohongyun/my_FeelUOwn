@@ -99,13 +99,15 @@ object ChineseAggregateBackendPool {
             backendId = "xinghai-wy",
             platform = AggregatePlatform.Netease,
             supportedPlatforms = setOf(AggregatePlatform.Netease),
-            // K6.29-C5：直连 8 样本 1/8（5 Timeout + 2 Network），维持最后兜底。
+            // K6.29-C5：直连 8 样本 1/8（5 Timeout + 2 Network），维持最后兜底；K6.29-D-3 冷却后实测恢复见 notes。
             priority = 90,
             qualitySupport = setOf("128k", "320k", "flac"),
             upstreamKey = "xinghai-kxwa-wy",
             operatorName = "星海音乐源（yy.kxwa.top，第三方统一接口，条款未核实）",
             endpointHost = XINGHAI_HOST,
-            notes = "types=url source=netease；K6.29-C5 直连 1/8（5 Timeout + 2 Network），维持最后兜底；单独 upstreamKey 避免与 xinghai-kg 去重锁死。",
+            notes = "types=url source=netease 返回 320k mp3；K6.29-C5 当时 1/8 维持兜底 priority=90（矩阵优先级守卫断言不动），" +
+                "K6.29-D-3 冷却去并发后串行实测恢复 HTTP 200/320k（~1.07s）、冷启动 d3 出赛 2/2 胜出过 Range64K；" +
+                "单源占比靠调度器最近胜出降权轮换分摊。单独 upstreamKey 避免与 xinghai-kg 去重锁死。",
         ),
         spec(
             backendId = "xinghai-kg",

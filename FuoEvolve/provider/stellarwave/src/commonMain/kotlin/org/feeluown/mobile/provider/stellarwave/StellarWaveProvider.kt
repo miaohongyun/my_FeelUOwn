@@ -77,6 +77,10 @@ data class PlatformEnrichmentDiagnostic(
     val hitCount: Int,
     val bindableByPlatform: Map<AggregatePlatform, Int>,
     val topRejectionReason: String?,
+    /** K6.29-D-2：本查询词真实耗时（ms），用于区分「QQ 搜索超时」与「命中但被身份门禁拒绝」。 */
+    val elapsedMs: Long = 0L,
+    /** K6.29-D-2：本查询词是否因预算/超时被截断（true=没等到上游返回）。 */
+    val timedOut: Boolean = false,
 )
 
 /**
@@ -137,7 +141,11 @@ fun AggregateResolutionFailure.toPlaybackSourceResolveException(): PlaybackSourc
 class StellarWaveProvider(
     providerCredentials: ProviderCredentialStore,
     dependencies: ProviderRuntimeDependencies,
-    private val schedulerConfig: AggregateSchedulerConfig = AggregateSchedulerConfig(),
+    // K6.29-D-3：开启同质量档最近胜出降权（5.5s 窗口，覆盖相邻歌曲间隔），让健康 320k 多源轮换承接，
+    // 避免同一最快源长期独占（G9③ 单源占比）与单点限流；默认配置保持关闭，其它调用方行为不变。
+    private val schedulerConfig: AggregateSchedulerConfig = AggregateSchedulerConfig(
+        recentWinnerSpreadWindowMs = 5_500L,
+    ),
     // K6.27-B2：渐进搜索流的可选注入点，仅供虚拟时钟时序测试用 fake 替换，生产保持 null。
     private val progressiveSearchOverride: ((String) -> Flow<AggregatePlatformSearch.PlatformSearchOutcome>)? = null,
     // K6.27-B2：追赶窗口时钟注入点，仅供虚拟时钟时序测试，生产用系统时钟。
@@ -1235,7 +1243,8 @@ class StellarWaveProvider(
         }
         val anchor = TrackIdentityAnchor.fromTrack(track)
         // K6.29-D-M1：总预算对齐 schedulerConfig.totalBudgetMs（默认 8s），不再截成 7s；
-        // 同步补全最多用 2s，仍给竞速留 ≥6s（硬下限 MIN_SYNC_ENRICH_RACE_RESERVE_MS=2.5s）。
+        // K6.29-D-2：同步补全上限放宽到 3s（主查询词可拿足预算等 QQ 搜索返回），
+        // 同时硬性为竞速预留 MIN_SYNC_ENRICH_RACE_RESERVE_MS=2.5s，绝不挤占起播。
         val totalBudgetEffective = totalBudgetMs.takeIf { it > 0L } ?: schedulerConfig.totalBudgetMs
         // K6.29-B5：内外层共用同一绝对 deadline；同步补全只扣真实已耗预算，绝不 coerceAtLeast 抬高。
         val hardDeadlineMs = currentTimeMillis() + totalBudgetEffective
@@ -1247,35 +1256,48 @@ class StellarWaveProvider(
         // 已让独立上游数 ≥2 也必须触发同步限时补全 tx，不能只走后台慢补。
         val missingTx = AggregatePlatform.QQMusic !in platformIds
         if (initialUpstreamCount < 2 || missingTx) {
-            // 同步补全预算 ≤2s 且必须为竞速保留 ≥2.5s，剩余不足直接跳过（不挤压竞速）。
+            // 同步补全预算：≤3s、不超过总预算 45%，且必须为竞速保留预留窗口
+            // （默认 totalBudget=8s 时预留 2.5s；显式传入较小 totalBudget 时预留最多一半，避免把补全饿死）。
+            val raceReserveMs = minOf(MIN_SYNC_ENRICH_RACE_RESERVE_MS, totalBudgetEffective / 2)
             val syncEnrichBudgetMs = minOf(
                 MAX_SYNC_ENRICH_BUDGET_MS,
-                (totalBudgetEffective * 40 / 100).coerceAtLeast(600L),
-            ).coerceAtMost((hardDeadlineMs - currentTimeMillis() - MIN_SYNC_ENRICH_RACE_RESERVE_MS).coerceAtLeast(0L))
+                (totalBudgetEffective * 45 / 100).coerceAtLeast(600L),
+            ).coerceAtMost((hardDeadlineMs - currentTimeMillis() - raceReserveMs).coerceAtLeast(0L))
             val startedAt = currentTimeMillis()
             val initialPlatforms = platformIds.keys.toSet()
-            // K6.29-D-M1：早退谓词必须与触发条件配套——因缺 tx 进入时，只有真正拿到 tx（或三个
-            // 后端支持平台全补齐）才早退；绝不能用「upstream ≥2」秒退，否则 wy+kg 会立刻退出仍补不到 tx。
-            // 极窄池（initialUpstreamCount < 2）额外保留「拿到任一新增有效平台 ID 即开赛」。
+            // K6.29-D-2：早退谓词按触发原因区分——因「缺 tx」进入时，已有 wy+kg 不能秒退，
+            // 必须真正拿到 tx（或三平台齐）才早退；但若 tx 已在缓存、仅因可触达上游 <2 进入
+            // （如只允许 vkeys-v3-tx 的窄池），不得把已在手的 QQ 当作早退条件，否则补全会整段被跳过。
             val earlyReturn: suspend (Map<AggregatePlatform, String>) -> Boolean = { collected ->
-                AggregatePlatform.QQMusic in collected ||
-                    BACKEND_SUPPORTED_PLATFORMS.all { it in collected } ||
-                    (initialUpstreamCount < 2 && collected.keys.any { it !in initialPlatforms })
+                when {
+                    missingTx ->
+                        AggregatePlatform.QQMusic in collected ||
+                            BACKEND_SUPPORTED_PLATFORMS.all { it in collected } ||
+                            (initialUpstreamCount < 2 && collected.keys.any { it !in initialPlatforms })
+                    else ->
+                        BACKEND_SUPPORTED_PLATFORMS.all { it in collected } ||
+                            (initialUpstreamCount < 2 && collected.keys.any { it !in initialPlatforms })
+                }
             }
-            val deadline = minOf(startedAt + syncEnrichBudgetMs, hardDeadlineMs - MIN_SYNC_ENRICH_RACE_RESERVE_MS)
-            // 1) 若搜索阶段的后台 job 仍在跑，轮询缓存等待其迟到结果（不重复发起搜索）。
+            val deadline = minOf(startedAt + syncEnrichBudgetMs, hardDeadlineMs - raceReserveMs)
+            // 1) 若搜索阶段的后台 job 仍在跑，只做「小上限」轮询（K6.29-D-2：≤400ms，且不越过 deadline），
+            // 超时立即走自己的同步补全，绝不傻等后台任务把整段补全预算耗光。
             val primaryQueryKey = buildEnrichmentQueries(track).firstOrNull()
                 ?.let { CatalogTextNormalizer.normalizeTitle(it.trim()) }
             val inFlightJob = primaryQueryKey?.let { key ->
                 backgroundSearchMutex.withLock { inFlightSearchCacheJobs[key]?.job }
             }
-            if (inFlightJob != null && inFlightJob.isActive) {
-                while (currentTimeMillis() < deadline) {
-                    cachedPlatformIdsFor(identifier, track).forEach { (p, id) ->
-                        if (p !in platformIds) platformIds[p] = id
-                    }
-                    if (earlyReturn(platformIds) || !inFlightJob.isActive) break
-                    delay(40L)
+            if (inFlightJob != null && inFlightJob.isActive && !earlyReturn(platformIds)) {
+                // K6.29-D-2：挂起等待而非忙等轮询——job 完成立即返回，最多等 400ms 且不越过补全
+                // deadline；超时立即走自己的同步补全，绝不傻等后台任务把整段预算耗光。
+                val remainingToDeadlineMs = (deadline - currentTimeMillis()).coerceAtLeast(0L)
+                val waitMs = minOf(SYNC_INFLIGHT_WAIT_CAP_MS, remainingToDeadlineMs)
+                if (waitMs > 0L) {
+                    withTimeoutOrNull(waitMs) { inFlightJob.join() }
+                }
+                // 无论是否等到 job 结束，都把此刻已落缓存的迟到结果合并一次，避免白等。
+                cachedPlatformIdsFor(identifier, track).forEach { (p, id) ->
+                    if (p !in platformIds) platformIds[p] = id
                 }
             }
             // 2) 缓存仍不足则用剩余预算同步补搜（覆盖冷点击/后台 job 已结束的场景）。
@@ -1299,7 +1321,18 @@ class StellarWaveProvider(
             }
         }
         // 单一 deadline 扣减真实已耗时间，保证 resolveDetailed 整体不超过外层预算。
-        val remainingBudgetMs = maxOf(500L, hardDeadlineMs - currentTimeMillis())
+        // K6.29-D-2：删除 maxOf(500L, ...) 静默抬高预算；调度器内部 withTimeoutOrNull(budget+300ms)
+        // 自带 300ms 余量，这里先扣除，剩余 ≤0 时记 raceReserveViolated=true 并直接按 Timeout 退出竞速。
+        val remainingRawMs = hardDeadlineMs - currentTimeMillis()
+        val remainingBudgetMs = remainingRawMs - SCHEDULER_BUDGET_GRACE_MS
+        if (remainingBudgetMs <= 0L) {
+            return failedResult(
+                track,
+                qualityPolicy,
+                AggregateFailureKind.Timeout,
+                "同步补全耗尽点击解析预算（raceReserveViolated=true，剩余${remainingRawMs}ms），已退出竞速",
+            )
+        }
         platformIdsCacheMutex.withLock {
             if (resolvePlatformIdsDiagnostics.size >= 512) resolvePlatformIdsDiagnostics.clear()
             resolvePlatformIdsDiagnostics[identifier] = platformIds.toMap()
@@ -1393,20 +1426,25 @@ class StellarWaveProvider(
         val queries = buildEnrichmentQueries(track)
         if (queries.isEmpty() || budgetMs <= 0L) return collected
         val deadline = currentTimeMillis() + budgetMs
+        // K6.29-D-2：主查询词（歌名+歌手）优先拿足全部剩余预算，不再给尚未执行的第二词硬预留 1.2s
+        // 把主词压到 600–800ms（QQ 搜索内部允许 3.2s，主词被提前掐死就拿不到 tx）。
+        // 次要兜底词只在主词已有可绑定命中且仍剩 ≥1.2s 时才继续；主词完全没结果（多半超时/限流）不空耗。
+        var primaryProducedBindable = false
         for ((index, query) in queries.withIndex()) {
             val remaining = deadline - currentTimeMillis()
             if (remaining < MIN_ENRICH_QUERY_BUDGET_MS) break
-            // 还有兜底查询词时给本次查询保留出至少 1.2s，避免第一次查询吃光全部预算。
-            val queryBudget = if (index < queries.lastIndex) {
-                (remaining - MIN_SECOND_QUERY_BUDGET_MS).coerceAtLeast(MIN_ENRICH_QUERY_BUDGET_MS)
-            } else {
-                remaining
+            if (index > 0) {
+                if (!primaryProducedBindable) break
+                if (remaining < MIN_SECOND_QUERY_BUDGET_MS) break
             }
+            val queryBudget = remaining
+            val queryStartedAt = currentTimeMillis()
             var hitCount = 0
             val bindableCounts = LinkedHashMap<AggregatePlatform, Int>()
             var topRejection: String? = null
+            var queryCompleted = true
             try {
-                withTimeoutOrNull(queryBudget) {
+                val finished = withTimeoutOrNull(queryBudget) {
                     progressiveSearch(query, limit = 10).transformWhile { outcome ->
                         emit(outcome)
                         if (outcome.hits.isNotEmpty()) {
@@ -1433,11 +1471,14 @@ class StellarWaveProvider(
                         // K6.27-C3：快速部分收获——拿到足够后端支持平台即提前终止上游收集，不傻等满预算。
                         !earlyReturn(collected)
                     }.collect {}
-                }
+                    true
+                } != null
+                if (!finished) queryCompleted = false
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
                 // 单个查询词补搜异常不阻断后续兜底查询
+                queryCompleted = false
             }
             recordEnrichmentDiagnostic(
                 PlatformEnrichmentDiagnostic(
@@ -1445,8 +1486,11 @@ class StellarWaveProvider(
                     hitCount = hitCount,
                     bindableByPlatform = bindableCounts.toMap(),
                     topRejectionReason = topRejection,
+                    elapsedMs = currentTimeMillis() - queryStartedAt,
+                    timedOut = !queryCompleted,
                 ),
             )
+            if (index == 0) primaryProducedBindable = bindableCounts.isNotEmpty()
             if (earlyReturn(collected)) break
             val missingKeyPlatform = AggregatePlatform.QQMusic !in collected ||
                 AggregatePlatform.Kugou !in collected
@@ -1692,9 +1736,13 @@ class StellarWaveProvider(
         private const val MAX_ENRICHMENT_QUERIES = 3
         private const val MAX_ENRICHMENT_DIAGNOSTICS = 50
         private const val MAX_DIAGNOSTIC_QUERY_CHARS = 64
-        /** K6.29-D-M1：resolveDetailed 同步补全 tx 的预算上限与必须为竞速保留的最小窗口。 */
-        private const val MAX_SYNC_ENRICH_BUDGET_MS = 2_000L
+        /** K6.29-D-M1/D-2：resolveDetailed 同步补全预算上限（主查询词可用足 ≥2.5s）与竞速最小预留窗口。 */
+        private const val MAX_SYNC_ENRICH_BUDGET_MS = 3_000L
         private const val MIN_SYNC_ENRICH_RACE_RESERVE_MS = 2_500L
+        /** K6.29-D-2：等待 inFlight 后台搜索 job 的小上限（超时立即走自己的同步补全）。 */
+        private const val SYNC_INFLIGHT_WAIT_CAP_MS = 400L
+        /** K6.29-D-2：调度器内部 withTimeoutOrNull(budget + 300ms) 的余量补偿，避免越过外层 hardDeadline。 */
+        private const val SCHEDULER_BUDGET_GRACE_MS = 300L
         private val TRAILING_ARTIST_BRACKET_REGEX =
             Regex("^(.+?)\\s*[（(]\\s*([^()（）]+?)\\s*[）)]\\s*$")
     }

@@ -416,8 +416,12 @@ fun main(args: Array<String>) {
                 var durationOutlierAttempts = 0
                 var attemptCount = 0
                 val attemptDetails = mutableListOf<JsonObject>()
+                var enrichmentDiagDetails: List<JsonObject> = emptyList()
 
                 if (top1 != null) {
+                    // K6.29-D-2：记录解析前后的补搜诊断增量（各平台 hitCount/绑定数/拒绝原因/耗时/是否超时），
+                    // 用于下一轮直接分辨 QQ 搜索是超时截断还是命中后被身份门禁拒绝。
+                    val enrichmentBefore = provider.enrichmentDiagnosticsSnapshot()
                     val resolveStart = System.nanoTime()
                     val resolvedUrl: String?
                     val result = try {
@@ -465,6 +469,21 @@ fun main(args: Array<String>) {
                     }
                     clickToPayloadMs = (System.nanoTime() - resolveStart) / 1_000_000L
                     allClickLatencies += clickToPayloadMs
+                    enrichmentDiagDetails = diffEnrichmentDiagnosticsK629(
+                        enrichmentBefore,
+                        provider.enrichmentDiagnosticsSnapshot(),
+                    ).map { diag ->
+                        buildJsonObject {
+                            put("query", diag.query)
+                            put("hitCount", diag.hitCount)
+                            put("bindableByPlatform", buildJsonObject {
+                                diag.bindableByPlatform.forEach { (p, n) -> put(p.id, n) }
+                            })
+                            put("topRejectionReason", diag.topRejectionReason ?: "")
+                            put("elapsedMs", diag.elapsedMs)
+                            put("timedOut", diag.timedOut)
+                        }
+                    }
                     previewRejectedTotal += previewRejected
                     if (resolvedUrl == null) {
                         // K6.29-D1：真 0 候选失败（含全冷却节流返回空 candidates），取代旧 zeroMsCooldownFailureCount 伪指标。
@@ -596,6 +615,7 @@ fun main(args: Array<String>) {
                     put("audioQuality", audioQuality ?: "")
                     put("attemptCount", attemptCount)
                     put("attempts", buildJsonArray { attemptDetails.forEach { add(it) } })
+                    put("enrichmentDiagnostics", buildJsonArray { enrichmentDiagDetails.forEach { add(it) } })
                     put("previewOrPartialRejectedCount", previewRejected)
                     put("durationOutlierAttemptCount", durationOutlierAttempts)
                     put("rangeVerified", rangeOk)
@@ -890,6 +910,27 @@ private fun effectiveConsensusAnchorK629(
         .maxWithOrNull(compareBy<ArtistConsensus> { it.platforms.size }.thenBy { it.hits })
         ?: return anchor
     return anchor.copy(artistKeys = winner.keys)
+}
+
+/**
+ * K6.29-D-2：按环形缓冲快照差集提取本次解析新增的补搜诊断。
+ * 缓冲满 50 条会从头部淘汰，因此先找 before 后缀与 after 前缀的最大重叠，再取 after 剩余尾部。
+ */
+private fun diffEnrichmentDiagnosticsK629(
+    before: List<org.feeluown.mobile.provider.stellarwave.PlatformEnrichmentDiagnostic>,
+    after: List<org.feeluown.mobile.provider.stellarwave.PlatformEnrichmentDiagnostic>,
+): List<org.feeluown.mobile.provider.stellarwave.PlatformEnrichmentDiagnostic> {
+    if (after.isEmpty()) return emptyList()
+    if (before.isEmpty()) return after
+    var overlap = 0
+    val maxK = minOf(before.size, after.size)
+    for (k in maxK downTo 1) {
+        if (before.takeLast(k) == after.take(k)) {
+            overlap = k
+            break
+        }
+    }
+    return after.drop(overlap)
 }
 
 /**

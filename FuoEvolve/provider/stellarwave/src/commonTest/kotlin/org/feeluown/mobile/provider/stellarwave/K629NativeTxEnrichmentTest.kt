@@ -19,12 +19,14 @@ import org.feeluown.mobile.provider.core.aggregate.AggregateBackendSpec
 import org.feeluown.mobile.provider.core.aggregate.AggregateFailureKind
 import org.feeluown.mobile.provider.core.aggregate.AggregatePlatform
 import org.feeluown.mobile.provider.core.aggregate.AggregatePlatformSearch
+import org.feeluown.mobile.provider.core.aggregate.AggregateResolutionResult
 import org.feeluown.mobile.provider.core.aggregate.AggregateResolveRequest
 import org.feeluown.mobile.provider.core.aggregate.AggregateSongHit
 import org.feeluown.mobile.provider.core.network.ProviderHttpClient
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
@@ -169,6 +171,9 @@ class K629NativeTxEnrichmentTest {
         assertTrue(request.totalBudgetMs >= 2_500L, "竞速剩余预算必须 ≥2.5s，实际 ${request.totalBudgetMs}ms")
         assertFalse(request.platformIds.containsKey(AggregatePlatform.QQMusic), "翻唱 tx 不得混入")
         assertEquals("KG_JAY_HASH", request.platformIds[AggregatePlatform.Kugou])
+        val diag = provider.enrichmentDiagnosticsSnapshot()
+        assertTrue(diag.any { it.timedOut }, "被补全预算截断的查询词必须标记 timedOut=true：$diag")
+        assertTrue(diag.all { it.elapsedMs >= 0L }, "诊断耗时不得为负：$diag")
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -205,5 +210,123 @@ class K629NativeTxEnrichmentTest {
         assertEquals("TX_JAY_MID", used.platformIds[AggregatePlatform.QQMusic], "kw 命中不得阻断后续 tx 补全")
         val enrichElapsed = recorded.first().first - started
         assertTrue(enrichElapsed < 2_000L, "拿到 tx 后应早退，实际 ${enrichElapsed}ms")
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `D2_主查询词拿足预算不被第二词预留截断`() = runTest {
+        val recorded = mutableListOf<Pair<Long, AggregateResolveRequest>>()
+        var searchCalls = 0
+        val provider = provider(
+            flowFactory = { _ ->
+                searchCalls += 1
+                if (searchCalls == 1) {
+                    flowOf(outcome(AggregatePlatform.Kugou, "KG_JAY_HASH"))
+                } else {
+                    // 1.7s 才返回 tx：旧逻辑把主词压在 600–800ms 必然截断，新逻辑主词拿足 ≤3s 预算可等到。
+                    flow {
+                        delay(1_700L)
+                        emit(outcome(AggregatePlatform.QQMusic, "TX_JAY_MID"))
+                        delay(3_000L)
+                    }
+                }
+            },
+            backgroundScope = this,
+            clock = { testScheduler.currentTime },
+        ) { _, request, _ ->
+            recorded += testScheduler.currentTime to request
+            AggregateBackendOutcome.Failure(AggregateFailureKind.Unknown, "fake-executor")
+        }
+        val track = provider.search("晴天 周杰伦").tracks.first()
+        assertEquals(
+            mapOf(AggregatePlatform.Kugou to "KG_JAY_HASH"),
+            provider.cachedPlatformIds(track),
+            "首屏缓存应只有 kg",
+        )
+        val started = testScheduler.currentTime
+        provider.resolveDetailed(track, "320k")
+        assertTrue(recorded.isNotEmpty(), "等到 tx 后必须送入竞速")
+        val used = recorded.first().second
+        assertEquals("TX_JAY_MID", used.platformIds[AggregatePlatform.QQMusic], "主查询词拿足预算应等到 1.7s 到达的 tx")
+        val enrichElapsed = recorded.first().first - started
+        assertTrue(enrichElapsed >= 1_700L, "应真实等到 1.7s 的 tx，实际 ${enrichElapsed}ms")
+        assertTrue(enrichElapsed < 3_000L, "拿到 tx 即早退，不得耗满 3s 预算，实际 ${enrichElapsed}ms")
+        val diag = provider.enrichmentDiagnosticsSnapshot()
+        assertTrue(diag.isNotEmpty(), "必须记录补全诊断")
+        assertTrue(diag.last().timedOut.not(), "正常早退返回的查询词不得标 timedOut=true：${diag.last()}")
+        assertTrue(diag.last().elapsedMs >= 0L)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `D2_等待后台inFlightJob最多400ms超时后立即同步补全`() = runTest {
+        val recorded = mutableListOf<Pair<Long, AggregateResolveRequest>>()
+        var searchCalls = 0
+        val provider = provider(
+            flowFactory = { _ ->
+                searchCalls += 1
+                if (searchCalls == 1) {
+                    flow {
+                        emit(outcome(AggregatePlatform.Kugou, "KG_JAY_HASH"))
+                        // 后台收集 job 长期不结束：模拟 QQ 搜索迟到但首屏已回 kg 的场景。
+                        delay(10_000L)
+                        emit(outcome(AggregatePlatform.Netease, "WY_JAY_ID"))
+                    }
+                } else {
+                    flow {
+                        delay(80L)
+                        emit(outcome(AggregatePlatform.QQMusic, "TX_JAY_MID"))
+                        delay(3_000L)
+                    }
+                }
+            },
+            backgroundScope = this,
+            clock = { testScheduler.currentTime },
+        ) { _, request, _ ->
+            recorded += testScheduler.currentTime to request
+            AggregateBackendOutcome.Failure(AggregateFailureKind.Unknown, "fake-executor")
+        }
+        val track = provider.search("晴天 周杰伦").tracks.first()
+        val started = testScheduler.currentTime
+        provider.resolveDetailed(track, "320k")
+        assertEquals(2, searchCalls, "等待 inFlight 超时（≤400ms）后必须自己发起同步补全")
+        assertTrue(recorded.isNotEmpty(), "同步补全后必须进入竞速")
+        assertEquals("TX_JAY_MID", recorded.first().second.platformIds[AggregatePlatform.QQMusic])
+        val elapsed = recorded.first().first - started
+        assertTrue(elapsed >= 480L, "至少等满 400ms 上限 + 80ms 补全返回，实际 ${elapsed}ms")
+        assertTrue(elapsed <= 800L, "不得傻等后台 job 到 10s，实际 ${elapsed}ms")
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `D2_预算不足时返回Timeout且不静默抬高预算启动竞速`() = runTest {
+        var executorCalls = 0
+        var searchCalls = 0
+        val provider = provider(
+            flowFactory = { _ ->
+                searchCalls += 1
+                if (searchCalls == 1) {
+                    flowOf(outcome(AggregatePlatform.Kugou, "KG_JAY_HASH"))
+                } else {
+                    flow { delay(10_000L) }
+                }
+            },
+            backgroundScope = this,
+            clock = { testScheduler.currentTime },
+        ) { _, _, _ ->
+            executorCalls += 1
+            AggregateBackendOutcome.Failure(AggregateFailureKind.Unknown, "fake-executor")
+        }
+        val track = provider.search("晴天 周杰伦").tracks.first()
+        // 100ms 总预算：同步补全预算被压到 50ms（< MIN_ENRICH_QUERY_BUDGET，不发起补全），
+        // 调度器余量 = 剩余 − 300ms 余量补偿 ≤ 0 → 必须按 Timeout 退出，不得 maxOf(500L, ...) 抬高后开赛。
+        val result = provider.resolveDetailed(track, "320k", totalBudgetMs = 100L)
+        val failure = assertIs<AggregateResolutionResult.Failure>(result, "预算耗尽必须返回 Failure 而不是启动竞速")
+        assertEquals(AggregateFailureKind.Timeout, failure.failure.failureKind)
+        assertTrue(
+            failure.failure.message.contains("raceReserveViolated=true"),
+            "失败原因必须标记 raceReserveViolated=true：${failure.failure.message}",
+        )
+        assertEquals(0, executorCalls, "raceReserve 耗尽后不得调用任何后端执行器")
     }
 }
