@@ -391,4 +391,63 @@ class K627OwnerPreloadIntegrationTest {
         runCurrent()
         return Fixture(owner, engine)
     }
+
+    @Test
+    fun `K630外部IPC改SINGLE时应用队列repeatMode同步且不被本地切换旧状态覆盖`() = runTest {
+        val track = track("k630-repeat", "循环同步曲目")
+        val fx = fixture(policy = UnavailablePlaybackPolicy.Skip, tracks = listOf(track)) { plan, engine ->
+            engine.scope.launch {
+                delay(30)
+                engine.emit(
+                    PlaybackState(
+                        status = PlayerStatus.Playing,
+                        currentTrack = plan.requests.first().track,
+                        playbackQueueEntryId = plan.requests.first().queueEntryId,
+                        playbackGeneration = plan.generation,
+                        positionMs = 1_000L,
+                        playMode = PlayMode.ListLoop,
+                    ),
+                )
+            }
+        }
+        fx.owner.transport.playTracks(listOf(track), 0)
+        advanceUntilIdle()
+        assertEquals(RepeatMode.QUEUE, fx.owner.transport.repeatMode, "初始队列循环模式须为 QUEUE")
+
+        // 外部 IPC（通知栏/锁屏/外设）把 Service playMode 改为 SINGLE，应用队列须跟随同步。
+        fx.engine.emit(
+            PlaybackState(
+                status = PlayerStatus.Playing,
+                currentTrack = track,
+                positionMs = 2_000L,
+                playMode = PlayMode.SingleLoop,
+            ),
+        )
+        advanceUntilIdle()
+        assertEquals(RepeatMode.SINGLE, fx.owner.transport.repeatMode, "外部 IPC 改 SINGLE 后应用队列须同步为 SINGLE")
+
+        // 本地 toggleRepeat 发起 IPC 后，旧 engineState.playMode 不得反向覆盖本地新值。
+        fx.owner.transport.toggleRepeat()
+        advanceUntilIdle()
+        fx.engine.emit(
+            PlaybackState(
+                status = PlayerStatus.Playing,
+                currentTrack = track,
+                positionMs = 3_000L,
+                playMode = PlayMode.SingleLoop,
+            ),
+        )
+        advanceUntilIdle()
+        assertEquals(RepeatMode.OFF, fx.owner.transport.repeatMode, "本地从 SINGLE 切到 OFF 不得被旧 SINGLE 引擎态覆盖")
+        fx.engine.emit(
+            PlaybackState(
+                status = PlayerStatus.Playing,
+                currentTrack = track,
+                positionMs = 4_000L,
+                playMode = PlayMode.ListLoop,
+            ),
+        )
+        advanceUntilIdle()
+        assertEquals(RepeatMode.OFF, fx.owner.transport.repeatMode, "IPC 生效后仍须保持 OFF")
+    }
 }

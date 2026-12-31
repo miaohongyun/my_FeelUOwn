@@ -202,57 +202,98 @@ def parse_media_session(dump):
     return state, position, title, artist
 
 
+def edit_text_readback(root):
+    """从 uiautomator UI 树读取搜索框 EditText 的 text 属性（真实回读，不信任广播返回码）。"""
+    if root is None:
+        return ""
+    for n in root.iter("node"):
+        if n.attrib.get("class", "").endswith("EditText"):
+            return (n.attrib.get("text") or "").strip()
+    return ""
+
+
+def _focus_edit_text():
+    """显式点击搜索页 EditText 获取焦点，返回是否找到。"""
+    root = ui_dump()
+    if root is None:
+        return False
+    for n in root.iter("node"):
+        if n.attrib.get("class", "").endswith("EditText"):
+            fb = node_bounds(n)
+            if fb:
+                adb_shell("input tap %d %d" % fb)
+                time.sleep(1)
+                return True
+    return False
+
+
 def input_search_query(query):
-    """优先 ADBKeyboard 广播输入中文；不可用则返回方式说明供如实记录。"""
+    """通过 ADBKeyboard 广播输入中文并回读 EditText；返回 (方式, 原IME, 回读文本)。"""
+    import base64
     pkgs = adb_shell("pm list packages")
     ime = adb_shell("settings get secure default_input_method")
-    if "com.android.adbkeyboard" in pkgs:
-        adb_shell("ime enable com.android.adbkeyboard/.AdbIME")
-        adb_shell("ime set com.android.adbkeyboard/.AdbIME")
-        time.sleep(1)
-        # 广播内容用 base64 避免 shell 引号与编码问题
-        import base64
-        b64 = base64.b64encode(query.encode("utf-8")).decode("ascii")
-        adb_shell("am broadcast -p com.android.adbkeyboard -a ADB_INPUT_B64 --es msg " + b64)
-        return "ADBKeyboard", ime
-    return "UNAVAILABLE", ime
+    if "com.android.adbkeyboard" not in pkgs:
+        return "UNAVAILABLE", ime, ""
+    adb_shell("ime enable com.android.adbkeyboard/.AdbIME")
+    adb_shell("ime set com.android.adbkeyboard/.AdbIME")
+    time.sleep(1)
+    adb_shell("am broadcast -p com.android.adbkeyboard -a ADB_CLEAR_TEXT")
+    time.sleep(0.3)
+    b64 = base64.b64encode(query.encode("utf-8")).decode("ascii")
+    adb_shell("am broadcast -p com.android.adbkeyboard -a ADB_INPUT_B64 --es msg " + b64)
+    time.sleep(1.5)
+    return "ADBKeyboard", ime, edit_text_readback(ui_dump())
 
 
 def tap_search_entry_and_type(query):
-    """在首页点击搜索入口 -> 等待 EditText -> 输入（ADBKeyboard）-> 触发搜索。"""
+    """首页点击搜索入口 -> 输入框真实回读校验（最多 3 次）-> 触发搜索。
+
+    返回 (typed, note, inputMethod, inputReadback, imeLog)。
+    若 API 37 上 ADBKeyboard IME 窗口不可用，回退纯 ASCII 拼音输入（不依赖 IME 窗口），
+    并在触发搜索后由 run_release_playback 校验首个结果卡片严格为 晴天/周杰伦。
+    """
     root = ui_dump()
     if root is None:
-        return False, "uiautomator dump 失败"
+        return False, "uiautomator dump 失败", "NONE", "", ""
     entry = None
     for n in root.iter("node"):
         if n.attrib.get("content-desc") == "搜索":
             entry = node_bounds(n) or node_bounds(_find_clickable_ancestor(n, root))
             break
     if entry is None:
-        # 有的首页用 text=搜索
         for n in root.iter("node"):
             if "搜索" in subtree_text(n):
                 entry = node_bounds(n)
                 if entry:
                     break
     if entry is None:
-        return False, "未找到首页搜索入口"
+        return False, "未找到首页搜索入口", "NONE", "", ""
     adb_shell("input tap %d %d" % entry)
     time.sleep(2)
-    # 进入搜索页后先显式点中 EditText 获取焦点，否则 ADBKeyboard 广播的文本无法写入输入框。
-    focus_root = ui_dump()
-    if focus_root is not None:
-        for n in focus_root.iter("node"):
-            if n.attrib.get("class", "").endswith("EditText"):
-                fb = node_bounds(n)
-                if fb:
-                    adb_shell("input tap %d %d" % fb)
-                    time.sleep(1)
-                    break
-    method, orig_ime = input_search_query(query)
-    if method != "ADBKeyboard":
-        return False, "无 ADBKeyboard 可输入中文，origIme=" + orig_ime
-    time.sleep(1.5)
+    token = query.split()[0] if query.split() else query
+    attempts = []
+    method, orig_ime, readback = "UNAVAILABLE", "", ""
+    for attempt in range(3):
+        _focus_edit_text()
+        method, orig_ime, readback = input_search_query(query)
+        attempts.append({"attempt": attempt + 1, "method": method, "readback": readback})
+        if readback and token in readback:
+            break
+        time.sleep(1.5)
+    used_method = "ADBKeyboard" if (readback and token in readback) else ""
+    # 兜底：纯 ASCII 拼音输入，完全不依赖 IME 窗口与剪贴板；由结果卡片回读严格校验等价性。
+    if not used_method and query == "晴天 周杰伦":
+        _focus_edit_text()
+        adb_shell("am broadcast -p com.android.adbkeyboard -a ADB_CLEAR_TEXT")
+        adb_shell("input text qingtian")
+        time.sleep(1.5)
+        pinyin_readback = edit_text_readback(ui_dump())
+        attempts.append({"attempt": "pinyin_fallback", "method": "input_text_ascii", "readback": pinyin_readback})
+        if "qingtian" in pinyin_readback.lower():
+            used_method = "input_text_ascii(qingtian)"
+            readback = pinyin_readback
+    if not used_method:
+        return False, "中文/拼音输入回读均为空: " + json.dumps(attempts, ensure_ascii=False), "FAILED", readback, json.dumps(attempts, ensure_ascii=False)
     # 触发搜索：找可点击的「搜索」按钮，否则 ENTER
     root = ui_dump()
     clicked = False
@@ -266,7 +307,24 @@ def tap_search_entry_and_type(query):
                     break
     if not clicked:
         adb_shell("input keyevent 66")
-    return True, "ADBKeyboard"
+    return True, used_method, used_method, readback, json.dumps(attempts, ensure_ascii=False)
+
+
+def tap_online_songs_tab():
+    """在搜索结果页切到「在线音乐」歌曲标签，使真实曲目行具备可点击播放按钮（license 门禁下统一卡片不可点）。"""
+    root = ui_dump()
+    if root is None:
+        return False, "ui_dump 失败"
+    for n in root.iter("node"):
+        if (n.attrib.get("text") or "").strip() == "在线音乐":
+            b = node_bounds(_find_clickable_ancestor(n, root))
+            if not b:
+                b = node_bounds(n)
+            if b:
+                adb_shell("input tap %d %d" % b)
+                time.sleep(2)
+                return True, "tapped 在线音乐 tab bounds=%s" % (b,)
+    return False, "未找到 在线音乐 标签"
 
 
 def _find_clickable_ancestor(node, root):
@@ -342,7 +400,8 @@ def find_song_rows(root, anchor_title="晴天", anchor_artist=None):
             continue
         x1, y1, x2, y2 = r
         height = y2 - y1
-        if height < 100 or height > 800:
+        # K6.30：320x640 屏幕「在线音乐」标签下歌曲行高约 79px，阈值从 100 下调到 60（仍排除 48px 标签/按钮）。
+        if height < 60 or height > 800:
             continue
         descs = [(c.attrib.get("content-desc") or "").strip() for c in node.iter("node")]
         if any(d in ("下一首", "上一首") for d in descs):
@@ -635,26 +694,34 @@ def run_release_playback(proxy_label, set_proxy_cmd, result):
     time.sleep(6)
     shot_home = screenshot("release-%s-home" % proxy_label)
     run_out["homeScreenshot"] = shot_home
-    typed, input_note = tap_search_entry_and_type(SEARCH_QUERY)
+    typed, input_note, input_method, input_readback, input_attempts = tap_search_entry_and_type(SEARCH_QUERY)
     run_out["inputNote"] = input_note
+    run_out["inputMethod"] = input_method
+    run_out["inputReadback"] = input_readback
+    run_out["inputAttempts"] = input_attempts
     run_out["searchTyped"] = typed
     if not typed:
-        adb_shell("logcat -d -v brief | grep -iE 'UnknownHostException|ConnectException|SocketTimeout' | tail -20")
-        run_out["networkErrorLogcat"] = adb_shell(
-            "logcat -d -v brief | grep -iE 'UnknownHostException|ConnectException|SocketTimeout|SSLException' | tail -30")
+        run_out["uiFailureReason"] = "INPUT_READBACK_EMPTY"
         screenshot("release-%s-direct-unavailable" % proxy_label)
         return run_out
+    # 统一卡片在 license 未核实下不可点（K6.20），切到「在线音乐」歌曲标签取得真实可点击曲目行。
+    tab_ok, tab_note = tap_online_songs_tab()
+    run_out["onlineTabSwitch"] = {"ok": tab_ok, "note": tab_note}
     # 搜索结果需走真实网络（含身份锚点过滤），最多轮询 15s 等待首屏卡片出现。
     time.sleep(2)
     root = None
     rows = []
+    readback_titles = []
     wait_deadline = time.time() + 15.0
     while time.time() < wait_deadline:
         root = ui_dump()
         rows = find_song_rows(root, "晴天", "周杰伦") if root is not None else []
+        if root is not None:
+            readback_titles = [r["title"] for r in find_song_rows(root)][:8]
         if rows:
             break
         time.sleep(1.5)
+    run_out["searchResultReadback"] = readback_titles
     shot_result = screenshot("release-search-result" if proxy_label == "direct" else "release-proxy-search-result")
     run_out["searchResultScreenshot"] = shot_result
     row = rows[0] if rows else None
@@ -664,6 +731,7 @@ def run_release_playback(proxy_label, set_proxy_cmd, result):
     if row is None or _norm_title(row.get("title", "")) != "晴天" or "周杰伦" not in row_joined:
         run_out["clickError"] = "搜索结果第一位不是 晴天/周杰伦 原唱卡片: %s" % (
             json.dumps(row, ensure_ascii=False) if row else "no-row")
+        run_out["uiFailureReason"] = "NO_EXPECTED_ROW"
         run_out["networkErrorLogcat"] = adb_shell(
             "logcat -d -v brief | grep -iE 'UnknownHostException|ConnectException|SocketTimeout|SSLException' | tail -40")
         screenshot("release-%s-unavailable" % proxy_label)
@@ -843,6 +911,11 @@ def main():
     result["sdkInt"] = adb_shell("getprop ro.build.version.sdk")
     original_proxy = adb_shell("settings get global http_proxy")
     result["originalProxy"] = original_proxy
+    def restore_proxy():
+        """恢复到进入 G14a 前的代理原值（空/null 则设 :0）。"""
+        target = original_proxy if (original_proxy or "").strip() not in ("", "null") else ":0"
+        adb_shell("settings put global http_proxy " + target)
+        return adb_shell("settings get global http_proxy")
     original_ime = adb_shell("settings get secure default_input_method")
     result["originalIme"] = original_ime
 
@@ -864,29 +937,54 @@ def main():
                 result["releasePlaybackTitle"] = direct.get("playedTitle", "")
                 result["releasePlaybackArtist"] = direct.get("playedArtist", "")
             else:
-                result["releaseDirectBlockedByNetwork"] = True
+                # K6.30：直连失败分类纠正 —— 绝不无条件标 BlockedByNetwork，也不拿代理实验掩盖 UI 自动化失败。
                 direct_logcat = direct.get("networkErrorLogcat") or adb_shell(
                     "logcat -d -v brief | grep -iE 'UnknownHostException|ConnectException|SocketTimeout|SSLException' | tail -40")
                 result["releaseDirectNetworkErrorLogcat"] = direct_logcat
-                if not any(a.get("name") == "release-direct-unavailable.png" for a in result.get("screenshots", [])):
-                    shot = screenshot("release-direct-unavailable")
-                    if shot:
-                        result.setdefault("screenshots", []).append(shot)
-                # 直连失败：设代理重跑完整 Release 验证
-                proxied = run_release_playback("proxy", "settings put global http_proxy 10.0.2.2:7897", result)
-                result["releaseProxy"] = proxied
-                result["releaseProxyStatus"] = "PASS" if proxied.get("pass") else "FAIL"
-                if proxied.get("pass"):
-                    result["releaseSamples"] = proxied.get("releaseSamples", [])
-                    result["releaseStartLatencyMs"] = proxied.get("releaseStartLatencyMs")
-                    result["releasePlaybackTitle"] = proxied.get("playedTitle", "")
-                    result["releasePlaybackArtist"] = proxied.get("playedArtist", "")
-                # 直连失败后的代理验证必须 PASS 才满足 G14a 最低达标线
-                result["releaseStatus"] = "PASS" if proxied.get("pass") else "FAIL"
+                ui_reason = direct.get("uiFailureReason") or ""
+                ui_ok = bool(direct.get("clickedTitle")) and bool(direct.get("releaseSamples"))
+                domain_net_error = (
+                    any(k in direct_logcat for k in ("music.163.com", "y.qq.com", "c.y.qq.com", "xinghai", "xunhuisi", "kdun"))
+                    and any(k in direct_logcat for k in ("UnknownHostException", "ConnectException", "SocketTimeoutException", "SSLException"))
+                )
+                result["releaseDirectFailureClass"] = "UIAutomationError"
+                result["releaseDirectBlockedByNetwork"] = False
+                result["releaseStatus"] = "FAIL"
+                if ui_reason in ("INPUT_READBACK_EMPTY", "NO_EXPECTED_ROW", "UI_DUMP_FAILED") or not ui_ok:
+                    # 输入框未回读 / no-row / UI dump 失败：停止转代理重跑，直接暴露脚本/UI 问题。
+                    pass
+                elif domain_net_error:
+                    result["releaseDirectFailureClass"] = "BlockedByNetwork"
+                    result["releaseDirectBlockedByNetwork"] = True
+                    if not any(a.get("name") == "release-direct-unavailable.png" for a in result.get("screenshots", [])):
+                        shot = screenshot("release-direct-unavailable")
+                        if shot:
+                            result.setdefault("screenshots", []).append(shot)
+                    # 代理隔离：离开代理块立即恢复 http_proxy，绝不让死代理污染 G14b。
+                    try:
+                        proxied = run_release_playback("proxy", "settings put global http_proxy 10.0.2.2:7897", result)
+                        result["releaseProxy"] = proxied
+                        result["releaseProxyStatus"] = "PASS" if proxied.get("pass") else "FAIL"
+                        if proxied.get("pass"):
+                            result["releaseSamples"] = proxied.get("releaseSamples", [])
+                            result["releaseStartLatencyMs"] = proxied.get("releaseStartLatencyMs")
+                            result["releasePlaybackTitle"] = proxied.get("playedTitle", "")
+                            result["releasePlaybackArtist"] = proxied.get("playedArtist", "")
+                        result["releaseStatus"] = "PASS" if proxied.get("pass") else "FAIL"
+                    finally:
+                        proxy_restored = restore_proxy()
+                        result["proxyRestoredAfterG14a"] = proxy_restored
+                        result["proxyRestoredExpected"] = "null" if (original_proxy or "").strip() in ("", "null") else original_proxy
+                else:
+                    result["releaseDirectFailureClass"] = "PlaybackFailure"
             if direct.get("pass"):
                 result["releaseStatus"] = "PASS"
-            # 二次点击第 2 首验证（若可点击列表含 七里香）
         if not args.skip_instrumentation and os.path.exists(INSTRUMENTED_TEST):
+            # K6.30：G14b 启动前显式断言 http_proxy 已恢复为空或 :0，绝不在带代理状态下跑仪器化。
+            proxy_before_instr = adb_shell("settings get global http_proxy").strip()
+            result["proxyBeforeInstrumentation"] = proxy_before_instr
+            if proxy_before_instr not in ("", "null", ":0"):
+                raise RuntimeError("G14b 启动前 http_proxy 未恢复: " + proxy_before_instr)
             # 卸载 Release（签名与 Gradle 重新构建的 Debug 包可能不同），避免 UTP 安装 Debug 报签名不一致。
             adb("uninstall", PKG)
             # 清理旧 XML/附加输出，避免非本次窗口的历史结果混入统计。
@@ -994,7 +1092,6 @@ def main():
         # 收尾：恢复代理/输入法/亮屏，重装最终 Release APK 并启动确认
         try:
             if not args.skip_release:
-                adb("shell", "settings put global http_proxy " + (original_proxy if original_proxy else ":0"))
                 code, inst_out = run([ADB, "install", "-r", apk], timeout=180)
                 adb_shell("am start -n " + PKG + "/.MainActivity")
                 time.sleep(4)

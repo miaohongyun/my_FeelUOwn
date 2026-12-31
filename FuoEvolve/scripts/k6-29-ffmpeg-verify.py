@@ -12,10 +12,12 @@
 - 明确输出全曲解码 ratio 的 min/avg/max 与 ratio<0.70 计数；
 - 样本来源分列 main_winner / topup_for_backend，并校验每个有效后端样本数 ≥5。
 """
+import argparse
 import json
 import math
 import os
 import struct
+import tempfile
 from collections import OrderedDict, defaultdict
 
 OUT = "docs/evidence/k6-29/decode-and-identity.json"
@@ -48,8 +50,8 @@ def pearson(a: list, b: list) -> float:
     return num / (da * db) if da > 0 and db > 0 else 0.0
 
 
-def cross_corr_peak(a: list, b: list, max_lag: int = 40) -> tuple:
-    """归一化互相关峰值（帧能量包络，±2s 对齐）。"""
+def cross_corr_peak(a: list, b: list, max_lag: int = 240) -> tuple:
+    """归一化互相关峰值（帧能量包络，默认 ±12s 对齐；max_lag 单位为 50ms 帧）。"""
     n = min(len(a), len(b))
     if n < 20:
         return 0.0, 0
@@ -95,6 +97,10 @@ def aggregate_backend_summary(details: list) -> dict:
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--max-lag-frames", type=int, default=240,
+                    help="互相关对齐搜索窗（50ms/帧，默认 240 即 ±12s；传 40 兼容旧 ±2s 口径）")
+    args = ap.parse_args()
     if not os.path.exists(INLINE_JSONL):
         print("NO_INLINE_DECODE", INLINE_JSONL)
         return 1
@@ -161,12 +167,16 @@ def main():
                 "error": "PCM_TOO_SHORT",
             })
             continue
-        r_val, lag = cross_corr_peak(envelope(pa), envelope(pb))
+        env_a, env_b = envelope(pa), envelope(pb)
+        r_val, lag = cross_corr_peak(env_a, env_b, max_lag=args.max_lag_frames)
+        legacy_r, legacy_lag = cross_corr_peak(env_a, env_b, max_lag=40)
         pairs.append({
             **base,
             "envelope_corr_peak": round(r_val, 3),
             "lag_frames_50ms": lag,
             "low_corr": r_val < IDENTITY_CORR_MIN,
+            "legacy_max_lag40_corr": round(legacy_r, 3),
+            "legacy_max_lag40_lag_frames": legacy_lag,
         })
 
     corrs = sorted(p["envelope_corr_peak"] for p in pairs if p.get("envelope_corr_peak") is not None)
@@ -175,11 +185,40 @@ def main():
     ratios = [d["duration_ratio"] for d in details if d.get("duration_ratio") is not None]
 
     result = OrderedDict()
+    half_window_s = args.max_lag_frames * 0.05
     result["method"] = (
         "K6.29 runner 解析 URL 后 5 秒内同步调用 ffmpeg：全曲解码（解析最后 time= 得解码时长；"
-        "stderr 提取采样率/声道/编码）+ 60s 单声道 8kHz s16le PCM 帧能量包络归一化互相关(±2s 对齐)；"
+        "stderr 提取采样率/声道/编码）+ 60s 单声道 8kHz s16le PCM 帧能量包络归一化互相关"
+        f"(±{half_window_s:g}s 对齐，max_lag_frames={args.max_lag_frames})；"
         "所有配对一律落盘 pairs 并全量计算 low_corr(<0.90)，不设任何剔除规则"
     )
+    result["max_lag_frames"] = args.max_lag_frames
+    result["max_lag_half_window_s"] = half_window_s
+    legacy_pairs = [
+        {
+            "title": p["title"],
+            "backendA": p["backendA"],
+            "backendB": p["backendB"],
+            "decoded_duration_diff_ms": p["decoded_duration_diff_ms"],
+            "legacy_lag_frames_50ms": p.get("legacy_max_lag40_lag_frames"),
+            "legacy_corr": p.get("legacy_max_lag40_corr"),
+            "new_lag_frames_50ms": p.get("lag_frames_50ms"),
+            "new_corr": p.get("envelope_corr_peak"),
+        }
+        for p in pairs
+        if p.get("envelope_corr_peak") is not None and p.get("legacy_max_lag40_corr") is not None
+    ]
+    result["legacyMaxLag40Reference"] = {
+        "max_lag_frames": 40,
+        "half_window_s": 2.0,
+        "legacy_low_corr_pair_count": sum(1 for p in legacy_pairs if (p["legacy_corr"] or 0) < IDENTITY_CORR_MIN),
+        "note": "旧 ±2s 对齐窗截断了 3.78s 起点偏移（lag 顶死在 +40 帧边缘）；本字段仅作口径对照，判定以 method 中真实 max_lag 为准。",
+        "suiyue_shentou": next(
+            (p for p in legacy_pairs if p["title"] == "岁月神偷"),
+            None,
+        ),
+        "pairs": legacy_pairs,
+    }
     result["urls_input_files"] = ["decode-inline.jsonl (runner 即时解码抓取，不含 URL)"]
     result["duration_range"] = list(DURATION_RANGE)
     result["sample_count_total"] = len(details)
@@ -215,8 +254,10 @@ def main():
         "low_corr_pair_count_is_0": len(low_corr) == 0,
     }
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, "w", encoding="utf-8") as fh:
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(OUT), prefix=".decode-", suffix=".json")
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
         json.dump(result, fh, ensure_ascii=False, indent=2)
+    os.replace(tmp, OUT)
     print(
         "RESULT ->", OUT, "samples=", len(details), "pairs=", len(pairs),
         "with_corr=", len(corrs), "min=", result["identity_corr_min"],

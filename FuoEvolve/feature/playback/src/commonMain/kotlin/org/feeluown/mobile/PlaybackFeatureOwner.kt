@@ -106,6 +106,10 @@ private class DefaultPlaybackFeatureOwner(
     private var activeBackendId: String? = null
     private var lineRecoveryPending: Boolean = false
     private var userPausedDuringRecovery: Boolean = false
+    // K6.30：本地 toggleRepeat 发起 IPC 后、Service 发布新 playMode 前的短暂窗口，
+    // 不把旧 engineState.playMode 反向覆盖回队列状态；超过 3s 或见匹配值即解除。
+    private var pendingLocalRepeatMode: RepeatMode? = null
+    private var pendingLocalRepeatModeAtMs: Long = 0L
     private val advanceGuard = UnavailableAdvanceGuard()
     private var lookaheadDebounceJob: Job? = null
     private var lastLookaheadTailEntryId: Long? = null
@@ -303,6 +307,8 @@ private class DefaultPlaybackFeatureOwner(
                 .map { it.repeatMode }
                 .distinctUntilChanged()
                 .collect { mode ->
+                    pendingLocalRepeatMode = mode
+                    pendingLocalRepeatModeAtMs = nowMillis()
                     playbackEngine.setRepeatMode(mode)
                     maybePublishLookaheadWindow(force = true)
                 }
@@ -327,6 +333,22 @@ private class DefaultPlaybackFeatureOwner(
     }
 
     private fun onEngineState(engineState: PlaybackState) {
+        // K6.30：通知栏/锁屏/外设通过 IPC 改循环模式时，Service 发布的 playMode 是权威来源；
+        // 仅在当前有活动曲目时同步回队列状态，保证 App 内循环按钮与 ExoPlayer 实际模式一致。
+        val engineRepeatMode = if (engineState.playMode == PlayMode.SingleLoop) RepeatMode.SINGLE else RepeatMode.QUEUE
+        val pendingLocal = pendingLocalRepeatMode
+        if (pendingLocal != null && (
+                engineRepeatMode == pendingLocal || nowMillis() - pendingLocalRepeatModeAtMs > 3_000L
+            )
+        ) {
+            pendingLocalRepeatMode = null
+        }
+        if (engineState.currentTrack != null && pendingLocalRepeatMode == null &&
+            queueState.repeatMode != engineRepeatMode
+        ) {
+            queueState.repeatMode = engineRepeatMode
+            updatePlaybackQueueState()
+        }
         // K6.27-C1：同步后台预载失败队列项集合，供自然播完与无源跳过统一过滤。
         lastPreloadFailedEntryIds = engineState.preloadFailedEntryIds
         lastPreloadSkippableEntryIds = engineState.preloadSkippableEntryIds

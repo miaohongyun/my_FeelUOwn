@@ -156,7 +156,8 @@ class K629PlaybackInstrumentedTest {
         }
         onMain {
             val c = controller ?: error("应用自身的 MediaController 未连接（FuoPlaybackService 未就绪）")
-            c.sendCustomCommand(SessionCommand(FuoPlaybackService.ACTION_STOP, Bundle.EMPTY), Bundle.EMPTY)
+            // K6.30：不再用会触发 stopSelf() 的 ACTION_STOP 做用例间清理，避免 Service 异步销毁与下一用例 startPlan 竞态。
+            c.sendCustomCommand(SessionCommand(FuoPlaybackService.ACTION_PAUSE, Bundle.EMPTY), Bundle.EMPTY)
             c.setRepeatMode(Player.REPEAT_MODE_OFF)
         }
     }
@@ -166,7 +167,7 @@ class K629PlaybackInstrumentedTest {
         runCatching {
             onMain {
                 controller?.sendCustomCommand(
-                    SessionCommand(FuoPlaybackService.ACTION_STOP, Bundle.EMPTY),
+                    SessionCommand(FuoPlaybackService.ACTION_PAUSE, Bundle.EMPTY),
                     Bundle.EMPTY,
                 )
             }
@@ -176,6 +177,7 @@ class K629PlaybackInstrumentedTest {
     }
 
     private fun ctrl() = object {
+        val isConnected: Boolean get() = onMain { it?.isConnected == true }
         val playbackState: Int get() = onMain { it!!.playbackState }
         val currentPosition: Long get() = onMain { it!!.currentPosition }
         val duration: Long? get() = onMain { it!!.duration }
@@ -227,6 +229,10 @@ class K629PlaybackInstrumentedTest {
     }
 
     private fun startPlan(tracks: List<MusicTrack>, repeatMode: RepeatMode = RepeatMode.QUEUE): Int {
+        // K6.30：先确认 MediaController 已连接且前台服务处于 IDLE，再下发 playTracks，消除用例间服务重连竞态。
+        assertTrue("startPlan 前 MediaController 须已连接且未播放", waitUntil(10_000L) {
+            ctrl().isConnected && !ctrl().isPlaying && ctrl().playbackState in setOf(Player.STATE_IDLE, Player.STATE_READY)
+        })
         repeat(3) { attempt ->
             playPlan(tracks, repeatMode)
             if (waitUntil(20_000L) { titleOf() == tracks.first().title && isAudiblePlaying() }) {
@@ -349,15 +355,10 @@ class K629PlaybackInstrumentedTest {
         val stats = rateStats(steady)
         val logcat = shell("logcat -d -v brief")
         val fatal = Regex("FATAL EXCEPTION").findAll(logcat).count()
-        assertEquals("点击起播标题必须等于 晴天", "晴天", titleOf())
-        assertTrue("播放歌手必须含 周杰伦", artistOf().contains("周杰伦"))
-        assertEquals("单 MediaItem 时间线项数应为 1", 1, ctrl().mediaItemCount)
-        assertTrue("首个 READY+isPlaying 须 ≤15000ms，实际=$firstReadyPlayingMs", firstReadyPlayingMs in 0L..15_000L)
-        assertTrue("稳态速率样本数须 ≥8，实际=${stats.count}", stats.count >= 8)
-        assertTrue("稳态速率中位须 ∈[0.95,1.05]，实际=${stats.median}", stats.median in 0.95..1.05)
-        assertTrue("稳态速率最小值须 ≥0.90，实际=${stats.min}", stats.min >= 0.90)
-        assertEquals("本用例期间不得有 FATAL EXCEPTION", 0, fatal)
-
+        // K6.30：先落盘未过滤连续 fullSamples 再执行原断言，失败时 A 也能离线重算速率/停顿根因。
+        val passFlag = titleOf() == "晴天" && artistOf().contains("周杰伦") &&
+            ctrl().mediaItemCount == 1 && firstReadyPlayingMs in 0L..15_000L &&
+            stats.count >= 8 && stats.median in 0.95..1.05 && stats.min >= 0.90 && fatal == 0
         writeResult("v1RealSearchTop1ClickPlaysOriginalContinuously", JSONObject().apply {
             put("searchQuery", "晴天 周杰伦")
             put("searchResultCount", tracks.size)
@@ -377,8 +378,16 @@ class K629PlaybackInstrumentedTest {
             put("mediaItemCount", ctrl().mediaItemCount)
             put("fatalExceptionCount", fatal)
             put("samples", JSONArray(fullSamples))
-            put("pass", true)
+            put("pass", passFlag)
         })
+        assertEquals("点击起播标题必须等于 晴天", "晴天", titleOf())
+        assertTrue("播放歌手必须含 周杰伦", artistOf().contains("周杰伦"))
+        assertEquals("单 MediaItem 时间线项数应为 1", 1, ctrl().mediaItemCount)
+        assertTrue("首个 READY+isPlaying 须 ≤15000ms，实际=$firstReadyPlayingMs", firstReadyPlayingMs in 0L..15_000L)
+        assertTrue("稳态速率样本数须 ≥8，实际=${stats.count}", stats.count >= 8)
+        assertTrue("稳态速率中位须 ∈[0.95,1.05]，实际=${stats.median}", stats.median in 0.95..1.05)
+        assertTrue("稳态速率最小值须 ≥0.90，实际=${stats.min}", stats.min >= 0.90)
+        assertEquals("本用例期间不得有 FATAL EXCEPTION", 0, fatal)
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -486,6 +495,21 @@ class K629PlaybackInstrumentedTest {
             }
             Thread.sleep(100L)
         }
+        // K6.30：断言前落盘未过滤连续 timeline，便于 A 离线判定是过渡太快漏帧还是未发生自然过渡。
+        writeResult("v3a-transition-$from-to-$to", JSONObject().apply {
+            put("from", from)
+            put("to", to)
+            put("lastOldAudibleAtMs", lastOldAudibleAtMs - t0)
+            put("oldEndedAtMs", oldEndedAtMs - t0)
+            put("newReadyAtMs", newReadyAtMs - t0)
+            put("firstGrowingWall", firstGrowingWall - t0)
+            put("stateDiag", stateDiag())
+            put("pass", newReadyAtMs > 0 && firstGrowingWall > 0)
+            put("samples", JSONArray(raw.map {
+                JSONObject().put("tMs", it.relMs).put("title", it.title).put("state", it.state)
+                    .put("isPlaying", it.isPlaying).put("positionMs", it.positionMs)
+            }))
+        })
         assertTrue("过渡须观测到 $to READY，实际=${stateDiag()}", newReadyAtMs > 0 && firstGrowingWall > 0)
         val windowSamples = raw.filter { abs(it.relMs - (firstGrowingWall - t0)) <= 2_000L || abs(it.relMs - (lastOldAudibleAtMs - t0)) <= 2_000L }
         val json = windowSamples.map {
@@ -1158,6 +1182,18 @@ class K629PlaybackInstrumentedTest {
             }
             Thread.sleep(100L)
         }
+        // K6.30：断言前落盘未过滤连续 timeline，便于 A 离线重算后台 gap 与停顿根因。
+        writeResult("v4-full-timeline", JSONObject().apply {
+            put("titleBefore", titleBefore)
+            put("gapStateReadyMs", newReadyAtMs - lastOldAudibleAtMs)
+            put("gapAudibleMs", firstGrowingWall - lastOldAudibleAtMs)
+            put("stateDiag", stateDiag())
+            put("pass", titleChanged && newReadyAtMs > 0 && firstGrowingWall > 0)
+            put("samples", JSONArray(raw.map {
+                JSONObject().put("tMs", it.relMs).put("title", it.title).put("state", it.state)
+                    .put("isPlaying", it.isPlaying).put("positionMs", it.positionMs)
+            }))
+        })
         assertTrue("后台息屏须切到 七里香，实际=${stateDiag()}", titleChanged && newReadyAtMs > 0 && firstGrowingWall > 0)
         assertTrue("后台样例总数须 ≤200 以便全量落盘，实际=${raw.size}", raw.size <= 400)
         assertTrue("后台切歌后须持续 position 增长 ≥2s：等待并确认", waitUntil(6_000L) { ctrl().isPlaying && ctrl().currentPosition > 2_000L })
@@ -1185,8 +1221,10 @@ class K629PlaybackInstrumentedTest {
         val singleApplied = setSingleResult?.resultCode == SessionResult.RESULT_SUCCESS &&
             waitUntil(3_000L) { ctrl().repeatMode == Player.REPEAT_MODE_ONE }
         assertTrue("后台 ACTION_SET_REPEAT_MODE(SINGLE) 须 RESULT_SUCCESS 且 ExoPlayer repeatMode=ONE，实际=${setSingleResult?.resultCode}", singleApplied)
+        // K6.30：外部 IPC 到应用状态流的同步为异步，给 3s 等待窗口（数值门槛不变，仍须 SINGLE）。
+        val localRepeatSynced = waitUntil(3_000L) { appTransport().repeatMode == RepeatMode.SINGLE }
         val localRepeatAfterSingle = appTransport().repeatMode
-        assertTrue("发送 SINGLE 后本地 repeatMode 须为 SINGLE(1)，实际=$localRepeatAfterSingle", localRepeatAfterSingle == RepeatMode.SINGLE)
+        assertTrue("发送 SINGLE 后本地 repeatMode 须为 SINGLE(1)，实际=$localRepeatAfterSingle", localRepeatSynced && localRepeatAfterSingle == RepeatMode.SINGLE)
         val exoAfterSingle = ctrl().repeatMode
 
         val backToQueueResult = sendCommandAwait(
