@@ -183,7 +183,7 @@ class K629PlaybackInstrumentedTest {
         shell("input keyevent KEYCODE_WAKEUP")
     }
 
-    // K6.30-B：任一用例失败时立即落盘 Owner/引擎侧诊断（status/errorKind/预载集合），失败不丢证据。
+    // K6.30-B：任一用例失败时立即落盘 Owner/引擎侧诊断 + 近期 logcat（失败不丢证据，防主缓冲轮转）。
     @get:Rule
     val failDiagWatcher = object : TestWatcher() {
         override fun failed(e: Throwable?, description: Description?) {
@@ -194,6 +194,7 @@ class K629PlaybackInstrumentedTest {
                         put("failure", e?.message ?: "")
                         put("stateDiag", stateDiag())
                         put("ownerStateDiag", ownerDiag())
+                        put("recentLogcat", shell("logcat -d -t 400 -v threadtime"))
                         put("pass", false)
                     },
                 )
@@ -833,7 +834,12 @@ class K629PlaybackInstrumentedTest {
 
         override suspend fun search(keyword: String, providerId: String?): List<MusicTrack> {
             searchCalls += keyword
-            return emptyList()
+            // K6.30-B 根因修复：聚合 resolve 在 DefaultPlaybackProviderPort 中以
+            // search.search("<title> <artist>") 构建候选（PlaybackSmartReplacementPolicy.kt:121-126）。
+            // 旧桩恒返回 emptyList() → v3b 会话内真实曲目候选恒为 0 → media not found 快速失败，
+            // 且 3 次连续失败把 provider 打进 300s UNAVAILABLE，级联阻断后续 v2/v3b 起播（r2/r3 失败根因）。
+            // 必须委托真实端口；注入语义只作用于 resolve 拦截层，与 search 无关。
+            return delegate.search(keyword, providerId)
         }
     }
 
