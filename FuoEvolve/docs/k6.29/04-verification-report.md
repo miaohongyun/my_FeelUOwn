@@ -9,6 +9,7 @@
   - Release：`androidApp/build/outputs/apk/release/androidApp-release.apk`，10,653,606 字节，SHA-256 `79951d9555c3f90fc7051c959d41f9e952f663b8ea4dffef2f6f574f61c6a059`；`aapt2 dump badging`：`versionCode='147' versionName='7c65265'`；`apksigner verify --verbose`：`Verifies`，v2 scheme true。
   - Debug：`androidApp/build/outputs/apk/debug/androidApp-debug.apk`，38,370,528 字节，SHA-256 `ab4166edb9e7f8cb6c52b80857836ad3cc1b0a581e545601b431ad09a60b8e1c`。
 - 证据原始回显：`build/k6-29-apk-verify.txt`。
+- 推送：普通 push（非 force）`821ebff..dd3fd23 work/android-community-discovery -> work/android-community-discovery`；`git ls-remote` 远端工作分支与本地 HEAD 一致，`refs/heads/master=fc05530c09966dedacb413168a1dc6fda0d3afe1` 未动（最终文档提交的 push 原文见汇报第 1 项）。
 
 ## 2. 正式两段零缓存门禁（G3）与 iOS（G4）
 
@@ -110,7 +111,7 @@ A 验算器：**退出码 0**，`allCheckedPass=true`，九项布尔全 true（`
 
 | 门禁 | 结论 | 关键证据/数字 |
 |---|---|---|
-| G1 Git 与分支保护 | 待最终 push 后核对（本轮 commit 均在 `work/android-community-discovery`；`master` 未动） | `git log 821ebff..HEAD`、`git ls-remote` 原文见汇报第 1 项 |
+| G1 Git 与分支保护 | 达成 | 工作分支普通 push 成功（`821ebff..dd3fd23`）；`git ls-remote` 远端工作分支与本地 HEAD 一致、`master=fc05530c…` 未动；`git status --porcelain` 仅剩未跟踪 `hs_err_pid25012.log`（未提交） |
 | G2 APK 与版本一致性 | 达成 | Release `7c65265`，SHA-256 `79951d…`；Debug `ab4166…`；v2 签名 Verifies |
 | G3 零缓存门禁 | 达成 | 两段 exit0；444/444 XML 窗口内；2547 tests 0 fail/err/skip；0 缓存任务；ciArchitectureCheck PASS |
 | G4 iOS 编译 | 达成 | `:shared:compileKotlinIosSimulatorArm64` `BUILD SUCCESSFUL in 5m 6s`（修复 commonMain `synchronized` 后） |
