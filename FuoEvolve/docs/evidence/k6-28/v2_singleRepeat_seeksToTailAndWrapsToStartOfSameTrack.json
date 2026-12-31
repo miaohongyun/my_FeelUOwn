@@ -1,0 +1,92 @@
+{
+  "repeatMode": 1,
+  "wrappedToStart": true,
+  "wrapAroundBefore": 298860,
+  "wrapAroundAfter": 96,
+  "titleEverChanged": false,
+  "sampleCount": 50,
+  "startAttempts": 1,
+  "sampleSummary": [
+    {
+      "tMs": 98,
+      "positionMs": 294281,
+      "title": "七里香",
+      "state": 2
+    },
+    {
+      "tMs": 2115,
+      "positionMs": 295832,
+      "title": "七里香",
+      "state": 3
+    },
+    {
+      "tMs": 4121,
+      "positionMs": 297841,
+      "title": "七里香",
+      "state": 3
+    },
+    {
+      "tMs": 6145,
+      "positionMs": 599,
+      "title": "七里香",
+      "state": 3
+    },
+    {
+      "tMs": 8151,
+      "positionMs": 2604,
+      "title": "七里香",
+      "state": 3
+    },
+    {
+      "tMs": 10157,
+      "positionMs": 4614,
+      "title": "七里香",
+      "state": 3
+    },
+    {
+      "tMs": 12160,
+      "positionMs": 6617,
+      "title": "七里香",
+      "state": 3
+    },
+    {
+      "tMs": 14166,
+      "positionMs": 8627,
+      "title": "七里香",
+      "state": 3
+    },
+    {
+      "tMs": 16170,
+      "positionMs": 10622,
+      "title": "七里香",
+      "state": 3
+    },
+    {
+      "tMs": 18181,
+      "positionMs": 12633,
+      "title": "七里香",
+      "state": 3
+    },
+    {
+      "tMs": 20190,
+      "positionMs": 14650,
+      "title": "七里香",
+      "state": 3
+    },
+    {
+      "tMs": 22200,
+      "positionMs": 16655,
+      "title": "七里香",
+      "state": 3
+    },
+    {
+      "tMs": 24209,
+      "positionMs": 18664,
+      "title": "七里香",
+      "state": 3
+    }
+  ],
+  "pass": true,
+  "testMethod": "v2_singleRepeat_seeksToTailAndWrapsToStartOfSameTrack",
+  "collectedAtMs": 365594
+}

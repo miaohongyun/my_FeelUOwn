@@ -1,0 +1,113 @@
+{
+  "clickDetail": "clickable_child text=",
+  "clickedTitle": "晴天",
+  "playingTitle": "晴天",
+  "playingArtist": "周杰伦",
+  "startLatencyMs": 263,
+  "rateMedian": 1,
+  "rateMin": 0.9670658682634731,
+  "rateMax": 1.055944055944056,
+  "rateInBandRatio": 1,
+  "sampleCount": 24,
+  "positionSamples": [
+    {
+      "wallMs": 1024,
+      "positionMs": 1282
+    },
+    {
+      "wallMs": 2026,
+      "positionMs": 2284
+    },
+    {
+      "wallMs": 3027,
+      "positionMs": 3341
+    },
+    {
+      "wallMs": 4032,
+      "positionMs": 4347
+    },
+    {
+      "wallMs": 5037,
+      "positionMs": 5351
+    },
+    {
+      "wallMs": 6040,
+      "positionMs": 6358
+    },
+    {
+      "wallMs": 7041,
+      "positionMs": 7359
+    },
+    {
+      "wallMs": 8043,
+      "positionMs": 8361
+    },
+    {
+      "wallMs": 9044,
+      "positionMs": 9361
+    },
+    {
+      "wallMs": 10045,
+      "positionMs": 10362
+    },
+    {
+      "wallMs": 11046,
+      "positionMs": 11363
+    },
+    {
+      "wallMs": 12047,
+      "positionMs": 12360
+    },
+    {
+      "wallMs": 13048,
+      "positionMs": 13361
+    },
+    {
+      "wallMs": 14050,
+      "positionMs": 14363
+    },
+    {
+      "wallMs": 15052,
+      "positionMs": 15369
+    },
+    {
+      "wallMs": 16053,
+      "positionMs": 16370
+    },
+    {
+      "wallMs": 17055,
+      "positionMs": 17372
+    },
+    {
+      "wallMs": 18057,
+      "positionMs": 18373
+    },
+    {
+      "wallMs": 19069,
+      "positionMs": 19385
+    },
+    {
+      "wallMs": 20070,
+      "positionMs": 20387
+    },
+    {
+      "wallMs": 21072,
+      "positionMs": 21356
+    },
+    {
+      "wallMs": 22073,
+      "positionMs": 22357
+    },
+    {
+      "wallMs": 23076,
+      "positionMs": 23360
+    },
+    {
+      "wallMs": 24078,
+      "positionMs": 24358
+    }
+  ],
+  "pass": true,
+  "testMethod": "v1_searchAndClickSameSong_startsWithinBudgetAndProgressesSmoothly",
+  "collectedAtMs": 331533
+}

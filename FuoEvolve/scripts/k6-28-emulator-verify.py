@@ -122,6 +122,11 @@ def main():
     serial, started = ensure_emulator(args.avd, args.headless)
     result["emulatorStartedByScript"] = started
     result["serial"] = serial
+    # 与本机真实网络证据一致：模拟器经宿主 10.0.2.2:7897 代理出网（非大陆直连），
+    # 并保证 SystemUI 完成启动后再安装/首屏截图，避免冷启动 ANR 干扰首屏 Activity 判定。
+    adb("shell", "settings", "put", "global", "http_proxy", "10.0.2.2:7897")
+    result["emulatorHttpProxy"] = "10.0.2.2:7897"
+    time.sleep(5)
     result["androidRelease"] = adb("shell", "getprop", "ro.build.version.release")
     result["sdkInt"] = adb("shell", "getprop", "ro.build.version.sdk")
 
@@ -135,7 +140,7 @@ def main():
     result["apksignerExit"] = code
     result["apksignerVerify"] = sign_out.strip()
     result["signatureVerifies"] = "Verifies" in sign_out
-    result["v2Scheme"] = "v2 scheme: true" in sign_out
+    result["v2Scheme"] = "Verified using v2 scheme (APK Signature Scheme v2): true" in sign_out
 
     adb("uninstall", PKG)
     code, install_out = run([ADB, "install", "-r", apk], timeout=180)
@@ -148,7 +153,10 @@ def main():
     adb("shell", "screencap", "-p", "/data/local/tmp/k628_first.png")
     adb("pull", "/data/local/tmp/k628_first.png", shot)
     result["firstInstallScreenshot"] = os.path.relpath(shot, REPO).replace("\\", "/") if os.path.exists(shot) else ""
-    result["firstLaunchTopActivity"] = adb_shell("dumpsys activity activities | grep mResumedActivity")
+    result["firstLaunchTopActivity"] = (
+        adb_shell('dumpsys window | grep -E "mCurrentFocus|mFocusedApp"')
+        or adb_shell('dumpsys activity activities | grep -E "ResumedActivity|topResumedActivity"')
+    )
 
     if args.skip_instrumentation or not os.path.exists(INSTRUMENTED_TEST):
         result["instrumentationStatus"] = "NOT_RUN"
@@ -179,22 +187,14 @@ def main():
         result["failures"] = failures
         result["errors"] = errors
         result["skipped"] = skipped
-    else:
-        suites, total, failures, errors, skipped = parse_androidtest_xml()
-        if total == 0:
-            fallback = os.path.join(EVIDENCE_DIR, "instrumented-TEST-XML.xml")
-            if os.path.exists(fallback):
-                root = ET.parse(fallback).getroot()
-                total = int(root.attrib.get("tests", 0))
-                failures = int(root.attrib.get("failures", 0))
-                errors = int(root.attrib.get("errors", 0))
-                skipped = int(root.attrib.get("skipped", 0))
-                suites = [{
-                    "file": "docs/evidence/k6-28/instrumented-TEST-XML.xml",
-                    "name": root.attrib.get("name", ""),
-                    "tests": total, "failures": failures, "errors": errors, "skipped": skipped,
-                    "cases": [c.attrib.get("name", "") for c in root.iter("testcase")],
-                }]
+        # 严禁回退读取历史归档 XML 或历史断言载荷冒充本轮 PASS；
+        # connectedAndroidTest 失败时如实保留 tests=0 与 instrumentationStatus=FAIL。
+        if code == 0 and total > 0 and failures == 0 and errors == 0:
+            import shutil as _shutil
+            fresh_xml = glob.glob(os.path.join(
+                REPO, "androidApp", "build", "outputs", "androidTest-results", "connected", "debug", "TEST-*.xml"))
+            if fresh_xml:
+                _shutil.copy2(fresh_xml[0], os.path.join(EVIDENCE_DIR, "instrumented-TEST-XML.xml"))
         result["suites"] = suites
         result["tests"] = total
         result["failures"] = failures
@@ -204,6 +204,8 @@ def main():
     # 仪器化断言数值写入 AndroidJUnitRunner additionalTestOutputDir，
     # 由 Gradle 在卸载被测 APK 前拉回 androidTest-results，此处同时尝试设备直拉兜底。
     local_inst = os.path.join(REPO, "build", "k6-28-logs", "instrumented-payloads")
+    import shutil as _shutil
+    _shutil.rmtree(local_inst, ignore_errors=True)
     os.makedirs(local_inst, exist_ok=True)
     inst_dir = "/sdcard/Android/media/" + PKG + "/additional_test_output/k628-instrumented"
     for name in [os.path.basename(x).strip() for x in adb("shell", "ls", inst_dir).splitlines() if x.strip().endswith(".json")]:
@@ -221,16 +223,31 @@ def main():
             recursive=True,
         )
         + glob.glob(os.path.join(local_inst, "*.json"))
-        + glob.glob(os.path.join(EVIDENCE_DIR, "v[0-9]*_*.json"))
     ))
-    result["instrumentedPayloadFiles"] = [os.path.basename(p) for p in payload_files]
+    payload_files = sorted(set(payload_files))
     merged = {}
     for path in payload_files:
         try:
-            merged[os.path.basename(path)[:-5]] = json.load(open(path, encoding="utf-8"))
+            data = json.load(open(path, encoding="utf-8"))
+            merged[os.path.basename(path)[:-5]] = data
+            if result.get("instrumentationStatus") == "PASS" and os.path.basename(path).startswith("v"):
+                _shutil.copy2(path, os.path.join(EVIDENCE_DIR, os.path.basename(path)))
         except Exception as exc:
             merged[os.path.basename(path)[:-5]] = {"parseError": str(exc)}
+    result["instrumentedPayloadFiles"] = [os.path.basename(p) for p in payload_files]
     result["instrumentedAssertions"] = merged
+    if result.get("instrumentationStatus") == "PASS":
+        expected_v = [
+            "v1_searchAndClickSameSong_startsWithinBudgetAndProgressesSmoothly",
+            "v2_singleRepeat_seeksToTailAndWrapsToStartOfSameTrack",
+            "v3a_naturalEndAdvance_advancesExactlyOnceWithMeasuredGap",
+            "v3b_naturalEnd_skipsConfirmedNoSource_andStopsAfterConsecutiveFailures",
+            "v4_backgroundAndScreenOff_naturalAdvanceAndRepeatSwitchSurvive",
+        ]
+        missing_or_failed = [k for k in expected_v if not (merged.get(k, {}).get("pass") is True)]
+        if missing_or_failed:
+            result["instrumentationStatus"] = "FAIL"
+            result["instrumentationNote"] = "断言载荷缺失或未通过: " + ", ".join(missing_or_failed)
 
     # 仪器化在真实断言点截取的 PNG 同样由 Gradle 拉回 additionalTestOutputDir，逐张复制到证据目录。
     png_files = sorted(set(glob.glob(

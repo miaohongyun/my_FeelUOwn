@@ -1,0 +1,346 @@
+{
+  "generatedAt": "2026-12-31T01:37:21Z",
+  "apk": "E:\\mypro\\.wb_d_ws\\FuoEvolve\\androidApp\\build\\outputs\\apk\\release\\androidApp-release.apk",
+  "avd": "Medium_Phone",
+  "instrumentationStatus": "PASS",
+  "emulatorStartedByScript": true,
+  "serial": "emulator-5554",
+  "emulatorHttpProxy": "10.0.2.2:7897",
+  "androidRelease": "17",
+  "sdkInt": "37",
+  "aapt2Exit": 0,
+  "packageLine": "package: name='org.feeluown.mobile' versionCode='136' versionName='54a6b73' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'",
+  "versionName": "54a6b73",
+  "apksignerExit": 0,
+  "apksignerVerify": "Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): false\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\nVerified using v3.2 scheme (APK Signature Scheme v3.2): false\nVerified using v4 scheme (APK Signature Scheme v4): false\nVerified for SourceStamp: false\nNumber of signers: 1",
+  "signatureVerifies": true,
+  "v2Scheme": true,
+  "installExit": 0,
+  "installOutput": "Performing Streamed Install\nSuccess",
+  "firstInstallScreenshot": "docs/evidence/k6-28/emulator-v5-first-install.png",
+  "firstLaunchTopActivity": "mCurrentFocus=Window{9db50f4 u0 org.feeluown.mobile/org.feeluown.mobile.MainActivity}\n  mFocusedApp=ActivityRecord{108377406 u0 org.feeluown.mobile/.MainActivity t7}",
+  "connectedAndroidTestExit": 0,
+  "log": "build/k6-28-logs/emulator-connectedDebugAndroidTest.log",
+  "suites": [
+    {
+      "file": "androidApp/build/outputs/androidTest-results/connected/debug/TEST-Medium_Phone(AVD) - 17-_androidApp-.xml",
+      "name": "",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "v3b_naturalEnd_skipsConfirmedNoSource_andStopsAfterConsecutiveFailures",
+        "v3a_naturalEndAdvance_advancesExactlyOnceWithMeasuredGap",
+        "v4_backgroundAndScreenOff_naturalAdvanceAndRepeatSwitchSurvive",
+        "v1_searchAndClickSameSong_startsWithinBudgetAndProgressesSmoothly",
+        "v2_singleRepeat_seeksToTailAndWrapsToStartOfSameTrack"
+      ]
+    }
+  ],
+  "tests": 5,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "instrumentedPayloadFiles": [
+    "v1_searchAndClickSameSong_startsWithinBudgetAndProgressesSmoothly.json",
+    "v2_singleRepeat_seeksToTailAndWrapsToStartOfSameTrack.json",
+    "v3a_naturalEndAdvance_advancesExactlyOnceWithMeasuredGap.json",
+    "v3b_naturalEnd_skipsConfirmedNoSource_andStopsAfterConsecutiveFailures.json",
+    "v4_backgroundAndScreenOff_naturalAdvanceAndRepeatSwitchSurvive.json"
+  ],
+  "instrumentedAssertions": {
+    "v1_searchAndClickSameSong_startsWithinBudgetAndProgressesSmoothly": {
+      "clickDetail": "clickable_child text=",
+      "clickedTitle": "晴天",
+      "playingTitle": "晴天",
+      "playingArtist": "周杰伦",
+      "startLatencyMs": 263,
+      "rateMedian": 1,
+      "rateMin": 0.9670658682634731,
+      "rateMax": 1.055944055944056,
+      "rateInBandRatio": 1,
+      "sampleCount": 24,
+      "positionSamples": [
+        {
+          "wallMs": 1024,
+          "positionMs": 1282
+        },
+        {
+          "wallMs": 2026,
+          "positionMs": 2284
+        },
+        {
+          "wallMs": 3027,
+          "positionMs": 3341
+        },
+        {
+          "wallMs": 4032,
+          "positionMs": 4347
+        },
+        {
+          "wallMs": 5037,
+          "positionMs": 5351
+        },
+        {
+          "wallMs": 6040,
+          "positionMs": 6358
+        },
+        {
+          "wallMs": 7041,
+          "positionMs": 7359
+        },
+        {
+          "wallMs": 8043,
+          "positionMs": 8361
+        },
+        {
+          "wallMs": 9044,
+          "positionMs": 9361
+        },
+        {
+          "wallMs": 10045,
+          "positionMs": 10362
+        },
+        {
+          "wallMs": 11046,
+          "positionMs": 11363
+        },
+        {
+          "wallMs": 12047,
+          "positionMs": 12360
+        },
+        {
+          "wallMs": 13048,
+          "positionMs": 13361
+        },
+        {
+          "wallMs": 14050,
+          "positionMs": 14363
+        },
+        {
+          "wallMs": 15052,
+          "positionMs": 15369
+        },
+        {
+          "wallMs": 16053,
+          "positionMs": 16370
+        },
+        {
+          "wallMs": 17055,
+          "positionMs": 17372
+        },
+        {
+          "wallMs": 18057,
+          "positionMs": 18373
+        },
+        {
+          "wallMs": 19069,
+          "positionMs": 19385
+        },
+        {
+          "wallMs": 20070,
+          "positionMs": 20387
+        },
+        {
+          "wallMs": 21072,
+          "positionMs": 21356
+        },
+        {
+          "wallMs": 22073,
+          "positionMs": 22357
+        },
+        {
+          "wallMs": 23076,
+          "positionMs": 23360
+        },
+        {
+          "wallMs": 24078,
+          "positionMs": 24358
+        }
+      ],
+      "pass": true,
+      "testMethod": "v1_searchAndClickSameSong_startsWithinBudgetAndProgressesSmoothly",
+      "collectedAtMs": 331533
+    },
+    "v2_singleRepeat_seeksToTailAndWrapsToStartOfSameTrack": {
+      "repeatMode": 1,
+      "wrappedToStart": true,
+      "wrapAroundBefore": 298860,
+      "wrapAroundAfter": 96,
+      "titleEverChanged": false,
+      "sampleCount": 50,
+      "startAttempts": 1,
+      "sampleSummary": [
+        {
+          "tMs": 98,
+          "positionMs": 294281,
+          "title": "七里香",
+          "state": 2
+        },
+        {
+          "tMs": 2115,
+          "positionMs": 295832,
+          "title": "七里香",
+          "state": 3
+        },
+        {
+          "tMs": 4121,
+          "positionMs": 297841,
+          "title": "七里香",
+          "state": 3
+        },
+        {
+          "tMs": 6145,
+          "positionMs": 599,
+          "title": "七里香",
+          "state": 3
+        },
+        {
+          "tMs": 8151,
+          "positionMs": 2604,
+          "title": "七里香",
+          "state": 3
+        },
+        {
+          "tMs": 10157,
+          "positionMs": 4614,
+          "title": "七里香",
+          "state": 3
+        },
+        {
+          "tMs": 12160,
+          "positionMs": 6617,
+          "title": "七里香",
+          "state": 3
+        },
+        {
+          "tMs": 14166,
+          "positionMs": 8627,
+          "title": "七里香",
+          "state": 3
+        },
+        {
+          "tMs": 16170,
+          "positionMs": 10622,
+          "title": "七里香",
+          "state": 3
+        },
+        {
+          "tMs": 18181,
+          "positionMs": 12633,
+          "title": "七里香",
+          "state": 3
+        },
+        {
+          "tMs": 20190,
+          "positionMs": 14650,
+          "title": "七里香",
+          "state": 3
+        },
+        {
+          "tMs": 22200,
+          "positionMs": 16655,
+          "title": "七里香",
+          "state": 3
+        },
+        {
+          "tMs": 24209,
+          "positionMs": 18664,
+          "title": "七里香",
+          "state": 3
+        }
+      ],
+      "pass": true,
+      "testMethod": "v2_singleRepeat_seeksToTailAndWrapsToStartOfSameTrack",
+      "collectedAtMs": 365594
+    },
+    "v3a_naturalEndAdvance_advancesExactlyOnceWithMeasuredGap": {
+      "v3aNaturalGapsMs": [
+        201,
+        441,
+        245
+      ],
+      "gapMedianMs": 245,
+      "gapMaxMs": 441,
+      "transitions": [
+        "晴天 -> 七里香",
+        "七里香 -> 夜曲",
+        "夜曲 -> 晴天"
+      ],
+      "mediaItemCount": 1,
+      "startAttempts": 1,
+      "pass": true,
+      "testMethod": "v3a_naturalEndAdvance_advancesExactlyOnceWithMeasuredGap",
+      "collectedAtMs": 275490
+    },
+    "v3b_naturalEnd_skipsConfirmedNoSource_andStopsAfterConsecutiveFailures": {
+      "sub1advanceToTrack3Ms": 6580,
+      "sub1gapMs": 403,
+      "sub1StartAttempts": 1,
+      "sub2StartAttempts": 1,
+      "sub2ConsecutiveAdvances": 0,
+      "sub2WrappedToFirst": false,
+      "timeoutNotSkippedCoverage": "K628NaturalAdvanceIntegrationTest.预载TIMEOUT先给曲2试播机会失败后再推进曲3",
+      "pass": true,
+      "testMethod": "v3b_naturalEnd_skipsConfirmedNoSource_andStopsAfterConsecutiveFailures",
+      "collectedAtMs": 250901
+    },
+    "v4_backgroundAndScreenOff_naturalAdvanceAndRepeatSwitchSurvive": {
+      "startAttempts": 1,
+      "titleBefore": "晴天",
+      "titleAfter": "七里香",
+      "positionBeforeCheckMs": 5,
+      "positionAfterCheckMs": 606,
+      "backgroundElapsedMs": 11883,
+      "repeatModeAfter": 1,
+      "logcatFatalExceptionCount": 0,
+      "logcatBackgroundStartNotAllowedCount": 0,
+      "logcatForegroundDidNotStartInTimeCount": 0,
+      "logcatSecurityExceptionCount": 0,
+      "logcatSystemWideSecurityExceptionCount": 1,
+      "backgroundSamples": [
+        {
+          "tMs": 0,
+          "title": "晴天",
+          "positionMs": 265815,
+          "state": 2
+        },
+        {
+          "tMs": 1914,
+          "title": "晴天",
+          "positionMs": 266362,
+          "state": 3
+        },
+        {
+          "tMs": 3117,
+          "title": "晴天",
+          "positionMs": 267568,
+          "state": 3
+        },
+        {
+          "tMs": 4323,
+          "title": "晴天",
+          "positionMs": 268771,
+          "state": 3
+        },
+        {
+          "tMs": 5528,
+          "title": "晴天",
+          "positionMs": 269827,
+          "state": 2
+        }
+      ],
+      "pass": true,
+      "testMethod": "v4_backgroundAndScreenOff_naturalAdvanceAndRepeatSwitchSurvive",
+      "collectedAtMs": 291629
+    }
+  },
+  "screenshots": [
+    "docs/evidence/k6-28/emulator-v1-same-song.png",
+    "docs/evidence/k6-28/emulator-v3-queue.png",
+    "docs/evidence/k6-28/emulator-v4-after-bg.png",
+    "docs/evidence/k6-28/emulator-v5-first-install.png"
+  ],
+  "emulatorFinalState": "killed via adb emu kill"
+}

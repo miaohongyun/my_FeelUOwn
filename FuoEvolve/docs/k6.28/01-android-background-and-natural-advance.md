@@ -3,7 +3,7 @@
 ## A1 控制通道迁移到 MediaController SessionCommand
 
 - `FuoPlaybackService` 不再提供裸 `context.startService` 播放控制静态入口；`onStartCommand`（`FuoPlaybackService.kt:331`）只调用 `super.onStartCommand` 并返回 `START_STICKY`，仅用于系统/通知恢复。
-- `MediaSession.Callback.onConnect`（`:280`）把 `CONTROL_SESSION_COMMANDS`（`:1263`）加入 `availableSessionCommands`，包含：
+- `MediaSession.Callback.onConnect`（`:279`）把 `CONTROL_SESSION_COMMANDS`（`:1263`）加入 `availableSessionCommands`，包含：
   `ACTION_PLAY`、`ACTION_PAUSE`、`ACTION_RESUME`、`ACTION_SET_STOP_AFTER_CURRENT`、`ACTION_SET_COLOROS_TRANSLATION_AVAILABLE`、`ACTION_STOP`、`ACTION_UPDATE_LOOKAHEAD`、`ACTION_SET_REPEAT_MODE`。
 - `onCustomCommand`（`:294`）在 Service 主线程 `Handler(Looper.getMainLooper()).post` 分发到既有 `handleControlIntent`（`:337`），复用原 `playPlan`、generation 守卫与 repeat/lookahead 逻辑；立即返回 `SessionResult(RESULT_SUCCESS)`，不把长 resolve 挂进同步 future。
 - `AndroidNativeAudioEngine.sendControlCommand`（`AndroidNativeAudioEngine.kt:473`）统一经已连接 `MediaController.sendCustomCommand` 发送；controller 未就绪时入队 `pendingControlCommands`，连接成功后 `flushPendingControlCommands` 顺序补发（`:497`）。发送/回调失败用 `AppLogger.w` 记录，不再静默吞错。
@@ -12,18 +12,18 @@
 
 ## A2 预载失败分级
 
-- `PlaybackPreloadRegistry.onPreloadFailed(token, activeGeneration, request, kind)`（`PlaybackPreloadRegistry.kt:61`）记录 `failedKindByKey`。
+- `PlaybackPreloadRegistry.onPreloadFailed(token, activeGeneration, request, kind)`（`PlaybackPreloadRegistry.kt:59`）记录 `failedKindByKey`。
 - `skippablePreloadFailedEntryIds()` 仅收录 `kind == PlaybackErrorKind.NO_SOURCE` 的 `queueEntryId`；`TIMEOUT` / `NETWORK` / `RIGHTS_OR_PREVIEW` 等均不进入预跳过集。
 - `PlaybackState.preloadSkippableEntryIds`（`PlaybackApplicationContracts.kt:101`）由 Service 在 `publishPlaybackState` 等构造点统一填充（`FuoPlaybackService.kt:561/624/986/1040`）。
-- `PlaybackFeatureOwner` 同步 `lastPreloadSkippableEntryIds`（`PlaybackFeatureOwner.kt:123/332`），`handleNaturalTrackEnded`（`:811`）传给 `queueOwner.nextSkipping`，`handleTrackExhausted`（`:880`）也只用该集合过滤，TIMEOUT 项仍获得试播机会。
+- `PlaybackFeatureOwner` 同步 `lastPreloadSkippableEntryIds`（`PlaybackFeatureOwner.kt:124/332`），`handleNaturalTrackEnded`（`:808`）传给 `queueOwner.nextSkipping`，`handleTrackExhausted`（`:853`）也只用该集合过滤，TIMEOUT 项仍获得试播机会。
 - `clearFailedForRetry(request)` 在窗口重排重试时仅清失败标记，不动已就绪预载。
 
 ## A3 并发度 2、TTL 与 401/403 刷新
 
 - `PreloadWindowController` 使用 `MAX_CONCURRENT_PRELOADS = 2` 个 worker 并发领取队首请求（`PreloadWindowController.kt:209/313`）；`takeInFlight` 只从登记表移除 Deferred，不取消 worker 的 await，被接管的键仍由同一次解析完成并写注册表。
-- `PlaybackPreloadRegistry` 注入 `clock`，`readyAtMsByKey` 记录就绪时间；`PRELOAD_TTL_MS = 120_000L`（`:30`）。`consume`/`peekUsable`/`readyEntryIds` 对超时项视为未命中并清理。
-- `isPreloadUrlExpired(url, nowMs)`（`PlaybackPreloadRegistry.kt:140` 起）检查 `expires/expire/deadline/timestamp/exp/ts` 秒级或毫秒级时间戳，小于 `now + 10_000ms` 判过期。
-- `triggerExpiredUrlRefresh`（`FuoPlaybackService.kt:870`）在 HTTP 401/403 或 `ADDRESS_EXPIRED` 时，经 `ExpiredUrlRefreshGate`（每首每 generation 最多 1 次）放行，排除刚失败的 `backendId` 重新解析并保留当前 position 续播；第二次失败才发布 Error 交 Owner。刷新失败只记 `AppLogger.w`。
+- `PlaybackPreloadRegistry` 注入 `clock`，`readyAtMsByKey` 记录就绪时间；`PRELOAD_TTL_MS = 120_000L`（`:28`）。`consume`/`peekUsable`/`readyEntryIds` 对超时项视为未命中并清理。
+- `isPreloadUrlExpired(url, nowMs)`（`PlaybackPreloadRegistry.kt:165` 起）检查 `expires/expire/deadline/timestamp/exp/ts` 秒级或毫秒级时间戳，小于 `now + 10_000ms` 判过期。
+- `triggerExpiredUrlRefresh`（`FuoPlaybackService.kt:870`）在 HTTP 401/403 或 `ADDRESS_EXPIRED` 时，经 `ExpiredUrlRefreshGate`（`PlaybackPreloadRegistry.kt:218`，每首每 generation 最多 1 次）放行，排除刚失败的 `backendId` 重新解析并保留当前 position 续播；第二次失败才发布 Error 交 Owner。刷新失败只记 `AppLogger.w`。
 
 ## A4 自然切歌间隙与状态机收尾
 

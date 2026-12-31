@@ -1,0 +1,12 @@
+{
+  "sub1advanceToTrack3Ms": 6580,
+  "sub1gapMs": 403,
+  "sub1StartAttempts": 1,
+  "sub2StartAttempts": 1,
+  "sub2ConsecutiveAdvances": 0,
+  "sub2WrappedToFirst": false,
+  "timeoutNotSkippedCoverage": "K628NaturalAdvanceIntegrationTest.预载TIMEOUT先给曲2试播机会失败后再推进曲3",
+  "pass": true,
+  "testMethod": "v3b_naturalEnd_skipsConfirmedNoSource_andStopsAfterConsecutiveFailures",
+  "collectedAtMs": 250901
+}

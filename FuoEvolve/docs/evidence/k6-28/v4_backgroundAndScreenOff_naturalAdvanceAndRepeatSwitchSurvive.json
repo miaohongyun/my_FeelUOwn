@@ -1,0 +1,49 @@
+{
+  "startAttempts": 1,
+  "titleBefore": "晴天",
+  "titleAfter": "七里香",
+  "positionBeforeCheckMs": 5,
+  "positionAfterCheckMs": 606,
+  "backgroundElapsedMs": 11883,
+  "repeatModeAfter": 1,
+  "logcatFatalExceptionCount": 0,
+  "logcatBackgroundStartNotAllowedCount": 0,
+  "logcatForegroundDidNotStartInTimeCount": 0,
+  "logcatSecurityExceptionCount": 0,
+  "logcatSystemWideSecurityExceptionCount": 1,
+  "backgroundSamples": [
+    {
+      "tMs": 0,
+      "title": "晴天",
+      "positionMs": 265815,
+      "state": 2
+    },
+    {
+      "tMs": 1914,
+      "title": "晴天",
+      "positionMs": 266362,
+      "state": 3
+    },
+    {
+      "tMs": 3117,
+      "title": "晴天",
+      "positionMs": 267568,
+      "state": 3
+    },
+    {
+      "tMs": 4323,
+      "title": "晴天",
+      "positionMs": 268771,
+      "state": 3
+    },
+    {
+      "tMs": 5528,
+      "title": "晴天",
+      "positionMs": 269827,
+      "state": 2
+    }
+  ],
+  "pass": true,
+  "testMethod": "v4_backgroundAndScreenOff_naturalAdvanceAndRepeatSwitchSurvive",
+  "collectedAtMs": 291629
+}

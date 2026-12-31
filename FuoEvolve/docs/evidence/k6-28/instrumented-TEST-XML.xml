@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuites tests="5" failures="0" errors="0" skipped="0" time="167.285" timestamp="2026-12-31T01:43:38" hostname="localhost">
+  <testsuite name="org.feeluown.mobile.K628PlaybackInstrumentedTest" tests="5" failures="0" errors="0" skipped="0" time="160.556" timestamp="2026-12-31T01:43:38" hostname="localhost">
+    <properties>
+      <property name="device" value="Medium_Phone(AVD) - 17" />
+      <property name="flavor" value="" />
+      <property name="project" value=":androidApp" />
+    </properties>
+    <testcase name="v3b_naturalEnd_skipsConfirmedNoSource_andStopsAfterConsecutiveFailures" classname="org.feeluown.mobile.K628PlaybackInstrumentedTest" time="49.797" />
+    <testcase name="v3a_naturalEndAdvance_advancesExactlyOnceWithMeasuredGap" classname="org.feeluown.mobile.K628PlaybackInstrumentedTest" time="23.631" />
+    <testcase name="v4_backgroundAndScreenOff_naturalAdvanceAndRepeatSwitchSurvive" classname="org.feeluown.mobile.K628PlaybackInstrumentedTest" time="16.194" />
+    <testcase name="v1_searchAndClickSameSong_startsWithinBudgetAndProgressesSmoothly" classname="org.feeluown.mobile.K628PlaybackInstrumentedTest" time="38.53" />
+    <testcase name="v2_singleRepeat_seeksToTailAndWrapsToStartOfSameTrack" classname="org.feeluown.mobile.K628PlaybackInstrumentedTest" time="32.404" />
+  </testsuite>
+</testsuites>

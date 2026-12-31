@@ -1,0 +1,19 @@
+{
+  "v3aNaturalGapsMs": [
+    201,
+    441,
+    245
+  ],
+  "gapMedianMs": 245,
+  "gapMaxMs": 441,
+  "transitions": [
+    "晴天 -> 七里香",
+    "七里香 -> 夜曲",
+    "夜曲 -> 晴天"
+  ],
+  "mediaItemCount": 1,
+  "startAttempts": 1,
+  "pass": true,
+  "testMethod": "v3a_naturalEndAdvance_advancesExactlyOnceWithMeasuredGap",
+  "collectedAtMs": 275490
+}
