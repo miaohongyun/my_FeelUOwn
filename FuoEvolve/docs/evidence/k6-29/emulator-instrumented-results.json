@@ -1,0 +1,147 @@
+{
+  "generatedAt": "2026-12-31T11:30:05Z",
+  "runId": "20261231T113005Z",
+  "screenshotDir": "docs/evidence/k6-29/screenshots/run-20261231T113005Z",
+  "avd": "Medium_Phone",
+  "releaseApk": {
+    "path": "E:\\mypro\\.wb_d_ws\\FuoEvolve\\androidApp\\build\\outputs\\apk\\release\\androidApp-release.apk",
+    "sizeBytes": 10653606,
+    "sha256": "79951d9555c3f90fc7051c959d41f9e952f663b8ea4dffef2f6f574f61c6a059",
+    "packageLine": "package: name='org.feeluown.mobile' versionCode='147' versionName='7c65265' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'",
+    "versionName": "7c65265",
+    "aapt2Exit": 0,
+    "apksignerVerify": "Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): false\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\nVerified using v3.2 scheme (APK Signature Scheme v3.2): false\nVerified using v4 scheme (APK Signature Scheme v4): false\nVerified for SourceStamp: false\nNumber of signers: 1",
+    "apksignerExit": 0,
+    "signatureVerifies": true,
+    "v2Scheme": true
+  },
+  "instrumentationStatus": "FAIL",
+  "releaseDirectStatus": "FAIL",
+  "debugApk": {
+    "path": "E:\\mypro\\.wb_d_ws\\FuoEvolve\\androidApp\\build\\outputs\\apk\\debug\\androidApp-debug.apk",
+    "sizeBytes": 38370528,
+    "sha256": "9c341b760c0de75be7e3d8bd83c769416d1bf429bd807b1adcebcb276bf4b2e6"
+  },
+  "serial": "emulator-5554",
+  "emulatorStartedByScript": true,
+  "adbKeyboardAvailable": true,
+  "adbKeyboardNote": "already_installed",
+  "adbDevices": "List of devices attached\nemulator-5554\tdevice",
+  "androidRelease": "17",
+  "sdkInt": "37",
+  "originalProxy": "null",
+  "originalIme": "com.android.adbkeyboard/.AdbIME",
+  "releaseInstallExit": 0,
+  "releaseInstallOutput": "Performing Streamed Install\nSuccess",
+  "releaseProxySetting": ":0",
+  "releaseDirect": {
+    "proxyLabel": "direct",
+    "searchTyped": true,
+    "clickedTitle": "",
+    "playedTitle": "",
+    "playedArtist": "",
+    "pass": false,
+    "proxySettingAfter": ":0",
+    "homeScreenshot": "docs/evidence/k6-29/screenshots/run-20261231T113005Z/release-direct-home.png",
+    "inputNote": "ADBKeyboard",
+    "searchResultScreenshot": "docs/evidence/k6-29/screenshots/run-20261231T113005Z/release-search-result.png",
+    "clickError": "搜索结果第一位不是 晴天/周杰伦 原唱卡片: no-row",
+    "networkErrorLogcat": "D/NetworkMonitor/101( 1014): PROBE_HTTPS https://www.google.com/generate_204 Probe failed with exception java.net.SocketTimeoutException: failed to connect to www.google.com/2001::1 (port 443) from /fec0::5054:ff:fe12:3456 (port 37020) after 10000ms\nD/NetworkMonitor/101( 1014): PROBE_FALLBACK http://www.google.com/gen_204 Probe failed with exception java.net.SocketTimeoutException: failed to connect to www.google.com/2001::1 (port 80) from /fec0::5054:ff:fe12:3456 (port 38254) after 10000ms\nD/NetworkMonitor/101( 1014): PROBE_HTTPS https://www.google.com/generate_204 Probe failed with exception java.net.SocketTimeoutException: failed to connect to www.google.com/2001::1 (port 443) from /fec0::5054:ff:fe12:3456 (port 43478) after 10000ms\nI/adbd    (  506): adbd service requested 'shell,v2,TERM=dumb,raw:logcat -d -v brief | grep -iE 'UnknownHostException|ConnectException|SocketTimeout|SSLException' | tail -40'\nD/NetworkMonitor/101( 1014): PROBE_FALLBACK http://play.googleapis.com/generate_204 Probe failed with exception java.net.SocketTimeoutException: failed to connect to play.googleapis.com/2001:4860:4845:400:: (port 80) from /fec0::5054:ff:fe12:3456 (port 58800) after 10000ms"
+  },
+  "releaseDirectBlockedByNetwork": true,
+  "releaseDirectNetworkErrorLogcat": "D/NetworkMonitor/101( 1014): PROBE_HTTPS https://www.google.com/generate_204 Probe failed with exception java.net.SocketTimeoutException: failed to connect to www.google.com/2001::1 (port 443) from /fec0::5054:ff:fe12:3456 (port 37020) after 10000ms\nD/NetworkMonitor/101( 1014): PROBE_FALLBACK http://www.google.com/gen_204 Probe failed with exception java.net.SocketTimeoutException: failed to connect to www.google.com/2001::1 (port 80) from /fec0::5054:ff:fe12:3456 (port 38254) after 10000ms\nD/NetworkMonitor/101( 1014): PROBE_HTTPS https://www.google.com/generate_204 Probe failed with exception java.net.SocketTimeoutException: failed to connect to www.google.com/2001::1 (port 443) from /fec0::5054:ff:fe12:3456 (port 43478) after 10000ms\nI/adbd    (  506): adbd service requested 'shell,v2,TERM=dumb,raw:logcat -d -v brief | grep -iE 'UnknownHostException|ConnectException|SocketTimeout|SSLException' | tail -40'\nD/NetworkMonitor/101( 1014): PROBE_FALLBACK http://play.googleapis.com/generate_204 Probe failed with exception java.net.SocketTimeoutException: failed to connect to play.googleapis.com/2001:4860:4845:400:: (port 80) from /fec0::5054:ff:fe12:3456 (port 58800) after 10000ms",
+  "screenshots": [
+    "docs/evidence/k6-29/screenshots/run-20261231T113005Z/release-direct-unavailable.png",
+    "docs/evidence/k6-29/screenshots/run-20261231T113005Z/release-direct-home.png",
+    "docs/evidence/k6-29/screenshots/run-20261231T113005Z/release-proxy-home.png",
+    "docs/evidence/k6-29/screenshots/run-20261231T113005Z/release-proxy-search-result.png",
+    "docs/evidence/k6-29/screenshots/run-20261231T113005Z/release-proxy-unavailable.png",
+    "docs/evidence/k6-29/screenshots/run-20261231T113005Z/release-search-result.png"
+  ],
+  "releaseProxy": {
+    "proxyLabel": "proxy",
+    "searchTyped": true,
+    "clickedTitle": "",
+    "playedTitle": "",
+    "playedArtist": "",
+    "pass": false,
+    "proxySettingAfter": "10.0.2.2:7897",
+    "homeScreenshot": "docs/evidence/k6-29/screenshots/run-20261231T113005Z/release-proxy-home.png",
+    "inputNote": "ADBKeyboard",
+    "searchResultScreenshot": "docs/evidence/k6-29/screenshots/run-20261231T113005Z/release-proxy-search-result.png",
+    "clickError": "搜索结果第一位不是 晴天/周杰伦 原唱卡片: no-row",
+    "networkErrorLogcat": "D/NetworkMonitor/101( 1014): PROBE_HTTPS https://www.google.com/generate_204 Probe failed with exception java.net.SocketTimeoutException: failed to connect to www.google.com/2001::1 (port 443) from /fec0::5054:ff:fe12:3456 (port 37020) after 10000ms\nD/NetworkMonitor/101( 1014): PROBE_FALLBACK http://www.google.com/gen_204 Probe failed with exception java.net.SocketTimeoutException: failed to connect to www.google.com/2001::1 (port 80) from /fec0::5054:ff:fe12:3456 (port 38254) after 10000ms\nD/NetworkMonitor/101( 1014): PROBE_HTTPS https://www.google.com/generate_204 Probe failed with exception java.net.SocketTimeoutException: failed to connect to www.google.com/2001::1 (port 443) from /fec0::5054:ff:fe12:3456 (port 43478) after 10000ms\nI/adbd    (  506): adbd service requested 'shell,v2,TERM=dumb,raw:logcat -d -v brief | grep -iE 'UnknownHostException|ConnectException|SocketTimeout|SSLException' | tail -40'\nD/NetworkMonitor/101( 1014): PROBE_FALLBACK http://play.googleapis.com/generate_204 Probe failed with exception java.net.SocketTimeoutException: failed to connect to play.googleapis.com/2001:4860:4845:400:: (port 80) from /fec0::5054:ff:fe12:3456 (port 58800) after 10000ms\nD/NetworkMonitor/101( 1014): PROBE_HTTPS https://www.google.com/generate_204 Probe failed with exception java.net.SocketTimeoutException: failed to connect to www.google.com/2001::1 (port 443) from /fec0::5054:ff:fe12:3456 (port 35760) after 10000ms\nI/adbd    (  506): adbd service requested 'shell,v2,TERM=dumb,raw:logcat -d -v brief | grep -iE 'UnknownHostException|ConnectException|SocketTimeout|SSLException' | tail -40'"
+  },
+  "releaseProxyStatus": "FAIL",
+  "releaseStatus": "FAIL",
+  "instrumentationStartWallMs": 1798716780676,
+  "instrumentationEndWallMs": 1798717158726,
+  "connectedAndroidTestExit": 1,
+  "log": "build/k6-29-logs/emulator-connectedDebugAndroidTest.log",
+  "suites": [
+    {
+      "file": "androidApp/build/outputs/androidTest-results/connected/debug/TEST-Medium_Phone(AVD) - 17-_androidApp-.xml",
+      "name": "",
+      "tests": 7,
+      "failures": 7,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-12-31T11:39:16",
+      "cases": [
+        {
+          "name": "v3aNaturalTransitionsHaveMeasuredAudibleGap",
+          "classname": "org.feeluown.mobile.K629PlaybackInstrumentedTest",
+          "failure": "java.lang.AssertionError: 过渡须观测到 晴天 READY，实际=title=七里香 artist=周杰伦 state=3 pos=23518 duration=299281 playing=true\nat org.junit.Assert.fail(Assert.java:89)\nat org.junit.Assert.assertTrue(Assert.java:42)\nat org.feeluown.mobile.K629PlaybackInstrumentedTest.measureTransition(K629PlaybackInstrumentedTest.kt:489)\nat org.feeluown.mobile.K629PlaybackInstrumentedTest.measureTransition$default(K629PlaybackIn"
+        },
+        {
+          "name": "v4BackgroundNaturalTransitionAndRepeatCommandVerified",
+          "classname": "org.feeluown.mobile.K629PlaybackInstrumentedTest",
+          "failure": "java.lang.AssertionError: 发送 SINGLE 后本地 repeatMode 须为 SINGLE(1)，实际=QUEUE\nat org.junit.Assert.fail(Assert.java:89)\nat org.junit.Assert.assertTrue(Assert.java:42)\nat org.feeluown.mobile.K629PlaybackInstrumentedTest.v4BackgroundNaturalTransitionAndRepeatCommandVerified(K629PlaybackInstrumentedTest.kt:1189)\n"
+        },
+        {
+          "name": "v3bSub1PreloadedNoSourceIsSkippedWithoutAudiblePlayback",
+          "classname": "org.feeluown.mobile.K629PlaybackInstrumentedTest",
+          "failure": "java.lang.AssertionError: 子场景1 A 须起播，实际=title=七里香 artist= state=1 pos=0 duration=-9223372036854775807 playing=false\nat org.junit.Assert.fail(Assert.java:89)\nat org.junit.Assert.assertTrue(Assert.java:42)\nat org.feeluown.mobile.K629PlaybackInstrumentedTest.v3bSub1PreloadedNoSourceIsSkippedWithoutAudiblePlayback(K629PlaybackInstrumentedTest.kt:822)\n"
+        },
+        {
+          "name": "v1RealSearchTop1ClickPlaysOriginalContinuously",
+          "classname": "org.feeluown.mobile.K629PlaybackInstrumentedTest",
+          "failure": "java.lang.AssertionError: 稳态速率中位须 ∈[0.95,1.05]，实际=0.6637554585152838\nat org.junit.Assert.fail(Assert.java:89)\nat org.junit.Assert.assertTrue(Assert.java:42)\nat org.feeluown.mobile.K629PlaybackInstrumentedTest.v1RealSearchTop1ClickPlaysOriginalContinuously(K629PlaybackInstrumentedTest.kt:357)\n"
+        },
+        {
+          "name": "v3bSub3ConsecutiveNoSourceGuardVisitsN1ToN5ThenStops",
+          "classname": "org.feeluown.mobile.K629PlaybackInstrumentedTest",
+          "failure": "java.lang.AssertionError: X 须起播，实际=title=晴天 artist= state=1 pos=0 duration=-9223372036854775807 playing=false\nat org.junit.Assert.fail(Assert.java:89)\nat org.junit.Assert.assertTrue(Assert.java:42)\nat org.feeluown.mobile.K629PlaybackInstrumentedTest.v3bSub3ConsecutiveNoSourceGuardVisitsN1ToN5ThenStops(K629PlaybackInstrumentedTest.kt:1011)\n"
+        },
+        {
+          "name": "v3bSub2TimeoutTrackGetsRealAuditionThenAdvances",
+          "classname": "org.feeluown.mobile.K629PlaybackInstrumentedTest",
+          "failure": "java.lang.AssertionError: 子场景2 A 须起播，实际=title= artist= state=1 pos=0 duration=-9223372036854775807 playing=false\nat org.junit.Assert.fail(Assert.java:89)\nat org.junit.Assert.assertTrue(Assert.java:42)\nat org.feeluown.mobile.K629PlaybackInstrumentedTest.v3bSub2TimeoutTrackGetsRealAuditionThenAdvances(K629PlaybackInstrumentedTest.kt:913)\n"
+        },
+        {
+          "name": "v2SingleRepeatWrapsAtRealTrackEnd",
+          "classname": "org.feeluown.mobile.K629PlaybackInstrumentedTest",
+          "failure": "java.lang.AssertionError: 起播须成功，实际 title= artist= state=1 pos=0 duration=-9223372036854775807 playing=false\nat org.junit.Assert.fail(Assert.java:89)\nat org.feeluown.mobile.K629PlaybackInstrumentedTest.startPlan(K629PlaybackInstrumentedTest.kt:236)\nat org.feeluown.mobile.K629PlaybackInstrumentedTest.v2SingleRepeatWrapsAtRealTrackEnd(K629PlaybackInstrumentedTest.kt:390)\n"
+        }
+      ]
+    }
+  ],
+  "tests": 7,
+  "failures": 7,
+  "errors": 0,
+  "skipped": 0,
+  "xmlTimestamps": [
+    "2026-12-31T11:39:16"
+  ],
+  "xmlTimestampInWindow": true,
+  "xmlTimestampMin": "2026-12-31T11:39:16",
+  "xmlTimestampMax": "2026-12-31T11:39:16",
+  "instrumentedPayloadFiles": [],
+  "instrumentedAssertions": {},
+  "instrumentationNote": "xml_pass=False missing_or_failed=v1RealSearchTop1ClickPlaysOriginalContinuously,v2SingleRepeatWrapsAtRealTrackEnd,v3aNaturalTransitionsHaveMeasuredAudibleGap,v3bSub1PreloadedNoSourceIsSkippedWithoutAudiblePlayback,v3bSub2TimeoutTrackGetsRealAuditionThenAdvances,v3bSub3ConsecutiveNoSourceGuardVisitsN1ToN5ThenStops,v4BackgroundNaturalTransitionAndRepeatCommandVerified",
+  "releaseReinstalledAfterTests": true,
+  "releaseReinstalledFocus": "mCurrentFocus=Window{6690092 u0 org.feeluown.mobile/org.feeluown.mobile.MainActivity}\n  mFocusedApp=ActivityRecord{215297812 u0 org.feeluown.mobile/.MainActivity t15}",
+  "releaseReinstallOutput": "Performing Streamed Install\nSuccess",
+  "emulatorFinalState": "killed via adb emu kill",
+  "finalPass": false
+}

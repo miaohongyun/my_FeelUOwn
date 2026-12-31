@@ -1,0 +1,61 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuites tests="7" failures="7" errors="0" skipped="0" time="261.879" timestamp="2026-12-31T11:39:16" hostname="localhost">
+  <testsuite name="org.feeluown.mobile.K629PlaybackInstrumentedTest" tests="7" failures="7" errors="0" skipped="0" time="259.73" timestamp="2026-12-31T11:39:16" hostname="localhost">
+    <properties>
+      <property name="device" value="Medium_Phone(AVD) - 17" />
+      <property name="flavor" value="" />
+      <property name="project" value=":androidApp" />
+    </properties>
+    <testcase name="v3aNaturalTransitionsHaveMeasuredAudibleGap" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="65.169">
+      <failure>java.lang.AssertionError: 过渡须观测到 晴天 READY，实际=title=七里香 artist=周杰伦 state=3 pos=23518 duration=299281 playing=true
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at org.feeluown.mobile.K629PlaybackInstrumentedTest.measureTransition(K629PlaybackInstrumentedTest.kt:489)
+at org.feeluown.mobile.K629PlaybackInstrumentedTest.measureTransition$default(K629PlaybackInstrumentedTest.kt:447)
+at org.feeluown.mobile.K629PlaybackInstrumentedTest.v3aNaturalTransitionsHaveMeasuredAudibleGap(K629PlaybackInstrumentedTest.kt:534)
+</failure>
+    </testcase>
+    <testcase name="v4BackgroundNaturalTransitionAndRepeatCommandVerified" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="15.174">
+      <failure>java.lang.AssertionError: 发送 SINGLE 后本地 repeatMode 须为 SINGLE(1)，实际=QUEUE
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at org.feeluown.mobile.K629PlaybackInstrumentedTest.v4BackgroundNaturalTransitionAndRepeatCommandVerified(K629PlaybackInstrumentedTest.kt:1189)
+</failure>
+    </testcase>
+    <testcase name="v3bSub1PreloadedNoSourceIsSkippedWithoutAudiblePlayback" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="30.35">
+      <failure>java.lang.AssertionError: 子场景1 A 须起播，实际=title=七里香 artist= state=1 pos=0 duration=-9223372036854775807 playing=false
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at org.feeluown.mobile.K629PlaybackInstrumentedTest.v3bSub1PreloadedNoSourceIsSkippedWithoutAudiblePlayback(K629PlaybackInstrumentedTest.kt:822)
+</failure>
+    </testcase>
+    <testcase name="v1RealSearchTop1ClickPlaysOriginalContinuously" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="28.49">
+      <failure>java.lang.AssertionError: 稳态速率中位须 ∈[0.95,1.05]，实际=0.6637554585152838
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at org.feeluown.mobile.K629PlaybackInstrumentedTest.v1RealSearchTop1ClickPlaysOriginalContinuously(K629PlaybackInstrumentedTest.kt:357)
+</failure>
+    </testcase>
+    <testcase name="v3bSub3ConsecutiveNoSourceGuardVisitsN1ToN5ThenStops" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="30.206">
+      <failure>java.lang.AssertionError: X 须起播，实际=title=晴天 artist= state=1 pos=0 duration=-9223372036854775807 playing=false
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at org.feeluown.mobile.K629PlaybackInstrumentedTest.v3bSub3ConsecutiveNoSourceGuardVisitsN1ToN5ThenStops(K629PlaybackInstrumentedTest.kt:1011)
+</failure>
+    </testcase>
+    <testcase name="v3bSub2TimeoutTrackGetsRealAuditionThenAdvances" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="30.132">
+      <failure>java.lang.AssertionError: 子场景2 A 须起播，实际=title= artist= state=1 pos=0 duration=-9223372036854775807 playing=false
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at org.feeluown.mobile.K629PlaybackInstrumentedTest.v3bSub2TimeoutTrackGetsRealAuditionThenAdvances(K629PlaybackInstrumentedTest.kt:913)
+</failure>
+    </testcase>
+    <testcase name="v2SingleRepeatWrapsAtRealTrackEnd" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="60.209">
+      <failure>java.lang.AssertionError: 起播须成功，实际 title= artist= state=1 pos=0 duration=-9223372036854775807 playing=false
+at org.junit.Assert.fail(Assert.java:89)
+at org.feeluown.mobile.K629PlaybackInstrumentedTest.startPlan(K629PlaybackInstrumentedTest.kt:236)
+at org.feeluown.mobile.K629PlaybackInstrumentedTest.v2SingleRepeatWrapsAtRealTrackEnd(K629PlaybackInstrumentedTest.kt:390)
+</failure>
+    </testcase>
+  </testsuite>
+</testsuites>

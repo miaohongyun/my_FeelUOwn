@@ -1,0 +1,68 @@
+{
+  "quality": "320k",
+  "queryStyle": "title_artist",
+  "intervalMs": 1200,
+  "songs": [
+    {
+      "index": 3,
+      "title": "夜曲",
+      "artist": "周杰伦",
+      "expectedDurationMs": 226000
+    },
+    {
+      "index": 5,
+      "title": "稻香",
+      "artist": "周杰伦",
+      "expectedDurationMs": 223000
+    },
+    {
+      "index": 6,
+      "title": "青花瓷",
+      "artist": "周杰伦",
+      "expectedDurationMs": 239000
+    },
+    {
+      "index": 8,
+      "title": "成都",
+      "artist": "赵雷",
+      "expectedDurationMs": 328000
+    },
+    {
+      "index": 9,
+      "title": "演员",
+      "artist": "薛之谦",
+      "expectedDurationMs": 261000
+    },
+    {
+      "index": 11,
+      "title": "模特",
+      "artist": "李荣浩",
+      "expectedDurationMs": 306000
+    },
+    {
+      "index": 19,
+      "title": "后来",
+      "artist": "刘若英",
+      "expectedDurationMs": 341000
+    },
+    {
+      "index": 25,
+      "title": "漠河舞厅",
+      "artist": "柳爽",
+      "expectedDurationMs": 334000
+    },
+    {
+      "index": 27,
+      "title": "红豆",
+      "artist": "王菲",
+      "expectedDurationMs": 256000
+    },
+    {
+      "index": 28,
+      "title": "岁月神偷",
+      "artist": "金玟岐",
+      "expectedDurationMs": 244000
+    }
+  ],
+  "fixtureDurationNote": "原 K6.27 参考值 300000/293000 为手估错标，K6.28 修正为原版真实时长 341000/334000；expectedDurationMs 不再参与原唱锚点门禁，仅记录 durationVersionDiff。"
+}

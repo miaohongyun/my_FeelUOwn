@@ -1,0 +1,27 @@
+{
+  "generatedAt": "2026-12-31T12:00:03Z",
+  "evidenceDir": "docs/evidence/k6-29",
+  "scanned_files_total": 42,
+  "evidence_dir_actual_file_count": 42,
+  "text_files_scanned": 30,
+  "binary_files_scanned": 12,
+  "binaryFiles": [
+    "docs/evidence/k6-29/screenshots/run-20261231T110509Z/release-direct-home.png",
+    "docs/evidence/k6-29/screenshots/run-20261231T110509Z/release-direct-unavailable.png",
+    "docs/evidence/k6-29/screenshots/run-20261231T110509Z/release-proxy-home.png",
+    "docs/evidence/k6-29/screenshots/run-20261231T110509Z/release-proxy-search-result.png",
+    "docs/evidence/k6-29/screenshots/run-20261231T110509Z/release-proxy-unavailable.png",
+    "docs/evidence/k6-29/screenshots/run-20261231T110509Z/release-search-result.png",
+    "docs/evidence/k6-29/screenshots/run-20261231T113005Z/release-direct-home.png",
+    "docs/evidence/k6-29/screenshots/run-20261231T113005Z/release-direct-unavailable.png",
+    "docs/evidence/k6-29/screenshots/run-20261231T113005Z/release-proxy-home.png",
+    "docs/evidence/k6-29/screenshots/run-20261231T113005Z/release-proxy-search-result.png",
+    "docs/evidence/k6-29/screenshots/run-20261231T113005Z/release-proxy-unavailable.png",
+    "docs/evidence/k6-29/screenshots/run-20261231T113005Z/release-search-result.png"
+  ],
+  "hit_count": 0,
+  "hits": [],
+  "trackedFilesTotal": 2699,
+  "sensitiveTrackedFiles": [],
+  "pass": true
+}

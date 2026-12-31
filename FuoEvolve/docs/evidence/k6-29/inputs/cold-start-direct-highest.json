@@ -1,0 +1,188 @@
+{
+  "quality": "highest",
+  "queryStyle": "title_artist",
+  "intervalMs": 3000,
+  "songs": [
+    {
+      "index": 1,
+      "title": "晴天",
+      "artist": "周杰伦",
+      "expectedDurationMs": 269000
+    },
+    {
+      "index": 2,
+      "title": "七里香",
+      "artist": "周杰伦",
+      "expectedDurationMs": 299000
+    },
+    {
+      "index": 3,
+      "title": "夜曲",
+      "artist": "周杰伦",
+      "expectedDurationMs": 226000
+    },
+    {
+      "index": 4,
+      "title": "告白气球",
+      "artist": "周杰伦",
+      "expectedDurationMs": 215000
+    },
+    {
+      "index": 5,
+      "title": "稻香",
+      "artist": "周杰伦",
+      "expectedDurationMs": 223000
+    },
+    {
+      "index": 6,
+      "title": "青花瓷",
+      "artist": "周杰伦",
+      "expectedDurationMs": 239000
+    },
+    {
+      "index": 7,
+      "title": "平凡之路",
+      "artist": "朴树",
+      "expectedDurationMs": 302000
+    },
+    {
+      "index": 8,
+      "title": "成都",
+      "artist": "赵雷",
+      "expectedDurationMs": 328000
+    },
+    {
+      "index": 9,
+      "title": "演员",
+      "artist": "薛之谦",
+      "expectedDurationMs": 261000
+    },
+    {
+      "index": 10,
+      "title": "丑八怪",
+      "artist": "薛之谦",
+      "expectedDurationMs": 252000
+    },
+    {
+      "index": 11,
+      "title": "模特",
+      "artist": "李荣浩",
+      "expectedDurationMs": 306000
+    },
+    {
+      "index": 12,
+      "title": "年少有为",
+      "artist": "李荣浩",
+      "expectedDurationMs": 279000
+    },
+    {
+      "index": 13,
+      "title": "孤勇者",
+      "artist": "陈奕迅",
+      "expectedDurationMs": 256000
+    },
+    {
+      "index": 14,
+      "title": "富士山下",
+      "artist": "陈奕迅",
+      "expectedDurationMs": 259000
+    },
+    {
+      "index": 15,
+      "title": "十年",
+      "artist": "陈奕迅",
+      "expectedDurationMs": 205000
+    },
+    {
+      "index": 16,
+      "title": "光年之外",
+      "artist": "G.E.M.邓紫棋",
+      "expectedDurationMs": 235000
+    },
+    {
+      "index": 17,
+      "title": "泡沫",
+      "artist": "G.E.M.邓紫棋",
+      "expectedDurationMs": 258000
+    },
+    {
+      "index": 18,
+      "title": "倒数",
+      "artist": "G.E.M.邓紫棋",
+      "expectedDurationMs": 229000
+    },
+    {
+      "index": 19,
+      "title": "后来",
+      "artist": "刘若英",
+      "expectedDurationMs": 341000
+    },
+    {
+      "index": 20,
+      "title": "倔强",
+      "artist": "五月天",
+      "expectedDurationMs": 263000
+    },
+    {
+      "index": 21,
+      "title": "知足",
+      "artist": "五月天",
+      "expectedDurationMs": 256000
+    },
+    {
+      "index": 22,
+      "title": "小幸运",
+      "artist": "田馥甄",
+      "expectedDurationMs": 263000
+    },
+    {
+      "index": 23,
+      "title": "起风了",
+      "artist": "买辣椒也用券",
+      "expectedDurationMs": 325000
+    },
+    {
+      "index": 24,
+      "title": "云烟成雨",
+      "artist": "房东的猫",
+      "expectedDurationMs": 240000
+    },
+    {
+      "index": 25,
+      "title": "漠河舞厅",
+      "artist": "柳爽",
+      "expectedDurationMs": 334000
+    },
+    {
+      "index": 26,
+      "title": "如愿",
+      "artist": "王菲",
+      "expectedDurationMs": 265000
+    },
+    {
+      "index": 27,
+      "title": "红豆",
+      "artist": "王菲",
+      "expectedDurationMs": 256000
+    },
+    {
+      "index": 28,
+      "title": "岁月神偷",
+      "artist": "金玟岐",
+      "expectedDurationMs": 244000
+    },
+    {
+      "index": 29,
+      "title": "慢慢喜欢你",
+      "artist": "莫文蔚",
+      "expectedDurationMs": 221000
+    },
+    {
+      "index": 30,
+      "title": "遇见",
+      "artist": "孙燕姿",
+      "expectedDurationMs": 210000
+    }
+  ],
+  "fixtureDurationNote": "原 K6.27 参考值 300000/293000 为手估错标，K6.28 修正为原版真实时长 341000/334000；expectedDurationMs 不再参与原唱锚点门禁，仅记录 durationVersionDiff。"
+}

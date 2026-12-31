@@ -1,0 +1,26 @@
+{
+  "quality": "320k",
+  "queryStyle": "title_artist",
+  "intervalMs": 1200,
+  "songs": [
+    {
+      "index": 1,
+      "title": "晴天",
+      "artist": "周杰伦",
+      "expectedDurationMs": 269000
+    },
+    {
+      "index": 2,
+      "title": "七里香",
+      "artist": "周杰伦",
+      "expectedDurationMs": 299000
+    },
+    {
+      "index": 4,
+      "title": "告白气球",
+      "artist": "周杰伦",
+      "expectedDurationMs": 215000
+    }
+  ],
+  "fixtureDurationNote": "原 K6.27 参考值 300000/293000 为手估错标，K6.28 修正为原版真实时长 341000/334000；expectedDurationMs 不再参与原唱锚点门禁，仅记录 durationVersionDiff。"
+}
