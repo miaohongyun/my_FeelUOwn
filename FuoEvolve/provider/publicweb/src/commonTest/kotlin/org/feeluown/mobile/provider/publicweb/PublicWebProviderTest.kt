@@ -136,7 +136,10 @@ class PublicWebProviderTest {
         ).resolveDetailed(track("tx:000T1Ws32MWrUj"), "320k")
         assertIs<AggregateResolutionResult.Failure>(trial)
         assertTrue(trial.failure.attempts.any { it.failureKind == AggregateFailureKind.PreviewOnly })
-        assertEquals(AggregatePlaybackFailure.PREVIEW_ONLY, trial.failure.playbackFailure)
+        // K6.29-C3：全部线路仅剩试听片段时，聚合失败统一归 EmptyResult（单条尝试的 PreviewOnly 明细仍完整保留在
+        // attempts 中），映射 SONG_NOT_FOUND → 包 A NO_SOURCE，避免被当成 RIGHTS_OR_PREVIEW 卡住自动推进。
+        assertEquals(AggregateFailureKind.EmptyResult, trial.failure.failureKind)
+        assertEquals(AggregatePlaybackFailure.SONG_NOT_FOUND, trial.failure.playbackFailure)
 
         // K6.24-A：上游显式声明 192kbps 但为完整曲目时不因码率 < 256 判成试听。
         val lowBitrateFull = provider(

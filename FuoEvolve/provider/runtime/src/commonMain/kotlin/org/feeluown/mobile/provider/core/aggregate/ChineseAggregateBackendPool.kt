@@ -189,7 +189,10 @@ object ChineseAggregateBackendPool {
             val body = safeGet(url) ?: return AggregateBackendOutcome.Failure(
                 AggregateFailureKind.Network, "gdstudio 请求失败、超时或响应超限",
             )
-            val root = parseObject(body) ?: return AggregateBackendOutcome.Failure(AggregateFailureKind.ParseError, "gdstudio 响应非 JSON")
+            val root = parseObject(body) ?: return AggregateBackendOutcome.Failure(
+                AggregateFailureKind.ParseError,
+                "gdstudio 响应非 JSON(${nonJsonBodySummary(body)})",
+            )
             val audioUrl = root["url"]?.jsonPrimitive?.contentOrNull?.takeIf { it.startsWith("http") }
                 ?: return AggregateBackendOutcome.Failure(
                     AggregateFailureKind.EmptyResult,
@@ -506,6 +509,31 @@ object ChineseAggregateBackendPool {
         }
 
         private fun parseObject(body: String): JsonObject? = runCatching { json.parseToJsonElement(body).jsonObject }.getOrNull()
+
+        /**
+         * K6.29-D-2.1：非 JSON 响应的脱敏体检摘要（供一次性诊断 br=320 返回的到底是风控 HTML、
+         * 纯文本 URL、空串还是其他 JSON 结构）。只保留类型/长度/首 120 字符预览，
+         * URL 与长 token 串一律打码，避免证据泄漏密钥或链接。
+         */
+        private fun nonJsonBodySummary(body: String): String {
+            val trimmed = body.trim()
+            if (trimmed.isEmpty()) return "emptyBody(len=${body.length})"
+            val kind = when {
+                trimmed.startsWith("<") -> "htmlOrXml"
+                trimmed.startsWith("[") -> "jsonArray"
+                trimmed.startsWith('"') -> "jsonString"
+                trimmed.startsWith("http://", ignoreCase = true) ||
+                    trimmed.startsWith("https://", ignoreCase = true) -> "plainUrlText"
+                else -> "text"
+            }
+            val preview = trimmed
+                .replace(Regex("""[\r\n\t]+"""), " ")
+                .replace('"', '\'')
+                .replace(Regex("""(?i)https?://\S+"""), "<url>")
+                .replace(Regex("""[A-Za-z0-9_\-]{24,}"""), "<redacted>")
+                .take(120)
+            return "$kind,len=${body.length},preview=$preview"
+        }
 
         private fun isTrialUrl(url: String): Boolean {
             val lower = url.lowercase()

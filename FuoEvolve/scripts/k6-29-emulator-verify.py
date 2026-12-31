@@ -1,0 +1,1005 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""K6.29-D2 模拟器双轨验收脚本（G14a Release 真实播放器 + G14b Debug 严口径仪器化）。
+
+只采集真实测量值，不伪造 PASS：
+ 1. 记录 AVD/API/adb devices、Release/Debug APK 路径与 SHA-256、原始模拟器代理（finally 恢复）；
+ 2. 启动模拟器、安装 Release APK、pm clear、授予通知权限；
+ 3. G14a：清空代理 -> 启动 App -> 输入「晴天 周杰伦」搜索 -> uiautomator 定位 Top1 并点击
+    （tClick 在 tap 发出前记录）-> 25s 每秒 dumpsys media_session 采样 state/position/metadata，
+    要求 state=PLAYING(3)、title=晴天、artist 含周杰伦、稳态 position rate 中位 ∈[0.95,1.05]；
+    若直连被模拟器 NAT 阻断则记录 logcat 原文与截图，再设代理 10.0.2.2:7897 重跑完整 Release 验证；
+ 4. G14b：运行 K629PlaybackInstrumentedTest（5 个方法共 7 个断言载荷），解析 XML 内部 timestamp
+    是否落在 [start-60s, end+60s]，拉取 k629-instrumented/*.json 汇总；
+ 5. finally 重新安装最终 Release APK 并启动确认，恢复原代理/亮屏，默认 adb emu kill。
+"""
+import argparse
+import glob
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+
+SDK = os.environ.get("ANDROID_SDK_ROOT", r"D:/Android/SDK")
+ADB = os.path.join(SDK, "platform-tools", "adb.exe")
+AAPT2 = os.path.join(SDK, "build-tools", "37.0.0", "aapt2.exe")
+APKSIGNER = os.path.join(SDK, "build-tools", "37.0.0", "apksigner.bat")
+PKG = "org.feeluown.mobile"
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+EVIDENCE_DIR = os.path.join(REPO, "docs", "evidence", "k6-29")
+SCREENSHOT_DIR = os.path.join(EVIDENCE_DIR, "screenshots")
+INSTRUMENTED_TEST = os.path.join(
+    REPO, "androidApp", "src", "androidTest", "kotlin", "org", "feeluown", "mobile",
+    "K629PlaybackInstrumentedTest.kt",
+)
+EXPECTED_PAYLOADS = [
+    "v1RealSearchTop1ClickPlaysOriginalContinuously",
+    "v2SingleRepeatWrapsAtRealTrackEnd",
+    "v3aNaturalTransitionsHaveMeasuredAudibleGap",
+    "v3bSub1PreloadedNoSourceIsSkippedWithoutAudiblePlayback",
+    "v3bSub2TimeoutTrackGetsRealAuditionThenAdvances",
+    "v3bSub3ConsecutiveNoSourceGuardVisitsN1ToN5ThenStops",
+    "v4BackgroundNaturalTransitionAndRepeatCommandVerified",
+]
+SEARCH_QUERY = "晴天 周杰伦"
+
+
+def run(cmd, timeout=120, cwd=None, env=None):
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=timeout, cwd=cwd, env=env)
+        return r.returncode, (r.stdout or "") + (r.stderr or "")
+    except subprocess.TimeoutExpired:
+        return 124, "TIMEOUT"
+
+
+def adb(*args, timeout=60):
+    _, out = run([ADB] + list(args), timeout=timeout)
+    return out.strip()
+
+
+def adb_shell(cmd, timeout=60):
+    return adb("shell", cmd, timeout=timeout)
+
+
+def devices():
+    return [line.split()[0] for line in adb("devices").splitlines()[1:] if line.strip().endswith("device")]
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def ensure_emulator(avd):
+    if devices():
+        return devices()[0], False
+    qemu = os.path.join(SDK, "emulator", "qemu", "windows-x86_64", "qemu-system-x86_64-headless.exe")
+    env = dict(os.environ)
+    dll_paths = os.path.join(SDK, "emulator", "lib64") + os.pathsep + os.path.dirname(qemu)
+    env["PATH"] = dll_paths + os.pathsep + env.get("PATH", "")
+    cmd = [qemu, "-avd", avd, "-no-snapshot", "-no-boot-anim", "-no-window", "-gpu", "swiftshader_indirect"]
+    subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
+    deadline = time.time() + 300
+    while time.time() < deadline:
+        if devices():
+            if adb("shell", "getprop", "sys.boot_completed").strip() == "1":
+                return devices()[0], True
+        time.sleep(3)
+    raise RuntimeError("emulator boot timeout")
+
+
+def ensure_adbkeyboard():
+    """确保模拟器已安装 ADBKeyboard（用于 adb 注入中文搜索词）；返回 (是否可用, 说明)。"""
+    apk_path = os.path.join(REPO, "build", "k6-27-logs", "ADBKeyboard.apk")
+    pkgs = adb_shell("pm list packages")
+    if "com.android.adbkeyboard" in pkgs:
+        return True, "already_installed"
+    if os.path.exists(apk_path):
+        code, out = run([ADB, "install", "-r", apk_path], timeout=120)
+        if code == 0:
+            return True, "installed_from_" + os.path.relpath(apk_path, REPO).replace("\\", "/")
+        return False, "install_failed: " + out.strip()[:200]
+    return False, "apk_missing:" + apk_path
+
+
+def screenshot(name):
+    os.makedirs(SCREENSHOT_DIR, exist_ok=True)
+    remote = "/data/local/tmp/" + name + ".png"
+    adb_shell("screencap -p " + remote)
+    dst = os.path.join(SCREENSHOT_DIR, name + ".png")
+    adb("pull", remote, dst)
+    adb_shell("rm -f " + remote)
+    return os.path.relpath(dst, REPO).replace("\\", "/") if os.path.exists(dst) else ""
+
+
+def ui_dump():
+    adb_shell("uiautomator dump /sdcard/k629_ui.xml")
+    local = os.path.join(REPO, "build", "k6-29-logs", "ui.xml")
+    os.makedirs(os.path.dirname(local), exist_ok=True)
+    adb("pull", "/sdcard/k629_ui.xml", local)
+    try:
+        return ET.parse(local).getroot()
+    except Exception:
+        return None
+
+
+def node_bounds(node):
+    b = node.attrib.get("bounds", "")
+    m = re.findall(r"-?\d+", b)
+    if len(m) != 4:
+        return None
+    x1, y1, x2, y2 = map(int, m)
+    if x2 <= x1 or y2 <= y1:
+        return None
+    return (x1 + x2) // 2, (y1 + y2) // 2
+
+
+def subtree_text(node):
+    return (node.attrib.get("text", "") + " " + node.attrib.get("content-desc", "")).strip()
+
+
+def find_song_row(root, title, artist):
+    """在 uiautomator 树中找同时含标题与歌手的最佳可点击卡片，返回 (cx, cy, detail)。"""
+    best = None
+    for parent in root.iter("node"):
+        texts = []
+        bounds_candidate = None
+        for child in parent.iter("node"):
+            t = subtree_text(child)
+            if t:
+                texts.append(t)
+                if bounds_candidate is None and t == title:
+                    bounds_candidate = node_bounds(child)
+        joined = " ".join(texts)
+        if title in joined and artist in joined:
+            tb = node_bounds(parent)
+            if tb is not None and (bounds_candidate is not None or title in joined):
+                # 优先节点自身 bounds 最贴近标题节点的祖先卡片
+                depth_bonus = len(list(parent.iter("node")))
+                if best is None or depth_bonus < best[0]:
+                    best = (depth_bonus, tb, joined[:160])
+    if best is None:
+        return None
+    return best[1][0], best[1][1], best[2]
+
+
+def parse_media_session(dump):
+    """解析 dumpsys media_session 中当前 Playing/有 metadata 的 PlaybackState。"""
+    state = None
+    position = None
+    title = ""
+    artist = ""
+    # 取最后一个出现 playbackState 的段落（通常为活跃 audio session）
+    m_all = list(re.finditer(r"state=PlaybackState \{state=(\d+)\(([^)]*)\), position=(\d+)", dump))
+    if m_all:
+        m = m_all[-1]
+        state = int(m.group(1))
+        position = int(m.group(3))
+    desc = re.findall(r"description=([^,\n]+),\s*([^,\n]+),\s*([^,\n]*)", dump)
+    if desc:
+        title = desc[-1][0].strip()
+        artist = desc[-1][1].strip()
+    if not title:
+        tm = re.findall(r"METADATA_KEY_TITLE[^\n]*?=(.*)", dump)
+        if tm:
+            title = tm[-1].strip()
+    if not artist:
+        am = re.findall(r"METADATA_KEY_ARTIST[^\n]*?=(.*)", dump)
+        if am:
+            artist = am[-1].strip()
+    return state, position, title, artist
+
+
+def input_search_query(query):
+    """优先 ADBKeyboard 广播输入中文；不可用则返回方式说明供如实记录。"""
+    pkgs = adb_shell("pm list packages")
+    ime = adb_shell("settings get secure default_input_method")
+    if "com.android.adbkeyboard" in pkgs:
+        adb_shell("ime enable com.android.adbkeyboard/.AdbIME")
+        adb_shell("ime set com.android.adbkeyboard/.AdbIME")
+        time.sleep(1)
+        # 广播内容用 base64 避免 shell 引号与编码问题
+        import base64
+        b64 = base64.b64encode(query.encode("utf-8")).decode("ascii")
+        adb_shell("am broadcast -a ADB_INPUT_B64 --es msg " + b64)
+        return "ADBKeyboard", ime
+    return "UNAVAILABLE", ime
+
+
+def tap_search_entry_and_type(query):
+    """在首页点击搜索入口 -> 等待 EditText -> 输入（ADBKeyboard）-> 触发搜索。"""
+    root = ui_dump()
+    if root is None:
+        return False, "uiautomator dump 失败"
+    entry = None
+    for n in root.iter("node"):
+        if n.attrib.get("content-desc") == "搜索":
+            entry = node_bounds(n) or node_bounds(_find_clickable_ancestor(n, root))
+            break
+    if entry is None:
+        # 有的首页用 text=搜索
+        for n in root.iter("node"):
+            if "搜索" in subtree_text(n):
+                entry = node_bounds(n)
+                if entry:
+                    break
+    if entry is None:
+        return False, "未找到首页搜索入口"
+    adb_shell("input tap %d %d" % entry)
+    time.sleep(2)
+    method, orig_ime = input_search_query(query)
+    if method != "ADBKeyboard":
+        return False, "无 ADBKeyboard 可输入中文，origIme=" + orig_ime
+    time.sleep(1.5)
+    # 触发搜索：找可点击的「搜索」按钮，否则 ENTER
+    root = ui_dump()
+    clicked = False
+    if root is not None:
+        for n in root.iter("node"):
+            if n.attrib.get("content-desc") == "搜索" and n.attrib.get("clickable") == "true":
+                b = node_bounds(n)
+                if b:
+                    adb_shell("input tap %d %d" % b)
+                    clicked = True
+                    break
+    if not clicked:
+        adb_shell("input keyevent 66")
+    return True, "ADBKeyboard"
+
+
+def _find_clickable_ancestor(node, root):
+    parent_map = {c: p for p in root.iter() for c in p}
+    cur = node
+    for _ in range(6):
+        cur = parent_map.get(cur)
+        if cur is None:
+            break
+        if cur.attrib.get("clickable") == "true":
+            return cur
+    return node
+
+
+def _norm_title(text):
+    """K6.29-D-2.4：严格标题口径（仅去首尾空白），禁止 startswith 放过 晴天 DJ版 等变体。"""
+    return (text or "").strip()
+
+
+def _clickable_rect(node):
+    """返回节点 bounds 四元组 (x1, y1, x2, y2)，非法返回 None。"""
+    m = re.findall(r"-?\d+", node.attrib.get("bounds", ""))
+    if len(m) != 4:
+        return None
+    x1, y1, x2, y2 = map(int, m)
+    if x2 <= x1 or y2 <= y1:
+        return None
+    return x1, y1, x2, y2
+
+
+def _text_segments(raw):
+    """把 Compose 合并语义节点的 text 拆成段（换行 / 逗号分隔：标题, 歌手 · 专辑, 来源）。"""
+    raw = (raw or "").strip()
+    if not raw:
+        return []
+    parts = [p.strip() for p in re.split(r"[\r\n]+", raw) if p.strip()]
+    if len(parts) == 1:
+        head = re.split(r"[,，]", raw)[0].strip()
+        if head and head != raw:
+            parts = [head, raw]
+    return parts
+
+
+def _row_texts(node):
+    """收集可点击卡片自身与子树中的文本段（去重，保持出现顺序）。"""
+    texts = []
+    for seg in _text_segments(node.attrib.get("text")):
+        if seg not in texts:
+            texts.append(seg)
+    for c in node.iter("node"):
+        if c is node:
+            continue
+        for seg in _text_segments(c.attrib.get("text")):
+            if seg not in texts:
+                texts.append(seg)
+    return texts
+
+
+def find_song_rows(root, anchor_title="晴天"):
+    """K6.29-D-2.4：以「晴天」结果卡片为锚点，定位搜索结果列表中的全部可点击歌曲卡片。
+
+    搜索结果卡片是同一列垂直排列的可点击容器（与锚点行水平范围重叠、高度 100~800px）。
+    用锚点行几何关系找下方第 2 首，避免依赖 Compose 文本合并形态，也避免把首页/按钮误当卡片。
+    """
+    parent_map = {c: p for p in root.iter("node") for c in p}
+    anchor_rect = None
+    anchor_area = None
+    for node in root.iter("node"):
+        segments = _text_segments(node.attrib.get("text"))
+        if anchor_title not in segments:
+            continue
+        cur = node
+        for _ in range(6):
+            if cur is None:
+                break
+            if cur.attrib.get("clickable") == "true":
+                r = _clickable_rect(cur)
+                if r and 100 <= (r[3] - r[1]) <= 800:
+                    area = (r[2] - r[0]) * (r[3] - r[1])
+                    if anchor_rect is None or area < anchor_area:
+                        anchor_rect, anchor_area = r, area
+                break
+            cur = parent_map.get(cur)
+    if anchor_rect is None:
+        return []
+    ax1, ay1, ax2, ay2 = anchor_rect
+    rows = []
+    seen = set()
+    for node in root.iter("node"):
+        if node.attrib.get("clickable") != "true":
+            continue
+        r = _clickable_rect(node)
+        if not r:
+            continue
+        x1, y1, x2, y2 = r
+        height = y2 - y1
+        if height < 100 or height > 800:
+            continue
+        overlap = min(x2, ax2) - max(x1, ax1)
+        if overlap <= 0 or overlap < 0.6 * min(x2 - x1, ax2 - ax1):
+            continue
+        if y1 < ay1 - 80:
+            continue
+        descs = [(c.attrib.get("content-desc") or "").strip() for c in node.iter("node")]
+        if any(d in ("下一首", "上一首") for d in descs):
+            continue
+        key = (x1, y1, x2, y2)
+        if key in seen:
+            continue
+        seen.add(key)
+        texts = _row_texts(node)
+        title = texts[0] if texts else ""
+        if not title:
+            continue
+        rows.append({
+            "cx": (x1 + x2) // 2,
+            "cy": (y1 + y2) // 2,
+            "top": y1,
+            "bottom": y2,
+            "title": title,
+            "texts": texts[:6],
+        })
+    rows.sort(key=lambda r: r["top"])
+    return rows
+
+
+def find_repeat_label(root):
+    """在播放页 UI 树中找循环模式文字按钮（不循环/全部循环/单曲循环），返回 (label, node, bounds)。"""
+    labels = ("不循环", "全部循环", "单曲循环")
+    for node in root.iter("node"):
+        text = (node.attrib.get("text") or "").strip()
+        if text in labels:
+            b = node_bounds(node)
+            if b:
+                return text, node, b
+    return None, None, None
+
+
+def find_mini_player(root, title):
+    """定位搜索结果页底部的迷你播放条（可点击容器：含当前曲目标题 + 播放控制 content-desc）。"""
+    for node in root.iter("node"):
+        if node.attrib.get("clickable") != "true":
+            continue
+        texts = []
+        descs = []
+        for c in node.iter("node"):
+            texts.extend(_text_segments(c.attrib.get("text")))
+            d = (c.attrib.get("content-desc") or "").strip()
+            if d:
+                descs.append(d)
+        if title and any(_norm_title(t) == title for t in texts) and \
+                any(d in ("下一首", "上一首", "播放", "暂停") for d in descs):
+            b = node_bounds(node)
+            if b:
+                return b
+    return None
+
+
+def _tap_clickable(node, root):
+    """优先点击节点自身，若不可点击则向上找可点击祖先；返回是否已点击。"""
+    cur = node
+    for _ in range(6):
+        if cur is None:
+            break
+        if cur.attrib.get("clickable") == "true":
+            b = node_bounds(cur)
+            if b:
+                adb_shell("input tap %d %d" % b)
+                return True
+        cur = _find_clickable_ancestor(cur, root) if cur is node else None
+    b = node_bounds(node)
+    if b:
+        adb_shell("input tap %d %d" % b)
+        return True
+    return False
+
+
+def _collect_media_samples(duration_s, stop_after_ready_s=None):
+    """按 1s 对齐节拍采集 dumpsys media_session 样本。"""
+    samples = []
+    first_playing_wall = -1.0
+    deadline = time.time() + duration_s
+    while time.time() < deadline:
+        loop_started = time.time()
+        dump = adb_shell("dumpsys media_session")
+        st, pos, title, artist = parse_media_session(dump)
+        wall = time.time() * 1000.0
+        samples.append({"wallMs": round(wall, 1), "state": st, "positionMs": pos,
+                        "title": title, "artist": artist})
+        if first_playing_wall < 0 and st == 3 and title:
+            first_playing_wall = wall
+        if stop_after_ready_s and first_playing_wall >= 0 and \
+                (wall - first_playing_wall) >= stop_after_ready_s * 1000.0:
+            break
+        time.sleep(max(0.05, 1.0 - (time.time() - loop_started)))
+    return samples, first_playing_wall
+
+
+def _steady_rate(samples, expected_title):
+    """计算指定标题曲目在 state==3 时的相邻样本 position 速率中位数（dt 0.7~1.3s）。"""
+    steady = [s for s in samples
+              if s["state"] == 3 and s["positionMs"] is not None
+              and _norm_title(s["title"]) == expected_title]
+    rates = []
+    for i in range(1, len(steady)):
+        dt = (steady[i]["wallMs"] - steady[i - 1]["wallMs"]) / 1000.0
+        dp = steady[i]["positionMs"] - steady[i - 1]["positionMs"]
+        if 0.7 <= dt <= 1.3 and dp >= 0:
+            rates.append(dp / dt / 1000.0)
+    return steady, rates
+
+
+def verify_second_track_and_repeat(proxy_label, run_out):
+    """K6.29-D-2.4 P1：G14a 追加真实 UI 实测 —— 点第 2 首 + 循环模式切单曲循环。
+
+    - 返回播放页按 BACK 回到搜索结果，解析真实歌曲卡片，点 Top1 之后的第一首；
+    - dumpsys media_session 断言曲目切换到新标题、state==3 连续 position 增长 ≥15s、速率 0.95~1.05；
+    - 在播放页找“循环模式”文字按钮并点击至“单曲循环”，以真实 UI 文案确认生效；
+    - 全程失败即 pass=false（不做可选跳过）。
+    """
+    second_out = {
+        "attempted": True,
+        "clicked": False,
+        "expectedTitle": "",
+        "titleSwitched": False,
+        "state3": False,
+        "positionGrowthMs": 0,
+        "steadyRateMedian": -1,
+        "steadyRateMin": -1,
+        "steadyRateMax": -1,
+        "steadyRateCount": 0,
+        "pass": False,
+        "note": "",
+    }
+    repeat_out = {
+        "attempted": True,
+        "labelBefore": "",
+        "labelAfter": "",
+        "tapCount": 0,
+        "pass": False,
+        "note": "",
+    }
+    out = {"secondTrack": second_out, "repeatUi": repeat_out}
+
+    # 1) 定位搜索结果列表：点歌后通常仍停留在结果页（底部迷你播放条），仅在全屏播放页才需要按 BACK
+    root = ui_dump()
+    pressed_back = False
+    if root is not None and find_repeat_label(root)[0] is not None:
+        adb_shell("input keyevent 4")
+        time.sleep(1.5)
+        pressed_back = True
+        root = ui_dump()
+    rows = find_song_rows(root, "晴天") if root is not None else []
+    if not rows and not pressed_back:
+        # 可能停在其他中间页：返回一次后再取
+        adb_shell("input keyevent 4")
+        time.sleep(1.5)
+        root = ui_dump()
+        rows = find_song_rows(root, "晴天") if root is not None else []
+    out["resultRows"] = [{"title": r["title"], "top": r["top"]} for r in rows[:10]]
+    second_row = None
+    anchor_row = next((r for r in rows if _norm_title(r["title"]) == "晴天"), None)
+    if anchor_row is not None:
+        # 真实列表顺序：锚点（第 1 首）下方紧邻的第一张卡片即第 2 首
+        below = [r for r in rows if r["top"] > anchor_row["top"] + 60]
+        if below:
+            second_row = below[0]
+    if second_row is None:
+        for r in rows:
+            if _norm_title(r["title"]) and _norm_title(r["title"]) != "晴天":
+                second_row = r
+                break
+    if second_row is None:
+        # 兜底：按常见周杰伦曲目在结果卡片中定位（仍走真实 UI 文本，不伪造）
+        for cand in ("七里香", "夜曲", "稻香", "青花瓷", "简单爱", "告白气球", "搁浅", "彩虹", "一路向北", "枫"):
+            hit = find_song_row(root, cand, "周杰伦") if root is not None else None
+            if hit:
+                second_row = {"cx": hit[0], "cy": hit[1], "title": cand, "texts": [cand, hit[2]]}
+                break
+    if second_row is None:
+        second_out["note"] = "未在搜索结果 UI 中定位到第 2 首歌曲卡片"
+        repeat_out["note"] = "第 2 首未定位，放弃重复模式 UI 验证"
+        return out
+
+    second_title = _norm_title(second_row["title"])
+    second_out["expectedTitle"] = second_title
+    second_out["rowTexts"] = second_row.get("texts", [])
+    adb_shell("input tap %d %d" % (second_row["cx"], second_row["cy"]))
+    second_out["clicked"] = True
+
+    # 2) 采样 ≥17s：要求新曲 state==3、position 连续增长 ≥15s、速率 0.95~1.05
+    samples, _ = _collect_media_samples(duration_s=26.0, stop_after_ready_s=17.0)
+    second_out["samples"] = samples
+    steady, rates = _steady_rate(samples, second_title)
+    second_out["state3"] = any(s["state"] == 3 and _norm_title(s["title"]) == second_title for s in samples)
+    second_out["titleSwitched"] = bool(steady)
+    if steady:
+        growth = (steady[-1]["positionMs"] or 0) - (steady[0]["positionMs"] or 0)
+        wall_growth = steady[-1]["wallMs"] - steady[0]["wallMs"]
+        second_out["positionGrowthMs"] = int(growth)
+        second_out["wallGrowthMs"] = round(wall_growth, 1)
+        if rates:
+            sr = sorted(rates)
+            second_out["steadyRateCount"] = len(sr)
+            second_out["steadyRateMedian"] = round(sr[len(sr) // 2], 4)
+            second_out["steadyRateMin"] = round(sr[0], 4)
+            second_out["steadyRateMax"] = round(sr[-1], 4)
+    if steady:
+        second_out["playingScreenshot"] = screenshot("release-%s-second-track-playing" % proxy_label)
+    rate_ok = bool(rates) and 0.95 <= second_out["steadyRateMedian"] <= 1.05
+    second_out["pass"] = bool(
+        second_out["clicked"] and second_out["titleSwitched"] and second_out["state3"]
+        and second_out["positionGrowthMs"] >= 15_000 and rate_ok
+    )
+    if not second_out["pass"]:
+        second_out["note"] = (
+            "clicked=%s switched=%s state3=%s growth=%sms median=%s"
+            % (second_out["clicked"], second_out["titleSwitched"], second_out["state3"],
+               second_out["positionGrowthMs"], second_out["steadyRateMedian"])
+        )
+
+    # 3) 循环模式 UI：在当前播放页点击循环按钮直到文案变为「单曲循环」
+    root = ui_dump()
+    label, node, _ = find_repeat_label(root) if root is not None else (None, None, None)
+    if label is None:
+        # 点歌后通常停留在搜索结果页 + 底部迷你播放条，先点迷你条进入全屏播放页
+        mini = find_mini_player(root, second_title) if root is not None else None
+        if mini is None and root is not None:
+            mini = find_mini_player(root, _norm_title(run_out.get("playedTitle", "")))
+        if mini is not None:
+            adb_shell("input tap %d %d" % mini)
+            time.sleep(1.5)
+            root = ui_dump()
+            label, node, _ = find_repeat_label(root) if root is not None else (None, None, None)
+    if label is None:
+        repeat_out["note"] = "播放页未找到循环模式文字按钮"
+        return out
+    repeat_out["labelBefore"] = label
+    taps = 0
+    while label != "单曲循环" and taps < 4:
+        if not _tap_clickable(node, root):
+            break
+        taps += 1
+        time.sleep(0.9)
+        root = ui_dump()
+        label, node, _ = find_repeat_label(root) if root is not None else (None, None, None)
+        if label is None:
+            break
+    repeat_out["tapCount"] = taps
+    repeat_out["labelAfter"] = label or ""
+    repeat_out["pass"] = label == "单曲循环"
+    repeat_out["screenshot"] = screenshot("release-%s-repeat-single" % proxy_label)
+    if not repeat_out["pass"]:
+        repeat_out["note"] = "循环按钮点击 %d 次后文案为 %s，未达 单曲循环" % (taps, label)
+    return out
+
+
+def run_release_playback(proxy_label, set_proxy_cmd, result):
+    """执行一次完整 Release 搜索->点击->25s dumpsys media_session 采样，返回 dict 并写入 result。"""
+    run_out = {
+        "proxyLabel": proxy_label,
+        "searchTyped": False,
+        "clickedTitle": "",
+        "playedTitle": "",
+        "playedArtist": "",
+        "pass": False,
+    }
+    adb_shell(set_proxy_cmd)
+    time.sleep(1)
+    run_out["proxySettingAfter"] = adb_shell("settings get global http_proxy")
+    adb_shell("pm clear " + PKG)
+    if _has_perm():
+        adb_shell("pm grant " + PKG + " android.permission.POST_NOTIFICATIONS")
+    adb_shell("am start -n " + PKG + "/.MainActivity")
+    time.sleep(6)
+    shot_home = screenshot("release-%s-home" % proxy_label)
+    run_out["homeScreenshot"] = shot_home
+    typed, input_note = tap_search_entry_and_type(SEARCH_QUERY)
+    run_out["inputNote"] = input_note
+    run_out["searchTyped"] = typed
+    if not typed:
+        adb_shell("logcat -d -v brief | grep -iE 'UnknownHostException|ConnectException|SocketTimeout' | tail -20")
+        run_out["networkErrorLogcat"] = adb_shell(
+            "logcat -d -v brief | grep -iE 'UnknownHostException|ConnectException|SocketTimeout|SSLException' | tail -30")
+        screenshot("release-%s-direct-unavailable" % proxy_label)
+        return run_out
+    time.sleep(3)
+    shot_result = screenshot("release-search-result" if proxy_label == "direct" else "release-proxy-search-result")
+    run_out["searchResultScreenshot"] = shot_result
+    root = ui_dump()
+    row = find_song_row(root, "晴天", "周杰伦") if root is not None else None
+    if row is None:
+        run_out["clickError"] = "未在 UI 树中找到 晴天/周杰伦 结果卡片"
+        run_out["networkErrorLogcat"] = adb_shell(
+            "logcat -d -v brief | grep -iE 'UnknownHostException|ConnectException|SocketTimeout|SSLException' | tail -40")
+        screenshot("release-%s-unavailable" % proxy_label)
+        return run_out
+    cx, cy, detail = row
+    run_out["clickedTitle"] = "晴天"
+    run_out["clickDetail"] = detail
+    t_click = time.time() * 1000.0
+    adb_shell("input tap %d %d" % (cx, cy))
+    samples = []
+    first_playing_ms = -1
+    deadline = time.time() + 25.0
+    playing_shot = ""
+    while time.time() < deadline:
+        loop_started = time.time()
+        dump = adb_shell("dumpsys media_session")
+        st, pos, title, artist = parse_media_session(dump)
+        wall = time.time() * 1000.0 - t_click
+        samples.append({"wallMs": round(wall, 1), "state": st, "positionMs": pos, "title": title, "artist": artist})
+        if first_playing_ms < 0 and st == 3 and title:
+            first_playing_ms = wall
+        if first_playing_ms >= 0 and not playing_shot and wall - first_playing_ms > 4000:
+            playing_shot = screenshot("release-playing" if proxy_label == "direct" else "release-proxy-playing")
+            if proxy_label == "direct":
+                run_out["playingScreenshot"] = playing_shot
+        # 采样节拍对齐 1s：扣除本轮回显耗时，避免 dumpsys 延迟把 dt 推过 1s±0.3s 窗口。
+        time.sleep(max(0.05, 1.0 - (time.time() - loop_started)))
+    run_out["releaseSamples"] = samples
+    run_out["releaseStartLatencyMs"] = first_playing_ms
+    played = next((s for s in samples if s["state"] == 3 and s["title"]), None)
+    if played:
+        run_out["playedTitle"] = played["title"]
+        run_out["playedArtist"] = played["artist"]
+    # 稳态 position rate 中位数：1s±0.3s 相邻样本
+    rates = []
+    steady = [s for s in samples if s["state"] == 3 and s["positionMs"] is not None]
+    for i in range(1, len(steady)):
+        dt = (steady[i]["wallMs"] - steady[i - 1]["wallMs"]) / 1000.0
+        dp = steady[i]["positionMs"] - steady[i - 1]["positionMs"]
+        if 0.7 <= dt <= 1.3 and dp >= 0:
+            rates.append(dp / dt / 1000.0)
+    run_out["steadyRateCount"] = len(rates)
+    if rates:
+        sr = sorted(rates)
+        run_out["steadyRateMedian"] = round(sr[len(sr) // 2], 4)
+        run_out["steadyRateMin"] = round(sr[0], 4)
+        run_out["steadyRateMax"] = round(sr[-1], 4)
+    # K6.29-D-2.4：严格标题口径——规范化（去首尾空白）后精确等于「晴天」，禁止 startswith 放行变体。
+    title_ok = _norm_title(run_out.get("playedTitle", "")) == "晴天"
+    artist_ok = "周杰伦" in run_out.get("playedArtist", "")
+    rate_ok = bool(rates) and 0.95 <= run_out.get("steadyRateMedian", -1) <= 1.05
+    main_ok = bool(played and title_ok and artist_ok and rate_ok)
+    run_out["mainTrackPass"] = main_ok
+    # K6.29-D-2.4：补齐 G14a 第 2 首真实点击 + 单曲循环 UI 实测（任一失败即整体 FAIL，不可跳过）。
+    if main_ok:
+        extra = verify_second_track_and_repeat(proxy_label, run_out)
+        run_out["secondTrack"] = extra["secondTrack"]
+        run_out["repeatUi"] = extra["repeatUi"]
+        if extra.get("resultRows") is not None:
+            run_out["resultRows"] = extra["resultRows"]
+    else:
+        run_out["secondTrack"] = {"attempted": False, "pass": False, "note": "主曲未通过，跳过第 2 首验证"}
+        run_out["repeatUi"] = {"attempted": False, "pass": False, "note": "主曲未通过，跳过循环 UI 验证"}
+    extra_ok = bool(run_out["secondTrack"].get("pass")) and bool(run_out["repeatUi"].get("pass"))
+    run_out["pass"] = bool(main_ok and extra_ok)
+    return run_out
+
+
+def _has_perm():
+    out = adb_shell("dumpsys package " + PKG + " | grep POST_NOTIFICATIONS")
+    return "POST_NOTIFICATIONS" in out
+
+
+def parse_androidtest_xml():
+    pattern = os.path.join(REPO, "androidApp", "build", "outputs", "androidTest-results", "**", "TEST-*.xml")
+    files = sorted(glob.glob(pattern, recursive=True))
+    suites = []
+    total = failures = errors = skipped = 0
+    ts_min = None
+    ts_max = None
+    ts_values = []
+    for f in files:
+        root = ET.parse(f).getroot()
+        t = int(root.attrib.get("tests", 0))
+        fa = int(root.attrib.get("failures", 0))
+        er = int(root.attrib.get("errors", 0))
+        sk = int(root.attrib.get("skipped", 0))
+        total += t
+        failures += fa
+        errors += er
+        skipped += sk
+        ts = root.attrib.get("timestamp", "")
+        ts_values.append(ts)
+        suites.append({
+            "file": os.path.relpath(f, REPO).replace("\\", "/"),
+            "name": root.attrib.get("name", ""),
+            "tests": t, "failures": fa, "errors": er, "skipped": sk,
+            "timestamp": ts,
+            "cases": [
+                {"name": c.attrib.get("name", ""), "classname": c.attrib.get("classname", ""),
+                 "failure": (c.findtext("failure") or "")[:400]}
+                for c in root.iter("testcase")
+            ],
+        })
+    return suites, total, failures, errors, skipped, ts_values
+
+
+def parse_iso_ms(s):
+    """解析 AndroidJUnitRunner XML 的 UTC 无时区时间戳（如 2026-12-31T01:43:38）为 epoch ms。"""
+    try:
+        from datetime import datetime
+        import calendar
+        dt = datetime.strptime(s.split(".")[0].replace("Z", ""), "%Y-%m-%dT%H:%M:%S")
+        return calendar.timegm(dt.timetuple()) * 1000
+    except Exception:
+        return None
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--apk", required=True, help="最终 Release APK 路径")
+    ap.add_argument("--debug-apk", default="", help="Debug APK 路径（可选，记录 SHA-256）")
+    ap.add_argument("--avd", default="Medium_Phone")
+    ap.add_argument("--keep-emulator", action="store_true")
+    ap.add_argument("--skip-release", action="store_true")
+    ap.add_argument("--skip-instrumentation", action="store_true")
+    ap.add_argument("--gradle", default=os.path.join(REPO, "gradlew.bat"))
+    args = ap.parse_args()
+
+    os.makedirs(EVIDENCE_DIR, exist_ok=True)
+    apk = os.path.abspath(args.apk)
+    result = {
+        "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "avd": args.avd,
+        "releaseApk": {
+            "path": apk,
+            "sizeBytes": os.path.getsize(apk) if os.path.exists(apk) else -1,
+            "sha256": sha256_file(apk) if os.path.exists(apk) else "",
+        },
+        "instrumentationStatus": "NOT_RUN",
+        "releaseDirectStatus": "NOT_RUN",
+    }
+    if args.debug_apk and os.path.exists(args.debug_apk):
+        result["debugApk"] = {
+            "path": os.path.abspath(args.debug_apk),
+            "sizeBytes": os.path.getsize(args.debug_apk),
+            "sha256": sha256_file(os.path.abspath(args.debug_apk)),
+        }
+    code, badging = run([AAPT2, "dump", "badging", apk], timeout=60)
+    pkg_line = next((l for l in badging.splitlines() if l.startswith("package:")), "")
+    m = re.search(r"versionName='([^']*)'", pkg_line)
+    result["releaseApk"].update({
+        "packageLine": pkg_line,
+        "versionName": m.group(1) if m else "",
+        "aapt2Exit": code,
+    })
+    code, sign_out = run([APKSIGNER, "verify", "--verbose", apk], timeout=60)
+    result["releaseApk"].update({
+        "apksignerVerify": sign_out.strip(),
+        "apksignerExit": code,
+        "signatureVerifies": "Verifies" in sign_out,
+        "v2Scheme": "Verified using v2 scheme (APK Signature Scheme v2): true" in sign_out,
+    })
+
+    serial, started = ensure_emulator(args.avd)
+    result["serial"] = serial
+    result["emulatorStartedByScript"] = started
+    kb_ok, kb_note = ensure_adbkeyboard()
+    result["adbKeyboardAvailable"] = kb_ok
+    result["adbKeyboardNote"] = kb_note
+    result["adbDevices"] = adb("devices")
+    result["androidRelease"] = adb_shell("getprop ro.build.version.release")
+    result["sdkInt"] = adb_shell("getprop ro.build.version.sdk")
+    original_proxy = adb_shell("settings get global http_proxy")
+    result["originalProxy"] = original_proxy
+    original_ime = adb_shell("settings get secure default_input_method")
+    result["originalIme"] = original_ime
+
+    try:
+        if not args.skip_release:
+            adb("uninstall", PKG)
+            code, inst_out = run([ADB, "install", "-r", apk], timeout=180)
+            result["releaseInstallExit"] = code
+            result["releaseInstallOutput"] = inst_out.strip()[:500]
+
+            # G14a：优先无代理直连
+            direct = run_release_playback("direct", "settings put global http_proxy :0", result)
+            result["releaseProxySetting"] = direct.get("proxySettingAfter", "")
+            result["releaseDirect"] = direct
+            result["releaseDirectStatus"] = "PASS" if direct.get("pass") else "FAIL"
+            if direct.get("pass"):
+                result["releaseSamples"] = direct.get("releaseSamples", [])
+                result["releaseStartLatencyMs"] = direct.get("releaseStartLatencyMs")
+                result["releasePlaybackTitle"] = direct.get("playedTitle", "")
+                result["releasePlaybackArtist"] = direct.get("playedArtist", "")
+            else:
+                result["releaseDirectBlockedByNetwork"] = True
+                direct_logcat = direct.get("networkErrorLogcat") or adb_shell(
+                    "logcat -d -v brief | grep -iE 'UnknownHostException|ConnectException|SocketTimeout|SSLException' | tail -40")
+                result["releaseDirectNetworkErrorLogcat"] = direct_logcat
+                if not any(a.get("name") == "release-direct-unavailable.png" for a in result.get("screenshots", [])):
+                    shot = screenshot("release-direct-unavailable")
+                    if shot:
+                        result.setdefault("screenshots", []).append(shot)
+                # 直连失败：设代理重跑完整 Release 验证
+                proxied = run_release_playback("proxy", "settings put global http_proxy 10.0.2.2:7897", result)
+                result["releaseProxy"] = proxied
+                result["releaseProxyStatus"] = "PASS" if proxied.get("pass") else "FAIL"
+                if proxied.get("pass"):
+                    result["releaseSamples"] = proxied.get("releaseSamples", [])
+                    result["releaseStartLatencyMs"] = proxied.get("releaseStartLatencyMs")
+                    result["releasePlaybackTitle"] = proxied.get("playedTitle", "")
+                    result["releasePlaybackArtist"] = proxied.get("playedArtist", "")
+                # 直连失败后的代理验证必须 PASS 才满足 G14a 最低达标线
+                result["releaseStatus"] = "PASS" if proxied.get("pass") else "FAIL"
+            if direct.get("pass"):
+                result["releaseStatus"] = "PASS"
+            # 二次点击第 2 首验证（若可点击列表含 七里香）
+        if not args.skip_instrumentation and os.path.exists(INSTRUMENTED_TEST):
+            # 清理旧 XML/附加输出，避免非本次窗口的历史结果混入统计。
+            shutil.rmtree(os.path.join(REPO, "androidApp", "build", "outputs", "androidTest-results"), ignore_errors=True)
+            shutil.rmtree(os.path.join(REPO, "androidApp", "build", "outputs", "connected_android_test_additional_output"), ignore_errors=True)
+            adb_shell("rm -f /sdcard/Android/media/" + PKG + "/additional_test_output/k629-instrumented/*.json")
+            adb_shell("logcat -c")
+            inst_start = time.time() * 1000.0
+            result["instrumentationStartWallMs"] = int(inst_start)
+            env = dict(os.environ)
+            # Gradle 9 需要 JDK17 启动；JDK25 通过 installations.paths 提供给 toolchain 测试任务
+            if os.path.isdir(r"D:/Soft/Java/jdk-17.0.5"):
+                env["JAVA_HOME"] = r"D:/Soft/Java/jdk-17.0.5"
+            code, out = run([args.gradle, ":androidApp:connectedDebugAndroidTest",
+                             "-Pandroid.testInstrumentationRunnerArguments.class=org.feeluown.mobile.K629PlaybackInstrumentedTest",
+                             "--no-daemon", "--max-workers=1",
+                             "-Dorg.gradle.jvmargs=-Xmx1600m -XX:MaxMetaspaceSize=512m -XX:+UseSerialGC",
+                             "-Dkotlin.daemon.jvmargs=-Xmx1024m",
+                             "-Dkotlin.compiler.execution.strategy=in-process",
+                             "-Dorg.gradle.java.installations.paths=C:/Users/alum/.gradle/jdks/jdk-25.0.5.1+2,D:/Soft/Java/jdk-17.0.5",
+                             "-Dorg.gradle.java.installations.auto-detect=true"],
+                            timeout=3600, cwd=REPO, env=env)
+            inst_end = time.time() * 1000.0
+            result["instrumentationEndWallMs"] = int(inst_end)
+            log_path = os.path.join(REPO, "build", "k6-29-logs", "emulator-connectedDebugAndroidTest.log")
+            os.makedirs(os.path.dirname(log_path), exist_ok=True)
+            open(log_path, "w", encoding="utf-8").write(out)
+            suites, total, failures, errors, skipped, ts_values = parse_androidtest_xml()
+            result["connectedAndroidTestExit"] = code
+            result["log"] = os.path.relpath(log_path, REPO).replace("\\", "/")
+            result["suites"] = suites
+            result["tests"] = total
+            result["failures"] = failures
+            result["errors"] = errors
+            result["skipped"] = skipped
+            result["xmlTimestamps"] = ts_values
+            ts_ok = bool(ts_values)
+            for ts in ts_values:
+                ms = parse_iso_ms(ts)
+                if ms is None or not (inst_start - 60_000 <= ms <= inst_end + 60_000):
+                    ts_ok = False
+            result["xmlTimestampInWindow"] = ts_ok
+            if ts_values:
+                result["xmlTimestampMin"] = min(ts_values)
+                result["xmlTimestampMax"] = max(ts_values)
+            xml_pass = code == 0 and total > 0 and failures == 0 and errors == 0 and skipped == 0 and ts_ok
+            fresh_xml = glob.glob(os.path.join(
+                REPO, "androidApp", "build", "outputs", "androidTest-results", "connected", "debug", "TEST-*.xml"))
+            if fresh_xml:
+                shutil.copy2(fresh_xml[0], os.path.join(EVIDENCE_DIR, "instrumented-K629-TEST-XML.xml"))
+
+            # 拉取断言载荷 JSON：Gradle additional output + 设备目录兜底
+            adb("shell", "input keyevent KEYCODE_WAKEUP")
+            local_inst = os.path.join(REPO, "build", "k6-29-logs", "instrumented-payloads")
+            shutil.rmtree(local_inst, ignore_errors=True)
+            os.makedirs(local_inst, exist_ok=True)
+            inst_dir = "/sdcard/Android/media/" + PKG + "/additional_test_output/k629-instrumented"
+            for name in [os.path.basename(x).strip() for x in adb("shell", "ls " + inst_dir).splitlines()
+                         if x.strip().endswith(".json")]:
+                adb("pull", inst_dir + "/" + name, os.path.join(local_inst, name))
+            payload_files = sorted(set(
+                glob.glob(os.path.join(REPO, "androidApp", "build", "outputs",
+                                       "connected_android_test_additional_output", "**",
+                                       "k629-instrumented", "*.json"), recursive=True)
+                + glob.glob(os.path.join(REPO, "androidApp", "build", "outputs", "androidTest-results", "**",
+                                         "k629-instrumented", "*.json"), recursive=True)
+                + glob.glob(os.path.join(local_inst, "*.json"))
+            ))
+            merged = {}
+            for path in payload_files:
+                try:
+                    data = json.load(open(path, encoding="utf-8"))
+                    merged[os.path.basename(path)[:-5]] = data
+                    shutil.copy2(path, os.path.join(EVIDENCE_DIR, os.path.basename(path)))
+                except Exception as exc:
+                    merged[os.path.basename(path)[:-5]] = {"parseError": str(exc)}
+            result["instrumentedPayloadFiles"] = [os.path.basename(p) for p in payload_files]
+            result["instrumentedAssertions"] = merged
+            missing = [k for k in EXPECTED_PAYLOADS if not (merged.get(k, {}).get("pass") is True)]
+            if xml_pass and not missing:
+                result["instrumentationStatus"] = "PASS"
+            else:
+                result["instrumentationStatus"] = "FAIL"
+                result["instrumentationNote"] = (
+                    "xml_pass=%s missing_or_failed=%s" % (xml_pass, ",".join(missing))
+                )
+            png_files = sorted(set(glob.glob(os.path.join(
+                REPO, "androidApp", "build", "outputs",
+                "connected_android_test_additional_output", "**", "k629-instrumented", "*.png"), recursive=True)))
+            screenshots = list(result.get("screenshots", []))
+            for src in png_files:
+                os.makedirs(SCREENSHOT_DIR, exist_ok=True)
+                dst = os.path.join(SCREENSHOT_DIR, os.path.basename(src))
+                shutil.copy2(src, dst)
+                rel = os.path.relpath(dst, REPO).replace("\\", "/")
+                if rel not in screenshots:
+                    screenshots.append(rel)
+            for pattern in (os.path.join(SCREENSHOT_DIR, "release-*.png"),
+                            os.path.join(EVIDENCE_DIR, "release-*.png")):
+                for existing in sorted(glob.glob(pattern)):
+                    rel = os.path.relpath(existing, REPO).replace("\\", "/")
+                    if rel not in screenshots:
+                        screenshots.append(rel)
+            result["screenshots"] = screenshots
+    finally:
+        # 收尾：恢复代理/输入法/亮屏，重装最终 Release APK 并启动确认
+        try:
+            if not args.skip_release:
+                adb("shell", "settings put global http_proxy " + (original_proxy if original_proxy else ":0"))
+                code, inst_out = run([ADB, "install", "-r", apk], timeout=180)
+                adb_shell("am start -n " + PKG + "/.MainActivity")
+                time.sleep(4)
+                focus = adb_shell('dumpsys window | grep -E "mCurrentFocus|mFocusedApp"')
+                result["releaseReinstalledAfterTests"] = code == 0
+                result["releaseReinstalledFocus"] = focus
+                result["releaseReinstallOutput"] = inst_out.strip()[:300]
+            if original_ime and "adbkeyboard" in original_ime:
+                adb_shell("ime set " + original_ime)
+            adb_shell("input keyevent KEYCODE_WAKEUP")
+            adb_shell("settings put secure default_input_method " + (original_ime or ""))
+            if args.keep_emulator:
+                result["emulatorFinalState"] = "kept serial=" + serial
+            else:
+                adb("emu", "kill")
+                result["emulatorFinalState"] = "killed via adb emu kill"
+        except Exception as exc:
+            result["finallyError"] = str(exc)
+
+    out_path = os.path.join(EVIDENCE_DIR, "emulator-instrumented-results.json")
+    with open(out_path, "w", encoding="utf-8") as fh:
+        json.dump(result, fh, ensure_ascii=False, indent=2)
+    print(json.dumps({k: v for k, v in result.items()
+                      if k not in ("suites", "instrumentedAssertions", "releaseDirect", "releaseProxy")},
+                     ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

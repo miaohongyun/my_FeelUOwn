@@ -1234,26 +1234,35 @@ class StellarWaveProvider(
             if (cachedPlatform !in platformIds) platformIds[cachedPlatform] = cachedSongId
         }
         val anchor = TrackIdentityAnchor.fromTrack(track)
-        val totalBudgetEffective = totalBudgetMs.takeIf { it > 0L } ?: minOf(schedulerConfig.totalBudgetMs, 7_000L)
+        // K6.29-D-M1：总预算对齐 schedulerConfig.totalBudgetMs（默认 8s），不再截成 7s；
+        // 同步补全最多用 2s，仍给竞速留 ≥6s（硬下限 MIN_SYNC_ENRICH_RACE_RESERVE_MS=2.5s）。
+        val totalBudgetEffective = totalBudgetMs.takeIf { it > 0L } ?: schedulerConfig.totalBudgetMs
         // K6.29-B5：内外层共用同一绝对 deadline；同步补全只扣真实已耗预算，绝不 coerceAtLeast 抬高。
         val hardDeadlineMs = currentTimeMillis() + totalBudgetEffective
         // K6.29-B5.2：按调度器真实健康/冷却状态统计可触达独立 upstreamKey 数（不再写死 priority<50）。
         val initialUpstreamCount = countReachableBackendsAndUpstreams(
             platformIds, excludedBackendIds, allowedBackendIds,
         ).second
-        if (initialUpstreamCount < 2) {
-            // 窄池（典型只有 {kg,kw} 落到 xinghai-kg 独苗）：起播前做一次同步限时补全，
-            // 一旦 QQ 或网易补进来让独立上游数 >= 2 即提前返回开始竞速。
-            // 同步补全预算 ≤2.5s 且必须为竞速保留 ≥1.2s，剩余不足 1.2s 直接跳过。
+        // K6.29-D-M1：缺失 QQ(tx) 会同时失去 xunhuisi-qq 与 vkeys-v3-tx 两个后端，即使 {wy,kg}
+        // 已让独立上游数 ≥2 也必须触发同步限时补全 tx，不能只走后台慢补。
+        val missingTx = AggregatePlatform.QQMusic !in platformIds
+        if (initialUpstreamCount < 2 || missingTx) {
+            // 同步补全预算 ≤2s 且必须为竞速保留 ≥2.5s，剩余不足直接跳过（不挤压竞速）。
             val syncEnrichBudgetMs = minOf(
-                2_500L,
+                MAX_SYNC_ENRICH_BUDGET_MS,
                 (totalBudgetEffective * 40 / 100).coerceAtLeast(600L),
-            ).coerceAtMost((hardDeadlineMs - currentTimeMillis() - 1_200L).coerceAtLeast(0L))
+            ).coerceAtMost((hardDeadlineMs - currentTimeMillis() - MIN_SYNC_ENRICH_RACE_RESERVE_MS).coerceAtLeast(0L))
             val startedAt = currentTimeMillis()
+            val initialPlatforms = platformIds.keys.toSet()
+            // K6.29-D-M1：早退谓词必须与触发条件配套——因缺 tx 进入时，只有真正拿到 tx（或三个
+            // 后端支持平台全补齐）才早退；绝不能用「upstream ≥2」秒退，否则 wy+kg 会立刻退出仍补不到 tx。
+            // 极窄池（initialUpstreamCount < 2）额外保留「拿到任一新增有效平台 ID 即开赛」。
             val earlyReturn: suspend (Map<AggregatePlatform, String>) -> Boolean = { collected ->
-                countReachableBackendsAndUpstreams(collected, excludedBackendIds, allowedBackendIds).second >= 2
+                AggregatePlatform.QQMusic in collected ||
+                    BACKEND_SUPPORTED_PLATFORMS.all { it in collected } ||
+                    (initialUpstreamCount < 2 && collected.keys.any { it !in initialPlatforms })
             }
-            val deadline = minOf(startedAt + syncEnrichBudgetMs, hardDeadlineMs - 1_200L)
+            val deadline = minOf(startedAt + syncEnrichBudgetMs, hardDeadlineMs - MIN_SYNC_ENRICH_RACE_RESERVE_MS)
             // 1) 若搜索阶段的后台 job 仍在跑，轮询缓存等待其迟到结果（不重复发起搜索）。
             val primaryQueryKey = buildEnrichmentQueries(track).firstOrNull()
                 ?.let { CatalogTextNormalizer.normalizeTitle(it.trim()) }
@@ -1401,10 +1410,13 @@ class StellarWaveProvider(
                     progressiveSearch(query, limit = 10).transformWhile { outcome ->
                         emit(outcome)
                         if (outcome.hits.isNotEmpty()) {
-                            hitCount += outcome.hits.size
+                            // K6.29-D-M4：补全目标只保留有后端消费的平台（网易/QQ/酷狗）；
+                            // 酷我(kw)在后端池零消费，直接跳过，既不写补全缓存也不占查询配额。
+                            val targetHits = outcome.hits.filter { it.platform in BACKEND_SUPPORTED_PLATFORMS }
+                            hitCount += targetHits.size
                             // 边收边存：单个平台结果一到就写入缓存，即使后续超时也不丢已收到的平台 ID。
-                            cachePlatformIds(outcome.hits)
-                            outcome.hits.forEach { hit ->
+                            cachePlatformIds(targetHits)
+                            targetHits.forEach { hit ->
                                 val match = anchor.match(hit.title, hit.artist, hit.album, hit.durationMs)
                                 if (anchor.isBindable(hit.title, hit.artist, hit.album, hit.durationMs)) {
                                     bindableCounts[hit.platform] = (bindableCounts[hit.platform] ?: 0) + 1
@@ -1680,6 +1692,9 @@ class StellarWaveProvider(
         private const val MAX_ENRICHMENT_QUERIES = 3
         private const val MAX_ENRICHMENT_DIAGNOSTICS = 50
         private const val MAX_DIAGNOSTIC_QUERY_CHARS = 64
+        /** K6.29-D-M1：resolveDetailed 同步补全 tx 的预算上限与必须为竞速保留的最小窗口。 */
+        private const val MAX_SYNC_ENRICH_BUDGET_MS = 2_000L
+        private const val MIN_SYNC_ENRICH_RACE_RESERVE_MS = 2_500L
         private val TRAILING_ARTIST_BRACKET_REGEX =
             Regex("^(.+?)\\s*[（(]\\s*([^()（）]+?)\\s*[）)]\\s*$")
     }

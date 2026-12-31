@@ -151,6 +151,11 @@ class AggregateBackendScheduler(
                 kinds.isNotEmpty() && kinds.all { it in CONTENT_MISSING_KINDS } -> AggregateFailureKind.EmptyResult
                 AggregateFailureKind.Timeout in kinds || budgetExhausted -> AggregateFailureKind.Timeout
                 kinds.isNotEmpty() && kinds.all { it == AggregateFailureKind.RateLimited } -> AggregateFailureKind.RateLimited
+                // K6.29-A 收口：全部尝试失败原因完全一致（如单线路被 URL 策略拒绝 RejectedByPolicy、
+                // 单线路认证受限 AuthRequired、全 HttpError/ParseError）时保留该确定原因，
+                // 不泛化成 Network 丢掉上层（如 PublicWebProviderTest 与 A1 分类映射）依赖的语义；
+                // 真正混合的失败集合仍统一归 Network。
+                kinds.size == 1 -> kinds.first()
                 else -> AggregateFailureKind.Network
             }
             val message = when (kind) {
@@ -1029,6 +1034,9 @@ class AggregateBackendScheduler(
         "hq<>" -> "320k"
         "sq<>" -> "192k"
         "lq<>" -> "128k"
+        // K6.29-D-R4：网易「极高(exhigh)」是 320k 档标准命名，必须显式归一化，
+        // 否则会落入 else -> qualityRank=5，被 selectQuality 误选成 flac（矩阵曾因此把 br=320 测成 br=740）。
+        "exhigh" -> "320k"
         else -> policy.trim().lowercase().ifEmpty { "320k" }
     }
 
