@@ -1038,6 +1038,11 @@ def main():
             log_path = os.path.join(REPO, "build", "k6-29-logs", "emulator-connectedDebugAndroidTest.log")
             os.makedirs(os.path.dirname(log_path), exist_ok=True)
             open(log_path, "w", encoding="utf-8").write(out)
+            # K6.30-B：仪器化结束立即抓全量 logcat，失败根因（resolve 超时/ProviderHealth 冷却/会话位置重发布）离线诊断用。
+            logcat_path = os.path.join(REPO, "build", "k6-29-logs", "emulator-instrumented-logcat.log")
+            _, logcat_out = run([ADB, "-s", adb("get-serialno") or "emulator-5554", "logcat", "-d", "-v", "threadtime"], timeout=120)
+            open(logcat_path, "w", encoding="utf-8").write(logcat_out or "")
+            result["instrumentedLogcat"] = os.path.relpath(logcat_path, REPO).replace("\\", "/")
             suites, total, failures, errors, skipped, ts_values = parse_androidtest_xml()
             result["connectedAndroidTestExit"] = code
             result["log"] = os.path.relpath(log_path, REPO).replace("\\", "/")

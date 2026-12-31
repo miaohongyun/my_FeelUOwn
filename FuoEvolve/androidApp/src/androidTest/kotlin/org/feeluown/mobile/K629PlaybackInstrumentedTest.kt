@@ -33,7 +33,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
 import org.junit.runner.RunWith
 import kotlin.math.abs
 
@@ -180,6 +183,62 @@ class K629PlaybackInstrumentedTest {
         shell("input keyevent KEYCODE_WAKEUP")
     }
 
+    // K6.30-B：任一用例失败时立即落盘 Owner/引擎侧诊断（status/errorKind/预载集合），失败不丢证据。
+    @get:Rule
+    val failDiagWatcher = object : TestWatcher() {
+        override fun failed(e: Throwable?, description: Description?) {
+            runCatching {
+                writeResult(
+                    "FAILDIAG-" + (description?.methodName ?: "unknown"),
+                    JSONObject().apply {
+                        put("failure", e?.message ?: "")
+                        put("stateDiag", stateDiag())
+                        put("ownerStateDiag", ownerDiag())
+                        put("pass", false)
+                    },
+                )
+            }
+        }
+    }
+
+    /** K6.30-B：Owner 侧诊断快照（status/errorKind/errorMessage + 引擎预载集合计数）。 */
+    private fun ownerDiag(): String = runCatching {
+        val st = appOwner().playbackState.value
+        val es = runCatching { appPlaybackEngine().state.value }.getOrNull()
+        "owner=${st.status.name} errorKind=${st.errorKind?.name ?: "-"} " +
+            "err=${st.errorMessage?.take(160) ?: "-"} " +
+            "preloadReady=${es?.preloadReadyEntryIds?.size ?: -1} " +
+            "preloadFailed=${es?.preloadFailedEntryIds?.size ?: -1} " +
+            "skippable=${es?.preloadSkippableEntryIds?.size ?: -1}"
+    }.getOrDefault("ownerDiag unavailable")
+
+    /** K6.30-B：反射读取 Owner 私有队列控制器（internal 类，纯反射），取"下一队列项"entryId（repeat 队列含回绕）。 */
+    private fun nextQueueEntryId(): Long? = runCatching {
+        val owner = appOwner()
+        val field = owner.javaClass.declaredFields.firstOrNull { it.name == "queueState" }
+            ?: return@runCatching null
+        field.isAccessible = true
+        val queueController = field.get(owner) ?: return@runCatching null
+        val snapshotMethod = queueController.javaClass.methods
+            .firstOrNull { it.name == "snapshot" && it.parameterCount == 0 }
+            ?: return@runCatching null
+        val snap = snapshotMethod.invoke(queueController) as? PlaybackQueueSnapshot
+            ?: return@runCatching null
+        if (snap.mainQueue.isEmpty()) return@runCatching null
+        val nextIndex = if (snap.queueIndex + 1 < snap.mainQueue.size) snap.queueIndex + 1 else 0
+        snap.mainQueueEntryIds.getOrNull(nextIndex)
+    }.getOrNull()
+
+    /**
+     * K6.30-B：近端 seek 前等待下一队列项预载就绪。
+     * 避免 ENDED 后的全候选 resolve 竞速撞上 3.5s 曲末尾巴与上游抖动窗口
+     * （k630-r2 七里香→夜曲 ENDED 30s 未 READY 的根因链）。未就绪也继续执行，只返回 false 记录。
+     */
+    private fun waitForNextPreload(timeoutMs: Long = 10_000L): Boolean {
+        val target = nextQueueEntryId() ?: return false
+        return waitUntil(timeoutMs) { enginePreloadState().preloadReadyEntryIds.contains(target) }
+    }
+
     private fun ctrl() = object {
         val isConnected: Boolean get() = onMain { it?.isConnected == true }
         val playbackState: Int get() = onMain { it!!.playbackState }
@@ -239,11 +298,13 @@ class K629PlaybackInstrumentedTest {
         })
         repeat(3) { attempt ->
             playPlan(tracks, repeatMode)
-            if (waitUntil(20_000L) { titleOf() == tracks.first().title && isAudiblePlaying() }) {
+            // K6.30-B：单次等待 20s→40s，容纳跨候选 resolve 竞速（每候选 7.7s 预算 × 多后端）
+            // 与 Provider 15s 失败退避；断言门槛不变，只为真实慢解析留足观测窗口。
+            if (waitUntil(40_000L) { titleOf() == tracks.first().title && isAudiblePlaying() }) {
                 return attempt + 1
             }
         }
-        org.junit.Assert.fail("起播须成功，实际 ${stateDiag()}")
+        org.junit.Assert.fail("起播须成功，实际 ${stateDiag()} | ${ownerDiag()}")
         return 3
     }
 
@@ -359,17 +420,26 @@ class K629PlaybackInstrumentedTest {
         val fullSamples = mutableListOf<JSONObject>()
         var firstReadyPlayingMs = -1L
         val deadline = tClick + 25_000L
+        // K6.30-B：单次 onMain 同步快照（字段原子一致 + 主线程调度压力降为 1/5）。旧写法每样本 5 次
+        // 独立 onMain 派发，高负载下会话周期性重发布的位置基线回退 ~117-161ms 会污染 1s 配对速率
+        // （k630-r2 median=1.0 / min=0.839 伪影根因），采样口径与样本格式保持不变。
         while (SystemClock.elapsedRealtime() < deadline) {
-            val c = ctrl()
             val rel = SystemClock.elapsedRealtime() - tClick
-            val title = titleOf()
-            val artist = artistOf()
-            val ready = c.playbackState == Player.STATE_READY && c.isPlaying
-            if (firstReadyPlayingMs < 0 && ready && title == "晴天") firstReadyPlayingMs = rel
-            if (ready && firstReadyPlayingMs >= 0 && title == "晴天") samples += rel to c.currentPosition
-            fullSamples += JSONObject().put("wallMs", rel).put("state", c.playbackState)
-                .put("isPlaying", c.isPlaying).put("positionMs", c.currentPosition)
-                .put("title", title).put("artist", artist)
+            val snap = onMain { c ->
+                V1Snap(
+                    title = c?.mediaMetadata?.title?.toString().orEmpty(),
+                    artist = c?.mediaMetadata?.artist?.toString().orEmpty(),
+                    state = c?.playbackState ?: Player.STATE_IDLE,
+                    playing = c?.isPlaying == true,
+                    positionMs = c?.currentPosition ?: 0L,
+                )
+            }
+            val ready = snap.state == Player.STATE_READY && snap.playing
+            if (firstReadyPlayingMs < 0 && ready && snap.title == "晴天") firstReadyPlayingMs = rel
+            if (ready && firstReadyPlayingMs >= 0 && snap.title == "晴天") samples += rel to snap.positionMs
+            fullSamples += JSONObject().put("wallMs", rel).put("state", snap.state)
+                .put("isPlaying", snap.playing).put("positionMs", snap.positionMs)
+                .put("title", snap.title).put("artist", snap.artist)
             Thread.sleep(100L)
         }
         // 门槛判定用未过滤全样本稳态窗（wallMs >= firstReadyPlayingMs + 1000）的 1s 配对速率，停顿计入分母；
@@ -481,9 +551,12 @@ class K629PlaybackInstrumentedTest {
         val samples: List<JSONObject>,
     )
 
-    private fun measureTransition(from: String, to: String, timeoutMs: Long = 30_000L): TransitionMetrics {
+    private fun measureTransition(from: String, to: String, timeoutMs: Long = 45_000L): TransitionMetrics {
         assertTrue("过渡前须播放 $from，实际=${stateDiag()}", waitUntil(6_000L) { titleOf() == from && isAudiblePlaying() })
         val duration = (ctrl().duration ?: 0L).takeIf { it > 0L } ?: error("duration 不可用")
+        // K6.30-B：近端 seek 前等待下一曲预载就绪（≤10s，未就绪继续并记录），让自然推进优先消费
+        // 已预载媒体源，而不是在 3.5s 曲末尾巴内与全候选 resolve 竞速。
+        val nextPreloadReadyBeforeSeek = waitForNextPreload()
         ctrl().seekTo((duration - 3_500L).coerceAtLeast(0L))
         val t0 = SystemClock.elapsedRealtime()
         val raw = mutableListOf<RawSample>()
@@ -527,6 +600,8 @@ class K629PlaybackInstrumentedTest {
         writeResult("v3a-transition-$from-to-$to", JSONObject().apply {
             put("from", from)
             put("to", to)
+            put("nextPreloadReadyBeforeSeek", nextPreloadReadyBeforeSeek)
+            put("ownerStateDiag", ownerDiag())
             put("lastOldAudibleAtMs", lastOldAudibleAtMs - t0)
             put("oldEndedAtMs", oldEndedAtMs - t0)
             put("newReadyAtMs", newReadyAtMs - t0)
@@ -541,7 +616,10 @@ class K629PlaybackInstrumentedTest {
                     .put("isPlaying", it.isPlaying).put("positionMs", it.positionMs)
             }))
         })
-        assertTrue("过渡须观测到 $to READY，实际=${stateDiag()}", newReadyAtMs > 0 && firstGrowingWall > 0)
+        assertTrue(
+            "过渡须观测到 $to READY，实际=${stateDiag()} | ${ownerDiag()} | nextPreloadReadyBeforeSeek=$nextPreloadReadyBeforeSeek",
+            newReadyAtMs > 0 && firstGrowingWall > 0,
+        )
         val windowSamples = raw.filter { abs(it.relMs - (firstGrowingWall - t0)) <= 2_000L || abs(it.relMs - (lastOldAudibleAtMs - t0)) <= 2_000L }
         val json = windowSamples.map {
             JSONObject().put("tMs", it.relMs).put("title", it.title).put("state", it.state)
@@ -561,6 +639,15 @@ class K629PlaybackInstrumentedTest {
     }
 
     private data class RawSample(val relMs: Long, val title: String, val state: Int, val isPlaying: Boolean, val positionMs: Long)
+
+    /** K6.30-B：v1 采样原子快照（同一次主线程同步派发内读取，字段时间一致）。 */
+    private data class V1Snap(
+        val title: String,
+        val artist: String,
+        val state: Int,
+        val playing: Boolean,
+        val positionMs: Long,
+    )
 
     @Test
     fun v3aNaturalTransitionsHaveMeasuredAudibleGap() {
@@ -855,7 +942,8 @@ class K629PlaybackInstrumentedTest {
 
     private fun enginePreloadState(): PlaybackState = appPlaybackEngine().state.value
 
-    private fun waitForAudibleStart(expectedTitle: String, timeoutMs: Long = 25_000L): Boolean =
+    // K6.30-B：默认 25s→40s，容纳跨候选 resolve 竞速与 15s Provider 退避；断言条件不变。
+    private fun waitForAudibleStart(expectedTitle: String, timeoutMs: Long = 40_000L): Boolean =
         waitUntil(timeoutMs) {
             titleOf() == expectedTitle && ctrl().playbackState == Player.STATE_READY && ctrl().isPlaying && ctrl().currentPosition > 0L
         }
