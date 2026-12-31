@@ -3,8 +3,12 @@ package org.feeluown.mobile
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** 播放候选来源；UI/报告必须区分原曲、用户已选替换和跨来源搜索。 */
@@ -173,17 +177,22 @@ class CrossProviderPlaybackFailover(
         log: FailoverAttemptLog,
     ): PlaybackFailoverResult {
         val seen = HashSet<String>()
+        val seenMutex = Mutex()
 
-        fun addAttempt(attempt: PlaybackFailoverAttempt) = log.add(attempt)
+        suspend fun addAttempt(attempt: PlaybackFailoverAttempt) = log.add(attempt)
 
-        fun snapshotAttempts(): List<PlaybackFailoverAttempt> = log.snapshot()
+        suspend fun snapshotAttempts(): List<PlaybackFailoverAttempt> = log.snapshot()
 
         fun recordFailure(error: Throwable) = log.recordFailure(error)
 
         fun currentFailure(): Throwable? = log.currentFailure()
 
-        fun prefilter(candidate: PlaybackCandidate): Boolean {
-            if (candidate.track.id in excludedCandidateTrackIds || !synchronized(seen) { seen.add(candidate.track.id) }) {
+        // K6.29 收口：commonMain 禁用 JVM-only synchronized，并发判重改由协程 Mutex 保护。
+        suspend fun prefilter(candidate: PlaybackCandidate): Boolean {
+            val duplicated = seenMutex.withLock {
+                candidate.track.id in excludedCandidateTrackIds || !seen.add(candidate.track.id)
+            }
+            if (duplicated) {
                 addAttempt(
                     PlaybackFailoverAttempt(
                         candidate.track.id, candidate.providerId, candidate.origin,
@@ -432,16 +441,16 @@ class CrossProviderPlaybackFailover(
 private const val PRIMARY_CHINESE_AGGREGATE_PROVIDER_ID = "stellarwave-aggregate"
 private const val BILIBILI_PROVIDER_ID = "bilibili"
 
-/** K6.29-A2：并发候选竞争时共享的线程安全尝试日志，保证总预算超时也能保留完整尝试链。 */
+/** K6.29-A2：并发候选竞争时共享的跨平台线程安全尝试日志，保证总预算超时也能保留完整尝试链。 */
 private class FailoverAttemptLog {
-    private val lock = Any()
-    private val attempts = mutableListOf<PlaybackFailoverAttempt>()
-    private var lastFailureValue: Throwable? = null
+    // K6.29 收口：commonMain 禁用 JVM-only synchronized，改用 StateFlow 原子值发布快照/失败。
+    private val attempts = MutableStateFlow<List<PlaybackFailoverAttempt>>(emptyList())
+    private val lastFailureValue = MutableStateFlow<Throwable?>(null)
 
-    fun add(attempt: PlaybackFailoverAttempt) = synchronized(lock) { attempts += attempt }
-    fun snapshot(): List<PlaybackFailoverAttempt> = synchronized(lock) { attempts.toList() }
-    fun recordFailure(error: Throwable) = synchronized(lock) { lastFailureValue = error }
-    fun currentFailure(): Throwable? = synchronized(lock) { lastFailureValue }
+    fun add(attempt: PlaybackFailoverAttempt) = attempts.update { it + attempt }
+    fun snapshot(): List<PlaybackFailoverAttempt> = attempts.value
+    fun recordFailure(error: Throwable) { lastFailureValue.value = error }
+    fun currentFailure(): Throwable? = lastFailureValue.value
 }
 
 /**

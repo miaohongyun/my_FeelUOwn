@@ -17,6 +17,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.transformWhile
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
@@ -189,13 +190,12 @@ class StellarWaveProvider(
     // K6.28-B1.3：最近一次 resolveDetailed 实际送入调度器的 platformIds 诊断（按 track 身份键隔离，避免并发串扰）。
     private val resolvePlatformIdsDiagnostics = mutableMapOf<String, Map<AggregatePlatform, String>>()
     // K6.29-A1：按曲目身份键记录最近一次聚合解析失败，供上游播放层结构化识别失败原因（成功即清除）。
-    private val resolveFailureLock = Any()
-    private val lastResolveFailureByKey = mutableMapOf<String, AggregateResolutionFailure>()
+    // K6.29 收口：commonMain 禁用 JVM-only synchronized，改用 StateFlow 发布不可变快照（跨平台线程安全）。
+    private val lastResolveFailureByKey = MutableStateFlow<Map<String, AggregateResolutionFailure>>(emptyMap())
 
     /** K6.29-A1：读取指定曲目最近一次聚合解析失败；成功解析后返回 null。 */
-    fun lastResolveFailureFor(track: MusicTrack): AggregateResolutionFailure? = synchronized(resolveFailureLock) {
-        lastResolveFailureByKey[resolveFailureKey(track)]
-    }
+    fun lastResolveFailureFor(track: MusicTrack): AggregateResolutionFailure? =
+        lastResolveFailureByKey.value[resolveFailureKey(track)]
 
     private fun resolveFailureKey(track: MusicTrack): String =
         (track.providerId ?: track.id).removePrefix("$ID:")
@@ -613,12 +613,12 @@ class StellarWaveProvider(
     ): PlaybackPayload? {
         // K6.29-A1：结构化失败留痕；成功立即清理，避免同曲后续失败读到陈旧原因。
         val failureKey = resolveFailureKey(track)
-        synchronized(resolveFailureLock) {
+        lastResolveFailureByKey.update { prev ->
             when (result) {
-                is AggregateResolutionResult.Success -> lastResolveFailureByKey.remove(failureKey)
+                is AggregateResolutionResult.Success -> prev - failureKey
                 is AggregateResolutionResult.Failure -> {
-                    if (lastResolveFailureByKey.size >= 256) lastResolveFailureByKey.clear()
-                    lastResolveFailureByKey[failureKey] = result.failure
+                    val base = if (prev.size >= 256) emptyMap() else prev
+                    base + (failureKey to result.failure)
                 }
             }
         }
