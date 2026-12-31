@@ -107,7 +107,14 @@ enum class AggregatePlaybackFailure {
     }
 }
 
-/** 后端技术失败分类 → K6.20 统一播放失败分类。 */
+/**
+ * 后端技术失败分类 → K6.20 统一播放失败分类。
+ *
+ * K6.29-C3 纠偏：[AggregateFailureKind.RejectedByPolicy] 在代码里仅用于用户关闭来源、
+ * 出站 URL 安全策略拒绝（CDN/DNS/端口）或后端跳转地址校验拒绝，没有一处来自音乐平台官方的
+ * “该歌曲无版权”（官方版权无源走 EmptyResult / PreviewOnly / AuthRequired），
+ * 因此改映射 [AggregatePlaybackFailure.SOURCE_UNAVAILABLE]，不再误导为版权受限并卡住自动换源。
+ */
 fun AggregateFailureKind.toPlaybackFailure(): AggregatePlaybackFailure = when (this) {
     AggregateFailureKind.Timeout -> AggregatePlaybackFailure.NETWORK_TIMEOUT
     AggregateFailureKind.Network -> AggregatePlaybackFailure.SOURCE_UNAVAILABLE
@@ -119,7 +126,7 @@ fun AggregateFailureKind.toPlaybackFailure(): AggregatePlaybackFailure = when (t
     AggregateFailureKind.UnsupportedPlatform -> AggregatePlaybackFailure.SONG_NOT_FOUND
     AggregateFailureKind.UnsupportedQuality -> AggregatePlaybackFailure.QUALITY_UNVERIFIED
     AggregateFailureKind.PreviewOnly -> AggregatePlaybackFailure.PREVIEW_ONLY
-    AggregateFailureKind.RejectedByPolicy -> AggregatePlaybackFailure.LICENSE_RESTRICTED
+    AggregateFailureKind.RejectedByPolicy -> AggregatePlaybackFailure.SOURCE_UNAVAILABLE
     AggregateFailureKind.Cancelled -> AggregatePlaybackFailure.SOURCE_UNAVAILABLE
     AggregateFailureKind.Unknown -> AggregatePlaybackFailure.SOURCE_UNAVAILABLE
 }
@@ -220,8 +227,11 @@ data class AggregateBackendHealth(
     val failureCount: Long = 0L,
     /** K6.20：最近一次 429/限流响应声明的 Retry-After 毫秒数（未声明为 null）。 */
     val lastRetryAfterMillis: Long? = null,
-    /** K6.20：冷却到期后是否已做过一次 half-open 低频健康探测。 */
-    val halfOpenProbed: Boolean = false,
+    /** K6.29-C2：当前是否有一个半开探测请求正在执行（同一后端最多 1 个在飞）。 */
+    val halfOpenInFlight: Boolean = false,
+    /** K6.29-C2：上一次放行半开探测的时刻，用于最小探测间隔节流；失败后不清零。 */
+    /** 上一次放行半开探测的时刻；-1L 表示从未半开（避免虚拟时钟 t=0 与“从未”混淆）。 */
+    val lastHalfOpenAtMs: Long = -1L,
 )
 
 /** 质量声明与证据分离：resolve 阶段最多产出 Declared / MetadataVerified。 */
@@ -385,4 +395,6 @@ data class AggregateSchedulerConfig(
     val maxTotalConcurrent: Int = 5,
     /** K6.25-B：单次预检超时（毫秒），计入总预算。 */
     val preflightTimeoutMs: Long = 2_500L,
+    /** K6.29-C2：冷却未到期时两次半开探测的最小间隔（毫秒），避免故障上游被反复硬闯。 */
+    val halfOpenMinIntervalMs: Long = 8_000L,
 )

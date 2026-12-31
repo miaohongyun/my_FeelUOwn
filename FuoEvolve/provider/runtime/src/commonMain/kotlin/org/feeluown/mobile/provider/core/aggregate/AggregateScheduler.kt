@@ -26,15 +26,19 @@ import org.feeluown.mobile.provider.core.network.currentTimeMillis
  *    过滤的后端；绝不修改用户 Provider 启用/关闭设置，绝不自动启用用户关闭的来源。
  * 2. K6.25-B：**总预算优先**——每次解析有明确 deadline（默认 8s），所有阶梯、单后端超时与
  *    流预检都共享同一个 deadline，单后端子超时 = min(spec.timeout, 剩余预算)。
- * 3. K6.25-B：**阶梯并发**取代「3 并发 + 纯串行尾巴」：
- *    - 第 1 批：按平台多样性挑最多 maxConcurrent（默认 3）个不同平台/上游的后端并发竞速；
+ * 3. K6.25-B / K6.29-C1：**阶梯并发**取代「3 并发 + 纯串行尾巴」：
+ *    - 第 1 批：候选已按 (degraded, healthPenalty, priority, backendId) 排序且按 upstreamKey 去重，
+ *      直接截取前 maxConcurrent（默认 3）个并发竞速；不再为了凑满不同 platform 把同平台但不同
+ *      upstream 的高优先级快源推到 2s 后的第二批；
  *    - 超过 staggerDelayMs（默认 2s）未出胜者，或第 1 批全部失败 → 立即启动第 2 批
  *      （补足到 maxTotalConcurrent，默认 5）；
  *    - 前两批全部失败且预算仍有剩余 → 启动剩余后端并发；任何时刻首个通过预检的胜者立即返回，
  *      其余只取消等待协程，不取消共享的 in-flight 上游请求。
  * 4. 同一歌曲、同一后端、同一音质的并发请求合并（in-flight 合并），只发一次上游请求；
  *    K6.25-B：leader 的上游工作运行在独立 supervisor 作用域，竞速取消等待者不会波及其它请求的 follower。
- * 5. 连续失败达到阈值后短暂冷却，冷却期内跳过，到期后允许重新探测（half-open）。
+ * 5. K6.29-C2：连续失败达到阈值后短暂冷却；冷却恢复采用 half-open 互斥锁
+ *    （halfOpenInFlight）+ 最小探测间隔（halfOpenMinIntervalMs），全池同一时刻最多 1 个半开在飞，
+ *    所有成功/失败分支（含 PreviewOnly）都必须释放名额，失败后保留 lastHalfOpenAtMs 做节流。
  * 6. 高音质优先：按后端声明质量与优先级排序；无法满足请求档位时降级并明确标注
  *    [AggregateResolvedAudio.degradedFromRequest]，绝不伪造质量等级。
  * 7. 健康状态与每次尝试轨迹可观测，供 UI/报告定位故障，且异常信息不含完整凭据或敏感播放 URL。
@@ -106,13 +110,13 @@ class AggregateBackendScheduler(
                 shouldDisable -> current.copy(
                     healthStatus = AggregateHealthStatus.Disabled,
                     cooldownUntil = null,
-                    halfOpenProbed = false,
+                    halfOpenInFlight = false,
                 )
                 current.healthStatus == AggregateHealthStatus.Disabled -> current.copy(
                     healthStatus = AggregateHealthStatus.Unknown,
                     consecutiveFailures = 0,
                     cooldownUntil = null,
-                    halfOpenProbed = false,
+                    halfOpenInFlight = false,
                 )
                 else -> current
             }
@@ -139,21 +143,25 @@ class AggregateBackendScheduler(
         if (race == null) {
             val snapshot = attemptsMutex.withLock { attempts.toList() }
             val budgetExhausted = nowMillis() >= deadline
-            val lastFailureKind = snapshot.lastOrNull { it.failureKind != null }?.failureKind
-            val kind = if (budgetExhausted || lastFailureKind == null) {
-                AggregateFailureKind.Timeout
-            } else {
-                lastFailureKind
+            // K6.29-C3：竞速全败按所有失败集合确定性归类，不再取「最后完成」的随机失败类型。
+            val kinds = snapshot.mapNotNull { it.failureKind }.toSet()
+            val kind = when {
+                budgetExhausted && snapshot.isEmpty() -> AggregateFailureKind.Timeout
+                snapshot.isEmpty() -> AggregateFailureKind.Network
+                kinds.isNotEmpty() && kinds.all { it in CONTENT_MISSING_KINDS } -> AggregateFailureKind.EmptyResult
+                AggregateFailureKind.Timeout in kinds || budgetExhausted -> AggregateFailureKind.Timeout
+                kinds.isNotEmpty() && kinds.all { it == AggregateFailureKind.RateLimited } -> AggregateFailureKind.RateLimited
+                else -> AggregateFailureKind.Network
             }
-            return failure(
-                request,
-                requestedQuality,
-                kind,
-                if (kind == AggregateFailureKind.Timeout) {
+            val message = when (kind) {
+                AggregateFailureKind.EmptyResult ->
+                    "各可用线路均无完整可用音源（共尝试 ${snapshot.size} 条线路，含试听片段拒绝已拦截）"
+                AggregateFailureKind.RateLimited -> "全部可用线路处于限流冷却中，请稍后重试"
+                AggregateFailureKind.Timeout ->
                     "可用线路均超时或退出竞速（尝试了 ${snapshot.size} 条，预算 ${budgetMs}ms）"
-                } else "可用线路均暂不可用（尝试了 ${snapshot.size} 条，已耗 ${nowMillis() - (deadline - budgetMs)}ms）",
-                snapshot,
-            )
+                else -> "可用线路均暂不可用（尝试了 ${snapshot.size} 条，已耗 ${nowMillis() - (deadline - budgetMs)}ms）"
+            }
+            return failure(request, requestedQuality, kind, message, snapshot)
         }
         val (entry, success, coalesced) = race
         val safeUrl = AggregateUrlPolicy.validateOrUpgradeAudioUrlWithDns(success.url)
@@ -235,16 +243,16 @@ class AggregateBackendScheduler(
         // SupervisorJob 作用域，由 invoke 的订阅者计数独立决定是否取消，因此 follower 不受波及。
         val waiterJobs = mutableListOf<Job>()
 
+        // K6.29-C1：批次按健康惩罚与 priority 排好的顺序直接截取（候选已按 upstreamKey 去重），
+        // 不再为了凑满不同 platform 把同平台但不同 upstream 的高优先级快源推到 2s 后第二批。
         val firstWaveSize = config.maxConcurrent.coerceAtLeast(1)
-        val firstWave = pickDiverse(candidates, firstWaveSize)
-        val firstIds = firstWave.mapTo(HashSet()) { it.spec.backendId }
-        val remainingAfterFirst = candidates.filter { it.spec.backendId !in firstIds }
+        val firstWave = candidates.take(firstWaveSize)
+        val remainingAfterFirst = candidates.drop(firstWave.size)
         val secondWaveSize = (config.maxTotalConcurrent - firstWave.size)
             .coerceAtLeast(1)
-            .coerceAtMost(remainingAfterFirst.size.coerceAtLeast(1))
-        val secondWave = pickDiverse(remainingAfterFirst, secondWaveSize)
-        val secondIds = secondWave.mapTo(HashSet()) { it.spec.backendId }
-        val restWave = remainingAfterFirst.filter { it.spec.backendId !in secondIds }
+            .coerceAtMost(remainingAfterFirst.size)
+        val secondWave = remainingAfterFirst.take(secondWaveSize)
+        val restWave = remainingAfterFirst.drop(secondWave.size)
         val waves = listOf(firstWave, secondWave, restWave).filter { it.isNotEmpty() }
 
         var waveIndex = 0
@@ -318,26 +326,10 @@ class AggregateBackendScheduler(
         winner.await()
     }
 
-    /** 按平台多样性优先挑选：先保证每个平台各取一个，再按排序补足。 */
-    private fun pickDiverse(candidates: List<Candidate>, count: Int): List<Candidate> {
-        if (count <= 0) return emptyList()
-        val picked = ArrayList<Candidate>(count)
-        val seenPlatforms = HashSet<AggregatePlatform>()
-        for (candidate in candidates) {
-            if (picked.size >= count) break
-            if (seenPlatforms.add(candidate.resolvedPlatform)) picked += candidate
-        }
-        if (picked.size < count) {
-            for (candidate in candidates) {
-                if (picked.size >= count) break
-                if (candidate !in picked) picked += candidate
-            }
-        }
-        return picked
-    }
-
     /**
-     * K6.20 A3：冷却到期后的 half-open 低频健康探测。
+     * K6.20 A3 / K6.29-C2：冷却到期后的 half-open 低频健康探测。
+     *
+     * 与解析路径共用 [tryAcquireHalfOpen] 名额获取，结果统一由 [updateHealth] 释放名额。
      */
     suspend fun probeBackend(
         backendId: String,
@@ -358,6 +350,7 @@ class AggregateBackendScheduler(
         if (cooldownUntil != null && now < cooldownUntil) return null
         val quality = selectQuality(spec.qualitySupport, normalizePolicy(request.requestedQuality)) ?: return null
         val platformId = matchingPlatformId(spec, request.effectivePlatformIds) ?: return null
+        if (!tryAcquireHalfOpen(spec)) return null
         val effectiveRequest = request.copy(
             platform = platformId.first,
             songId = platformId.second,
@@ -375,12 +368,42 @@ class AggregateBackendScheduler(
                 AggregateUrlPolicy.redact(error.message.orEmpty()).take(160),
             )
         }
-        healthMutex.withLock {
-            val key = healthKey(spec.sourceId, spec.backendId)
-            health[key]?.let { health[key] = it.copy(halfOpenProbed = true) }
-        }
         updateHealth(spec, outcome)
         return outcome
+    }
+
+    /**
+     * K6.29-C2：后台探测入口的半开名额获取（需持有 healthMutex 的 [tryAcquireHalfOpenLocked] 包装）。
+     */
+    private suspend fun tryAcquireHalfOpen(spec: AggregateBackendSpec): Boolean = healthMutex.withLock {
+        tryAcquireHalfOpenLocked(spec, nowMillis())
+    }
+
+    /**
+     * K6.29-C2：在 healthMutex 已持有前提下原子获取半开名额。
+     *
+     * - 同一后端同时最多 1 个半开在飞（halfOpenInFlight 互斥）；
+     * - 冷却尚未到期时，两次半开放行必须间隔 >= halfOpenMinIntervalMs；
+     * - 冷却已到期的后端不受最小间隔限制，但仍受互斥约束；
+     * - [requireGlobalSingle] 为 true 时要求全池同时最多 1 个半开在飞（解析路径全冷却分支）。
+     */
+    private fun tryAcquireHalfOpenLocked(
+        spec: AggregateBackendSpec,
+        now: Long,
+        requireGlobalSingle: Boolean = false,
+    ): Boolean {
+        if (requireGlobalSingle && health.values.any { it.halfOpenInFlight }) return false
+        val key = healthKey(spec.sourceId, spec.backendId)
+        val current = health[key] ?: return false
+        if (current.halfOpenInFlight) return false
+        val cooldownRemaining = current.cooldownUntil?.minus(now)?.coerceAtLeast(0L) ?: 0L
+        // lastHalfOpenAtMs < 0L 表示从未做过半开（虚拟时钟首个请求时刻可能为 0，故用 -1L 哨兵），
+        // 必须允许首次半开，否则首次冷却会永远 0ms 拒绝。
+        if (cooldownRemaining > 0L && current.lastHalfOpenAtMs >= 0L &&
+            now - current.lastHalfOpenAtMs < config.halfOpenMinIntervalMs
+        ) return false
+        health[key] = current.copy(halfOpenInFlight = true, lastHalfOpenAtMs = now)
+        return true
     }
 
     private data class Candidate(
@@ -398,15 +421,19 @@ class AggregateBackendScheduler(
     private data class CandidateWithCooldown(
         val candidate: Candidate,
         val cooldownRemainingMs: Long,
-        val halfOpenProbed: Boolean,
+        val halfOpenInFlight: Boolean,
+        val lastHalfOpenAtMs: Long,
+        /** 冷却/限流状态中且冷却已到期，需要走半开试探而非与普通健康候选一次性全放行。 */
+        val needsHalfOpenTrial: Boolean,
     )
 
     /**
-     * K6.28-B2：构造候选并做解析路径半开兜底。
+     * K6.28-B2 / K6.29-C2：构造候选并做解析路径半开兜底。
      *
-     * 非冷却候选为空时，从冷却候选中挑「剩余冷却最短且尚未半开试探」的 1 个候选，
-     * 在 healthMutex 内原子置 `halfOpenProbed = true` 后放行一次真实解析；
-     * 避免冷却期 0ms 拒绝并伪装成 Timeout 触发上层 20s 同曲空转。
+     * 完全健康且未冷却的候选直接参与竞速；没有此类候选时，全池严格要求同时最多 1 个半开在飞，
+     * 且冷却未到期者须满足 [AggregateSchedulerConfig.halfOpenMinIntervalMs] 节流，
+     * 在 healthMutex 内原子置 `halfOpenInFlight = true` 与 `lastHalfOpenAtMs = now`，
+     * 仅放行 1 个真实解析；结果由 [updateHealth] 在所有分支释放名额。
      */
     private suspend fun candidates(request: AggregateResolveRequest, requestedQuality: String): List<Candidate> =
         healthMutex.withLock {
@@ -443,7 +470,12 @@ class AggregateBackendScheduler(
                             healthPenalty = state?.consecutiveFailures ?: 0,
                         ),
                         cooldownRemainingMs = remaining,
-                        halfOpenProbed = state?.halfOpenProbed ?: false,
+                        halfOpenInFlight = state?.halfOpenInFlight ?: false,
+                        lastHalfOpenAtMs = state?.lastHalfOpenAtMs ?: -1L,
+                        needsHalfOpenTrial = state?.healthStatus in setOf(
+                            AggregateHealthStatus.CoolingDown,
+                            AggregateHealthStatus.RateLimited,
+                        ),
                     )
                 }
                 .sortedWith(
@@ -453,22 +485,71 @@ class AggregateBackendScheduler(
                         .thenBy { it.candidate.spec.backendId },
                 )
                 .toList()
-            val active = all.filter { it.cooldownRemainingMs == 0L }.map { it.candidate }
+            val active = all.filter { !it.needsHalfOpenTrial && it.cooldownRemainingMs == 0L }
+                .map { it.candidate }
             val chosen = if (active.isNotEmpty()) {
                 active
             } else {
-                // 单次仅放行 1 个半开候选，避免冷却恢复瞬间并发打爆上游。
-                val probe = all.filter { !it.halfOpenProbed }
-                    .minByOrNull { it.cooldownRemainingMs }
-                if (probe != null) {
-                    val key = healthKey(probe.candidate.spec.sourceId, probe.candidate.spec.backendId)
-                    health[key]?.let { health[key] = it.copy(halfOpenProbed = true) }
+                // 冷却到期或过了最小探测间隔者按排序取 1 个；requireGlobalSingle 保证全池严格 1 个半开在飞。
+                val probe = all.firstOrNull {
+                    !it.halfOpenInFlight &&
+                        (it.cooldownRemainingMs == 0L || it.lastHalfOpenAtMs < 0L ||
+                            now - it.lastHalfOpenAtMs >= config.halfOpenMinIntervalMs)
+                }
+                if (probe != null && tryAcquireHalfOpenLocked(
+                        probe.candidate.spec,
+                        now,
+                        requireGlobalSingle = true,
+                    )
+                ) {
                     listOf(probe.candidate)
                 } else emptyList()
             }
             // K6.20：同一底层上游（upstreamKey 相同）在一次解析中只尝试一次，避免重复调用同一 API。
             chosen.distinctBy { it.spec.upstreamKey }
         }
+
+    /**
+     * K6.29-B5：按真实冷却/健康状态统计当前可触达的独立 upstreamKey 集合。
+     *
+     * 替代旧版写死 `priority < 50` 的静态猜测：只要后端 Enabled、具备 ResolveUrl 能力、
+     * 平台 ID 匹配、未被用户/本次请求排除、冷却已到期或允许半开试探，就算可触达；
+     * 不再把降权但健康的 xinghai 排除在外，也不再把冷却中的 vkeys/bileizhen 误算可用。
+     */
+    suspend fun reachableUpstreamKeys(
+        request: AggregateResolveRequest,
+        requestedQuality: String = normalizePolicy(request.requestedQuality),
+    ): Set<String> = healthMutex.withLock {
+        val now = nowMillis()
+        val ids = request.effectivePlatformIds
+        val result = LinkedHashSet<String>()
+        specs.forEach { spec ->
+            if (spec.sourceId != request.sourceId) return@forEach
+            if (AggregateCapability.ResolveUrl !in spec.capabilities) return@forEach
+            if (spec.disposition != AggregateBackendDisposition.Enabled) return@forEach
+            if (spec.backendId in request.disabledBackendIds || spec.backendId in userDisabledBackendIds) return@forEach
+            if (request.allowedBackendIds.isNotEmpty() && spec.backendId !in request.allowedBackendIds) return@forEach
+            if (matchingPlatformId(spec, ids) == null) return@forEach
+            if (selectQuality(spec.qualitySupport, requestedQuality) == null) return@forEach
+            val state = health[healthKey(spec.sourceId, spec.backendId)]
+            if (state?.healthStatus == AggregateHealthStatus.Disabled) return@forEach
+            val cooldownRemaining = state?.cooldownUntil?.minus(now)?.coerceAtLeast(0L) ?: 0L
+            val cooling = state?.healthStatus in setOf(
+                AggregateHealthStatus.CoolingDown,
+                AggregateHealthStatus.RateLimited,
+            )
+            // 完全健康未冷却；或冷却中但仍可放行一次半开试探（间隔达标或冷却已到期）。
+            val reachable = if (state == null || (!cooling && cooldownRemaining == 0L)) {
+                true
+            } else {
+                !state.halfOpenInFlight &&
+                    (cooldownRemaining == 0L || state.lastHalfOpenAtMs < 0L ||
+                        now - state.lastHalfOpenAtMs >= config.halfOpenMinIntervalMs)
+            }
+            if (reachable) result += spec.upstreamKey
+        }
+        result
+    }
 
     /** 取后端支持的平台与 platformIds 交集的第一个有效 ID（按后端声明顺序优先）。 */
     private fun matchingPlatformId(
@@ -514,11 +595,12 @@ class AggregateBackendScheduler(
                     it.lastFailureKind == AggregateFailureKind.RateLimited ||
                         it.healthStatus == AggregateHealthStatus.RateLimited
                 }
-                // K6.28-B2：禁止把「全冷却 0ms 拒绝」伪装成 Timeout（会让上层误入 20s 同曲重试空转）。
+                // K6.28-B2 / K6.29-C3：禁止把「全冷却 0ms 拒绝」伪装成 Timeout 或限流；
+                // 非限流全冷却归 Network（映射 SOURCE_UNAVAILABLE），不再弹假「请求过于频繁」文案。
                 return@withLock if (rateLimited) {
-                    AggregateFailureKind.RateLimited to "全部可用后端处于限流冷却中"
+                    AggregateFailureKind.RateLimited to "全部可用线路处于限流冷却中，请稍后重试"
                 } else {
-                    AggregateFailureKind.RateLimited to "全部可用后端处于冷却中，暂不可用"
+                    AggregateFailureKind.Network to "全部可用线路正在短暂冷却恢复（非限流），请稍后重试"
                 }
             }
             AggregateFailureKind.UnsupportedPlatform to "无符合条件的已审计后端"
@@ -789,12 +871,15 @@ class AggregateBackendScheduler(
                 health[key] = (health[key] ?: initialHealth(spec)).copy(
                     healthStatus = AggregateHealthStatus.Disabled,
                     cooldownUntil = null,
+                    halfOpenInFlight = false,
                 )
                 return@withLock
             }
             val key = healthKey(spec.sourceId, spec.backendId)
             val current = health[key] ?: AggregateBackendHealth(spec.sourceId, spec.backendId)
             val now = nowMillis()
+            // K6.29-C2：所有结果分支统一释放半开在飞名额；lastHalfOpenAtMs 绝不清零，
+            // 否则失败后 now - lastHalfOpenAtMs 立刻变大，会在 8s 节流窗口内反复硬闯故障上游。
             health[key] = when (outcome) {
                 is AggregateBackendOutcome.Success -> current.copy(
                     healthStatus = AggregateHealthStatus.Healthy,
@@ -805,17 +890,19 @@ class AggregateBackendScheduler(
                     cooldownUntil = null,
                     successCount = current.successCount + 1,
                     lastRetryAfterMillis = null,
-                    halfOpenProbed = false,
+                    halfOpenInFlight = false,
                 )
                 is AggregateBackendOutcome.Failure -> {
                     if (outcome.kind == AggregateFailureKind.PreviewOnly) {
                         // K6.26-C：疑似试听只说明该曲目/该线路内容不可用，不冷却整个后端：
-                        // 不增加 consecutiveFailures、不设置 cooldownUntil、不改健康状态。
+                        // 不增加 consecutiveFailures、不设置 cooldownUntil、不改健康状态；
+                        // K6.29-C2：但必须释放半开名额，否则 PreviewOnly 会让名额永久卡死。
                         health[key] = current.copy(
                             lastFailureAt = now,
                             lastFailureKind = outcome.kind,
                             lastFailureReason = outcome.reason.take(160),
                             failureCount = current.failureCount + 1,
+                            halfOpenInFlight = false,
                         )
                         return@withLock
                     }
@@ -842,7 +929,7 @@ class AggregateBackendScheduler(
                             cooldownUntil = now + limitCooldown,
                             failureCount = current.failureCount + 1,
                             lastRetryAfterMillis = retryAfter,
-                            halfOpenProbed = false,
+                            halfOpenInFlight = false,
                         )
                     } else {
                         current.copy(
@@ -853,7 +940,7 @@ class AggregateBackendScheduler(
                             lastFailureReason = outcome.reason.take(160),
                             cooldownUntil = if (cooling) now + backoff else null,
                             failureCount = current.failureCount + 1,
-                            halfOpenProbed = false,
+                            halfOpenInFlight = false,
                         )
                     }
                 }
@@ -960,6 +1047,14 @@ class AggregateBackendScheduler(
 
         /** K6.26-C：follower 等待 deadline 的调度收尾余量（毫秒）。 */
         private const val FOLLOWER_WAIT_GRACE_MS = 150L
+
+        /** K6.29-C3：竞速全败时统一归 EmptyResult 的「内容缺失」类失败集合。 */
+        private val CONTENT_MISSING_KINDS = setOf(
+            AggregateFailureKind.EmptyResult,
+            AggregateFailureKind.PreviewOnly,
+            AggregateFailureKind.UnsupportedPlatform,
+            AggregateFailureKind.UnsupportedQuality,
+        )
 
         fun timeoutOf(duration: Duration): Long = duration.inWholeMilliseconds
 

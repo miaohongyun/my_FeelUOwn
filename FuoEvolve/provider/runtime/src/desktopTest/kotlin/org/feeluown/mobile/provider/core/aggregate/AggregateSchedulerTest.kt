@@ -202,7 +202,7 @@ class AggregateSchedulerTest {
             assertTrue(halfOpen is AggregateResolutionResult.Failure)
             assertTrue((halfOpen as AggregateResolutionResult.Failure).failure.attempts.isNotEmpty())
             assertEquals(3, calls.get())
-            assertFalse(scheduler.healthSnapshot().single().halfOpenProbed, "半开失败后需复位探针标志")
+            assertFalse(scheduler.healthSnapshot().single().halfOpenInFlight, "半开失败后需复位探针标志")
             // 冷却到期后允许重新探测并恢复健康。
             now += 30_000L
             shouldFail = false
@@ -343,7 +343,8 @@ class AggregateSchedulerTest {
             AggregateFailureKind.Network to AggregatePlaybackFailure.SOURCE_UNAVAILABLE,
             AggregateFailureKind.RateLimited to AggregatePlaybackFailure.RATE_LIMITED,
             AggregateFailureKind.AuthRequired to AggregatePlaybackFailure.AUTH_REQUIRED,
-            AggregateFailureKind.RejectedByPolicy to AggregatePlaybackFailure.LICENSE_RESTRICTED,
+            // K6.29-C3：RejectedByPolicy 仅表示用户关闭/URL 策略拒绝，不再是官方版权限制。
+            AggregateFailureKind.RejectedByPolicy to AggregatePlaybackFailure.SOURCE_UNAVAILABLE,
             AggregateFailureKind.PreviewOnly to AggregatePlaybackFailure.PREVIEW_ONLY,
             AggregateFailureKind.UnsupportedQuality to AggregatePlaybackFailure.QUALITY_UNVERIFIED,
             AggregateFailureKind.Timeout to AggregatePlaybackFailure.NETWORK_TIMEOUT,
@@ -1033,8 +1034,12 @@ class AggregateSchedulerTest {
         }
         val first = scheduler.resolve(request(totalBudgetMs = 5_000L))
         assertTrue(first is AggregateResolutionResult.Failure)
-        assertEquals(AggregateFailureKind.PreviewOnly, first.failure.failureKind)
-        assertEquals(AggregatePlaybackFailure.PREVIEW_ONLY, first.failure.playbackFailure)
+        // K6.29-C3：竞速全败若全部为内容缺失类（含 PreviewOnly），汇总统一为 EmptyResult，
+        // 避免最后一跳碰巧是 PreviewOnly 被上层当成 RIGHTS_OR_PREVIEW HOLD 卡住不跳下一首；
+        // 原始 PreviewOnly 明细仍完整保留在 attempts 中。
+        assertEquals(AggregateFailureKind.EmptyResult, first.failure.failureKind)
+        assertEquals(AggregatePlaybackFailure.SONG_NOT_FOUND, first.failure.playbackFailure)
+        assertTrue(first.failure.attempts.any { it.failureKind == AggregateFailureKind.PreviewOnly })
         val health = scheduler.healthSnapshot().single()
         assertNull(health.cooldownUntil, "疑似试听不得冷却整个后端")
         assertEquals(0, health.consecutiveFailures, "疑似试听不得累计后端连续失败次数")

@@ -52,6 +52,40 @@ object AggregateUrlPolicy {
     )
 
     /**
+     * K6.29-C4：受控的 CDN 后缀白名单（必须以 `.` 开头）。
+     *
+     * 安全性：`endsWith(".music.126.net")` 要求域名以 `.music.126.net` 结尾，
+     * `notmusic.126.net`（前面无点）与 `music.126.net.evil.com`（后缀不对）都不可能匹配；
+     * 后缀只负责「允许把 http 换成 https」，不豁免任何 SSRF、端口、userinfo 与 DNS 检查。
+     */
+    private val AUDIO_HTTPS_UPGRADE_HOST_SUFFIXES = listOf(".music.126.net")
+
+    /** 是否属于已审核的音频 HTTPS 升级白名单（精确 host 或受控后缀）。 */
+    private fun isApprovedAudioUpgradeHost(host: String): Boolean =
+        host in AUDIO_HTTPS_UPGRADE_HOSTS ||
+            AUDIO_HTTPS_UPGRADE_HOST_SUFFIXES.any { suffix -> host.endsWith(suffix) }
+
+    /** K6.29-C4：URL 音频安全校验结果；safeUrl 为 null 时由 failureKind 区分策略拒绝与 DNS 网络故障。 */
+    data class AudioUrlPolicyCheck(
+        val safeUrl: String?,
+        val failureKind: AggregateFailureKind? = null,
+        val reason: String = "",
+    )
+
+    /** K6.29-C4：DNS 判定类型，用于区分 DNS 暂时故障与解析到私网地址。 */
+    private enum class DnsVerdictType {
+        NOT_NEEDED,
+        OK,
+        DNS_TIMEOUT_OR_EMPTY,
+        UNSAFE_IP,
+    }
+
+    private data class DnsVerdict(
+        val type: DnsVerdictType,
+        val message: String? = null,
+    )
+
+    /**
      * K6.26-C：当前 DNS 策略（不可变对象，@Volatile 原子替换）。
      * 默认未安装：离线单测不发真实 DNS 请求；生产组合根与联网 runner 必须调用 [installDnsResolver]。
      */
@@ -115,27 +149,62 @@ object AggregateUrlPolicy {
 
     /**
      * 校验后端返回的最终播放地址（同步：仅字面量/白名单/HTTPS）。
-     * 明文 http 只允许在 [AUDIO_HTTPS_UPGRADE_HOSTS] 内升级为 https。
+     * 明文 http 只允许在 [AUDIO_HTTPS_UPGRADE_HOSTS] 与 [AUDIO_HTTPS_UPGRADE_HOST_SUFFIXES] 内升级为 https。
      */
-    fun validateOrUpgradeAudioUrl(rawUrl: String): String? {
-        val parsed = parse(rawUrl) ?: return null
+    fun validateOrUpgradeAudioUrl(rawUrl: String): String? = validateOrUpgradeAudioUrlSync(rawUrl).first
+
+    /** 同步校验的内部实现：返回 (安全地址或 null, 拒绝原因或 null)，供详细分类入口复用。 */
+    private fun validateOrUpgradeAudioUrlSync(rawUrl: String): Pair<String?, String?> {
+        val parsed = parse(rawUrl) ?: return null to "音频 URL 无法解析"
         val host = parsed.host.lowercase()
         val upgraded = when {
             parsed.scheme.equals("https", ignoreCase = true) -> rawUrl
-            parsed.scheme.equals("http", ignoreCase = true) && host in AUDIO_HTTPS_UPGRADE_HOSTS ->
+            parsed.scheme.equals("http", ignoreCase = true) && isApprovedAudioUpgradeHost(host) ->
                 "https://" + rawUrl.removePrefix("http://")
-            else -> return null
+            parsed.scheme.equals("http", ignoreCase = true) ->
+                return null to "音频地址为明文 HTTP 且不在已审核 CDN 升级白名单内"
+            else -> return null to "仅允许 HTTPS 协议"
         }
-        val finalParsed = parse(upgraded) ?: return null
-        if (commonRejectionReason(finalParsed, allowedHosts = emptySet()) != null) return null
-        if (dangerousTargetReason(upgraded, httpsOnly = true) != null) return null
-        return upgraded
+        val finalParsed = parse(upgraded) ?: return null to "音频 URL 无法解析"
+        commonRejectionReason(finalParsed, allowedHosts = emptySet())?.let { return null to it }
+        dangerousTargetReason(upgraded, httpsOnly = true)?.let { return null to it }
+        return upgraded to null
     }
 
-    /** K6.25-C8：带 DNS 解析后 IP 校验的音频地址校验（生产路径使用）。 */
-    suspend fun validateOrUpgradeAudioUrlWithDns(rawUrl: String): String? {
-        val safe = validateOrUpgradeAudioUrl(rawUrl) ?: return null
-        return if (dnsRejectionReason(safe) == null) safe else null
+    /** K6.25-C8：带 DNS 解析后 IP 校验的音频地址校验（旧入口，保留签名与 fail-closed 行为）。 */
+    suspend fun validateOrUpgradeAudioUrlWithDns(rawUrl: String): String? =
+        validateOrUpgradeAudioUrlDetailedWithDns(rawUrl).safeUrl
+
+    /**
+     * K6.29-C4：带详细失败分类的音频 URL 校验（HTTPS 升级 + 字面量 SSRF + DNS 全记录非私网 fail-closed）。
+     *
+     * 安全语义与旧入口完全一致：任何解析超时/空结果/私网记录仍然拒绝连接（safeUrl=null）；
+     * 只是把「DNS 暂时解析失败」归类为 [AggregateFailureKind.Network]（线路故障）而不是
+     * 冒充版权受限的策略拒绝。
+     */
+    suspend fun validateOrUpgradeAudioUrlDetailedWithDns(rawUrl: String): AudioUrlPolicyCheck {
+        val (upgraded, rejection) = validateOrUpgradeAudioUrlSync(rawUrl)
+        if (upgraded == null) {
+            return AudioUrlPolicyCheck(
+                safeUrl = null,
+                failureKind = AggregateFailureKind.RejectedByPolicy,
+                reason = rejection ?: "音频地址未通过安全校验",
+            )
+        }
+        val verdict = dnsVerdict(upgraded)
+        return when (verdict.type) {
+            DnsVerdictType.NOT_NEEDED, DnsVerdictType.OK -> AudioUrlPolicyCheck(upgraded, null, "ok")
+            DnsVerdictType.DNS_TIMEOUT_OR_EMPTY -> AudioUrlPolicyCheck(
+                safeUrl = null,
+                failureKind = AggregateFailureKind.Network,
+                reason = verdict.message ?: "DNS 解析超时或失败，拒绝访问",
+            )
+            DnsVerdictType.UNSAFE_IP -> AudioUrlPolicyCheck(
+                safeUrl = null,
+                failureKind = AggregateFailureKind.RejectedByPolicy,
+                reason = verdict.message ?: "域名解析到私网/回环/保留地址",
+            )
+        }
     }
 
     /** 纯 SSRF 危险目标检测（同步：字面量检查，不含 DNS）。 */
@@ -170,12 +239,24 @@ object AggregateUrlPolicy {
      * - DNS 超时、异常或返回空列表均按 fail-closed 拒绝；
      * - 总耗时不超过当前策略的 [AggregateDnsPolicy.timeoutMs]。
      */
-    private suspend fun dnsRejectionReason(rawUrl: String): String? {
-        val host = extractHost(rawUrl.trim().lowercase()) ?: return null
-        if (host.isEmpty() || host.startsWith("[") || normalizeIpv4(host) != null) return null
+    private suspend fun dnsRejectionReason(rawUrl: String): String? =
+        dnsVerdict(rawUrl).let { verdict ->
+            if (verdict.type == DnsVerdictType.OK || verdict.type == DnsVerdictType.NOT_NEEDED) {
+                null
+            } else {
+                verdict.message
+            }
+        }
+
+    /** K6.29-C4：DNS 判定细分，逐字保留原拒绝文案以兼容旧安全测试断言。 */
+    private suspend fun dnsVerdict(rawUrl: String): DnsVerdict {
+        val host = extractHost(rawUrl.trim().lowercase()) ?: return DnsVerdict(DnsVerdictType.NOT_NEEDED)
+        if (host.isEmpty() || host.startsWith("[") || normalizeIpv4(host) != null) {
+            return DnsVerdict(DnsVerdictType.NOT_NEEDED)
+        }
         val policy = dnsPolicy
         // K6.26-C：未安装真实解析器时不做 DNS 校验（离线单测不发真实请求）；生产入口必须安装。
-        if (!policy.installed) return null
+        if (!policy.installed) return DnsVerdict(DnsVerdictType.NOT_NEEDED)
         val resolvedOrNull = try {
             withTimeoutOrNull(policy.timeoutMs) { policy.resolver(host) }
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
@@ -184,13 +265,18 @@ object AggregateUrlPolicy {
             null
         }
         // K6.25-C8 / K6.26-C：DNS 超时、异常或明确返回空列表都按 fail-closed 拒绝，不放过未核实归属的主机。
-        if (resolvedOrNull == null) return "DNS 解析超时或失败，拒绝访问"
-        if (resolvedOrNull.isEmpty()) return "DNS 无解析结果，拒绝访问"
-        for (address in resolvedOrNull) {
-            val verdict = unsafeResolvedAddress(address)
-            if (verdict == true) return "域名解析到私网/回环/保留地址"
+        if (resolvedOrNull == null) {
+            return DnsVerdict(DnsVerdictType.DNS_TIMEOUT_OR_EMPTY, "DNS 解析超时或失败，拒绝访问")
         }
-        return null
+        if (resolvedOrNull.isEmpty()) {
+            return DnsVerdict(DnsVerdictType.DNS_TIMEOUT_OR_EMPTY, "DNS 无解析结果，拒绝访问")
+        }
+        for (address in resolvedOrNull) {
+            if (unsafeResolvedAddress(address) == true) {
+                return DnsVerdict(DnsVerdictType.UNSAFE_IP, "域名解析到私网/回环/保留地址")
+            }
+        }
+        return DnsVerdict(DnsVerdictType.OK)
     }
 
     /**

@@ -120,7 +120,8 @@ class K627PreflightDurationGateTest {
         }
         val first = scheduler.resolve(request())
         assertTrue(first is AggregateResolutionResult.Failure, "54.5s 残曲不得胜出：$first")
-        assertEquals(AggregateFailureKind.PreviewOnly, first.failure.failureKind)
+        // K6.29-C3：全败汇总归 EmptyResult（原始 PreviewOnly 明细保留于 attempts）。
+        assertEquals(AggregateFailureKind.EmptyResult, first.failure.failureKind)
         val attemptReason = first.failure.attempts.firstOrNull { it.failureKind == AggregateFailureKind.PreviewOnly }?.reason.orEmpty()
         assertTrue(attemptReason.contains("残曲"), "attempt reason 需区分残曲时长不足与低码率试听：$attemptReason")
         val health = scheduler.healthSnapshot().single()
@@ -142,7 +143,9 @@ class K627PreflightDurationGateTest {
         ) { _, _, _ -> success(bitrate = 320, size = 1_200_000L) }
         val result = scheduler.resolve(request(durationMs = 240_000L))
         assertTrue(result is AggregateResolutionResult.Failure)
-        assertEquals(AggregateFailureKind.PreviewOnly, result.failure.failureKind)
+        // K6.29-C3：全败汇总归 EmptyResult（原始 PreviewOnly 明细保留于 attempts）。
+        assertEquals(AggregateFailureKind.EmptyResult, result.failure.failureKind)
+        assertTrue(result.failure.attempts.any { it.failureKind == AggregateFailureKind.PreviewOnly })
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
