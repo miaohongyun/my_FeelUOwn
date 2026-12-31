@@ -213,7 +213,7 @@ def input_search_query(query):
         # 广播内容用 base64 避免 shell 引号与编码问题
         import base64
         b64 = base64.b64encode(query.encode("utf-8")).decode("ascii")
-        adb_shell("am broadcast -a ADB_INPUT_B64 --es msg " + b64)
+        adb_shell("am broadcast -p com.android.adbkeyboard -a ADB_INPUT_B64 --es msg " + b64)
         return "ADBKeyboard", ime
     return "UNAVAILABLE", ime
 
@@ -239,6 +239,16 @@ def tap_search_entry_and_type(query):
         return False, "未找到首页搜索入口"
     adb_shell("input tap %d %d" % entry)
     time.sleep(2)
+    # 进入搜索页后先显式点中 EditText 获取焦点，否则 ADBKeyboard 广播的文本无法写入输入框。
+    focus_root = ui_dump()
+    if focus_root is not None:
+        for n in focus_root.iter("node"):
+            if n.attrib.get("class", "").endswith("EditText"):
+                fb = node_bounds(n)
+                if fb:
+                    adb_shell("input tap %d %d" % fb)
+                    time.sleep(1)
+                    break
     method, orig_ime = input_search_query(query)
     if method != "ADBKeyboard":
         return False, "无 ADBKeyboard 可输入中文，origIme=" + orig_ime
@@ -634,11 +644,19 @@ def run_release_playback(proxy_label, set_proxy_cmd, result):
             "logcat -d -v brief | grep -iE 'UnknownHostException|ConnectException|SocketTimeout|SSLException' | tail -30")
         screenshot("release-%s-direct-unavailable" % proxy_label)
         return run_out
-    time.sleep(3)
+    # 搜索结果需走真实网络（含身份锚点过滤），最多轮询 15s 等待首屏卡片出现。
+    time.sleep(2)
+    root = None
+    rows = []
+    wait_deadline = time.time() + 15.0
+    while time.time() < wait_deadline:
+        root = ui_dump()
+        rows = find_song_rows(root, "晴天", "周杰伦") if root is not None else []
+        if rows:
+            break
+        time.sleep(1.5)
     shot_result = screenshot("release-search-result" if proxy_label == "direct" else "release-proxy-search-result")
     run_out["searchResultScreenshot"] = shot_result
-    root = ui_dump()
-    rows = find_song_rows(root, "晴天", "周杰伦") if root is not None else []
     row = rows[0] if rows else None
     row_joined = " ".join(row.get("texts", [])) if row else ""
     # K6.29-D-4：只允许点击搜索列表视觉第一位，且必须严格是 晴天/周杰伦；
@@ -869,6 +887,8 @@ def main():
                 result["releaseStatus"] = "PASS"
             # 二次点击第 2 首验证（若可点击列表含 七里香）
         if not args.skip_instrumentation and os.path.exists(INSTRUMENTED_TEST):
+            # 卸载 Release（签名与 Gradle 重新构建的 Debug 包可能不同），避免 UTP 安装 Debug 报签名不一致。
+            adb("uninstall", PKG)
             # 清理旧 XML/附加输出，避免非本次窗口的历史结果混入统计。
             shutil.rmtree(os.path.join(REPO, "androidApp", "build", "outputs", "androidTest-results"), ignore_errors=True)
             shutil.rmtree(os.path.join(REPO, "androidApp", "build", "outputs", "connected_android_test_additional_output"), ignore_errors=True)
