@@ -52,7 +52,8 @@
       "name": "fault4b_single_loop_no_skip",
       "passed": true,
       "transitions": [
-        {"status": "Loading", "pos": 0, "err": "", "backend": ""}
+        {"status": "Loading", "pos": 0, "err": "", "backend": ""},
+        {"status": "Error", "pos": 0, "err": "NO_SOURCE", "backend": ""}
       ]
     },
     {

@@ -1,21 +1,21 @@
 {
-  "gateStart": "2026-12-31T16:07:17Z",
-  "gateEnd": "2026-12-31T16:26:50Z",
+  "gateStart": "2026-12-31T19:16:02Z",
+  "gateEnd": "2026-12-31T19:35:21Z",
   "gateWindowValid": true,
   "segments": [
     {
       "name": "seg1",
       "command": "./gradlew.bat ciArchitectureCheck ciAndroidTest --rerun-tasks --no-build-cache",
       "exitCode": 0,
-      "startedAt": "2026-12-31T16:07:17Z",
-      "endedAt": "2026-12-31T16:14:45Z"
+      "startedAt": "2026-12-31T19:16:02Z",
+      "endedAt": "2026-12-31T19:22:52Z"
     },
     {
       "name": "seg2",
       "command": "./gradlew.bat ciDesktopTest :desktopApp:test --rerun-tasks --no-build-cache",
       "exitCode": 0,
-      "startedAt": "2026-12-31T16:14:45Z",
-      "endedAt": "2026-12-31T16:26:50Z"
+      "startedAt": "2026-12-31T19:22:52Z",
+      "endedAt": "2026-12-31T19:35:21Z"
     }
   ],
   "segmentsFromLogFallback": false,
@@ -777,8 +777,8 @@
   },
   "xmlTimestampInGateWindowCount": 445,
   "xmlTimestampTotal": 445,
-  "xmlTimestampMin": "2026-12-31T16:14:30.318Z",
-  "xmlTimestampMax": "2026-12-31T16:26:48.091Z",
+  "xmlTimestampMin": "2026-12-31T19:22:42.661Z",
+  "xmlTimestampMax": "2026-12-31T19:35:20.810Z",
   "timestampsOutOfWindow": [],
   "testTaskLinesTotal": 38,
   "cacheOrUpToDateLineCount": 0,
