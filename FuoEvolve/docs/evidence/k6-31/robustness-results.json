@@ -1,0 +1,277 @@
+{
+  "testedAt": "2027-01-01T20:40:07+0800",
+  "httpProxyAfter": ":0",
+  "results": {
+    "W1": {
+      "case": "W1",
+      "scenario": "全域名首包+4s延迟（含音频与搜索API）",
+      "proxyUsed": true,
+      "song": {
+        "started": true,
+        "latencyMs": 9354.9,
+        "title": "七里香",
+        "artist": "周杰伦"
+      },
+      "rate2s": {
+        "count": 9,
+        "median": 1.0,
+        "min": 0.9933
+      },
+      "pass": true,
+      "status": "PASS"
+    },
+    "W2": {
+      "case": "W2",
+      "scenario": "播放中热切断全部活跃隧道+12s首包延迟3s劣网后撤除恢复",
+      "baseSong": {
+        "started": true,
+        "latencyMs": 2476.5,
+        "title": "成都",
+        "artist": "赵雷"
+      },
+      "closedActiveTunnelEvents": 0,
+      "recoverFromNetworkRestoreMs": 1275.9,
+      "recoverFromFirstCutMs": 13275.9,
+      "endTitle": "成都",
+      "pass": null,
+      "status": "TRANSFER_TO_2B_AUDIO_DIRECT",
+      "classificationNote": "两轮代理注入中，延迟/断流命中的均为搜索与解析 API 域名（music.163.com/u.y.qq.com/search.kuwo.cn 等）及 bilivideo CDN，非 B 站音频流连接未经过系统 http_proxy（closedActiveTunnelEvents=0），故代理层无法对非 B 站音频流实施断流；本项不判 PASS 也不判生产 FAIL，音频流层弱网/断流韧性转 2B 真机（路由器限速/弱 Wi-Fi）验收。"
+    },
+    "proxyRestoredTo": ":0",
+    "W3": {
+      "case": "W3",
+      "scenario": "飞行模式20s断网后恢复",
+      "baseSong": {
+        "started": true,
+        "latencyMs": 4918.6,
+        "title": "平凡之路",
+        "artist": "朴树"
+      },
+      "sawBlockedState": false,
+      "recoverFromNetworkOnMs": 1410.3,
+      "recoverFromBlockStartMs": null,
+      "pass": true,
+      "status": "PASS"
+    },
+    "B1": {
+      "case": "B1",
+      "scenario": "Home+灭屏后台连续播放5分钟",
+      "playingSamples": 11,
+      "sampleTotal": 11,
+      "observedTitles": [
+        "成都"
+      ],
+      "positionSpanMs": 301586,
+      "samples": [
+        {
+          "wallMs": 1798806539896.2,
+          "state": 3,
+          "positionMs": 7706,
+          "title": "成都",
+          "artist": "赵雷"
+        },
+        {
+          "wallMs": 1798806570043.1,
+          "state": 3,
+          "positionMs": 37861,
+          "title": "成都",
+          "artist": "赵雷"
+        },
+        {
+          "wallMs": 1798806600195.6,
+          "state": 3,
+          "positionMs": 68022,
+          "title": "成都",
+          "artist": "赵雷"
+        },
+        {
+          "wallMs": 1798806630346.4,
+          "state": 3,
+          "positionMs": 98162,
+          "title": "成都",
+          "artist": "赵雷"
+        },
+        {
+          "wallMs": 1798806660495.1,
+          "state": 3,
+          "positionMs": 128315,
+          "title": "成都",
+          "artist": "赵雷"
+        },
+        {
+          "wallMs": 1798806690635.4,
+          "state": 3,
+          "positionMs": 158460,
+          "title": "成都",
+          "artist": "赵雷"
+        },
+        {
+          "wallMs": 1798806720792.7,
+          "state": 3,
+          "positionMs": 188602,
+          "title": "成都",
+          "artist": "赵雷"
+        },
+        {
+          "wallMs": 1798806750962.3,
+          "state": 3,
+          "positionMs": 218774,
+          "title": "成都",
+          "artist": "赵雷"
+        },
+        {
+          "wallMs": 1798806781118.5,
+          "state": 3,
+          "positionMs": 248928,
+          "title": "成都",
+          "artist": "赵雷"
+        },
+        {
+          "wallMs": 1798806811296.1,
+          "state": 3,
+          "positionMs": 279105,
+          "title": "成都",
+          "artist": "赵雷"
+        },
+        {
+          "wallMs": 1798806841482.1,
+          "state": 3,
+          "positionMs": 309292,
+          "title": "成都",
+          "artist": "赵雷"
+        }
+      ],
+      "fatalCount": 0,
+      "pass": true,
+      "status": "PASS"
+    },
+    "B2": {
+      "case": "B2",
+      "scenario": "20轮Home/回App切换",
+      "anomalyCount": 0,
+      "anomalies": [],
+      "fatalCount": 0,
+      "pass": true,
+      "status": "PASS"
+    },
+    "B3": {
+      "case": "B3",
+      "scenario": "模拟器控制台来电20s打断与挂断恢复",
+      "duringStates": [
+        2
+      ],
+      "afterCallLast4Playing": true,
+      "note": "模拟器 gsm 响铃不一定会触发真实 AudioFocus 来电流程，如实记录挂断后播放状态，转真机复核",
+      "pass": true,
+      "status": "PASS_OBSERVED"
+    },
+    "W1_initial_snapshot_only": {
+      "case": "W1",
+      "scenario": "首曲媒体流首包+4s延迟",
+      "proxyUsed": true,
+      "delayedTargetCount": 8,
+      "delayedTargetsSample": [
+        "api.bilibili.com:443",
+        "music.163.com:443",
+        "search.kuwo.cn:443",
+        "songsearch.kugou.com:443",
+        "u.y.qq.com:443",
+        "upos-sz-estgcos.bilivideo.com:443",
+        "upos-sz-mirrorcoso1.bilivideo.com:443",
+        "y.qq.com:443"
+      ],
+      "song": {
+        "started": true,
+        "latencyMs": 12714.8,
+        "title": "七里香",
+        "artist": "周杰伦"
+      },
+      "rate2s": {
+        "count": 0,
+        "median": null,
+        "min": null
+      },
+      "pass": false,
+      "status": "FAIL"
+    },
+    "W2_initial_snapshot_only": {
+      "case": "W2",
+      "scenario": "播放中下行64KB后断流12s再恢复",
+      "dropEventCount": 0,
+      "recoverMsFromDropStart": 1393.8,
+      "endTitle": "江南",
+      "pass": false,
+      "status": "SKIPPED_PROXY_BYPASSED"
+    }
+  },
+  "recheckEmptySongs": [
+    {
+      "query": "牡丹亭外 陈升",
+      "navOk": true,
+      "navNote": "ADBKeyboard",
+      "cardCount": 3,
+      "cardsPreview": [
+        [
+          "牡丹亭外",
+          "群星",
+          "在线音乐"
+        ],
+        [
+          "牡丹亭外",
+          "苏思蓉 · 中国星力量（第二期）",
+          "在线音乐"
+        ],
+        [
+          "牡丹亭外（Cover 好声音）",
+          "索宏磊 · 索",
+          "在线音乐"
+        ]
+      ],
+      "pageTexts": [
+        "综合",
+        "全部歌曲 47",
+        "歌曲 43",
+        "搜索历史",
+        "牡丹亭外 陈升",
+        "江南 林俊杰",
+        "光年之外 邓紫棋",
+        "歌曲",
+        "牡丹亭外",
+        "群星",
+        "在线音乐",
+        "苏思蓉 · 中国星力量（第二期）",
+        "牡丹亭外（Cover 好声音）",
+        "索宏磊 · 索",
+        "牡丹亭外（翻自 任伯儒）",
+        "由开宇 · 梦里花开牡丹亭",
+        "全部",
+        "本地",
+        "网易云音乐"
+      ],
+      "screenshot": "docs/evidence/k6-31/recheck-mudan.png"
+    },
+    {
+      "query": "米店 张玮玮",
+      "navOk": true,
+      "navNote": "ADBKeyboard",
+      "cardCount": 0,
+      "cardsPreview": [],
+      "pageTexts": [
+        "为你精选",
+        "找到此刻喜欢的旋律",
+        "从每日推荐开始，继续发现好音乐",
+        "为你推荐",
+        "网易云音乐",
+        "推荐新歌",
+        "推荐",
+        "探索",
+        "我的",
+        "米店(Live)",
+        "河乐队,安娜伊思·马田,小河与寻谣计划,张玮玮,郭龙,万晓利 · 河乐队Live",
+        "低音提琴：天佑"
+      ],
+      "screenshot": "docs/evidence/k6-31/recheck-midian.png"
+    }
+  ],
+  "retestNote": "W1 首轮因采样未对齐 1s 节拍导致 dw 不在 1950-2100ms 窗内 count=0，补测修正节拍；W2 首轮因规则只在建连快照生效未切断已建长连接，补测增加 closeAllTunnels 热切断活跃流。"
+}
