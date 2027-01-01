@@ -1,0 +1,11 @@
+{
+  "startAttempts": 1,
+  "durationMs": 299232,
+  "wrapAroundBefore": 299108,
+  "wrapAroundAfter": 30,
+  "titleEverChanged": false,
+  "repeatModeAfterRestore": 0,
+  "pass": true,
+  "testMethod": "v2SingleRepeatWrapsAtRealTrackEnd",
+  "collectedAtMs": 3052132
+}

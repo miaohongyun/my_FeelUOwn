@@ -1,47 +1,17 @@
 <?xml version='1.0' encoding='UTF-8' ?>
-<testsuites tests="7" failures="5" errors="0" skipped="0" time="409.597" timestamp="2026-12-31T19:46:49" hostname="localhost">
-  <testsuite name="org.feeluown.mobile.K629PlaybackInstrumentedTest" tests="7" failures="5" errors="0" skipped="0" time="406.219" timestamp="2026-12-31T19:46:49" hostname="localhost">
+<testsuites tests="7" failures="0" errors="0" skipped="0" time="216.609" timestamp="2027-01-01T11:03:08" hostname="localhost">
+  <testsuite name="org.feeluown.mobile.K629PlaybackInstrumentedTest" tests="7" failures="0" errors="0" skipped="0" time="212.812" timestamp="2027-01-01T11:03:08" hostname="localhost">
     <properties>
       <property name="device" value="Medium_Phone(AVD) - 17" />
       <property name="flavor" value="" />
       <property name="project" value=":androidApp" />
     </properties>
-    <testcase name="v3aNaturalTransitionsHaveMeasuredAudibleGap" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="101.5" />
-    <testcase name="v4BackgroundNaturalTransitionAndRepeatCommandVerified" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="18.756" />
-    <testcase name="v3bSub1PreloadedNoSourceIsSkippedWithoutAudiblePlayback" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="45.276">
-      <failure>java.lang.AssertionError: 子场景1 A 须起播，实际=title=七里香 artist= state=1 pos=0 duration=-9223372036854775807 playing=false
-at org.junit.Assert.fail(Assert.java:89)
-at org.junit.Assert.assertTrue(Assert.java:42)
-at org.feeluown.mobile.K629PlaybackInstrumentedTest.v3bSub1PreloadedNoSourceIsSkippedWithoutAudiblePlayback(K629PlaybackInstrumentedTest.kt:971)
-</failure>
-    </testcase>
-    <testcase name="v1RealSearchTop1ClickPlaysOriginalContinuously" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="30.156">
-      <failure>java.lang.AssertionError: 稳态速率最小值须 ≥0.90，实际=0.8608490566037735
-at org.junit.Assert.fail(Assert.java:89)
-at org.junit.Assert.assertTrue(Assert.java:42)
-at org.feeluown.mobile.K629PlaybackInstrumentedTest.v1RealSearchTop1ClickPlaysOriginalContinuously(K629PlaybackInstrumentedTest.kt:488)
-</failure>
-    </testcase>
-    <testcase name="v3bSub3ConsecutiveNoSourceGuardVisitsN1ToN5ThenStops" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="45.182">
-      <failure>java.lang.AssertionError: X 须起播，实际=title=晴天 artist= state=1 pos=0 duration=-9223372036854775807 playing=false
-at org.junit.Assert.fail(Assert.java:89)
-at org.junit.Assert.assertTrue(Assert.java:42)
-at org.feeluown.mobile.K629PlaybackInstrumentedTest.v3bSub3ConsecutiveNoSourceGuardVisitsN1ToN5ThenStops(K629PlaybackInstrumentedTest.kt:1160)
-</failure>
-    </testcase>
-    <testcase name="v3bSub2TimeoutTrackGetsRealAuditionThenAdvances" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="45.132">
-      <failure>java.lang.AssertionError: 子场景2 A 须起播，实际=title= artist= state=1 pos=0 duration=-9223372036854775807 playing=false
-at org.junit.Assert.fail(Assert.java:89)
-at org.junit.Assert.assertTrue(Assert.java:42)
-at org.feeluown.mobile.K629PlaybackInstrumentedTest.v3bSub2TimeoutTrackGetsRealAuditionThenAdvances(K629PlaybackInstrumentedTest.kt:1062)
-</failure>
-    </testcase>
-    <testcase name="v2SingleRepeatWrapsAtRealTrackEnd" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="120.217">
-      <failure>java.lang.AssertionError: 起播须成功，实际 title= artist= state=1 pos=0 duration=-9223372036854775807 playing=false | owner=Error errorKind=NO_SOURCE err=连续多首歌曲暂时无法播放，已停止自动跳转，请稍后再试或手动选择歌曲 preloadReady=0 preloadFailed=0 skippable=0
-at org.junit.Assert.fail(Assert.java:89)
-at org.feeluown.mobile.K629PlaybackInstrumentedTest.startPlan(K629PlaybackInstrumentedTest.kt:308)
-at org.feeluown.mobile.K629PlaybackInstrumentedTest.v2SingleRepeatWrapsAtRealTrackEnd(K629PlaybackInstrumentedTest.kt:498)
-</failure>
-    </testcase>
+    <testcase name="v3aNaturalTransitionsHaveMeasuredAudibleGap" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="50.839" />
+    <testcase name="v4BackgroundNaturalTransitionAndRepeatCommandVerified" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="25.798" />
+    <testcase name="v3bSub1PreloadedNoSourceIsSkippedWithoutAudiblePlayback" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="27.915" />
+    <testcase name="v1RealSearchTop1ClickPlaysOriginalContinuously" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="32.889" />
+    <testcase name="v3bSub3ConsecutiveNoSourceGuardVisitsN1ToN5ThenStops" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="27.682" />
+    <testcase name="v3bSub2TimeoutTrackGetsRealAuditionThenAdvances" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="30.292" />
+    <testcase name="v2SingleRepeatWrapsAtRealTrackEnd" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="17.397" />
   </testsuite>
 </testsuites>

@@ -2,12 +2,12 @@
   "from": "夜曲",
   "to": "晴天",
   "nextPreloadReadyBeforeSeek": false,
-  "ownerStateDiag": "owner=Playing errorKind=- err=- preloadReady=0 preloadFailed=0 skippable=0",
-  "lastOldAudibleAtMs": 4242,
+  "ownerStateDiag": "owner=Playing errorKind=- err=- preloadReady=2 preloadFailed=0 skippable=0",
+  "lastOldAudibleAtMs": 4448,
   "oldEndedAtMs": 0,
-  "newReadyAtMs": 6468,
-  "firstGrowingWall": 6468,
-  "stateDiag": "title=晴天 artist=周杰伦 state=3 pos=279 duration=269815 playing=true",
+  "newReadyAtMs": 5801,
+  "firstGrowingWall": 5801,
+  "stateDiag": "title=晴天 artist=周杰伦 state=3 pos=488 duration=269792 playing=true",
   "pass": true,
   "queueTitles": [
     "晴天",
@@ -21,429 +21,373 @@
       "title": "夜曲",
       "state": 2,
       "isPlaying": false,
-      "positionMs": 223405
+      "positionMs": 223373
     },
     {
-      "tMs": 138,
+      "tMs": 156,
       "title": "夜曲",
       "state": 2,
       "isPlaying": false,
-      "positionMs": 223405
+      "positionMs": 223373
     },
     {
-      "tMs": 239,
+      "tMs": 257,
       "title": "夜曲",
       "state": 2,
       "isPlaying": false,
-      "positionMs": 223405
+      "positionMs": 223373
     },
     {
-      "tMs": 341,
+      "tMs": 358,
       "title": "夜曲",
       "state": 2,
       "isPlaying": false,
-      "positionMs": 223405
+      "positionMs": 223373
     },
     {
-      "tMs": 443,
+      "tMs": 459,
       "title": "夜曲",
       "state": 2,
       "isPlaying": false,
-      "positionMs": 223405
+      "positionMs": 223373
     },
     {
-      "tMs": 545,
+      "tMs": 561,
       "title": "夜曲",
       "state": 2,
       "isPlaying": false,
-      "positionMs": 223405
+      "positionMs": 223373
     },
     {
-      "tMs": 646,
+      "tMs": 662,
+      "title": "夜曲",
+      "state": 2,
+      "isPlaying": false,
+      "positionMs": 223373
+    },
+    {
+      "tMs": 764,
+      "title": "夜曲",
+      "state": 2,
+      "isPlaying": false,
+      "positionMs": 223373
+    },
+    {
+      "tMs": 865,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 223423
+      "positionMs": 223375
     },
     {
-      "tMs": 774,
+      "tMs": 985,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 223525
+      "positionMs": 223478
     },
     {
-      "tMs": 876,
+      "tMs": 1087,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 223627
+      "positionMs": 223580
     },
     {
-      "tMs": 979,
+      "tMs": 1189,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 223730
+      "positionMs": 223682
     },
     {
-      "tMs": 1081,
+      "tMs": 1291,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 223832
+      "positionMs": 223784
     },
     {
-      "tMs": 1184,
+      "tMs": 1394,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 223935
+      "positionMs": 223886
     },
     {
-      "tMs": 1286,
+      "tMs": 1495,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 224037
+      "positionMs": 223987
     },
     {
-      "tMs": 1388,
+      "tMs": 1595,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 224139
+      "positionMs": 224087
     },
     {
-      "tMs": 1490,
+      "tMs": 1698,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 224241
+      "positionMs": 224190
     },
     {
-      "tMs": 1592,
+      "tMs": 1800,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 224343
+      "positionMs": 224292
     },
     {
-      "tMs": 1694,
+      "tMs": 1901,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 224445
+      "positionMs": 224393
     },
     {
-      "tMs": 1796,
+      "tMs": 2002,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 224547
+      "positionMs": 224495
     },
     {
-      "tMs": 1898,
+      "tMs": 2105,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 224649
+      "positionMs": 224598
     },
     {
-      "tMs": 1999,
+      "tMs": 2206,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 224750
+      "positionMs": 224699
     },
     {
-      "tMs": 2102,
+      "tMs": 2309,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 224853
+      "positionMs": 224802
     },
     {
-      "tMs": 2204,
+      "tMs": 2411,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 224955
+      "positionMs": 224904
     },
     {
-      "tMs": 2306,
+      "tMs": 2512,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 225057
+      "positionMs": 225004
     },
     {
-      "tMs": 2407,
+      "tMs": 2615,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 225158
+      "positionMs": 225107
     },
     {
-      "tMs": 2509,
+      "tMs": 2717,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 225260
+      "positionMs": 225209
     },
     {
-      "tMs": 2611,
+      "tMs": 2818,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 225362
+      "positionMs": 225310
     },
     {
-      "tMs": 2713,
+      "tMs": 2919,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 225464
-    },
-    {
-      "tMs": 2816,
-      "title": "夜曲",
-      "state": 3,
-      "isPlaying": true,
-      "positionMs": 225567
-    },
-    {
-      "tMs": 2917,
-      "title": "夜曲",
-      "state": 3,
-      "isPlaying": true,
-      "positionMs": 225668
+      "positionMs": 225411
     },
     {
       "tMs": 3020,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 225771
+      "positionMs": 225512
     },
     {
-      "tMs": 3122,
+      "tMs": 3121,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 225873
+      "positionMs": 225613
     },
     {
-      "tMs": 3224,
+      "tMs": 3223,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 225975
+      "positionMs": 225715
     },
     {
-      "tMs": 3326,
+      "tMs": 3325,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 226077
+      "positionMs": 225817
     },
     {
-      "tMs": 3427,
+      "tMs": 3426,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 226178
+      "positionMs": 225918
     },
     {
-      "tMs": 3529,
+      "tMs": 3528,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 226280
+      "positionMs": 226020
     },
     {
-      "tMs": 3631,
+      "tMs": 3630,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 226382
+      "positionMs": 226124
     },
     {
-      "tMs": 3733,
+      "tMs": 3732,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 226379
+      "positionMs": 226226
     },
     {
-      "tMs": 3835,
+      "tMs": 3834,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 226481
+      "positionMs": 226327
     },
     {
       "tMs": 3937,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 226583
+      "positionMs": 226350
     },
     {
-      "tMs": 4038,
+      "tMs": 4040,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 226684
+      "positionMs": 226453
     },
     {
-      "tMs": 4140,
+      "tMs": 4142,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 226786
+      "positionMs": 226555
     },
     {
-      "tMs": 4242,
+      "tMs": 4244,
       "title": "夜曲",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 226887
+      "positionMs": 226657
     },
     {
-      "tMs": 4348,
+      "tMs": 4346,
       "title": "夜曲",
-      "state": 4,
-      "isPlaying": false,
-      "positionMs": 226909
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 226760
     },
     {
-      "tMs": 4449,
+      "tMs": 4448,
       "title": "夜曲",
-      "state": 4,
-      "isPlaying": false,
-      "positionMs": 226909
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 226862
     },
     {
       "tMs": 4551,
       "title": "夜曲",
       "state": 4,
       "isPlaying": false,
-      "positionMs": 226909
+      "positionMs": 226881
     },
     {
-      "tMs": 4652,
+      "tMs": 4663,
       "title": "夜曲",
       "state": 4,
       "isPlaying": false,
-      "positionMs": 226909
+      "positionMs": 226881
     },
     {
-      "tMs": 4754,
+      "tMs": 4765,
       "title": "夜曲",
       "state": 4,
       "isPlaying": false,
-      "positionMs": 226909
+      "positionMs": 226881
     },
     {
-      "tMs": 4855,
+      "tMs": 4867,
       "title": "夜曲",
       "state": 4,
       "isPlaying": false,
-      "positionMs": 226909
+      "positionMs": 226881
     },
     {
-      "tMs": 4960,
+      "tMs": 4968,
       "title": "夜曲",
       "state": 4,
       "isPlaying": false,
-      "positionMs": 226909
+      "positionMs": 226881
     },
     {
-      "tMs": 5062,
+      "tMs": 5069,
       "title": "夜曲",
       "state": 4,
       "isPlaying": false,
-      "positionMs": 226909
+      "positionMs": 226881
     },
     {
-      "tMs": 5162,
-      "title": "夜曲",
-      "state": 4,
-      "isPlaying": false,
-      "positionMs": 226909
-    },
-    {
-      "tMs": 5268,
-      "title": "夜曲",
-      "state": 4,
-      "isPlaying": false,
-      "positionMs": 226909
-    },
-    {
-      "tMs": 5369,
-      "title": "夜曲",
-      "state": 4,
-      "isPlaying": false,
-      "positionMs": 226909
-    },
-    {
-      "tMs": 5471,
-      "title": "夜曲",
-      "state": 4,
-      "isPlaying": false,
-      "positionMs": 226909
-    },
-    {
-      "tMs": 5572,
-      "title": "夜曲",
-      "state": 4,
-      "isPlaying": false,
-      "positionMs": 226909
-    },
-    {
-      "tMs": 5679,
-      "title": "夜曲",
-      "state": 4,
-      "isPlaying": false,
-      "positionMs": 226909
-    },
-    {
-      "tMs": 5779,
-      "title": "夜曲",
-      "state": 4,
-      "isPlaying": false,
-      "positionMs": 226909
-    },
-    {
-      "tMs": 5880,
-      "title": "夜曲",
-      "state": 4,
-      "isPlaying": false,
-      "positionMs": 226909
-    },
-    {
-      "tMs": 5992,
+      "tMs": 5170,
       "title": "晴天",
       "state": 2,
-      "isPlaying": false,
-      "positionMs": 60
+      "isPlaying": true,
+      "positionMs": 250
     },
     {
-      "tMs": 6468,
+      "tMs": 5801,
       "title": "晴天",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 177
+      "positionMs": 386
     },
     {
-      "tMs": 6569,
+      "tMs": 5937,
       "title": "晴天",
       "state": 3,
       "isPlaying": true,
-      "positionMs": 278
+      "positionMs": 487
     }
   ],
   "testMethod": "v3a-transition-夜曲-to-晴天",
-  "collectedAtMs": 334471
+  "collectedAtMs": 2888454
 }

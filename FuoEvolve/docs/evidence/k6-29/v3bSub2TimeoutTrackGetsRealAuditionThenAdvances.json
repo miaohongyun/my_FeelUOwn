@@ -1,0 +1,445 @@
+{
+  "sub2Policy": "Skip",
+  "repeatInfo": "owner=QUEUE exo=0",
+  "sub2TWasCurrentTrack": true,
+  "sub2TAttemptDurationsMs": [
+    3001,
+    3001
+  ],
+  "sub2TAttemptTimestamps": [
+    3019739,
+    3023202
+  ],
+  "sub2TLiveAttemptCount": 1,
+  "sub2CurrentTrackResidentMs": 2947,
+  "sub2AdvancedToD": true,
+  "sub2SeekToDAudibleMs": 5505,
+  "finalTitle": "稻香",
+  "attempts": [
+    {
+      "trackId": "stellarwave-aggregate:tx:0039MnYb0qxYhV",
+      "trackTitle": "晴天",
+      "startedAtMs": 3019246,
+      "durationMs": 466,
+      "outcome": "SUCCESS"
+    },
+    {
+      "trackId": "stellarwave-aggregate:tx:003aAYrm3GE0Ac",
+      "trackTitle": "稻香",
+      "startedAtMs": 3019739,
+      "durationMs": 928,
+      "outcome": "SUCCESS"
+    },
+    {
+      "trackId": "k629-v3b-timeout",
+      "trackTitle": "七里香",
+      "startedAtMs": 3019739,
+      "durationMs": 3001,
+      "outcome": "TIMEOUT"
+    },
+    {
+      "trackId": "k629-v3b-timeout",
+      "trackTitle": "七里香",
+      "startedAtMs": 3023202,
+      "durationMs": 3001,
+      "outcome": "TIMEOUT"
+    }
+  ],
+  "timeline": [
+    {
+      "tMs": 3014550,
+      "trackTitle": "K629无源测试曲N5",
+      "trackId": "k629-v3b-nosource-sub35",
+      "entryId": 9,
+      "status": "Error",
+      "errorKind": "NO_SOURCE",
+      "errorMessage": "连续多首歌曲暂时无法播放，已停止自动跳转，请稍后再试或手动选择歌曲",
+      "isPlaying": false,
+      "positionMs": 0,
+      "preloadReadyEntryIds": [],
+      "preloadFailedEntryIds": [],
+      "preloadSkippableEntryIds": []
+    },
+    {
+      "tMs": 3019231,
+      "trackTitle": "晴天",
+      "trackId": "stellarwave-aggregate:tx:0039MnYb0qxYhV",
+      "entryId": -1,
+      "status": "Loading",
+      "errorKind": "TIMEOUT",
+      "errorMessage": "",
+      "isPlaying": false,
+      "positionMs": 0,
+      "preloadReadyEntryIds": [],
+      "preloadFailedEntryIds": [],
+      "preloadSkippableEntryIds": []
+    },
+    {
+      "tMs": 3019233,
+      "trackTitle": "晴天",
+      "trackId": "stellarwave-aggregate:tx:0039MnYb0qxYhV",
+      "entryId": -1,
+      "status": "Loading",
+      "errorKind": "TIMEOUT",
+      "errorMessage": "",
+      "isPlaying": false,
+      "positionMs": 0,
+      "preloadReadyEntryIds": [],
+      "preloadFailedEntryIds": [],
+      "preloadSkippableEntryIds": []
+    },
+    {
+      "tMs": 3019237,
+      "trackTitle": "晴天",
+      "trackId": "stellarwave-aggregate:tx:0039MnYb0qxYhV",
+      "entryId": 1,
+      "status": "Loading",
+      "errorKind": "TIMEOUT",
+      "errorMessage": "",
+      "isPlaying": false,
+      "positionMs": 0,
+      "preloadReadyEntryIds": [],
+      "preloadFailedEntryIds": [],
+      "preloadSkippableEntryIds": []
+    },
+    {
+      "tMs": 3019239,
+      "trackTitle": "晴天",
+      "trackId": "stellarwave-aggregate:tx:0039MnYb0qxYhV",
+      "entryId": 1,
+      "status": "Loading",
+      "errorKind": "TIMEOUT",
+      "errorMessage": "",
+      "isPlaying": false,
+      "positionMs": 0,
+      "preloadReadyEntryIds": [],
+      "preloadFailedEntryIds": [],
+      "preloadSkippableEntryIds": []
+    },
+    {
+      "tMs": 3019246,
+      "trackTitle": "晴天",
+      "trackId": "stellarwave-aggregate:tx:0039MnYb0qxYhV",
+      "entryId": 1,
+      "status": "Loading",
+      "errorKind": "",
+      "errorMessage": "",
+      "isPlaying": false,
+      "positionMs": 0,
+      "preloadReadyEntryIds": [],
+      "preloadFailedEntryIds": [],
+      "preloadSkippableEntryIds": []
+    },
+    {
+      "tMs": 3019722,
+      "trackTitle": "晴天",
+      "trackId": "stellarwave-aggregate:tx:0039MnYb0qxYhV",
+      "entryId": 1,
+      "status": "Idle",
+      "errorKind": "",
+      "errorMessage": "",
+      "isPlaying": false,
+      "positionMs": 0,
+      "preloadReadyEntryIds": [],
+      "preloadFailedEntryIds": [],
+      "preloadSkippableEntryIds": []
+    },
+    {
+      "tMs": 3019731,
+      "trackTitle": "晴天",
+      "trackId": "stellarwave-aggregate:tx:0039MnYb0qxYhV",
+      "entryId": 1,
+      "status": "Loading",
+      "errorKind": "",
+      "errorMessage": "",
+      "isPlaying": false,
+      "positionMs": 0,
+      "preloadReadyEntryIds": [],
+      "preloadFailedEntryIds": [],
+      "preloadSkippableEntryIds": []
+    },
+    {
+      "tMs": 3019867,
+      "trackTitle": "晴天",
+      "trackId": "stellarwave-aggregate:tx:0039MnYb0qxYhV",
+      "entryId": 1,
+      "status": "Loading",
+      "errorKind": "",
+      "errorMessage": "",
+      "isPlaying": false,
+      "positionMs": 0,
+      "preloadReadyEntryIds": [],
+      "preloadFailedEntryIds": [],
+      "preloadSkippableEntryIds": []
+    },
+    {
+      "tMs": 3019919,
+      "trackTitle": "晴天",
+      "trackId": "stellarwave-aggregate:tx:0039MnYb0qxYhV",
+      "entryId": 1,
+      "status": "Loading",
+      "errorKind": "",
+      "errorMessage": "",
+      "isPlaying": false,
+      "positionMs": 0,
+      "preloadReadyEntryIds": [],
+      "preloadFailedEntryIds": [],
+      "preloadSkippableEntryIds": []
+    },
+    {
+      "tMs": 3019935,
+      "trackTitle": "晴天",
+      "trackId": "stellarwave-aggregate:tx:0039MnYb0qxYhV",
+      "entryId": 1,
+      "status": "Playing",
+      "errorKind": "",
+      "errorMessage": "",
+      "isPlaying": false,
+      "positionMs": 0,
+      "preloadReadyEntryIds": [],
+      "preloadFailedEntryIds": [],
+      "preloadSkippableEntryIds": []
+    },
+    {
+      "tMs": 3020672,
+      "trackTitle": "晴天",
+      "trackId": "stellarwave-aggregate:tx:0039MnYb0qxYhV",
+      "entryId": 1,
+      "status": "Playing",
+      "errorKind": "",
+      "errorMessage": "",
+      "isPlaying": true,
+      "positionMs": 712,
+      "preloadReadyEntryIds": [
+        11
+      ],
+      "preloadFailedEntryIds": [],
+      "preloadSkippableEntryIds": []
+    },
+    {
+      "tMs": 3020875,
+      "trackTitle": "晴天",
+      "trackId": "stellarwave-aggregate:tx:0039MnYb0qxYhV",
+      "entryId": 1,
+      "status": "Playing",
+      "errorKind": "",
+      "errorMessage": "",
+      "isPlaying": true,
+      "positionMs": 915,
+      "preloadReadyEntryIds": [
+        11
+      ],
+      "preloadFailedEntryIds": [],
+      "preloadSkippableEntryIds": []
+    },
+    {
+      "tMs": 3021018,
+      "trackTitle": "晴天",
+      "trackId": "stellarwave-aggregate:tx:0039MnYb0qxYhV",
+      "entryId": 1,
+      "status": "Loading",
+      "errorKind": "",
+      "errorMessage": "",
+      "isPlaying": false,
+      "positionMs": 267815,
+      "preloadReadyEntryIds": [
+        11
+      ],
+      "preloadFailedEntryIds": [],
+      "preloadSkippableEntryIds": []
+    },
+    {
+      "tMs": 3021067,
+      "trackTitle": "晴天",
+      "trackId": "stellarwave-aggregate:tx:0039MnYb0qxYhV",
+      "entryId": 1,
+      "status": "Playing",
+      "errorKind": "",
+      "errorMessage": "",
+      "isPlaying": false,
+      "positionMs": 267815,
+      "preloadReadyEntryIds": [
+        11
+      ],
+      "preloadFailedEntryIds": [],
+      "preloadSkippableEntryIds": []
+    },
+    {
+      "tMs": 3021881,
+      "trackTitle": "晴天",
+      "trackId": "stellarwave-aggregate:tx:0039MnYb0qxYhV",
+      "entryId": 1,
+      "status": "Playing",
+      "errorKind": "",
+      "errorMessage": "",
+      "isPlaying": true,
+      "positionMs": 268614,
+      "preloadReadyEntryIds": [
+        11
+      ],
+      "preloadFailedEntryIds": [],
+      "preloadSkippableEntryIds": []
+    },
+    {
+      "tMs": 3022748,
+      "trackTitle": "晴天",
+      "trackId": "stellarwave-aggregate:tx:0039MnYb0qxYhV",
+      "entryId": 1,
+      "status": "Playing",
+      "errorKind": "",
+      "errorMessage": "",
+      "isPlaying": true,
+      "positionMs": 269481,
+      "preloadReadyEntryIds": [
+        11
+      ],
+      "preloadFailedEntryIds": [
+        10
+      ],
+      "preloadSkippableEntryIds": []
+    },
+    {
+      "tMs": 3022885,
+      "trackTitle": "晴天",
+      "trackId": "stellarwave-aggregate:tx:0039MnYb0qxYhV",
+      "entryId": 1,
+      "status": "Playing",
+      "errorKind": "",
+      "errorMessage": "",
+      "isPlaying": true,
+      "positionMs": 269618,
+      "preloadReadyEntryIds": [
+        11
+      ],
+      "preloadFailedEntryIds": [
+        10
+      ],
+      "preloadSkippableEntryIds": []
+    },
+    {
+      "tMs": 3023187,
+      "trackTitle": "七里香",
+      "trackId": "k629-v3b-timeout",
+      "entryId": 10,
+      "status": "Loading",
+      "errorKind": "",
+      "errorMessage": "",
+      "isPlaying": true,
+      "positionMs": 269815,
+      "preloadReadyEntryIds": [
+        11
+      ],
+      "preloadFailedEntryIds": [
+        10
+      ],
+      "preloadSkippableEntryIds": []
+    },
+    {
+      "tMs": 3023200,
+      "trackTitle": "七里香",
+      "trackId": "k629-v3b-timeout",
+      "entryId": 10,
+      "status": "Loading",
+      "errorKind": "",
+      "errorMessage": "",
+      "isPlaying": true,
+      "positionMs": 269815,
+      "preloadReadyEntryIds": [
+        11
+      ],
+      "preloadFailedEntryIds": [],
+      "preloadSkippableEntryIds": []
+    },
+    {
+      "tMs": 3023888,
+      "trackTitle": "七里香",
+      "trackId": "k629-v3b-timeout",
+      "entryId": 10,
+      "status": "Loading",
+      "errorKind": "",
+      "errorMessage": "",
+      "isPlaying": false,
+      "positionMs": 269816,
+      "preloadReadyEntryIds": [
+        11
+      ],
+      "preloadFailedEntryIds": [],
+      "preloadSkippableEntryIds": []
+    },
+    {
+      "tMs": 3026209,
+      "trackTitle": "稻香",
+      "trackId": "stellarwave-aggregate:tx:003aAYrm3GE0Ac",
+      "entryId": 11,
+      "status": "Loading",
+      "errorKind": "TIMEOUT",
+      "errorMessage": "",
+      "isPlaying": false,
+      "positionMs": 269816,
+      "preloadReadyEntryIds": [
+        11
+      ],
+      "preloadFailedEntryIds": [],
+      "preloadSkippableEntryIds": []
+    },
+    {
+      "tMs": 3026219,
+      "trackTitle": "稻香",
+      "trackId": "stellarwave-aggregate:tx:003aAYrm3GE0Ac",
+      "entryId": 11,
+      "status": "Loading",
+      "errorKind": "",
+      "errorMessage": "",
+      "isPlaying": false,
+      "positionMs": 269816,
+      "preloadReadyEntryIds": [],
+      "preloadFailedEntryIds": [],
+      "preloadSkippableEntryIds": []
+    },
+    {
+      "tMs": 3026235,
+      "trackTitle": "稻香",
+      "trackId": "stellarwave-aggregate:tx:003aAYrm3GE0Ac",
+      "entryId": 11,
+      "status": "Loading",
+      "errorKind": "",
+      "errorMessage": "",
+      "isPlaying": false,
+      "positionMs": 269816,
+      "preloadReadyEntryIds": [],
+      "preloadFailedEntryIds": [],
+      "preloadSkippableEntryIds": []
+    },
+    {
+      "tMs": 3026433,
+      "trackTitle": "稻香",
+      "trackId": "stellarwave-aggregate:tx:003aAYrm3GE0Ac",
+      "entryId": 11,
+      "status": "Loading",
+      "errorKind": "",
+      "errorMessage": "",
+      "isPlaying": false,
+      "positionMs": 0,
+      "preloadReadyEntryIds": [],
+      "preloadFailedEntryIds": [],
+      "preloadSkippableEntryIds": []
+    },
+    {
+      "tMs": 3026439,
+      "trackTitle": "稻香",
+      "trackId": "stellarwave-aggregate:tx:003aAYrm3GE0Ac",
+      "entryId": 11,
+      "status": "Playing",
+      "errorKind": "",
+      "errorMessage": "",
+      "isPlaying": false,
+      "positionMs": 0,
+      "preloadReadyEntryIds": [],
+      "preloadFailedEntryIds": [],
+      "preloadSkippableEntryIds": []
+    }
+  ],
+  "pass": true,
+  "testMethod": "v3bSub2TimeoutTrackGetsRealAuditionThenAdvances",
+  "collectedAtMs": 3026646
+}
