@@ -920,7 +920,8 @@ private class DefaultPlaybackFeatureOwner(
         } else {
             queueState.displayQueueEntries().drop(1).filterNot { entry ->
                 entry.id in preloadFailedIds ||
-                    advanceGuard.isVisited(entry.id, fallbackKeyFor(entry.id, entry.track.id))
+                    advanceGuard.isVisited(entry.id, fallbackKeyFor(entry.id, entry.track.id)) ||
+                    !isAutoAdvanceVersionCompatible(failedTrack, entry.track)
             }
         }
         val nextCandidate = remainingCandidates.firstOrNull()
@@ -928,7 +929,8 @@ private class DefaultPlaybackFeatureOwner(
                 queueState.displayQueueEntries().firstOrNull { entry ->
                     entry.id != failedEntryId &&
                         entry.id !in preloadFailedIds &&
-                        !advanceGuard.isVisited(entry.id, fallbackKeyFor(entry.id, entry.track.id))
+                        !advanceGuard.isVisited(entry.id, fallbackKeyFor(entry.id, entry.track.id)) &&
+                        isAutoAdvanceVersionCompatible(failedTrack, entry.track)
                 }
             } else {
                 null
@@ -956,6 +958,32 @@ private class DefaultPlaybackFeatureOwner(
         playbackFeedback.value = "当前歌曲暂时无法播放，已自动跳过（${advanceGuard.consecutiveFailedAdvances}/$MAX_AUTOMATIC_UNAVAILABLE_SKIPS）"
         playbackDiagnostic("guard skip #${advanceGuard.consecutiveFailedAdvances} to entry=${nextCandidate.id}")
         queueOwner.playQueueEntry(nextCandidate, PlaybackStartReason.AUTO_NEXT)
+    }
+
+    /**
+     * K6.31 FIX-K631-1：失败自动推进的版本护栏。
+     *
+     * 搜索整页入队会把同名 Live/Cover/伴奏/DJ 行与原唱放在同一队列里。跨源替换有 isBindable /
+     * SongVersionMatcher.conflicts 双向门禁，但队列内 `playQueueEntry(AUTO_NEXT)` 不经过该门禁，
+     * 一旦原唱首点失败就会把「同名变体」当作下一首偷换上来。
+     *
+     * 规则：
+     * - 规范化主标题不同（不同歌）→ 照常允许推进，保住 Skip / NO_SOURCE 跳下一首语义；
+     * - 规范化主标题相同 → 版本集合（含平台标签兜底）必须双向一致，且不得顶入他人翻唱标注；
+     * - 若因此无候选可推进，自然落入上方 [PlaybackErrorKind.NO_SOURCE] 停止分支，绝不强行凑数。
+     */
+    private fun isAutoAdvanceVersionCompatible(failedTrack: MusicTrack, candidate: MusicTrack): Boolean {
+        val failedTitleKey = CatalogTextNormalizer.normalizeTitle(failedTrack.title)
+        val candidateTitleKey = CatalogTextNormalizer.normalizeTitle(candidate.title)
+        if (failedTitleKey.isBlank() || candidateTitleKey.isBlank() || failedTitleKey != candidateTitleKey) {
+            return true
+        }
+        if (SongVersionMatcher.isCoverAnnotation(candidate.title, candidate.artists) &&
+            !SongVersionMatcher.isCoverAnnotation(failedTrack.title, failedTrack.artists)
+        ) {
+            return false
+        }
+        return !SongVersionMatcher.conflicts(originVersionKinds(failedTrack), candidateVersionKinds(candidate))
     }
 
     private fun maybePublishLookaheadWindow(force: Boolean = false) {
