@@ -164,7 +164,45 @@ class K629PlaybackInstrumentedTest {
             // 因此 pause 后再 controller.stop()：回 IDLE、进度归零、Service 与 session 保持存活。
             c.sendCustomCommand(SessionCommand(FuoPlaybackService.ACTION_PAUSE, Bundle.EMPTY), Bundle.EMPTY)
             c.stop()
+            c.clearMediaItems()
             c.setRepeatMode(Player.REPEAT_MODE_OFF)
+        }
+        // 1) 兜底还原默认策略 SmartReplace：防上次异常中断把 Skip 留在持久化设置中；并等待 StateFlow 生效。
+        runCatching {
+            val container = appContainer()
+            val repo = container?.let { containerGetter(it, "getSettingsRepository") as? AppSettingsRepository }
+            if (repo != null) {
+                val current = runBlocking { repo.awaitSettings() }.unavailablePlaybackPolicy
+                if (current != DEFAULT_UNAVAILABLE_PLAYBACK_POLICY) {
+                    runBlocking {
+                        repo.update { it.copy(unavailablePlaybackPolicy = DEFAULT_UNAVAILABLE_PLAYBACK_POLICY) }
+                    }
+                }
+                val owner = appOwner()
+                val sf = owner.javaClass.declaredFields.firstOrNull { it.name == "settings" }
+                    ?.apply { isAccessible = true }
+                waitUntil(5_000L) {
+                    (sf?.get(owner) as? PlaybackSettingsPort)
+                        ?.state?.value?.unavailablePlaybackPolicy == DEFAULT_UNAVAILABLE_PLAYBACK_POLICY
+                }
+            }
+        }
+        // 2) 清零连跳守卫（UnavailableAdvanceGuard 在 :feature:playback 为 internal，跨模块用纯反射调用避免编译可见性问题）。
+        runCatching {
+            val owner = appOwner()
+            val gf = owner.javaClass.declaredFields.firstOrNull { it.name == "advanceGuard" }
+                ?.apply { isAccessible = true }
+            val guard = gf?.get(owner)
+            if (guard != null) {
+                guard.javaClass.getDeclaredMethod("onUserInitiatedStart")
+                    .apply { isAccessible = true }.invoke(guard)
+            }
+        }
+        // 3) 清空 Provider 15s/300s 健康冷却记录（与 PlaybackFeatureOwner 取 providerHealth 的方式一致）。
+        runCatching {
+            (appProviderPort() as? PlaybackProviderHealthPort)?.providerHealth?.let { tracker ->
+                tracker.snapshots().forEach { tracker.reset(it.providerId) }
+            }
         }
     }
 
@@ -276,6 +314,23 @@ class K629PlaybackInstrumentedTest {
         durationMs = spec.durationMs,
     )
 
+    /**
+     * 将测试曲目解析为后端真实可播的 MusicTrack（真实 songmid/id 与 providerId）。
+     * Skip 策略下 allowProviderSearch=false（PlaybackSmartReplacementPolicy.kt:185），
+     * failover 只解析原曲不跨源搜索（CrossProviderPlaybackFailover.kt:104），
+     * 因此不能用 trackOf 的假 ID（k629-*）作 Skip 下应正常播放的原曲。
+     */
+    private fun realTrackOf(spec: TrackSpec): MusicTrack {
+        val results = runBlocking {
+            appProviderPort().search("${spec.title} ${spec.artist}")
+        }
+        require(results.isNotEmpty()) {
+            "真实搜索无结果，无法构造测试原曲: ${spec.title} ${spec.artist}（请检查模拟器网络，勿改断言）"
+        }
+        val picked = results.firstOrNull { it.title == spec.title } ?: results.first()
+        return picked.copy(title = spec.title)
+    }
+
     private fun controlledNoSourceTrack(id: String, title: String): MusicTrack = MusicTrack(
         id = id,
         title = title,
@@ -379,17 +434,26 @@ class K629PlaybackInstrumentedTest {
         return RateStats(sorted[sorted.size / 2], sorted.first(), sorted.last(), rates.size)
     }
 
-    /** 1s±0.2s 间隔配对速率：每样本配首个墙钟间隔 >=800ms 的后续样本，分母用完整真实墙钟（不剔除停顿）。 */
+    /**
+     * 非重叠稳态每秒速率：从起点顺序切分约 1s（dw∈[950,1100]）互不重叠区间计算 dp/dw。
+     * 消除重叠短窗（实测常取到 dw≈848ms）与 positionMs 刷新量子叠加的相位采样偏置；
+     * 断言阈值 count>=8 / median∈[0.95,1.05] / min>=0.90 保持不变。
+     */
     private fun rateStats1s(samples: List<Pair<Long, Long>>): RateStats {
         val rates = mutableListOf<Double>()
-        var j = 1
-        for (i in 0 until samples.size) {
-            if (j <= i) j = i + 1
-            while (j < samples.size && samples[j].first - samples[i].first < 800L) j++
+        var i = 0
+        while (i < samples.size) {
+            var j = i + 1
+            while (j < samples.size && samples[j].first - samples[i].first < 950L) j++
             if (j >= samples.size) break
             val dw = samples[j].first - samples[i].first
             val dp = samples[j].second - samples[i].second
-            if (dw in 800L..1_200L && dp >= 0) rates += dp.toDouble() / dw.toDouble()
+            if (dw in 950L..1_100L && dp >= 0) {
+                rates += dp.toDouble() / dw.toDouble()
+                i = j // 非重叠：下一窗口从上一窗口末端开始
+            } else {
+                i++
+            }
         }
         if (rates.isEmpty()) return RateStats(0.0, 0.0, 0.0, 0)
         val sorted = rates.sorted()
@@ -472,6 +536,7 @@ class K629PlaybackInstrumentedTest {
             put("rateMin", stats.min)
             put("rateMax", stats.max)
             put("rateSampleCount", stats.count)
+            put("steadyNetRateEndToEnd", if (steadyUnfiltered.size >= 2 && steadyUnfiltered.last().first > steadyUnfiltered.first().first) (steadyUnfiltered.last().second - steadyUnfiltered.first().second).toDouble() / (steadyUnfiltered.last().first - steadyUnfiltered.first().first).toDouble() else -1.0)
             put("mediaItemCount", ctrl().mediaItemCount)
             put("fatalExceptionCount", fatal)
             put("samples", JSONArray(fullSamples))
@@ -494,7 +559,7 @@ class K629PlaybackInstrumentedTest {
     // ---------------------------------------------------------------------------------------------
     @Test
     fun v2SingleRepeatWrapsAtRealTrackEnd() {
-        val track = trackOf(SONG_QI_LI_XIANG, "k629-v2-qilixiang")
+        val track = realTrackOf(SONG_QI_LI_XIANG)
         val startAttempts = startPlan(listOf(track), repeatMode = RepeatMode.QUEUE)
         setAppRepeatMode(RepeatMode.SINGLE)
         assertTrue("单曲循环须生效于 MediaController", waitUntil(3_000L) { ctrl().repeatMode == Player.REPEAT_MODE_ONE })
@@ -862,6 +927,7 @@ class K629PlaybackInstrumentedTest {
         private val settingsRepository: AppSettingsRepository
         private val originalPolicy: UnavailablePlaybackPolicy
         private var monitorJob: kotlinx.coroutines.Job? = null
+        private var settingsPort: PlaybackSettingsPort? = null
 
         init {
             val app = context.applicationContext as FuoEvolveApplication
@@ -889,6 +955,7 @@ class K629PlaybackInstrumentedTest {
                 .firstOrNull { it.name == "settings" }
                 ?.apply { isAccessible = true }
             val port = settingsField?.get(owner) as? PlaybackSettingsPort
+            settingsPort = port
             waitUntil(5_000L) {
                 port?.state?.value?.unavailablePlaybackPolicy == policy
             }
@@ -927,6 +994,13 @@ class K629PlaybackInstrumentedTest {
         }
 
         override fun close() {
+            // 先停掉会话内播放并清空残留 MediaItem，避免 close 后后台继续 AUTO_NEXT 触发跨用例推进。
+            runCatching {
+                onMain { c ->
+                    runCatching { c?.stop() }
+                    runCatching { c?.clearMediaItems() }
+                }
+            }
             runCatching { monitorJob?.cancel() }
             runCatching { scope.cancel() }
             runCatching { providerDelegateField.set(container, originalDelegate) }
@@ -938,6 +1012,11 @@ class K629PlaybackInstrumentedTest {
                     }
                 }
             }
+            // 与 init 对称：等 StateFlow 真正推送还原后的策略后才返回（放在 runCatching 外，超时不吞异常）。
+            val restored = waitUntil(5_000L) {
+                settingsPort?.state?.value?.unavailablePlaybackPolicy == originalPolicy
+            }
+            check(restored) { "V3bSession.close 还原 unavailablePlaybackPolicy 超时未生效: target=$originalPolicy" }
         }
     }
 
@@ -964,9 +1043,9 @@ class K629PlaybackInstrumentedTest {
         val session = newSession()
         try {
             val repeatInfo = session.ensureQueueRepeat()
-            val a = trackOf(SONG_QING_TIAN, "k629-v3b-sub1-a")
+            val a = realTrackOf(SONG_QING_TIAN)
             val b = controlledNoSourceTrack("${CONTROLLED_NO_SOURCE_PREFIX}sub1", "K629无源曲B")
-            val c = trackOf(SONG_QI_LI_XIANG, "k629-v3b-sub1-c")
+            val c = realTrackOf(SONG_QI_LI_XIANG)
             session.fire(listOf(a, b, c))
             assertTrue("子场景1 A 须起播，实际=${stateDiag()}", waitForAudibleStart(a.title))
             assertTrue("A 须播放到 position>1s", waitUntil(8_000L) { ctrl().currentPosition > 1_000L })
@@ -1055,9 +1134,9 @@ class K629PlaybackInstrumentedTest {
         val session = newSession()
         try {
             val repeatInfo = session.ensureQueueRepeat()
-            val a = trackOf(SONG_QING_TIAN, "k629-v3b-sub2-a")
+            val a = realTrackOf(SONG_QING_TIAN)
             val t = trackOf(SONG_QI_LI_XIANG, CONTROLLED_TIMEOUT_TRACK_ID)
-            val d = trackOf(SONG_DAO_XIANG, "k629-v3b-sub2-d")
+            val d = realTrackOf(SONG_DAO_XIANG)
             session.fire(listOf(a, t, d))
             assertTrue("子场景2 A 须起播，实际=${stateDiag()}", waitForAudibleStart(a.title))
             assertTrue("A 须播放到 position>1s", waitUntil(8_000L) { ctrl().currentPosition > 1_000L })
@@ -1151,7 +1230,7 @@ class K629PlaybackInstrumentedTest {
         val session = newSession(UnavailablePlaybackPolicy.Skip, prefixFailsAsTimeout = true)
         try {
             val repeatInfo = session.ensureRepeat(RepeatMode.OFF)
-            val x = trackOf(SONG_QING_TIAN, "k629-v3b-sub3-x")
+            val x = realTrackOf(SONG_QING_TIAN)
             val dead = (1..5).map { i ->
                 controlledNoSourceTrack("${CONTROLLED_NO_SOURCE_PREFIX}sub3$i", "K629无源测试曲N$i")
             }
