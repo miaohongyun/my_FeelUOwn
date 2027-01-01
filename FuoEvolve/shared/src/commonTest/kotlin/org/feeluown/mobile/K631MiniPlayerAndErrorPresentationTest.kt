@@ -5,6 +5,7 @@ import org.feeluown.mobile.playback.api.PlaybackSessionState
 import org.feeluown.mobile.playback.api.PlaybackSessionStatus
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 /** K6.31 UX P0-2/P0-3/P1-2：MiniPlayer 状态文案分档与播放失败错误消息脱敏转译纯函数测试。 */
@@ -73,5 +74,21 @@ class K631MiniPlayerAndErrorPresentationTest {
             fallback,
             userFacingPlaybackErrorMessage("java.lang.IllegalStateException: /storage/emulated/0/s.mp3", fallback),
         )
+    }
+
+    @Test
+    fun errorMessageTranslationRedactsContentUriAndAuthParameters() {
+        // K6.31 F-4：content:// / file:// 本地 URI 与 auth= / secret= / password= 等敏感参数同样不得泄露。
+        val fallback = "这首歌暂时无法播放，请重试或切换音源"
+        val withContentUri = userFacingPlaybackErrorMessage("读取失败 content://media/external/audio/123", fallback)
+        assertEquals(fallback, withContentUri, "带 content:// 的技术串必须回落安全文案")
+        assertFalse((withContentUri ?: "").contains("content://"))
+
+        val withAuth = userFacingPlaybackErrorMessage("音源地址失效 auth=abc123", fallback)
+        assertEquals(fallback, withAuth, "带 auth= 参数的串必须回落安全文案")
+        assertFalse((withAuth ?: "").contains("auth=abc123"))
+
+        val withFileUri = userFacingPlaybackErrorMessage("本地文件读取失败 file:///sdcard/a.mp3", fallback)
+        assertEquals(fallback, withFileUri, "带 file:// 的串必须回落安全文案")
     }
 }

@@ -164,6 +164,54 @@ class ChineseSearchMergeTest {
     }
 
     @Test
+    fun englishTitleStartingWithLiveOrCoverIsNotTreatedAsExplicitVersionQuery() {
+        // K6.31 F-1：英文歌名里的 Live/Cover（整词匹配）不得被当成用户显式搜索版本；
+        // 若误用 kindsOf(query) 给 Live/Cover 组 +100，会把这些英文名曲的录音室原唱压后。
+        assertEquals(emptySet(), explicitQueryVersionKinds("Live Forever"))
+        assertEquals(emptySet(), explicitQueryVersionKinds("Cover Me"))
+        assertEquals(emptySet(), explicitQueryVersionKinds("Solo"))
+
+        val liveStudio = track("stellarwave-aggregate:liveforever", "stellarwave-aggregate",
+            title = "Live Forever", artists = "Oasis", album = "Definitely Maybe", durationMs = 261_000L)
+        val liveLive = track("qqmusic:liveforever-live", "qqmusic",
+            title = "Live Forever (Live)", artists = "Oasis", album = "Live 现场", durationMs = 265_000L)
+        val mergedLive = mergeLogicalSearchTracks(listOf(liveLive, liveStudio), query = "Live Forever")
+        assertTrue(mergedLive.isNotEmpty())
+        assertEquals("Live Forever", mergedLive[0].title, "搜索英文歌名 Live Forever 时录音室原唱必须排第一")
+        assertEquals("stellarwave-aggregate", mergedLive[0].source)
+
+        val coverStudio = track("stellarwave-aggregate:coverme", "stellarwave-aggregate",
+            title = "Cover Me", artists = "Bruce Springsteen", album = "Born in the U.S.A.", durationMs = 225_000L)
+        val coverCover = track("qqmusic:coverme-cover", "qqmusic",
+            title = "Cover Me (Cover)", artists = "Cover Band", album = "翻唱集", durationMs = 230_000L)
+        val mergedCover = mergeLogicalSearchTracks(listOf(coverCover, coverStudio), query = "Cover Me")
+        assertTrue(mergedCover.isNotEmpty())
+        assertEquals("Cover Me", mergedCover[0].title, "搜索英文歌名 Cover Me 时录音室原唱必须排第一")
+        assertEquals("stellarwave-aggregate", mergedCover[0].source)
+    }
+
+    @Test
+    fun explicitVersionSuffixFormsStillTriggerIntentBonus() {
+        // K6.31 F-1：常见显式版本写法（尾词/括号/全角括号/带「版」）仍须识别为版本意图。
+        assertEquals(setOf(SongVersionKind.LIVE), explicitQueryVersionKinds("遇见 Live"))
+        assertEquals(setOf(SongVersionKind.LIVE), explicitQueryVersionKinds("遇见 (Live)"))
+        assertEquals(setOf(SongVersionKind.LIVE), explicitQueryVersionKinds("遇见（Live）"))
+        assertEquals(setOf(SongVersionKind.LIVE), explicitQueryVersionKinds("遇见 Live 版"))
+        assertEquals(setOf(SongVersionKind.REMIX), explicitQueryVersionKinds("晴天 DJ"))
+        assertEquals(setOf(SongVersionKind.INSTRUMENTAL), explicitQueryVersionKinds("晴天 伴奏"))
+        assertEquals(setOf(SongVersionKind.INSTRUMENTAL), explicitQueryVersionKinds("富士山下（伴奏）"))
+        assertEquals(setOf(SongVersionKind.LIVE), explicitQueryVersionKinds("晴天现场版"))
+
+        // 显式搜索 DJ 版时，DJ/Remix 组必须排到录音室原唱前面（意图加权生效）。
+        val studio = track("netease:qingtian", "netease", title = "晴天", artists = "周杰伦",
+            album = "叶惠美", durationMs = 269_000L)
+        val dj = track("qqmusic:qingtian-dj", "qqmusic", title = "晴天 (DJ 阿若版)", artists = "周杰伦",
+            album = "叶惠美", durationMs = 272_000L)
+        val merged = mergeLogicalSearchTracks(listOf(studio, dj), query = "晴天 DJ")
+        assertEquals("晴天 (DJ 阿若版)", merged[0].title, "显式搜索 DJ 版时 DJ 版必须排第一")
+    }
+
+    @Test
     fun unknownDurationBeatsShortPreviewWithinSameGroup() {
         // 确保两条进入同组（时长差 <=30s 时不触发拆组）：用 40s 与 null？差值护栏只在双方非 null 时判断。
         // 构造 durationMs=40_000 短片段（<45s 扣 20）与 durationMs=null（不扣分），差值未知不触发 durationConflict。

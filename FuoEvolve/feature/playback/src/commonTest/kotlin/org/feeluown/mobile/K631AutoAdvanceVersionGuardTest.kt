@@ -179,6 +179,39 @@ class K631AutoAdvanceVersionGuardTest {
         assertEquals(live.id, attempted.first(), "自然播完推进下一项语义不变")
     }
 
+    @Test
+    fun `仅平台标签标为Live的曲目失败后不被同名录音室版自动顶包`() = runTest {
+        // K6.31 F-2（B-04 缺口）：标题本身不带版本词，只有平台标签 providerTags=live 的 Live 曲失败后，
+        // 自动推进也必须跳过同主标题的录音室版，直接落到不同歌名的下一首。
+        val taggedLive = track("netease:tagged-live", "遇见").copy(providerTags = listOf("live"))
+        val studio = track("netease:tagged-studio", "遇见")
+        val nextSong = track("netease:tagged-next", "晴天")
+        val attempted = mutableListOf<String>()
+
+        val fx = fixture(policy = UnavailablePlaybackPolicy.Skip) { plan, engine ->
+            val first = plan.requests.first()
+            attempted += first.track.id
+            engine.scope.launch {
+                delay(100L)
+                engine.emit(
+                    if (first.track.id == nextSong.id) {
+                        playingState(first.track, first.queueEntryId, plan.generation)
+                    } else {
+                        noSourceState(first.track, first.queueEntryId, plan.generation)
+                    },
+                )
+            }
+        }
+
+        fx.owner.transport.playTracks(listOf(taggedLive, studio, nextSong), 0)
+        advanceUntilIdle()
+
+        assertEquals(listOf(taggedLive.id, nextSong.id), attempted,
+            "providerTags 标为 live 的曲目失败后不得被同名录音室版自动顶包，实际=$attempted")
+        assertEquals(PlayerStatus.Playing, fx.owner.playbackState.value.status)
+        assertEquals(nextSong.id, fx.owner.playbackState.value.currentTrack?.id)
+    }
+
     private class RecordingEngine(
         val scope: CoroutineScope,
     ) : PlaybackEngine {

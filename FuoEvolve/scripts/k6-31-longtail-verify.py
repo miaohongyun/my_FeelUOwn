@@ -176,8 +176,8 @@ def ensure_foreground_app(m):
         time.sleep(5.0)
 
 
-def navigate_and_search(m, query):
-    """统一回首页走 K6.30 已验证的 tap_search_entry_and_type 路径（实测该路径 100% 触发搜索）。"""
+def _tap_entry_and_type_once(m, query):
+    """回首页并经 K6.30 已验证的 tap_search_entry_and_type 路径输入搜索；返回 (typed, note, readback)。"""
     last_note = ""
     for attempt in range(4):
         ensure_foreground_app(m)
@@ -190,11 +190,9 @@ def navigate_and_search(m, query):
             root = m.ui_dump()
 
         if has_home_search_icon(m, root):
-            typed, note, _, _, _ = m.tap_search_entry_and_type(query)
+            typed, note, _method, readback, _ime = m.tap_search_entry_and_type(query)
             if typed:
-                m.tap_online_songs_tab()
-                time.sleep(2.0)
-                return True, note
+                return True, note, readback
             last_note = "首页入口输入失败: " + note
 
         # 未到首页：优先点底部「推荐」/「首页」导航，找不到再 BACK 一次
@@ -214,7 +212,35 @@ def navigate_and_search(m, query):
             m.adb_shell("input keyevent 4")
             time.sleep(1.8)
 
-    return False, last_note or "4 次尝试后仍未找到首页搜索入口"
+    return False, last_note or "4 次尝试后仍未找到首页搜索入口", ""
+
+
+def _typed_text_matches(readback, query):
+    """K6.31 A3：输入框回读与期望查询词是否一致（忽略全部空白，必须完整相等而非仅包含首词）。"""
+    return bool(readback) and re.sub(r"\s+", "", readback) == re.sub(r"\s+", "", query)
+
+
+def navigate_and_search(m, query, max_retype=2):
+    """统一回首页走 K6.30 已验证的输入路径；回读与 query 不一致时清空重输（最多 2 次）。
+
+    返回 (ok, note, inputRetypeCount)。仅输入可靠性层，不改任何判定口径。
+    """
+    retype = 0
+    last_note = ""
+    for attempt in range(max_retype + 1):
+        ok, note, readback = _tap_entry_and_type_once(m, query)
+        if not ok:
+            return False, note, retype
+        if _typed_text_matches(readback, query):
+            m.tap_online_songs_tab()
+            time.sleep(2.0)
+            return True, note, retype
+        last_note = "输入回读不一致: 期望=%r 实际=%r" % (query, readback)
+        if attempt < max_retype:
+            retype += 1
+            m.adb_shell("input keyevent 4")
+            time.sleep(1.5)
+    return False, last_note, retype
 
 
 def wait_cards_stable(m, timeout_s=18.0):
@@ -223,7 +249,9 @@ def wait_cards_stable(m, timeout_s=18.0):
     deadline = time.time() + timeout_s
     while time.time() < deadline:
         rows = list_song_cards(m, m.ui_dump())
-        top_sig = (rows[0]["title"], rows[0]["joined"]) if rows else None
+        # K6.31 F-3：稳定签名只看标题+第二行（歌手/专辑），忽略动态第三行（pending「正在连接音源…」或来源标签），
+        # 避免卡片加载态切换导致 Stable 判定被反复重置。
+        top_sig = (rows[0]["title"], rows[0]["texts"][1] if len(rows[0]["texts"]) > 1 else "") if rows else None
         if top_sig is not None and top_sig == prev_top:
             stable += 1
             if stable >= 2:
@@ -267,9 +295,11 @@ def run_one(m, idx, item, start_timeout_s=30.0):
         "started": False, "startLatencyMs": None,
         "actualTitle": None, "actualArtist": None, "resolveSwapped": False,
         "rate2s": None, "fatalExceptionCount": 0,
+        "inputRetypeCount": 0,
         "retryPass": False, "pass": False, "note": "",
     }
-    ok, nav_note = navigate_and_search(m, query)
+    ok, nav_note, retype = navigate_and_search(m, query)
+    res["inputRetypeCount"] = retype
     if not ok:
         res["note"] = "导航搜索失败: " + nav_note
         return res
@@ -345,7 +375,8 @@ def run_one(m, idx, item, start_timeout_s=30.0):
 
         # 重试结果存独立字段，绝不覆盖首点的 startLatencyMs / started
         retry = {"started": False, "startLatencyMs": None, "rate2s": None}
-        ok2, _ = navigate_and_search(m, query)
+        ok2, _nav2, retype2 = navigate_and_search(m, query)
+        res["inputRetypeCount"] = res.get("inputRetypeCount", 0) + retype2
         if ok2:
             rows2 = wait_cards_stable(m, timeout_s=12.0)
             if rows2:
@@ -439,7 +470,7 @@ def main():
             res = {
                 "index": idx, "layer": item[3], "query": item[0], "expectTitle": item[1],
                 "top1IsOriginal": False, "started": False, "pass": False, "retryPass": False,
-                "fatalExceptionCount": 0, "note": "EXCEPTION: %r" % exc,
+                "fatalExceptionCount": 0, "inputRetypeCount": 0, "note": "EXCEPTION: %r" % exc,
             }
         res["elapsedSec"] = round(time.time() - t0, 1)
         with open(args.out, "a", encoding="utf-8") as f:

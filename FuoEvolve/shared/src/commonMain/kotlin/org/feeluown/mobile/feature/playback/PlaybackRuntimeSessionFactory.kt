@@ -181,7 +181,7 @@ internal fun mergePlaybackStartFailure(
 private const val PLAYBACK_FAILURE_FALLBACK_MESSAGE = "这首歌暂时无法播放，请重试或切换音源"
 
 private val TECHNICAL_ERROR_LEAK_PATTERN = Regex(
-    "(?i)(https?://|www\\.|\\.kt\\b|exception|throwable|stacktrace|java\\.|kotlin\\.|okhttp|/data/|/storage/|token=|cookie|sign=)",
+    "(?i)(https?://|content://|file://|www\\.|\\.kt\\b|exception|throwable|stacktrace|java\\.|kotlin\\.|okhttp|/data/|/storage/|token=|cookie|sign=|auth=|secret=|password=)",
 )
 
 /**

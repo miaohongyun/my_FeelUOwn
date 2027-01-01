@@ -284,9 +284,10 @@ fun mergeLogicalSearchTracks(ordered: List<MusicTrack>, query: String = ""): Lis
     // K6.31 FIX-K631-2：Live/伴奏/Cover 与原唱 recordingKey 不同属不同组，组内优先级选代表不会压后跨组变体。
     // 组间按展示优先级稳定降序排列（sortedByDescending 为稳定排序），同分保持上游插入顺序。
     val representatives = groups.values.map { it.representative }
-    // K6.31 FIX-K631-2b：用户显式搜索版本词（如「遇见 Live」「晴天 DJ 版」「xxx 伴奏」）时，
-    // 优先展示匹配该版本意图的候选；仅当查询词不含任何版本标记时启用原唱纯度重排。
-    val requestedKinds = SongVersionMatcher.kindsOf(query)
+    // K6.31 FIX-K631-2b / F-1：用户显式搜索版本词（如「遇见 Live」「晴天 DJ 版」「xxx 伴奏」）时，
+    // 优先展示匹配该版本意图的候选；仅当查询词尾部确有版本标记时才启用，避免英文歌名
+    // （如 `Live Forever`、`Cover Me`）被整词匹配误判为版本意图。无标记时保持原唱纯度重排。
+    val requestedKinds = explicitQueryVersionKinds(query)
     if (requestedKinds.isEmpty()) {
         return representatives.sortedByDescending { searchTrackPriority(it) }
     }
@@ -295,6 +296,64 @@ fun mergeLogicalSearchTracks(ordered: List<MusicTrack>, query: String = ""): Lis
         val requestedBonus = if (kinds.containsAll(requestedKinds)) 100 else 0
         requestedBonus + searchTrackPriority(track)
     }
+}
+
+/** K6.31 F-1：中文版本后缀（紧贴歌名、不带空格也比照尾词标记）。长后缀排前优先匹配。 */
+private val TRAILING_CJK_VERSION_SUFFIXES = listOf(
+    "现场版", "伴奏", "翻唱", "现场", "混音", "纯音乐", "不插电",
+)
+
+/**
+ * K6.31 F-1：判断查询词是否**明确在尾部指定了某版本**，返回对应版本集合。
+ *
+ * 不复用整串 [SongVersionMatcher.kindsOf]：拉丁版本词为整词匹配，
+ * `Live Forever` / `Cover Me` / `Solo` 这类英文歌名会被误判成“用户要现场版/翻唱版”，
+ * 反而把原唱压后。本函数只认三类尾部标记：
+ * 1. 末尾括号注记：`遇见 (Live)`、`晴天(Live 版)`、`富士山下（伴奏）` → 取最后一个括号内的版本集合；
+ * 2. 末尾空格分隔尾词：`遇见 Live`、`晴天 DJ`、`遇见 Live 版`（末尾 `版` 并入前一尾词）→ 取尾词版本集合；
+ *    `Live Forever` 尾词是 `Forever`，`Cover Me` 尾词是 `Me`，均不命中，保持原唱纯度重排；
+ *    单独一个英文词（如 `Live`、`Solo`）视为歌名本身，不判为版本意图；
+ * 3. 单个中文 token 的紧贴后缀：`晴天伴奏`、`晴天现场版` → 需前缀仍有歌名主体（整串长度大于后缀）。
+ *
+ * 都不命中返回空集合，由调用方走原唱纯度重排。
+ */
+internal fun explicitQueryVersionKinds(query: String): Set<SongVersionKind> {
+    val trimmed = query.trim()
+    if (trimmed.isEmpty()) return emptySet()
+    // 全角括号/全角空格先在本地归一，避免依赖底层 normalizer 的内部实现。
+    val normalized = trimmed
+        .replace('（', '(')
+        .replace('）', ')')
+        .replace('\u3000', ' ')
+    // 情形 A：末尾括号注记。
+    if (normalized.endsWith(')')) {
+        val open = normalized.lastIndexOf('(')
+        if (open >= 0 && open < normalized.lastIndex) {
+            val inner = normalized.substring(open + 1, normalized.length - 1)
+            val bracketKinds = SongVersionMatcher.kindsOf(inner)
+            if (bracketKinds.isNotEmpty()) return bracketKinds
+        }
+    }
+    val tokens = normalized.split(Regex("\\s+")).filter { it.isNotEmpty() }
+    // 情形 B：末尾空格分隔的尾词标记（至少两个 token，保护单英文单词歌名）。
+    if (tokens.size >= 2) {
+        var tail = tokens.last()
+        // 「遇见 Live 版」：末尾单独的「版」与前一尾词合并后再判版本标记。
+        if (tail == "版" && tokens.size >= 3) tail = tokens[tokens.size - 2] + tail
+        val tailKinds = SongVersionMatcher.kindsOf(tail)
+        if (tailKinds.isNotEmpty()) return tailKinds
+        return emptySet()
+    }
+    // 情形 C：单个中文 token 的紧贴版本后缀（如「晴天伴奏」）。
+    val single = tokens.singleOrNull()
+    if (single != null) {
+        val suffix = TRAILING_CJK_VERSION_SUFFIXES.firstOrNull { single.endsWith(it) && single.length > it.length }
+        if (suffix != null) {
+            val suffixKinds = SongVersionMatcher.kindsOf(suffix)
+            if (suffixKinds.isNotEmpty()) return suffixKinds
+        }
+    }
+    return emptySet()
 }
 
 /**
