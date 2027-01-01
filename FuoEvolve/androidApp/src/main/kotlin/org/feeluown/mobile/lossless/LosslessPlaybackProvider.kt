@@ -10,6 +10,39 @@ import org.feeluown.mobile.PlaybackUnifiedRouteSnapshot
 import org.feeluown.mobile.UnavailablePlaybackPolicy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlin.time.TimeSource
+
+/**
+ * K6.31 FIX-K631-3：无损增强等待的内部软预算必须小于播放服务 8s 硬超时。
+ *
+ * 原实现串行先跑原音源解析（1–4s）再等默认 10s 无损，外层 8s `withTimeoutOrNull` 到点会把
+ * 已解析好的原音源一起取消并抛「音频资源加载超时」；后台无损会话随后失败又写入 10 分钟退避，
+ * 造成「首点 8s 超时、重搜 1–2s 秒开」的假象。预留 1s 安全余量确保总能把原音源交还 Service。
+ */
+internal const val PLAYBACK_RESOLVE_SOFT_BUDGET_MS = 7_000L
+
+/** 原音源已就绪时，无损额外等待不足该下限就不值得拖延起播，直接放原音源。 */
+internal const val MIN_LOSSLESS_EXTRA_WAIT_MS = 1_200L
+
+/**
+ * 计算本次无损增强允许阻塞等待的最大毫秒数（0 表示只尝试已就绪结果，不阻塞）。
+ *
+ * - [hasOriginalPayload] 为 true：无损只是增强，等待预算取 `configuredWaitMs` 与剩余软预算的较小值，
+ *   且小于 [minExtraWaitMs] 时归零，保证立即返回原音源；
+ * - [hasOriginalPayload] 为 false：原解析失败，无损是唯一可用来源，允许用满剩余软预算尝试，
+ *   预算耗尽后也能把原始解析异常（如 NO_SOURCE）而非外层泛化超时抛回上层。
+ */
+internal fun losslessPlaybackWaitBudgetMs(
+    elapsedBaseMs: Long,
+    hasOriginalPayload: Boolean,
+    configuredWaitMs: Long,
+    totalSoftBudgetMs: Long = PLAYBACK_RESOLVE_SOFT_BUDGET_MS,
+    minExtraWaitMs: Long = MIN_LOSSLESS_EXTRA_WAIT_MS,
+): Long {
+    val remainingMs = (totalSoftBudgetMs - elapsedBaseMs.coerceAtLeast(0L)).coerceAtLeast(0L)
+    val bounded = minOf(configuredWaitMs.coerceAtLeast(0L), remainingMs)
+    return if (hasOriginalPayload && bounded < minExtraWaitMs) 0L else bounded
+}
 
 /**
  * 播放链路装饰器：先走原音源解析，再尝试用开放曲库中匹配的 FLAC 候选替换。
@@ -89,6 +122,7 @@ class LosslessPlaybackProvider(
         track: MusicTrack,
         delegateResolve: suspend () -> PlaybackPayload,
     ): PlaybackPayload {
+        val startMark = TimeSource.Monotonic.markNow()
         var originalFailure: Throwable? = null
         val original = try {
             delegateResolve()
@@ -101,8 +135,13 @@ class LosslessPlaybackProvider(
         if (original != null && (enhancer.isAlreadyLossless(original) || !enhancer.isEnabled())) {
             return original
         }
+        val waitBudgetMs = losslessPlaybackWaitBudgetMs(
+            elapsedBaseMs = startMark.elapsedNow().inWholeMilliseconds,
+            hasOriginalPayload = original != null,
+            configuredWaitMs = enhancer.playbackWaitMillis(),
+        )
         val enhanced = try {
-            enhancer.enhanceForPlayback(track, original)
+            enhancer.enhanceForPlayback(track, original, maxWaitMs = waitBudgetMs)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {

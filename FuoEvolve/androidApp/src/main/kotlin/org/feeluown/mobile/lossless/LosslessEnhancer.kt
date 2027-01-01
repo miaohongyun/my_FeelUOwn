@@ -90,8 +90,14 @@ class LosslessEnhancer(
      * 为播放准备无损音源；没有可用结果时返回 null，由调用方继续使用原音源。
      *
      * [basePayload] 仅用于继承封面/歌词等元数据，可能为空（原音源解析失败）。
+     * [maxWaitMs] 外部调用链下发的本次无损等待上限（毫秒），用于保证「原解析 + 无损等待」不突破
+     * 播放服务硬超时；为 null 时沿用用户设置的 [playbackWaitMillis]。
      */
-    suspend fun enhanceForPlayback(track: MusicTrack, basePayload: PlaybackPayload?): PlaybackPayload? {
+    suspend fun enhanceForPlayback(
+        track: MusicTrack,
+        basePayload: PlaybackPayload?,
+        maxWaitMs: Long? = null,
+    ): PlaybackPayload? {
         if (!isEnabled() || track.localUri != null) return null
         val key = losslessTrackKey(track)
         val cachedEntry = cache.find(key)
@@ -115,11 +121,16 @@ class LosslessEnhancer(
         }
         if (isBackingOff(key)) return null
         val session = sessionFor(track, key)
-        val playable = withTimeoutOrNull(playbackWaitMillis()) { session.playable.await() }
-            ?: run {
-                AppLogger.i(TAG, "等待无损超时，先用原音源：${track.title}")
-                return null
-            }
+        val waitMs = (maxWaitMs ?: playbackWaitMillis()).coerceAtLeast(0L)
+        // K6.31 FIX-K631-3：预算耗尽但后台会话/预取已完成时仍可零耗时命中；未完成则立即放原音源。
+        val playable = when {
+            session.playable.isCompleted -> session.playable.await()
+            waitMs <= 0L -> null
+            else -> withTimeoutOrNull(waitMs) { session.playable.await() }
+        } ?: run {
+            AppLogger.i(TAG, "等待无损超时，先用原音源：${track.title}")
+            return null
+        }
         return when (playable) {
             is Playable.Cached -> buildPayload(track, basePayload, playable.entry)
             is Playable.Streaming -> buildPayload(
