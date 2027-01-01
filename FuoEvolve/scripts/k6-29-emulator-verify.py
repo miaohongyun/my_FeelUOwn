@@ -89,13 +89,31 @@ def ensure_emulator(avd):
     env = dict(os.environ)
     dll_paths = os.path.join(SDK, "emulator", "lib64") + os.pathsep + os.path.dirname(qemu)
     env["PATH"] = dll_paths + os.pathsep + env.get("PATH", "")
-    cmd = [qemu, "-avd", avd, "-no-snapshot", "-no-boot-anim", "-no-window", "-gpu", "swiftshader_indirect"]
-    subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
-    deadline = time.time() + 300
-    while time.time() < deadline:
-        if devices():
-            if adb("shell", "getprop", "sys.boot_completed").strip() == "1":
-                return devices()[0], True
+    # K6.30：本机 SwiftShader/Vulkan 初始化后会 3s 内静默 exit(1)，且 -memory 会被 -android-hw 覆盖。
+    # 首选已实测稳定的 -gpu off + 内层 -m 3072（3GB 防 LMK 杀前台 App）；候选失败若进程已退出立即换下一候选，不干等 300s。
+    base = [qemu, "-avd", avd, "-no-snapshot", "-no-boot-anim", "-no-window"]
+    candidates = [
+        base + ["-gpu", "off", "-no-audio", "-qemu", "-m", "3072"],
+        base + ["-gpu", "swiftshader_indirect"],
+    ]
+    for cand_idx, cmd in enumerate(candidates):
+        boot_timeout_s = 180 if cand_idx == 0 else 120
+        proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
+        deadline = time.time() + boot_timeout_s
+        while time.time() < deadline:
+            if proc.poll() is not None:
+                print("emulator candidate exited early rc=%s: %s" % (proc.returncode, cmd), flush=True)
+                break
+            if devices():
+                if adb("shell", "getprop", "sys.boot_completed").strip() == "1":
+                    return devices()[0], True
+            time.sleep(3)
+        if proc.poll() is None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=10)
+            except Exception:
+                proc.kill()
         time.sleep(3)
     raise RuntimeError("emulator boot timeout")
 
@@ -175,18 +193,43 @@ def find_song_row(root, title, artist):
     return best[1][0], best[1][1], best[2]
 
 
-def parse_media_session(dump):
-    """解析 dumpsys media_session 中当前 Playing/有 metadata 的 PlaybackState。"""
+def parse_media_session(dump, uptime_ms=None):
+    """解析 dumpsys media_session 中当前 Playing/有 metadata 的 PlaybackState。
+
+    dumpsys 输出的 position 是上次 PlaybackState 发布时的缓存位置（约每 3s 批量更新一次），
+    PLAYING 时需按 position + (uptime_now - updated) 外推实时位置，否则 1s 速率呈 0/3 交替伪影。
+    """
     state = None
     position = None
     title = ""
     artist = ""
-    # 取最后一个出现 playbackState 的段落（通常为活跃 audio session）
-    m_all = list(re.finditer(r"state=PlaybackState \{state=(\d+)\(([^)]*)\), position=(\d+)", dump))
-    if m_all:
-        m = m_all[-1]
-        state = int(m.group(1))
-        position = int(m.group(3))
+    updated = None
+    speed = None
+    # 兼容旧格式 state=3(PLAYING) 与 Android 17 新格式 state=PLAYING(3)，position 允许 -1
+    m_new = list(re.finditer(
+        r"state=PlaybackState \{state=[A-Z_]+\((\d+)\), position=(-?\d+)"
+        r"(?:, buffered position=(\d+), speed=([\d.]+), updated=(\d+))?", dump))
+    if m_new:
+        last = m_new[-1]
+        state, position = int(last.group(1)), int(last.group(2))
+        if last.group(4) is not None:
+            speed = float(last.group(4))
+            updated = int(last.group(5))
+    else:
+        m_all = list(re.finditer(
+            r"state=PlaybackState \{state=(\d+)\(([^)]*)\), position=(-?\d+)"
+            r"(?:, buffered position=(\d+), speed=([\d.]+), updated=(\d+))?", dump))
+        if m_all:
+            last = m_all[-1]
+            state, position = int(last.group(1)), int(last.group(3))
+            if last.group(5) is not None:
+                speed = float(last.group(5))
+                updated = int(last.group(6))
+    if state == 3 and position is not None and uptime_ms is not None \
+            and updated is not None and speed is not None and 0.99 <= speed <= 1.01:
+        lag_ms = uptime_ms - updated
+        if 0 <= lag_ms <= 5000:
+            position = int(round(position + lag_ms))
     desc = re.findall(r"description=([^,\n]+),\s*([^,\n]+),\s*([^,\n]*)", dump)
     if desc:
         title = desc[-1][0].strip()
@@ -200,6 +243,16 @@ def parse_media_session(dump):
         if am:
             artist = am[-1].strip()
     return state, position, title, artist
+
+
+def read_media_session():
+    """单次 adb 调用读取开机时钟 /proc/uptime 与 media_session，外推平滑 PLAYING 实时位置。"""
+    raw = adb_shell("cat /proc/uptime; dumpsys media_session")
+    try:
+        uptime_ms = float(raw.split()[0]) * 1000.0
+    except (IndexError, ValueError):
+        uptime_ms = None
+    return parse_media_session(raw, uptime_ms)
 
 
 def edit_text_readback(root):
@@ -509,8 +562,7 @@ def _collect_media_samples(duration_s, stop_after_ready_s=None):
     deadline = time.time() + duration_s
     while time.time() < deadline:
         loop_started = time.time()
-        dump = adb_shell("dumpsys media_session")
-        st, pos, title, artist = parse_media_session(dump)
+        st, pos, title, artist = read_media_session()
         wall = time.time() * 1000.0
         samples.append({"wallMs": round(wall, 1), "state": st, "positionMs": pos,
                         "title": title, "artist": artist})
@@ -569,21 +621,9 @@ def verify_second_track_and_repeat(proxy_label, run_out):
     }
     out = {"secondTrack": second_out, "repeatUi": repeat_out}
 
-    # 1) 定位搜索结果列表：点歌后通常仍停留在结果页（底部迷你播放条），仅在全屏播放页才需要按 BACK
-    root = ui_dump()
-    pressed_back = False
-    if root is not None and find_repeat_label(root)[0] is not None:
-        adb_shell("input keyevent 4")
-        time.sleep(1.5)
-        pressed_back = True
-        root = ui_dump()
+    # 1) 定位搜索结果列表：点歌后 App 实测回到推荐页+底部迷你播放条，统一经导航助手恢复列表
+    root, _ = ensure_search_results_page()
     rows = find_song_rows(root, "晴天") if root is not None else []
-    if not rows and not pressed_back:
-        # 可能停在其他中间页：返回一次后再取
-        adb_shell("input keyevent 4")
-        time.sleep(1.5)
-        root = ui_dump()
-        rows = find_song_rows(root, "晴天") if root is not None else []
     out["resultRows"] = [{"title": r["title"], "top": r["top"]} for r in rows[:12]]
     second_row = None
     anchor_row = next((r for r in rows if _norm_title(r["title"]) == "晴天"), None)
@@ -608,7 +648,8 @@ def verify_second_track_and_repeat(proxy_label, run_out):
     second_out["clicked"] = True
 
     # 2) 采样 ≥17s：要求新曲 state==3、position 连续增长 ≥15s、速率 0.95~1.05
-    samples, _ = _collect_media_samples(duration_s=26.0, stop_after_ready_s=17.0)
+    # 总窗口放到 50s 兜底冷启动 resolve 耗时；一旦满 17s 稳态立即提前 break，正常路径不增加耗时。
+    samples, _ = _collect_media_samples(duration_s=50.0, stop_after_ready_s=17.0)
     second_out["samples"] = samples
     steady, rates = _steady_rate(samples, second_title)
     second_out["state3"] = any(s["state"] == 3 and _norm_title(s["title"]) == second_title for s in samples)
@@ -638,21 +679,31 @@ def verify_second_track_and_repeat(proxy_label, run_out):
                second_out["positionGrowthMs"], second_out["steadyRateMedian"])
         )
 
-    # 3) 循环模式 UI：在当前播放页点击循环按钮直到文案变为「单曲循环」
+    # 3) 循环模式 UI：全屏页右上角「播放队列」打开队列面板，循环模式 FilterChip 在面板内（QueueRepeatModeHeader）
     root = ui_dump()
     label, node, _ = find_repeat_label(root) if root is not None else (None, None, None)
-    if label is None:
-        # 点歌后通常停留在搜索结果页 + 底部迷你播放条，先点迷你条进入全屏播放页
-        mini = find_mini_player(root, second_title) if root is not None else None
-        if mini is None and root is not None:
+    if label is None and root is not None:
+        # 点歌后实测回到推荐页 + 底部迷你播放条，先点迷你条进入全屏播放页
+        mini = find_mini_player(root, second_title)
+        if mini is None:
             mini = find_mini_player(root, _norm_title(run_out.get("playedTitle", "")))
         if mini is not None:
             adb_shell("input tap %d %d" % mini)
-            time.sleep(1.5)
+            time.sleep(2.0)
             root = ui_dump()
             label, node, _ = find_repeat_label(root) if root is not None else (None, None, None)
+    if label is None and root is not None:
+        for qn in root.iter("node"):
+            if (qn.attrib.get("content-desc") or "").strip() == "播放队列":
+                qb = node_bounds(_find_clickable_ancestor(qn, root)) or node_bounds(qn)
+                if qb:
+                    adb_shell("input tap %d %d" % qb)
+                    time.sleep(1.5)
+                    break
+        root = ui_dump()
+        label, node, _ = find_repeat_label(root)
     if label is None:
-        repeat_out["note"] = "播放页未找到循环模式文字按钮"
+        repeat_out["note"] = "播放队列面板未找到循环模式文字按钮"
         return out
     repeat_out["labelBefore"] = label
     taps = 0
@@ -672,6 +723,50 @@ def verify_second_track_and_repeat(proxy_label, run_out):
     if not repeat_out["pass"]:
         repeat_out["note"] = "循环按钮点击 %d 次后文案为 %s，未达 单曲循环" % (taps, label)
     return out
+
+
+def ensure_search_results_page():
+    """确保回到「在线音乐」搜索结果页并返回歌曲行列表（不盲按 BACK，避免从首页退出 App）。"""
+    root, rows = None, []
+    for _ in range(2):
+        root = ui_dump()
+        rows = find_song_rows(root, "晴天", "周杰伦") if root is not None else []
+        if rows:
+            tap_online_songs_tab()
+            time.sleep(1.5)
+            root = ui_dump()
+            rows2 = find_song_rows(root, "晴天", "周杰伦") if root is not None else []
+            return root, (rows2 or rows)
+        # 全屏播放页才 BACK 一次回来源页
+        if root is not None and find_repeat_label(root)[0] is not None:
+            adb_shell("input keyevent 4")
+            time.sleep(1.5)
+            continue
+        # 无首页搜索入口时先 BACK 一次回首页，再重新真实搜索
+        root = ui_dump()
+        has_home_search = False
+        if root is not None:
+            for n in root.iter("node"):
+                if n.attrib.get("content-desc") == "搜索":
+                    has_home_search = True
+                    break
+        if not has_home_search:
+            adb_shell("input keyevent 4")
+            time.sleep(1.5)
+        typed, _, _, _, _ = tap_search_entry_and_type(SEARCH_QUERY)
+        if typed:
+            tap_online_songs_tab()
+            time.sleep(2)
+            deadline = time.time() + 15.0
+            while time.time() < deadline:
+                root = ui_dump()
+                rows = find_song_rows(root, "晴天", "周杰伦") if root is not None else []
+                if rows:
+                    return root, rows
+                time.sleep(1.5)
+    root = ui_dump()
+    rows = find_song_rows(root, "晴天", "周杰伦") if root is not None else []
+    return root, rows
 
 
 def run_release_playback(proxy_label, set_proxy_cmd, result):
@@ -748,16 +843,13 @@ def run_release_playback(proxy_label, set_proxy_cmd, result):
     click_attempts = []
     for click_attempt in range(1, 4):
         if click_attempt > 1:
-            # K6.30：点击行会导航到全屏播放页（实测），重试前必须先 BACK 回搜索结果页，
-            # 重新切「在线音乐」标签并重新定位行，再点击；此时首搜 enrich/InFlightSearchCache
-            # 已就绪，原版晴天应能解析起播（实测冷启动首点 resolve 超预算、重搜后成功）。
-            adb_shell("input keyevent 4")
-            time.sleep(2.0)
-            tab_ok2, tab_note2 = tap_online_songs_tab()
-            run_out["clickRetryTabSwitch_attempt%d" % click_attempt] = {"ok": tab_ok2, "note": tab_note2}
-            time.sleep(3.0)
-            retry_root = ui_dump()
-            retry_rows = find_song_rows(retry_root, "晴天", "周杰伦") if retry_root is not None else []
+            # 点歌后 App 实际回到推荐页+迷你条（非全屏页盲按 BACK 会退离搜索/退出 App），
+            # 统一经 ensure_search_results_page 重新定位搜索结果再点击。
+            retry_root, retry_rows = ensure_search_results_page()
+            run_out["clickRetryTabSwitch_attempt%d" % click_attempt] = {
+                "ok": bool(retry_rows),
+                "note": "ensure_search_results_page rows=%d" % len(retry_rows),
+            }
             if not retry_rows:
                 run_out["clickRetryNote_attempt%d" % click_attempt] = "重试重定位失败：无 晴天/周杰伦 行"
                 continue
@@ -771,8 +863,7 @@ def run_release_playback(proxy_label, set_proxy_cmd, result):
         playing_shot = ""
         while time.time() < deadline:
             loop_started = time.time()
-            dump = adb_shell("dumpsys media_session")
-            st, pos, title, artist = parse_media_session(dump)
+            st, pos, title, artist = read_media_session()
             wall = time.time() * 1000.0 - t_click
             samples.append({"wallMs": round(wall, 1), "state": st, "positionMs": pos, "title": title, "artist": artist, "clickAttempt": click_attempt})
             if first_playing_ms < 0 and st == 3 and title:
@@ -918,7 +1009,10 @@ def main():
         "versionName": m.group(1) if m else "",
         "aapt2Exit": code,
     })
-    code, sign_out = run([APKSIGNER, "verify", "--verbose", apk], timeout=60)
+    sign_env = dict(os.environ)
+    if os.path.isdir(r"D:/Soft/Java/jdk-17.0.5"):
+        sign_env["JAVA_HOME"] = r"D:/Soft/Java/jdk-17.0.5"
+    code, sign_out = run([APKSIGNER, "verify", "--verbose", apk], timeout=60, env=sign_env)
     result["releaseApk"].update({
         "apksignerVerify": sign_out.strip(),
         "apksignerExit": code,
