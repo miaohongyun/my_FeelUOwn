@@ -79,6 +79,10 @@ interface SearchResultOperations<Track, ProviderResults> {
     fun empty(errorMessage: String? = null): ProviderResults
     fun tracks(results: ProviderResults): List<Track>
     fun merge(results: List<ProviderResults>): ProviderResults
+    /** K6.31：允许实现方按当前查询词做展示重排；默认沿用不带查询词的结果。 */
+    fun tracksForQuery(results: ProviderResults, query: String): List<Track> = tracks(results)
+    /** K6.31：允许实现方按当前查询词做跨源合并重排；默认沿用不带查询词的结果。 */
+    fun mergeForQuery(results: List<ProviderResults>, query: String): ProviderResults = merge(results)
     fun totalCount(results: ProviderResults): Int
     fun errorMessage(results: ProviderResults): String?
     fun trackId(track: Track): String
@@ -333,7 +337,7 @@ private class SearchController<Track, ProviderResults>(
                             if (generation == searchGeneration) {
                                 state.update { it.copy(providerSearchResults = provider) }
                             }
-                            resultOperations.tracks(provider)
+                            resultOperations.tracksForQuery(provider, keyword)
                         }
 
                         SearchScope.All -> coroutineScope {
@@ -388,15 +392,19 @@ private class SearchController<Track, ProviderResults>(
                             }
                             fun publishIncremental() {
                                 if (generation != searchGeneration) return
-                                val merged = resultOperations.merge(
+                                val merged = resultOperations.mergeForQuery(
                                     completed.keys.sorted().mapNotNull { completed[it] } + listOfNotNull(
                                         progressiveLocalError?.let { resultOperations.empty(it) },
                                     ),
+                                    keyword,
                                 )
                                 state.update { current ->
                                     current.copy(
                                         providerSearchResults = merged,
-                                        searchResults = mergeResults(progressiveLocal, resultOperations.tracks(merged)),
+                                        searchResults = mergeResults(
+                                            progressiveLocal,
+                                            resultOperations.tracksForQuery(merged, keyword),
+                                        ),
                                     )
                                 }
                             }
@@ -426,11 +434,11 @@ private class SearchController<Track, ProviderResults>(
                             incrementalEvents.close()
                             incrementalCollector.join()
                             localError?.let { providerResults += resultOperations.empty(it) }
-                            val provider = resultOperations.merge(providerResults)
+                            val provider = resultOperations.mergeForQuery(providerResults, keyword)
                             if (generation == searchGeneration) {
                                 state.update { it.copy(providerSearchResults = provider) }
                             }
-                            mergeResults(local, resultOperations.tracks(provider))
+                            mergeResults(local, resultOperations.tracksForQuery(provider, keyword))
                         }
                     }
                 }
@@ -441,7 +449,7 @@ private class SearchController<Track, ProviderResults>(
                             SearchScope.Provider,
                             SearchScope.All -> resultOperations.totalCount(current.providerSearchResults) +
                                 if (current.searchScope == SearchScope.All) {
-                                    localOnlyCount(results, resultOperations.tracks(current.providerSearchResults))
+                                    localOnlyCount(results, resultOperations.tracksForQuery(current.providerSearchResults, keyword))
                                 } else {
                                     0
                                 }

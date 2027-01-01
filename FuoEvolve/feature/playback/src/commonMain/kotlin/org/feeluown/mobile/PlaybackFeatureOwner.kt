@@ -983,7 +983,9 @@ private class DefaultPlaybackFeatureOwner(
         ) {
             return false
         }
-        return !SongVersionMatcher.conflicts(originVersionKinds(failedTrack), candidateVersionKinds(candidate))
+        // K6.31 复审：两侧统一使用同一套 kind 提取口径（标题/专辑为主，无标记时兜底平台标签），
+        // 避免一侧看标签另一侧不看标签造成同曲判定不一致；宁可停在 NO_SOURCE 也不放行变体顶包。
+        return !SongVersionMatcher.conflicts(candidateVersionKinds(failedTrack), candidateVersionKinds(candidate))
     }
 
     private fun maybePublishLookaheadWindow(force: Boolean = false) {

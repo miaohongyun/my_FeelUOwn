@@ -122,6 +122,48 @@ class ChineseSearchMergeTest {
     }
 
     @Test
+    fun explicitLiveQueryRanksLiveVersionFirst() {
+        // K6.31 FIX-K631-2b：用户显式搜「遇见 Live」时，Live 版不得被原唱纯度重排压到后面。
+        val studio = track("netease:yujian", "netease", title = "遇见", artists = "孙燕姿",
+            album = "The Moment", durationMs = 210_000L)
+        val live = track("qqmusic:yujian-live", "qqmusic", title = "遇见 (Live)", artists = "孙燕姿",
+            album = "演唱会", durationMs = 215_000L)
+        val merged = mergeLogicalSearchTracks(listOf(studio, live), query = "遇见 Live")
+        assertEquals("遇见 (Live)", merged[0].title, "显式搜索 Live 版本时 Live 版必须排第一")
+        assertEquals("遇见", merged[1].title)
+    }
+
+    @Test
+    fun plainQueryWithoutVersionMarkerStillRanksStudioOriginalFirst() {
+        // K6.31 FIX-K631-2b：查询词不含版本标记时，原唱纯度重排行为保持不变。
+        val studio = track("netease:yujian", "netease", title = "遇见", artists = "孙燕姿",
+            album = "The Moment", durationMs = 210_000L)
+        val live = track("qqmusic:yujian-live", "qqmusic", title = "遇见 (Live)", artists = "孙燕姿",
+            album = "演唱会", durationMs = 215_000L)
+        val merged = mergeLogicalSearchTracks(listOf(live, studio), query = "遇见")
+        assertEquals("遇见", merged[0].title, "普通查询仍须把录音室原唱排第一")
+        val mergedDefault = mergeLogicalSearchTracks(listOf(live, studio))
+        assertEquals("遇见", mergedDefault[0].title, "不传 query 的默认调用行为不变")
+    }
+
+    @Test
+    fun appSearchResultOperationsTracksForQueryHonorsExplicitVersionIntent() {
+        // K6.31 FIX-K631-2b：App 层 tracksForQuery 必须把查询词透传到合并重排。
+        val results = ProviderSearchResults(
+            tracks = listOf(
+                track("netease:yujian", "netease", title = "遇见", artists = "孙燕姿",
+                    album = "The Moment", durationMs = 210_000L),
+                track("qqmusic:yujian-live", "qqmusic", title = "遇见 (Live)", artists = "孙燕姿",
+                    album = "演唱会", durationMs = 215_000L),
+            ),
+        )
+        val liveFirst = AppSearchResultOperations.tracksForQuery(results, "遇见 live")
+        assertEquals("遇见 (Live)", liveFirst[0].title)
+        val defaultFirst = AppSearchResultOperations.tracks(results)
+        assertEquals("遇见", defaultFirst[0].title)
+    }
+
+    @Test
     fun unknownDurationBeatsShortPreviewWithinSameGroup() {
         // 确保两条进入同组（时长差 <=30s 时不触发拆组）：用 40s 与 null？差值护栏只在双方非 null 时判断。
         // 构造 durationMs=40_000 短片段（<45s 扣 20）与 durationMs=null（不扣分），差值未知不触发 durationConflict。

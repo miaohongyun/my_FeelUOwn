@@ -244,7 +244,7 @@ fun createUnifiedCatalogSearchService(
  * 主聚合排在前面是因为它覆盖多平台后端，而不是硬编码 +30 把它的翻唱也顶上去；
  * `bilibili` 等非录音室视频源排最后。空标题/空歌手回退到来源级键，不做模糊猜测。
  */
-fun mergeLogicalSearchTracks(ordered: List<MusicTrack>): List<MusicTrack> {
+fun mergeLogicalSearchTracks(ordered: List<MusicTrack>, query: String = ""): List<MusicTrack> {
     data class Group(
         val key: String,
         val representative: MusicTrack,
@@ -283,7 +283,18 @@ fun mergeLogicalSearchTracks(ordered: List<MusicTrack>): List<MusicTrack> {
     }
     // K6.31 FIX-K631-2：Live/伴奏/Cover 与原唱 recordingKey 不同属不同组，组内优先级选代表不会压后跨组变体。
     // 组间按展示优先级稳定降序排列（sortedByDescending 为稳定排序），同分保持上游插入顺序。
-    return groups.values.map { it.representative }.sortedByDescending { searchTrackPriority(it) }
+    val representatives = groups.values.map { it.representative }
+    // K6.31 FIX-K631-2b：用户显式搜索版本词（如「遇见 Live」「晴天 DJ 版」「xxx 伴奏」）时，
+    // 优先展示匹配该版本意图的候选；仅当查询词不含任何版本标记时启用原唱纯度重排。
+    val requestedKinds = SongVersionMatcher.kindsOf(query)
+    if (requestedKinds.isEmpty()) {
+        return representatives.sortedByDescending { searchTrackPriority(it) }
+    }
+    return representatives.sortedByDescending { track ->
+        val kinds = LibraryTrackIdentityResolver.ofTrack(track).versionKinds
+        val requestedBonus = if (kinds.containsAll(requestedKinds)) 100 else 0
+        requestedBonus + searchTrackPriority(track)
+    }
 }
 
 /**
@@ -320,7 +331,11 @@ private fun searchTrackPriority(track: MusicTrack): Int {
 internal object AppSearchResultOperations : SearchResultOperations<MusicTrack, ProviderSearchResults> {
     override fun empty(errorMessage: String?): ProviderSearchResults = ProviderSearchResults(errorMessage = errorMessage)
 
-    override fun tracks(results: ProviderSearchResults): List<MusicTrack> =
+    override fun tracks(results: ProviderSearchResults): List<MusicTrack> = tracksForQuery(results, "")
+
+    override fun merge(results: List<ProviderSearchResults>): ProviderSearchResults = mergeForQuery(results, "")
+
+    override fun tracksForQuery(results: ProviderSearchResults, query: String): List<MusicTrack> =
         mergeLogicalSearchTracks(
             buildList {
                 // K6.25-A：bestMatches 不得绕过合并顺序，排在 results.tracks 之后作为补充。
@@ -329,10 +344,11 @@ internal object AppSearchResultOperations : SearchResultOperations<MusicTrack, P
                     if (hit is ProviderSearchHit.Track) add(hit.value)
                 }
             }.distinctBy { it.id },
+            query,
         )
 
-    override fun merge(results: List<ProviderSearchResults>): ProviderSearchResults = ProviderSearchResults(
-        tracks = mergeLogicalSearchTracks(roundRobin(results.map { it.tracks }).distinctBy { it.id }),
+    override fun mergeForQuery(results: List<ProviderSearchResults>, query: String): ProviderSearchResults = ProviderSearchResults(
+        tracks = mergeLogicalSearchTracks(roundRobin(results.map { it.tracks }).distinctBy { it.id }, query),
         playlists = roundRobin(results.map { it.playlists }).distinctBy { it.id },
         artists = roundRobin(results.map { it.artists }).distinctBy { it.id },
         albums = roundRobin(results.map { it.albums }).distinctBy { it.id },
