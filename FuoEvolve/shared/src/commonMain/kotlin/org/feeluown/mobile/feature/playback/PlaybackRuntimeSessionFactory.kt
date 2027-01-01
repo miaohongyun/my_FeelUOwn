@@ -171,8 +171,35 @@ internal fun mergePlaybackStartFailure(
         durationMs = engineState.durationMs,
         bufferedMs = engineState.bufferedMs,
         volume = engineState.volume,
-        errorMessage = activeFailure?.message ?: engineState.errorMessage,
+        errorMessage = userFacingPlaybackErrorMessage(
+            rawMessage = activeFailure?.message ?: engineState.errorMessage,
+            fallback = PLAYBACK_FAILURE_FALLBACK_MESSAGE,
+        ),
     )
+}
+
+private const val PLAYBACK_FAILURE_FALLBACK_MESSAGE = "这首歌暂时无法播放，请重试或切换音源"
+
+private val TECHNICAL_ERROR_LEAK_PATTERN = Regex(
+    "(?i)(https?://|www\\.|\\.kt\\b|exception|throwable|stacktrace|java\\.|kotlin\\.|okhttp|/data/|/storage/|token=|cookie|sign=)",
+)
+
+/**
+ * K6.31 UX P1-2：把播放失败的原始错误串收敛为用户可读文案。
+ *
+ * 已知超时/网络/HTTP 语义统一走 [toUserFacingMessage]；纯中文业务文案（无 URL、异常类名、路径、token 泄露）
+ * 保留原文；未识别的英文或带技术泄露的字符串一律回落 [fallback]，绝不把堆栈直链抛给界面。
+ */
+internal fun userFacingPlaybackErrorMessage(rawMessage: String?, fallback: String): String? {
+    val raw = rawMessage?.trim().orEmpty()
+    if (raw.isEmpty()) return null
+    val mapped = IllegalStateException(raw).toUserFacingMessage(fallback)
+    if (mapped != fallback) return mapped
+    return if (!TECHNICAL_ERROR_LEAK_PATTERN.containsMatchIn(raw) && raw.any { it in '\u4e00'..'\u9fff' }) {
+        raw
+    } else {
+        fallback
+    }
 }
 
 internal fun playbackRuntimeCanGoNext(

@@ -80,6 +80,8 @@ internal data class SearchFeatureActions(
     val onOpenVideo: (ProviderVideo) -> Unit,
     /** 全部音源关闭空状态里的「去开启音源」入口（K6.2.3）。 */
     val onOpenProviderSettings: () -> Unit,
+    /** K6.31 UX P0-1：当前正在加载音源的曲目 ID（由播放会话 Loading 态派生），默认 null 兼容旧调用。 */
+    val pendingTrackId: String? = null,
 )
 
 @Composable
@@ -559,6 +561,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.comprehensiveItems(
                 track = track,
                 downloadState = downloadStates[track.id],
                 onClick = { if (index >= 0) actions.onPlayResult(index) },
+                pendingTrackId = actions.pendingTrackId,
                 onAddToUpNext = { actions.onAddToUpNext(track) },
                 onDownload = { actions.onDownload(track) },
                 onChooseDownloadQuality = { actions.onChooseDownloadQuality(track) },
@@ -687,6 +690,7 @@ private fun bestMatchListRow(
                 track = track,
                 downloadState = downloadStates[track.id],
                 onClick = { if (index >= 0) actions.onPlayResult(index) },
+                pendingTrackId = actions.pendingTrackId,
                 onAddToUpNext = { actions.onAddToUpNext(track) },
                 onDownload = { actions.onDownload(track) },
                 onChooseDownloadQuality = { actions.onChooseDownloadQuality(track) },
@@ -904,6 +908,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.songs(
                 track = track,
                 downloadState = downloadStates[track.id],
                 onClick = { actions.onPlayResult(index) },
+                pendingTrackId = actions.pendingTrackId,
                 onAddToUpNext = { actions.onAddToUpNext(track) },
                 onDownload = { actions.onDownload(track) },
                 onChooseDownloadQuality = { actions.onChooseDownloadQuality(track) },

@@ -36,6 +36,33 @@ class TrackLicensePresentationTest {
     }
 
     @Test
+    fun sourceLabelMarksPreviewOnlyTracksOnlyWhenTagPresent() {
+        val preview = MusicTrack(
+            id = "tx:preview1", title = "试听曲", artists = "歌手", album = "",
+            source = "stellarwave-aggregate", sourceType = TrackSourceType.Provider,
+            providerName = "聚合音源",
+            providerTags = listOf("preview-only"),
+        )
+        val previewLabel = sourceLabel(preview, null)
+        assertTrue(previewLabel.contains("试听片段"), "带 preview-only 标签必须显示试听片段: $previewLabel")
+
+        val normal = preview.copy(providerTags = listOf("flac"))
+        assertEquals("聚合音源", sourceLabel(normal, null), "无 preview-only 标签时 sourceLabel 必须逐字节保持不变")
+        assertEquals(sourceLabel(preview.copy(providerTags = emptyList()), null), sourceLabel(normal, null))
+    }
+
+    @Test
+    fun sourceLabelMarksUnavailableTrackAsAutoSkipped() {
+        val unavailable = MusicTrack(
+            id = "tx:unavail1", title = "无源曲", artists = "歌手", album = "",
+            source = "netease", sourceType = TrackSourceType.Provider,
+            providerName = "网易云音乐", isUnavailable = true,
+        )
+        val label = sourceLabel(unavailable, null)
+        assertTrue(label.contains("无源 · 已自动跳过"), "不可用曲目应说明已自动跳过: $label")
+    }
+
+    @Test
     fun commercialTrackWithoutCcTagIsNotMarked() {
         assertNull(licenseInfoFromTags(listOf("qqmusic", "flac")), "无 cc: 标签不得标为开放曲库")
         assertNull(licenseInfoFromTags(emptyList()))

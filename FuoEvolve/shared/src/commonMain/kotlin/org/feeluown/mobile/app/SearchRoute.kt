@@ -3,6 +3,7 @@ package org.feeluown.mobile
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.feeluown.mobile.playback.api.PlaybackSessionStatus
 
 /** App-shell composition for the search feature. */
 @Composable
@@ -13,6 +14,12 @@ internal fun SearchRoute(
     val uiState by graph.controller.uiState.collectAsStateWithLifecycle()
     val unifiedState by graph.unifiedCatalog.state.collectAsStateWithLifecycle()
     val appPort = graph.appPort
+    val playbackSession = LocalPlaybackSession.current
+    val playbackSessionState by playbackSession.state.collectAsStateWithLifecycle()
+    // K6.31 UX P0-1：仅当播放会话处于 Loading 时把当前曲目视为 pending，加载结束/失败自动消失。
+    val pendingTrackId = playbackSessionState.currentTrack?.id.takeIf {
+        playbackSessionState.status == PlaybackSessionStatus.Loading
+    }
 
     SearchFeatureScreen(
         uiState = uiState,
@@ -53,6 +60,7 @@ internal fun SearchRoute(
             onOpenPlaylist = appPort::openPlaylist,
             onOpenVideo = appPort::openVideo,
             onOpenProviderSettings = appPort::openProviderSettings,
+            pendingTrackId = pendingTrackId,
         ),
         onOpenRecognition = onOpenRecognition,
         allProvidersDisabled = appPort.allProvidersDisabled,

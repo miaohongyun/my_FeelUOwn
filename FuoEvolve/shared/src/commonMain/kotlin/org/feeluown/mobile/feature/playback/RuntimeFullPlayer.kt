@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -211,6 +212,7 @@ private fun RuntimeFullPlayerContent(
                                     RuntimePlayerTitleBlock(
                                         track = currentTrack,
                                         partLabel = currentPlaybackPartLabel(state),
+                                        errorMessage = state.errorMessage.takeIf { state.status == PlayerStatus.Error },
                                     )
                                 }
                                 RuntimePlayerTransport(playbackSession, state, dense = false)
@@ -277,6 +279,7 @@ private fun RuntimeFullPlayerContent(
                 RuntimePlayerTitleBlock(
                     track = currentTrack,
                     partLabel = currentPlaybackPartLabel(state),
+                    errorMessage = state.errorMessage.takeIf { state.status == PlayerStatus.Error },
                 )
                 RuntimePlayerTransport(playbackSession, state, dense = compactPortrait)
             }
@@ -399,6 +402,7 @@ private fun RuntimePlayerCoverPage(
 private fun RuntimePlayerTitleBlock(
     track: MusicTrack?,
     partLabel: String?,
+    errorMessage: String? = null,
 ) {
     val subtitle = track?.let(::artistAlbumLabel).orEmpty()
     Column(
@@ -431,6 +435,20 @@ private fun RuntimePlayerTitleBlock(
             )
         }
         RuntimePlayerInfoTags(track)
+        if (!errorMessage.isNullOrBlank()) {
+            // K6.31 UX P0-2：Error 态给出柔和非阻断提示条，避免失败后全屏静默无反馈。
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            ) {
+                Text(
+                    text = errorMessage,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                )
+            }
+        }
     }
 }
 

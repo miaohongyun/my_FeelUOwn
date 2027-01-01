@@ -75,14 +75,20 @@ fun TrackRow(
     onRemoveFromProviderPlaylist: (() -> Unit)? = null,
     onSetDisliked: (() -> Unit)? = null,
     dislikedActionLabel: String = "不喜欢",
+    /** K6.31 UX P0-1：可选的当前正在连接音源曲目 ID；命中行展示加载提示并忽略同曲重复点击。 */
+    pendingTrackId: String? = null,
 ) {
     val onShare = LocalShareHandler.current
     val sharePayload = track.toSharePayload()
+    val isPending = pendingTrackId != null && track.id == pendingTrackId
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .fuoInteractive()
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(role = Role.Button) {
+                // 只拦截「同曲 loading 期间连点」，点其他曲目立即放行，不做全局 debounce。
+                if (!isPending) onClick()
+            }
             .padding(vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -103,9 +109,13 @@ fun TrackRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = sourceLabel(track, downloadState),
+                text = if (isPending) "正在连接音源…" else sourceLabel(track, downloadState),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (isPending) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

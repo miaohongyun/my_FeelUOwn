@@ -55,6 +55,23 @@ import org.feeluown.mobile.playback.api.PlaybackSessionState
 import org.feeluown.mobile.playback.api.PlaybackSessionStatus
 
 private val MiniPlayerPreviousControlBreakpoint = 420.dp
+private const val MINI_PLAYER_SLOW_LOADING_MS = 6_000L
+
+/**
+ * K6.31 UX P0-3：纯函数派生 MiniPlayer 特殊状态副标题（Loading 分档/超时安抚/Error 提示）。
+ * 返回 null 表示非 Loading/Error 态，调用方继续使用默认「歌手 · 专辑」副标题，保证日常播放文案逐字节不变。
+ */
+internal fun miniPlayerSpecialStatusText(state: PlaybackSessionState, loadingSlow: Boolean): String? =
+    when (state.status) {
+        PlaybackSessionStatus.Loading -> when {
+            loadingSlow -> "还在尝试其他音源，请稍候…"
+            state.bufferedMs > 0L -> "正在连接音源…"
+            else -> "正在匹配最佳音源…"
+        }
+        PlaybackSessionStatus.Error -> state.errorMessage?.takeIf { it.isNotBlank() }
+            ?: "这首歌暂时无法播放，请重试或换一首"
+        else -> null
+    }
 
 /** Compact, elevated playback surface; playback state and track-cover motion remain authoritative. */
 @Composable
@@ -66,6 +83,15 @@ internal fun RuntimeMiniPlayer(
 ) {
     val state by playbackSession.state.collectAsStateWithLifecycle()
     val isLoadingAudio = state.status == PlaybackSessionStatus.Loading
+    var loadingSlow by remember(state.currentTrack?.id) { mutableStateOf(false) }
+    LaunchedEffect(isLoadingAudio, state.currentTrack?.id) {
+        loadingSlow = false
+        if (isLoadingAudio) {
+            kotlinx.coroutines.delay(MINI_PLAYER_SLOW_LOADING_MS)
+            loadingSlow = true
+        }
+    }
+    val specialStatusText = miniPlayerSpecialStatusText(state, loadingSlow)
     val isWideLayout = LocalAppLayoutInfo.current.useWideLayout
     val openPlayerInteractionSource = remember { MutableInteractionSource() }
     val contentSizeSpec = FuoMotion.defaultSpatialSpec<IntSize>()
@@ -133,16 +159,13 @@ internal fun RuntimeMiniPlayer(
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                text = if (isLoadingAudio) {
-                                    "正在加载音频"
-                                } else {
-                                    state.currentTrack?.let(::runtimeArtistAlbumLabel) ?: "选择一首音乐开始播放"
-                                },
+                                text = specialStatusText
+                                    ?: (state.currentTrack?.let(::runtimeArtistAlbumLabel) ?: "选择一首音乐开始播放"),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = if (isLoadingAudio) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                color = when {
+                                    isLoadingAudio -> MaterialTheme.colorScheme.primary
+                                    state.status == PlaybackSessionStatus.Error -> MaterialTheme.colorScheme.tertiary
+                                    else -> MaterialTheme.colorScheme.onSurfaceVariant
                                 },
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,

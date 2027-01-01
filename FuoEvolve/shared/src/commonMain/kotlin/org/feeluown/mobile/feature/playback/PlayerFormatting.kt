@@ -2,6 +2,8 @@ package org.feeluown.mobile
 
 import kotlin.math.roundToInt
 
+private const val PREVIEW_ONLY_TAG = "preview-only"
+
 fun currentPlaybackPartLabel(state: PlaybackState): String? {
     val part = state.playbackParts.getOrNull(state.currentPartIndex) ?: return null
     return "第 ${state.currentPartIndex + 1}P · ${part.title.ifBlank { "未命名分段" }}"
@@ -27,7 +29,9 @@ fun sourceLabel(track: MusicTrack, downloadState: DownloadState?): String {
         "开放曲库·非原曲".takeIf { licenseInfoFromTags(track.providerTags) != null },
         "智能替换".takeIf { track.isSmartReplacement },
         LOCAL_PLAYLIST_SUBSTITUTE_LABEL.takeIf { track.isLocalPlaylistSubstitute() },
-        "不可用".takeIf { track.isUnavailable },
+        // K6.31 UX P0-3：仅在带 preview-only 标签时追加试听标识，无该标签的输出逐字节保持不变。
+        "试听片段".takeIf { track.hasPreviewOnlyTag() },
+        "无源 · 已自动跳过".takeIf { track.isUnavailable },
         state,
     ).joinToString(" · ")
 }
@@ -78,6 +82,10 @@ fun licenseInfoFromTags(tags: List<String>): TrackLicenseInfo? {
     } ?: code
     return TrackLicenseInfo(code = code, summary = summary, licenseUrl = licenseUrl)
 }
+
+/** 判断曲目是否带 Provider 写入的 `preview-only` 试听标记（大小写不敏感）。 */
+fun MusicTrack.hasPreviewOnlyTag(): Boolean =
+    providerTags.any { tag -> tag.equals(PREVIEW_ONLY_TAG, ignoreCase = true) }
 
 fun replacementSourceLabel(track: MusicTrack): String {
     val source = track.replacementProviderName?.takeIf { it.isNotBlank() }
