@@ -281,7 +281,9 @@ fun mergeLogicalSearchTracks(ordered: List<MusicTrack>): List<MusicTrack> {
             groups[key] = Group(key, track, right ?: left, identity.versionKinds)
         }
     }
-    return groups.values.map { it.representative }
+    // K6.31 FIX-K631-2：Live/伴奏/Cover 与原唱 recordingKey 不同属不同组，组内优先级选代表不会压后跨组变体。
+    // 组间按展示优先级稳定降序排列（sortedByDescending 为稳定排序），同分保持上游插入顺序。
+    return groups.values.map { it.representative }.sortedByDescending { searchTrackPriority(it) }
 }
 
 /**
@@ -306,8 +308,10 @@ private fun searchTrackPriority(track: MusicTrack): Int {
         "bilibili" -> -30
         else -> 0
     }
+    // K6.31 FIX-K631-2：时长未知（null）不代表短试听，只有已知且 <45s 才降权。
+    val durationMs = track.durationMs
     val durationBonus = when {
-        (track.durationMs ?: 0L) < 45_000L -> -20 // 短试听降权
+        durationMs != null && durationMs < 45_000L -> -20 // 短试听降权
         else -> 0
     }
     return identityBonus + backendCoverageBonus + durationBonus

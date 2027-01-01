@@ -97,4 +97,39 @@ class ChineseSearchMergeTest {
         assertEquals(1, merged.size)
         assertEquals("netease", merged.single().source)
     }
+
+    @Test
+    fun crossGroupVariantsDoNotOutrankStudioOriginalWhenInsertedFirst() {
+        // K6.31 FIX-K631-2：模拟实测「光年之外 (live|伴奏)」「喜欢你 (Cover G.E.M. 邓紫棋)」上游排第一的场景。
+        // 不同版本 recordingKey 不同组，跨组输出也必须把录音室原唱放在前面。
+        val merged = mergeLogicalSearchTracks(
+            listOf(
+                track("stellarwave-aggregate:live01", "stellarwave-aggregate",
+                    title = "光年之外 (live|伴奏)", artists = "邓紫棋 & 艾热", album = "Live 现场", durationMs = 240_000L),
+                track("stellarwave-aggregate:studio1", "stellarwave-aggregate",
+                    title = "光年之外", artists = "邓紫棋", album = "新的心跳", durationMs = 233_000L),
+                track("qqmusic:cover02", "qqmusic",
+                    title = "喜欢你 (Cover G.E.M. 邓紫棋)", artists = "黄宁", album = "翻唱集", durationMs = 210_000L),
+                track("netease:like01", "netease",
+                    title = "喜欢你", artists = "邓紫棋", album = "喜欢你", durationMs = 218_000L),
+            ),
+        )
+        assertEquals(4, merged.size, "不同版本各自保留不合并")
+        assertEquals("光年之外", merged[0].title, "录音室原唱必须排在 live|伴奏 变体之前")
+        assertEquals("喜欢你", merged[1].title, "录音室原唱必须排在 Cover 翻唱之前")
+        assertEquals("光年之外 (live|伴奏)", merged[2].title)
+        assertEquals("喜欢你 (Cover G.E.M. 邓紫棋)", merged[3].title)
+    }
+
+    @Test
+    fun unknownDurationBeatsShortPreviewWithinSameGroup() {
+        // 确保两条进入同组（时长差 <=30s 时不触发拆组）：用 40s 与 null？差值护栏只在双方非 null 时判断。
+        // 构造 durationMs=40_000 短片段（<45s 扣 20）与 durationMs=null（不扣分），差值未知不触发 durationConflict。
+        val a = track("netease:d40", "netease", durationMs = 40_000L)
+        val b = track("netease:dnull", "netease", durationMs = null)
+        val merged = mergeLogicalSearchTracks(listOf(a, b))
+        assertEquals(1, merged.size)
+        assertEquals("netease:dnull", merged.single().id,
+            "durationMs 未知不得按短试听扣分，同组代表应选择未扣分的时长未知原唱")
+    }
 }
