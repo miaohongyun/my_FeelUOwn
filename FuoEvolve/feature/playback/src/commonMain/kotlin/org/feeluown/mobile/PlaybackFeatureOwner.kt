@@ -1062,8 +1062,23 @@ private class DefaultPlaybackFeatureOwner(
         buildLookaheadWindowEntries(
             currentEntryId = queueState.currentQueueEntryId(),
             afterCurrent = queueState.displayQueueEntries().drop(1),
-            wrapEntry = queueState.wrapAroundEntry(),
+            wrapEntry = queueState.wrapAroundEntry() ?: earlyWrapEntryForWindow(),
         )
+
+    /**
+     * K6.31 G-FIX 修复轮 1：在倒数第 2 首（主队列 lastIndex - 1）播放时就把 QUEUE 循环
+     * 绕回首项纳入预载窗口，给上游冷解析留出整首歌的跑道；仅在主队列顺序循环且无 upNext /
+     * 乱序时生效，避免与 [PlaybackQueueController.wrapAroundEntry] 的末位绕回语义冲突。
+     */
+    private fun earlyWrapEntryForWindow(): PlaybackQueueEntry? {
+        val qs = queueState.state.value
+        if (qs.repeatMode != RepeatMode.QUEUE || qs.currentIsUpNext || qs.shuffleEnabled) return null
+        if (qs.upNextQueue.isNotEmpty()) return null
+        if (qs.mainQueue.size < 2 || qs.mainQueueIndex !in 1 until qs.mainQueue.lastIndex) return null
+        val first = queueState.mainQueueEntries().firstOrNull() ?: return null
+        if (first.id == queueState.currentQueueEntryId()) return null
+        return first
+    }
 
     private fun currentResumePositionMs(trackId: String, fallbackPositionMs: Long): Long {
         val stored = lastPositionByTrackId[trackId] ?: fallbackPositionMs
