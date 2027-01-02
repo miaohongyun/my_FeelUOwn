@@ -1,164 +1,163 @@
-Starting a Gradle Daemon, 1 incompatible and 2 stopped Daemons could not be reused, use --status for details
 > Task :feature:onboarding:checkOnboardingFeatureBoundaries
 > Task :feature:download:checkOfflineFeatureBoundaries
 > Task :feature:home:checkHomeFeatureBoundaries
 > Task :feature:cast:checkCastFeatureBoundaries
 > Task :feature:providerauth:checkProviderFeatureBoundaries
-> Task :feature:settings:checkSettingsFeatureBoundaries
-> Task :provider:bilibili:checkP5BilibiliBoundaries
 > Task :persistence:settings:checkP4CloseoutBoundaries
-> Task :provider:qqmusic:checkConcreteProviderBoundaries
-> Task :provider:ytmusic:checkConcreteProviderBoundaries
+> Task :provider:bilibili:checkP5BilibiliBoundaries
 > Task :provider:netease:checkConcreteProviderBoundaries
+> Task :provider:qqmusic:checkConcreteProviderBoundaries
+> Task :feature:settings:checkSettingsFeatureBoundaries
+> Task :provider:ytmusic:checkConcreteProviderBoundaries
 > Task :androidApp:preBuild UP-TO-DATE
-> Task :core:model:androidPreBuild UP-TO-DATE
 > Task :androidApp:preReleaseBuild UP-TO-DATE
 > Task :feature:cast:androidPreBuild UP-TO-DATE
-> Task :core:model:preAndroidMainBuild UP-TO-DATE
+> Task :core:model:androidPreBuild UP-TO-DATE
 > Task :feature:cast:preAndroidMainBuild UP-TO-DATE
+> Task :core:model:preAndroidMainBuild UP-TO-DATE
 > Task :feature:providerdetail:checkProviderDetailFeatureBoundaries
 > Task :feature:download:androidPreBuild UP-TO-DATE
 > Task :feature:download:preAndroidMainBuild UP-TO-DATE
 > Task :core:model:writeAndroidMainAarMetadata
-> Task :feature:cast:writeAndroidMainAarMetadata
-> Task :feature:download:writeAndroidMainAarMetadata
-> Task :feature:localmusic:androidPreBuild UP-TO-DATE
-> Task :feature:localplaylist:androidPreBuild UP-TO-DATE
-> Task :feature:localmusic:preAndroidMainBuild UP-TO-DATE
-> Task :feature:localplaylist:preAndroidMainBuild UP-TO-DATE
 > Task :feature:home:androidPreBuild UP-TO-DATE
 > Task :feature:home:preAndroidMainBuild UP-TO-DATE
-> Task :feature:localplaylist:writeAndroidMainAarMetadata
-> Task :feature:localmusic:writeAndroidMainAarMetadata
-> Task :feature:onboarding:androidPreBuild UP-TO-DATE
-> Task :feature:providerauth:androidPreBuild UP-TO-DATE
-> Task :feature:onboarding:preAndroidMainBuild UP-TO-DATE
-> Task :feature:providerauth:preAndroidMainBuild UP-TO-DATE
+> Task :feature:cast:writeAndroidMainAarMetadata
+> Task :feature:localmusic:androidPreBuild UP-TO-DATE
+> Task :feature:localmusic:preAndroidMainBuild UP-TO-DATE
+> Task :feature:download:writeAndroidMainAarMetadata
+> Task :feature:localplaylist:androidPreBuild UP-TO-DATE
+> Task :feature:localplaylist:preAndroidMainBuild UP-TO-DATE
 > Task :feature:home:writeAndroidMainAarMetadata
+> Task :feature:onboarding:androidPreBuild UP-TO-DATE
+> Task :feature:onboarding:preAndroidMainBuild UP-TO-DATE
+> Task :feature:localmusic:writeAndroidMainAarMetadata
+> Task :feature:providerauth:androidPreBuild UP-TO-DATE
+> Task :feature:providerauth:preAndroidMainBuild UP-TO-DATE
+> Task :feature:localplaylist:writeAndroidMainAarMetadata
 > Task :feature:providercatalog:androidPreBuild UP-TO-DATE
 > Task :feature:providercatalog:preAndroidMainBuild UP-TO-DATE
-> Task :shared:checkP4ContractBoundaries
-> Task :shared:androidPreBuild UP-TO-DATE
-> Task :shared:preAndroidMainBuild UP-TO-DATE
 > Task :feature:onboarding:writeAndroidMainAarMetadata
 > Task :feature:providerdetail:androidPreBuild UP-TO-DATE
 > Task :feature:providerdetail:preAndroidMainBuild UP-TO-DATE
 > Task :feature:providerauth:writeAndroidMainAarMetadata
-> Task :feature:providercatalog:writeAndroidMainAarMetadata
 > Task :feature:recognition:androidPreBuild UP-TO-DATE
 > Task :feature:recognition:preAndroidMainBuild UP-TO-DATE
+> Task :feature:providercatalog:writeAndroidMainAarMetadata
 > Task :feature:search:androidPreBuild UP-TO-DATE
 > Task :feature:search:preAndroidMainBuild UP-TO-DATE
-> Task :feature:providerdetail:writeAndroidMainAarMetadata
+> Task :feature:recognition:writeAndroidMainAarMetadata
 > Task :feature:settings:androidPreBuild UP-TO-DATE
 > Task :feature:settings:preAndroidMainBuild UP-TO-DATE
-> Task :feature:recognition:writeAndroidMainAarMetadata
+> Task :feature:search:writeAndroidMainAarMetadata
 > Task :persistence:listening:androidPreBuild UP-TO-DATE
 > Task :persistence:listening:preAndroidMainBuild UP-TO-DATE
-> Task :shared:writeAndroidMainAarMetadata
+> Task :feature:providerdetail:writeAndroidMainAarMetadata
 > Task :persistence:settings:androidPreBuild UP-TO-DATE
 > Task :persistence:settings:preAndroidMainBuild UP-TO-DATE
-> Task :checkAppLoggerUsage
 > Task :feature:settings:writeAndroidMainAarMetadata
-> Task :playback:api:androidPreBuild UP-TO-DATE
-> Task :playback:api:preAndroidMainBuild UP-TO-DATE
-> Task :feature:search:writeAndroidMainAarMetadata
-> Task :playback:runtime:androidPreBuild UP-TO-DATE
-> Task :playback:runtime:preAndroidMainBuild UP-TO-DATE
 > Task :persistence:listening:writeAndroidMainAarMetadata
+> Task :playback:runtime:androidPreBuild UP-TO-DATE
+> Task :playback:api:androidPreBuild UP-TO-DATE
+> Task :playback:runtime:preAndroidMainBuild UP-TO-DATE
+> Task :playback:api:preAndroidMainBuild UP-TO-DATE
+> Task :persistence:settings:writeAndroidMainAarMetadata
 > Task :provider:api:androidPreBuild UP-TO-DATE
 > Task :provider:api:preAndroidMainBuild UP-TO-DATE
-> Task :persistence:settings:writeAndroidMainAarMetadata
+> Task :playback:api:writeAndroidMainAarMetadata
 > Task :provider:bilibili:androidPreBuild UP-TO-DATE
 > Task :provider:bilibili:preAndroidMainBuild UP-TO-DATE
-> Task :playback:api:writeAndroidMainAarMetadata
+> Task :playback:runtime:writeAndroidMainAarMetadata
 > Task :provider:changqing:androidPreBuild UP-TO-DATE
 > Task :provider:changqing:preAndroidMainBuild UP-TO-DATE
 > Task :provider:api:writeAndroidMainAarMetadata
 > Task :provider:community:androidPreBuild UP-TO-DATE
-> Task :playback:runtime:writeAndroidMainAarMetadata
 > Task :provider:community:preAndroidMainBuild UP-TO-DATE
+> Task :provider:changqing:writeAndroidMainAarMetadata
 > Task :provider:jamendo:androidPreBuild UP-TO-DATE
 > Task :provider:jamendo:preAndroidMainBuild UP-TO-DATE
-> Task :provider:bilibili:writeAndroidMainAarMetadata
+> Task :provider:community:writeAndroidMainAarMetadata
 > Task :provider:lxruntime:androidPreBuild UP-TO-DATE
 > Task :provider:lxruntime:preAndroidMainBuild UP-TO-DATE
-> Task :provider:community:writeAndroidMainAarMetadata
-> Task :provider:lxruntime:writeAndroidMainAarMetadata
+> Task :provider:bilibili:writeAndroidMainAarMetadata
 > Task :provider:modeb:androidPreBuild UP-TO-DATE
 > Task :provider:modeb:preAndroidMainBuild UP-TO-DATE
+> Task :provider:jamendo:writeAndroidMainAarMetadata
 > Task :provider:musicfree:androidPreBuild UP-TO-DATE
 > Task :provider:musicfree:preAndroidMainBuild UP-TO-DATE
-> Task :provider:jamendo:writeAndroidMainAarMetadata
-> Task :provider:changqing:writeAndroidMainAarMetadata
+> Task :provider:lxruntime:writeAndroidMainAarMetadata
 > Task :provider:netease:androidPreBuild UP-TO-DATE
+> Task :provider:netease:preAndroidMainBuild UP-TO-DATE
+> Task :provider:modeb:writeAndroidMainAarMetadata
 > Task :provider:publicweb:androidPreBuild UP-TO-DATE
 > Task :provider:publicweb:preAndroidMainBuild UP-TO-DATE
-> Task :provider:netease:preAndroidMainBuild UP-TO-DATE
 > Task :provider:musicfree:writeAndroidMainAarMetadata
 > Task :provider:qqmusic:androidPreBuild UP-TO-DATE
 > Task :provider:qqmusic:preAndroidMainBuild UP-TO-DATE
-> Task :provider:publicweb:writeAndroidMainAarMetadata
+> Task :checkAppLoggerUsage
+> Task :provider:netease:writeAndroidMainAarMetadata
 > Task :provider:quandouya:androidPreBuild UP-TO-DATE
 > Task :provider:quandouya:preAndroidMainBuild UP-TO-DATE
-> Task :provider:modeb:writeAndroidMainAarMetadata
+> Task :provider:publicweb:writeAndroidMainAarMetadata
 > Task :provider:runtime:androidPreBuild UP-TO-DATE
 > Task :provider:runtime:preAndroidMainBuild UP-TO-DATE
-> Task :provider:netease:writeAndroidMainAarMetadata
+> Task :provider:qqmusic:writeAndroidMainAarMetadata
 > Task :provider:sourceupdate:androidPreBuild UP-TO-DATE
 > Task :provider:sourceupdate:preAndroidMainBuild UP-TO-DATE
-> Task :provider:qqmusic:writeAndroidMainAarMetadata
-> Task :provider:stellarwave:androidPreBuild UP-TO-DATE
 > Task :provider:quandouya:writeAndroidMainAarMetadata
+> Task :provider:stellarwave:androidPreBuild UP-TO-DATE
 > Task :provider:stellarwave:preAndroidMainBuild UP-TO-DATE
+> Task :provider:sourceupdate:writeAndroidMainAarMetadata
 > Task :provider:ytmusic:androidPreBuild UP-TO-DATE
 > Task :provider:ytmusic:preAndroidMainBuild UP-TO-DATE
 > Task :provider:runtime:writeAndroidMainAarMetadata
 > Task :androidApp:preDebugBuild UP-TO-DATE
-> Task :provider:sourceupdate:writeAndroidMainAarMetadata
 > Task :provider:stellarwave:writeAndroidMainAarMetadata
 > Task :provider:ytmusic:writeAndroidMainAarMetadata
-> Task :shared:generateAndroidMainEmptyResourceFiles
+> Task :shared:checkP4ContractBoundaries
+> Task :shared:androidPreBuild UP-TO-DATE
+> Task :shared:preAndroidMainBuild UP-TO-DATE
 > Task :core:model:generateAndroidMainEmptyResourceFiles
+> Task :shared:writeAndroidMainAarMetadata
 > Task :feature:cast:generateAndroidMainEmptyResourceFiles
+> Task :shared:generateAndroidMainEmptyResourceFiles
 > Task :feature:download:generateAndroidMainEmptyResourceFiles
 > Task :feature:home:generateAndroidMainEmptyResourceFiles
 > Task :feature:localmusic:generateAndroidMainEmptyResourceFiles
 > Task :feature:localplaylist:generateAndroidMainEmptyResourceFiles
-> Task :feature:onboarding:generateAndroidMainEmptyResourceFiles
-> Task :androidApp:generateDebugBuildConfig
 > Task :feature:providerauth:generateAndroidMainEmptyResourceFiles
+> Task :feature:providercatalog:generateAndroidMainEmptyResourceFiles
 > Task :feature:providerdetail:generateAndroidMainEmptyResourceFiles
 > Task :feature:recognition:generateAndroidMainEmptyResourceFiles
-> Task :feature:providercatalog:generateAndroidMainEmptyResourceFiles
+> Task :androidApp:generateDebugBuildConfig
+> Task :feature:onboarding:generateAndroidMainEmptyResourceFiles
 > Task :feature:settings:generateAndroidMainEmptyResourceFiles
 > Task :feature:search:generateAndroidMainEmptyResourceFiles
-> Task :persistence:settings:generateAndroidMainEmptyResourceFiles
 > Task :androidApp:generateDebugResources
 > Task :persistence:listening:generateAndroidMainEmptyResourceFiles
-> Task :playback:api:generateAndroidMainEmptyResourceFiles
+> Task :persistence:settings:generateAndroidMainEmptyResourceFiles
 > Task :playback:runtime:generateAndroidMainEmptyResourceFiles
-> Task :provider:bilibili:generateAndroidMainEmptyResourceFiles
+> Task :playback:api:generateAndroidMainEmptyResourceFiles
 > Task :provider:api:generateAndroidMainEmptyResourceFiles
-> Task :provider:community:generateAndroidMainEmptyResourceFiles
+> Task :provider:bilibili:generateAndroidMainEmptyResourceFiles
 > Task :provider:changqing:generateAndroidMainEmptyResourceFiles
-> Task :provider:lxruntime:generateAndroidMainEmptyResourceFiles
+> Task :provider:community:generateAndroidMainEmptyResourceFiles
 > Task :provider:jamendo:generateAndroidMainEmptyResourceFiles
+> Task :checkArchitectureBoundaries
+> Task :provider:lxruntime:generateAndroidMainEmptyResourceFiles
 > Task :provider:modeb:generateAndroidMainEmptyResourceFiles
 > Task :provider:musicfree:generateAndroidMainEmptyResourceFiles
 > Task :provider:netease:generateAndroidMainEmptyResourceFiles
-> Task :provider:qqmusic:generateAndroidMainEmptyResourceFiles
-> Task :provider:runtime:generateAndroidMainEmptyResourceFiles
 > Task :provider:publicweb:generateAndroidMainEmptyResourceFiles
+> Task :provider:runtime:generateAndroidMainEmptyResourceFiles
+> Task :provider:qqmusic:generateAndroidMainEmptyResourceFiles
 > Task :provider:quandouya:generateAndroidMainEmptyResourceFiles
 > Task :provider:sourceupdate:generateAndroidMainEmptyResourceFiles
-> Task :checkArchitectureBoundaries
-> Task :provider:ytmusic:generateAndroidMainEmptyResourceFiles
 > Task :provider:stellarwave:generateAndroidMainEmptyResourceFiles
-> Task :feature:download:kmpPartiallyResolvedDependenciesChecker
-> Task :feature:download:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:ytmusic:generateAndroidMainEmptyResourceFiles
 > Task :core:model:kmpPartiallyResolvedDependenciesChecker
 > Task :core:model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:download:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:download:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :androidApp:packageDebugResources
 > Task :feature:home:kmpPartiallyResolvedDependenciesChecker
 > Task :feature:home:checkKotlinGradlePluginConfigurationErrors SKIPPED
@@ -167,37 +166,23 @@ Starting a Gradle Daemon, 1 incompatible and 2 stopped Daemons could not be reus
 > Task :feature:playback:androidPreBuild UP-TO-DATE
 > Task :feature:playback:preAndroidMainBuild UP-TO-DATE
 > Task :feature:playback:writeAndroidMainAarMetadata
-> Task :androidApp:checkReleaseAarMetadata
+> Task :feature:download:compileAndroidMain
 > Task :feature:playback:generateAndroidMainEmptyResourceFiles
-> Task :androidApp:processDebugNavigationResources
-> Task :androidApp:parseDebugLocalResources
-> Task :androidApp:generateDebugRFile
+> Task :feature:download:bundleAndroidMainClassesToCompileJar
 > Task :feature:localmusic:kmpPartiallyResolvedDependenciesChecker
 > Task :feature:localmusic:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :feature:cast:kmpPartiallyResolvedDependenciesChecker
-> Task :feature:cast:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:home:compileAndroidMain
+> Task :feature:home:bundleAndroidMainClassesToCompileJar
 > Task :feature:localplaylist:kmpPartiallyResolvedDependenciesChecker
 > Task :feature:localplaylist:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :shared:kmpPartiallyResolvedDependenciesChecker
-> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :shared:convertXmlValueResourcesForAndroidMain NO-SOURCE
-> Task :shared:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
-> Task :shared:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
-> Task :shared:generateResourceAccessorsForAndroidMain SKIPPED
-> Task :shared:convertXmlValueResourcesForCommonMain NO-SOURCE
-> Task :shared:copyNonXmlValueResourcesForCommonMain NO-SOURCE
-> Task :shared:prepareComposeResourcesTaskForCommonMain NO-SOURCE
-> Task :shared:generateResourceAccessorsForCommonMain SKIPPED
-> Task :shared:generateActualResourceCollectorsForAndroidMain SKIPPED
-> Task :shared:generateComposeResClass SKIPPED
-> Task :shared:generateExpectResourceCollectorsForCommonMain SKIPPED
+> Task :androidApp:checkReleaseAarMetadata
+> Task :androidApp:processDebugNavigationResources
+> Task :feature:cast:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:cast:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :feature:onboarding:kmpPartiallyResolvedDependenciesChecker
 > Task :feature:onboarding:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :feature:download:compileAndroidMain
-> Task :core:model:compileAndroidMain
-> Task :feature:home:compileAndroidMain
-> Task :feature:localmusic:compileAndroidMain
-> Task :feature:localmusic:bundleAndroidMainClassesToCompileJar
+> Task :androidApp:parseDebugLocalResources
+> Task :androidApp:generateDebugRFile
 > Task :feature:playback:kmpPartiallyResolvedDependenciesChecker
 > Task :feature:playback:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :feature:playback:convertXmlValueResourcesForAndroidMain NO-SOURCE
@@ -217,43 +202,49 @@ Starting a Gradle Daemon, 1 incompatible and 2 stopped Daemons could not be reus
 > Task :provider:api:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :feature:providerauth:kmpPartiallyResolvedDependenciesChecker
 > Task :feature:providerauth:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :feature:home:bundleAndroidMainClassesToCompileJar
-> Task :feature:download:bundleAndroidMainClassesToCompileJar
+> Task :feature:localmusic:compileAndroidMain
+> Task :feature:localmusic:bundleAndroidMainClassesToCompileJar
 > Task :feature:providercatalog:kmpPartiallyResolvedDependenciesChecker
 > Task :feature:providercatalog:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :feature:providerdetail:kmpPartiallyResolvedDependenciesChecker
-> Task :feature:providerdetail:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :shared:kmpPartiallyResolvedDependenciesChecker
+> Task :core:model:compileAndroidMain
 > Task :feature:localplaylist:compileAndroidMain
 > Task :feature:localplaylist:bundleAndroidMainClassesToCompileJar
-> Task :feature:recognition:kmpPartiallyResolvedDependenciesChecker
-> Task :feature:recognition:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:providerdetail:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:providerdetail:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :feature:onboarding:compileAndroidMain
 > Task :feature:onboarding:bundleAndroidMainClassesToCompileJar
+> Task :feature:recognition:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:recognition:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:providerauth:compileAndroidMain
+> Task :feature:providerauth:bundleAndroidMainClassesToCompileJar
 > Task :feature:search:kmpPartiallyResolvedDependenciesChecker
 > Task :feature:search:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :core:model:bundleAndroidMainClassesToCompileJar
-> Task :feature:providerauth:compileAndroidMain
 > Task :feature:providercatalog:compileAndroidMain
-> Task :feature:providerdetail:compileAndroidMain
 > Task :feature:recognition:compileAndroidMain
-> Task :feature:providerauth:bundleAndroidMainClassesToCompileJar
+> Task :feature:providerdetail:compileAndroidMain
 > Task :feature:providercatalog:bundleAndroidMainClassesToCompileJar
+> Task :feature:providerdetail:bundleAndroidMainClassesToCompileJar
+> Task :feature:search:compileAndroidMain
 > Task :feature:recognition:bundleAndroidMainClassesToCompileJar
+> Task :feature:search:bundleAndroidMainClassesToCompileJar
 > Task :feature:settings:kmpPartiallyResolvedDependenciesChecker
 > Task :feature:settings:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :feature:providerdetail:bundleAndroidMainClassesToCompileJar
 > Task :persistence:settings:kmpPartiallyResolvedDependenciesChecker
 > Task :persistence:settings:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :feature:search:compileAndroidMain
-> Task :feature:search:bundleAndroidMainClassesToCompileJar
+> Task :feature:cast:compileAndroidMain
+> Task :feature:cast:bundleAndroidMainClassesToCompileJar
 > Task :playback:runtime:kmpPartiallyResolvedDependenciesChecker
 > Task :playback:runtime:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :provider:bilibili:kmpPartiallyResolvedDependenciesChecker
 > Task :provider:bilibili:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :provider:modeb:kmpPartiallyResolvedDependenciesChecker
 > Task :provider:modeb:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :feature:cast:compileAndroidMain
-> Task :feature:cast:bundleAndroidMainClassesToCompileJar
+> Task :playback:api:compileAndroidMain
+> Task :playback:api:bundleAndroidMainClassesToCompileJar
+> Task :feature:settings:compileAndroidMain
+> Task :feature:settings:bundleAndroidMainClassesToCompileJar
 > Task :provider:runtime:kmpPartiallyResolvedDependenciesChecker
 > Task :provider:runtime:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :provider:changqing:kmpPartiallyResolvedDependenciesChecker
@@ -266,14 +257,15 @@ Starting a Gradle Daemon, 1 incompatible and 2 stopped Daemons could not be reus
 > Task :provider:lxruntime:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :provider:sourceupdate:kmpPartiallyResolvedDependenciesChecker
 > Task :provider:sourceupdate:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :feature:settings:compileAndroidMain
-> Task :feature:settings:bundleAndroidMainClassesToCompileJar
+> Task :persistence:settings:compileAndroidMain
+> Task :persistence:settings:bundleAndroidMainClassesToCompileJar
 > Task :provider:musicfree:kmpPartiallyResolvedDependenciesChecker
 > Task :provider:musicfree:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :provider:netease:kmpPartiallyResolvedDependenciesChecker
 > Task :provider:netease:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :provider:publicweb:kmpPartiallyResolvedDependenciesChecker
 > Task :provider:publicweb:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:api:compileAndroidMain
 > Task :provider:qqmusic:kmpPartiallyResolvedDependenciesChecker
 > Task :provider:qqmusic:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :provider:quandouya:kmpPartiallyResolvedDependenciesChecker
@@ -282,107 +274,109 @@ Starting a Gradle Daemon, 1 incompatible and 2 stopped Daemons could not be reus
 > Task :provider:stellarwave:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :provider:ytmusic:kmpPartiallyResolvedDependenciesChecker
 > Task :provider:ytmusic:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :playback:api:compileAndroidMain
+> Task :provider:api:bundleAndroidMainClassesToCompileJar
 > Task :persistence:listening:kmpPartiallyResolvedDependenciesChecker
 > Task :persistence:listening:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :provider:api:compileAndroidMain
-> Task :persistence:settings:compileAndroidMain
-> Task :persistence:settings:bundleAndroidMainClassesToCompileJar
+> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :shared:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :shared:generateResourceAccessorsForAndroidMain SKIPPED
+> Task :shared:convertXmlValueResourcesForCommonMain NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForCommonMain NO-SOURCE
+> Task :shared:generateResourceAccessorsForCommonMain SKIPPED
+> Task :shared:generateActualResourceCollectorsForAndroidMain SKIPPED
+> Task :shared:generateComposeResClass SKIPPED
+> Task :shared:generateExpectResourceCollectorsForCommonMain SKIPPED
 > Task :androidApp:javaPreCompileDebug
 > Task :androidApp:checkDebugAarMetadata
 > Task :androidApp:mapDebugSourceSetPaths
 > Task :androidApp:compileDebugNavigationResources
-> Task :provider:api:bundleAndroidMainClassesToCompileJar
-> Task :playback:api:bundleAndroidMainClassesToCompileJar
-> Task :provider:modeb:compileAndroidMain
-> Task :shared:processAndroidMainManifest
-> Task :provider:modeb:bundleAndroidMainClassesToCompileJar
-> Task :persistence:listening:generateCommonMainListeningHistoryDatabaseInterface
-> Task :provider:sourceupdate:compileAndroidMain
 > Task :playback:runtime:compileAndroidMain
 > Task :playback:runtime:bundleAndroidMainClassesToCompileJar
-> Task :androidApp:mergeDebugResources
+> Task :persistence:listening:generateCommonMainListeningHistoryDatabaseInterface
+> Task :provider:modeb:compileAndroidMain
+> Task :provider:modeb:bundleAndroidMainClassesToCompileJar
+> Task :shared:processAndroidMainManifest
 > Task :core:model:processAndroidMainManifest
 > Task :feature:cast:processAndroidMainManifest
-> Task :feature:playback:compileAndroidMain
 > Task :feature:download:processAndroidMainManifest
 > Task :feature:home:processAndroidMainManifest
-> Task :provider:runtime:compileAndroidMain
 > Task :feature:localmusic:processAndroidMainManifest
 > Task :feature:localplaylist:processAndroidMainManifest
-> Task :persistence:listening:compileAndroidMain
 > Task :feature:onboarding:processAndroidMainManifest
+> Task :provider:sourceupdate:compileAndroidMain
 > Task :feature:providerauth:processAndroidMainManifest
 > Task :feature:providercatalog:processAndroidMainManifest
-> Task :persistence:listening:bundleAndroidMainClassesToCompileJar
 > Task :feature:providerdetail:processAndroidMainManifest
 > Task :feature:recognition:processAndroidMainManifest
 > Task :feature:search:processAndroidMainManifest
 > Task :feature:settings:processAndroidMainManifest
-> Task :persistence:listening:processAndroidMainManifest
+> Task :feature:playback:compileAndroidMain
 > Task :persistence:settings:processAndroidMainManifest
 > Task :playback:api:processAndroidMainManifest
 > Task :playback:runtime:processAndroidMainManifest
+> Task :persistence:listening:processAndroidMainManifest
+> Task :androidApp:mergeDebugResources
 > Task :provider:api:processAndroidMainManifest
+> Task :persistence:listening:compileAndroidMain
 > Task :provider:bilibili:processAndroidMainManifest
+> Task :persistence:listening:bundleAndroidMainClassesToCompileJar
 > Task :provider:changqing:processAndroidMainManifest
 > Task :provider:community:processAndroidMainManifest
 > Task :provider:jamendo:processAndroidMainManifest
 > Task :provider:lxruntime:processAndroidMainManifest
+> Task :provider:runtime:compileAndroidMain
 > Task :provider:modeb:processAndroidMainManifest
 > Task :provider:musicfree:processAndroidMainManifest
+> Task :provider:publicweb:processAndroidMainManifest
 > Task :provider:netease:processAndroidMainManifest
 > Task :provider:qqmusic:processAndroidMainManifest
-> Task :provider:publicweb:processAndroidMainManifest
 > Task :provider:quandouya:processAndroidMainManifest
-> Task :provider:sourceupdate:processAndroidMainManifest
 > Task :provider:stellarwave:processAndroidMainManifest
 > Task :provider:ytmusic:processAndroidMainManifest
 > Task :feature:cast:bundleAndroidMainClassesToRuntimeJar
-> Task :core:model:bundleAndroidMainClassesToRuntimeJar
-> Task :provider:runtime:processAndroidMainManifest
 > Task :core:model:processAndroidMainJavaRes
+> Task :core:model:bundleAndroidMainClassesToRuntimeJar
 > Task :feature:cast:processAndroidMainJavaRes
 > Task :feature:download:bundleAndroidMainClassesToRuntimeJar
-> Task :feature:home:bundleAndroidMainClassesToRuntimeJar
 > Task :feature:download:processAndroidMainJavaRes
+> Task :feature:home:bundleAndroidMainClassesToRuntimeJar
 > Task :feature:home:processAndroidMainJavaRes
+> Task :feature:playback:processAndroidMainManifest
 > Task :feature:localmusic:bundleAndroidMainClassesToRuntimeJar
 > Task :feature:localplaylist:bundleAndroidMainClassesToRuntimeJar
 > Task :feature:localmusic:processAndroidMainJavaRes
 > Task :feature:localplaylist:processAndroidMainJavaRes
 > Task :feature:onboarding:bundleAndroidMainClassesToRuntimeJar
-> Task :feature:playback:processAndroidMainManifest
 > Task :feature:onboarding:processAndroidMainJavaRes
+> Task :feature:providerauth:processAndroidMainJavaRes
 > Task :feature:providerauth:bundleAndroidMainClassesToRuntimeJar
 > Task :feature:providercatalog:bundleAndroidMainClassesToRuntimeJar
-> Task :feature:providerauth:processAndroidMainJavaRes
 > Task :feature:providercatalog:processAndroidMainJavaRes
+> Task :feature:providerdetail:processAndroidMainJavaRes
 > Task :feature:providerdetail:bundleAndroidMainClassesToRuntimeJar
+> Task :feature:search:bundleAndroidMainClassesToRuntimeJar
 > Task :feature:recognition:bundleAndroidMainClassesToRuntimeJar
 > Task :feature:recognition:processAndroidMainJavaRes
-> Task :feature:providerdetail:processAndroidMainJavaRes
-> Task :feature:search:bundleAndroidMainClassesToRuntimeJar
 > Task :feature:search:processAndroidMainJavaRes
 > Task :feature:settings:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:sourceupdate:processAndroidMainManifest
 > Task :feature:settings:processAndroidMainJavaRes
 > Task :persistence:settings:bundleAndroidMainClassesToRuntimeJar
 > Task :persistence:listening:bundleAndroidMainClassesToRuntimeJar
 > Task :persistence:listening:processAndroidMainJavaRes
 > Task :persistence:settings:processAndroidMainJavaRes
 > Task :playback:runtime:bundleAndroidMainClassesToRuntimeJar
-> Task :playback:api:bundleAndroidMainClassesToRuntimeJar
 > Task :playback:api:processAndroidMainJavaRes
 > Task :playback:runtime:processAndroidMainJavaRes
+> Task :playback:api:bundleAndroidMainClassesToRuntimeJar
 > Task :provider:modeb:bundleAndroidMainClassesToRuntimeJar
-> Task :provider:api:bundleAndroidMainClassesToRuntimeJar
 > Task :provider:api:processAndroidMainJavaRes
+> Task :provider:api:bundleAndroidMainClassesToRuntimeJar
 > Task :provider:modeb:processAndroidMainJavaRes
-
-> Task :provider:runtime:compileAndroidMain
-w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/commonMain/kotlin/org/feeluown/mobile/provider/core/aggregate/ChineseAggregateBackendPool.kt:351:54 Redundant call of conversion method.
-w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/commonMain/kotlin/org/feeluown/mobile/provider/core/aggregate/ChineseAggregateBackendPool.kt:353:52 Redundant call of conversion method.
-w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/commonMain/kotlin/org/feeluown/mobile/provider/core/aggregate/ChineseAggregateBackendPool.kt:354:64 Redundant call of conversion method.
+> Task :provider:runtime:processAndroidMainManifest
 
 > Task :provider:sourceupdate:compileAndroidMain
 w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/sourceupdate/src/commonMain/kotlin/org/feeluown/mobile/sourceupdate/CommunityDiscoveryRepository.kt:248:83 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
@@ -391,19 +385,25 @@ w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/sourceupdate/src/commonMain/kotl
 
 > Task :androidApp:createDebugCompatibleScreenManifests
 > Task :androidApp:extractDeepLinksDebug
-> Task :provider:runtime:bundleAndroidMainClassesToRuntimeJar
-> Task :provider:runtime:processAndroidMainJavaRes
+
+> Task :provider:runtime:compileAndroidMain
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/commonMain/kotlin/org/feeluown/mobile/provider/core/aggregate/ChineseAggregateBackendPool.kt:351:54 Redundant call of conversion method.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/commonMain/kotlin/org/feeluown/mobile/provider/core/aggregate/ChineseAggregateBackendPool.kt:353:52 Redundant call of conversion method.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/commonMain/kotlin/org/feeluown/mobile/provider/core/aggregate/ChineseAggregateBackendPool.kt:354:64 Redundant call of conversion method.
+
+> Task :provider:sourceupdate:bundleAndroidMainClassesToCompileJar
 > Task :provider:runtime:bundleAndroidMainClassesToCompileJar
 > Task :feature:playback:bundleAndroidMainClassesToCompileJar
-> Task :provider:sourceupdate:bundleAndroidMainClassesToCompileJar
+> Task :feature:playback:bundleAndroidMainClassesToRuntimeJar
+> Task :feature:playback:processAndroidMainJavaRes
 > Task :androidApp:processDebugMainManifest
 > Task :provider:changqing:compileAndroidMain
-> Task :provider:changqing:bundleAndroidMainClassesToCompileJar
 > Task :provider:jamendo:compileAndroidMain
+> Task :provider:changqing:bundleAndroidMainClassesToCompileJar
 > Task :provider:jamendo:bundleAndroidMainClassesToCompileJar
 > Task :provider:bilibili:compileAndroidMain
-> Task :provider:bilibili:bundleAndroidMainClassesToCompileJar
 > Task :provider:community:compileAndroidMain
+> Task :provider:bilibili:bundleAndroidMainClassesToCompileJar
 > Task :provider:lxruntime:compileAndroidMain
 > Task :provider:netease:compileAndroidMain
 > Task :provider:publicweb:compileAndroidMain
@@ -418,30 +418,22 @@ w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/lxruntime/src/commonMain/kotlin/
 > Task :provider:netease:bundleAndroidMainClassesToCompileJar
 > Task :provider:quandouya:compileAndroidMain
 > Task :provider:quandouya:bundleAndroidMainClassesToCompileJar
+> Task :provider:qqmusic:compileAndroidMain
 > Task :androidApp:processDebugManifest
 > Task :androidApp:processDebugManifestForPackage
-> Task :provider:qqmusic:compileAndroidMain
 > Task :provider:community:bundleAndroidMainClassesToCompileJar
-> Task :androidApp:preDebugUnitTestBuild UP-TO-DATE
-> Task :androidApp:javaPreCompileDebugUnitTest
-> Task :androidApp:koverFindJar
-> Task :provider:stellarwave:compileAndroidMain
-> Task :feature:playback:bundleAndroidMainClassesToRuntimeJar
-> Task :feature:playback:processAndroidMainJavaRes
 > Task :provider:bilibili:bundleAndroidMainClassesToRuntimeJar
 > Task :provider:bilibili:processAndroidMainJavaRes
 > Task :provider:changqing:bundleAndroidMainClassesToRuntimeJar
 > Task :provider:changqing:processAndroidMainJavaRes
-
-> Task :provider:stellarwave:compileAndroidMain
-w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/stellarwave/src/commonMain/kotlin/org/feeluown/mobile/provider/stellarwave/StellarWaveProvider.kt:298:43 'companion object Key : AbstractCoroutineContextKey<ContinuationInterceptor, CoroutineDispatcher>' is deprecated. Use ContinuationInterceptor.Key and attempt casting the context element to CoroutineDispatcher instead.
-w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/stellarwave/src/commonMain/kotlin/org/feeluown/mobile/provider/stellarwave/StellarWaveProvider.kt:312:47 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
-
 > Task :provider:community:bundleAndroidMainClassesToRuntimeJar
 > Task :provider:community:processAndroidMainJavaRes
 > Task :provider:jamendo:bundleAndroidMainClassesToRuntimeJar
 > Task :provider:jamendo:processAndroidMainJavaRes
 > Task :provider:lxruntime:bundleAndroidMainClassesToRuntimeJar
+> Task :androidApp:preDebugUnitTestBuild UP-TO-DATE
+> Task :androidApp:javaPreCompileDebugUnitTest
+> Task :androidApp:koverFindJar
 > Task :provider:lxruntime:processAndroidMainJavaRes
 > Task :provider:netease:bundleAndroidMainClassesToRuntimeJar
 > Task :provider:netease:processAndroidMainJavaRes
@@ -449,27 +441,32 @@ w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/stellarwave/src/commonMain/kotli
 > Task :provider:publicweb:processAndroidMainJavaRes
 > Task :provider:quandouya:bundleAndroidMainClassesToRuntimeJar
 > Task :provider:quandouya:processAndroidMainJavaRes
-> Task :provider:stellarwave:bundleAndroidMainClassesToCompileJar
-> Task :provider:sourceupdate:processAndroidMainJavaRes
-> Task :provider:stellarwave:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:runtime:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:runtime:processAndroidMainJavaRes
 > Task :provider:sourceupdate:bundleAndroidMainClassesToRuntimeJar
-> Task :provider:stellarwave:processAndroidMainJavaRes
-> Task :provider:musicfree:compileAndroidMain
-> Task :provider:ytmusic:compileAndroidMain
+> Task :provider:sourceupdate:processAndroidMainJavaRes
+
+> Task :provider:stellarwave:compileAndroidMain
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/stellarwave/src/commonMain/kotlin/org/feeluown/mobile/provider/stellarwave/StellarWaveProvider.kt:298:43 'companion object Key : AbstractCoroutineContextKey<ContinuationInterceptor, CoroutineDispatcher>' is deprecated. Use ContinuationInterceptor.Key and attempt casting the context element to CoroutineDispatcher instead.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/stellarwave/src/commonMain/kotlin/org/feeluown/mobile/provider/stellarwave/StellarWaveProvider.kt:312:47 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+
 > Task :provider:qqmusic:bundleAndroidMainClassesToCompileJar
 > Task :provider:qqmusic:bundleAndroidMainClassesToRuntimeJar
 > Task :provider:qqmusic:processAndroidMainJavaRes
-
+> Task :provider:stellarwave:bundleAndroidMainClassesToCompileJar
+> Task :provider:stellarwave:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:stellarwave:processAndroidMainJavaRes
 > Task :provider:musicfree:compileAndroidMain
 w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/musicfree/src/commonMain/kotlin/org/feeluown/mobile/provider/musicfree/MusicFreeSandboxSession.kt:76:85 Expression is unused.
 
-> Task :androidApp:processDebugResources
+> Task :provider:ytmusic:compileAndroidMain
 > Task :provider:musicfree:bundleAndroidMainClassesToCompileJar
 > Task :provider:musicfree:processAndroidMainJavaRes
 > Task :provider:musicfree:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:ytmusic:bundleAndroidMainClassesToRuntimeJar
 > Task :provider:ytmusic:bundleAndroidMainClassesToCompileJar
 > Task :provider:ytmusic:processAndroidMainJavaRes
-> Task :provider:ytmusic:bundleAndroidMainClassesToRuntimeJar
+> Task :androidApp:processDebugResources
 > Task :shared:compileAndroidMain
 w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/androidMain/kotlin/org/feeluown/mobile/SupportedLinksSettings.android.kt:25:13 Expression is unused.
 w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/commonMain/kotlin/org/feeluown/mobile/feature/playlistmigration/PlaylistMigrationScreen.kt:116:35 Condition is always 'true'.
@@ -488,8 +485,8 @@ w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/main/kotlin/org/feeluown/m
 
 > Task :androidApp:compileDebugJavaWithJavac
 > Task :androidApp:processDebugJavaRes
-> Task :androidApp:bundleDebugClassesToCompileJar
 > Task :androidApp:bundleDebugClassesToRuntimeJar
+> Task :androidApp:bundleDebugClassesToCompileJar
 
 > Task :androidApp:compileDebugUnitTestKotlin
 w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/DataUpgradeSafetyTest.kt:71:35 Java type mismatch: inferred type is 'String?', but 'String' was expected.
@@ -520,74 +517,53 @@ w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/m
 
 [Incubating] Problems report is available at: file:///E:/mypro/.wb_d_ws/FuoEvolve/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 8m 11s
+BUILD SUCCESSFUL in 7m 31s
 325 actionable tasks: 325 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.5.0/userguide/configuration_cache_enabling.html
 > Task :desktopRuntime:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :feature:download:kmpPartiallyResolvedDependenciesChecker
-> Task :feature:download:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :feature:home:kmpPartiallyResolvedDependenciesChecker
-> Task :feature:localmusic:kmpPartiallyResolvedDependenciesChecker
-> Task :feature:localmusic:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :feature:home:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :core:model:kmpPartiallyResolvedDependenciesChecker
 > Task :core:model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:download:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:home:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:localmusic:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:download:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:home:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:localmusic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:cast:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:cast:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:cast:desktopProcessResources NO-SOURCE
+> Task :feature:cast:processDesktopMainResources SKIPPED
+> Task :feature:localplaylist:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:localplaylist:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :shared:checkDesktopMainComposeLibrariesCompatibility
-> Task :feature:localmusic:compileKotlinDesktop
+> Task :shared:kmpPartiallyResolvedDependenciesChecker
+> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :shared:convertXmlValueResourcesForCommonMain NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForCommonMain NO-SOURCE
+> Task :shared:generateResourceAccessorsForCommonMain SKIPPED
+> Task :shared:convertXmlValueResourcesForDesktopMain NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForDesktopMain NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForDesktopMain NO-SOURCE
+> Task :shared:generateResourceAccessorsForDesktopMain SKIPPED
+> Task :shared:generateActualResourceCollectorsForDesktopMain SKIPPED
+> Task :shared:generateComposeResClass SKIPPED
+> Task :shared:generateExpectResourceCollectorsForCommonMain SKIPPED
 > Task :feature:download:desktopProcessResources NO-SOURCE
 > Task :feature:download:processDesktopMainResources SKIPPED
 > Task :feature:home:desktopProcessResources NO-SOURCE
 > Task :feature:home:processDesktopMainResources SKIPPED
-> Task :feature:localmusic:compileDesktopMainJava NO-SOURCE
 > Task :feature:localmusic:desktopProcessResources NO-SOURCE
 > Task :feature:localmusic:processDesktopMainResources SKIPPED
-> Task :feature:localmusic:desktopMainClasses
-> Task :feature:localmusic:desktopJar
-> Task :feature:localplaylist:kmpPartiallyResolvedDependenciesChecker
-> Task :feature:localplaylist:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :feature:download:compileKotlinDesktop
-> Task :feature:download:compileDesktopMainJava NO-SOURCE
-> Task :feature:download:desktopMainClasses
-> Task :feature:download:desktopJar
-> Task :feature:onboarding:kmpPartiallyResolvedDependenciesChecker
-> Task :feature:onboarding:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :feature:home:compileKotlinDesktop
-> Task :feature:home:compileDesktopMainJava NO-SOURCE
-> Task :feature:home:desktopMainClasses
-> Task :feature:home:desktopJar
-> Task :feature:playback:checkDesktopMainComposeLibrariesCompatibility
-> Task :feature:localplaylist:compileKotlinDesktop
-> Task :feature:localplaylist:compileDesktopMainJava NO-SOURCE
 > Task :feature:localplaylist:desktopProcessResources NO-SOURCE
 > Task :feature:localplaylist:processDesktopMainResources SKIPPED
-> Task :feature:localplaylist:desktopMainClasses
-> Task :feature:localplaylist:desktopJar
-> Task :feature:onboarding:desktopProcessResources NO-SOURCE
-> Task :feature:onboarding:processDesktopMainResources SKIPPED
-> Task :feature:onboarding:compileKotlinDesktop
-> Task :feature:onboarding:compileDesktopMainJava NO-SOURCE
-> Task :feature:onboarding:desktopMainClasses
-> Task :feature:onboarding:desktopJar
-> Task :provider:api:kmpPartiallyResolvedDependenciesChecker
-> Task :feature:cast:kmpPartiallyResolvedDependenciesChecker
-> Task :playback:api:kmpPartiallyResolvedDependenciesChecker
-> Task :playback:api:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :feature:cast:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :core:model:desktopProcessResources NO-SOURCE
-> Task :core:model:processDesktopMainResources SKIPPED
-> Task :provider:api:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :feature:cast:desktopProcessResources NO-SOURCE
-> Task :playback:api:desktopProcessResources NO-SOURCE
-> Task :provider:api:desktopProcessResources NO-SOURCE
-> Task :playback:api:processDesktopMainResources SKIPPED
-> Task :feature:cast:processDesktopMainResources SKIPPED
-> Task :provider:api:processDesktopMainResources SKIPPED
-> Task :feature:providerauth:kmpPartiallyResolvedDependenciesChecker
-> Task :feature:providerauth:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :feature:providerdetail:kmpPartiallyResolvedDependenciesChecker
-> Task :feature:providerdetail:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :feature:providercatalog:kmpPartiallyResolvedDependenciesChecker
-> Task :feature:providercatalog:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:onboarding:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:onboarding:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:localmusic:compileKotlinDesktop
+> Task :feature:localmusic:compileDesktopMainJava NO-SOURCE
+> Task :feature:localmusic:desktopMainClasses
+> Task :feature:localmusic:desktopJar
+> Task :feature:playback:checkDesktopMainComposeLibrariesCompatibility
 > Task :feature:playback:kmpPartiallyResolvedDependenciesChecker
 > Task :feature:playback:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :feature:playback:convertXmlValueResourcesForCommonMain NO-SOURCE
@@ -601,106 +577,116 @@ Consider enabling configuration cache to speed up this build: https://docs.gradl
 > Task :feature:playback:generateActualResourceCollectorsForDesktopMain SKIPPED
 > Task :feature:playback:generateComposeResClass SKIPPED
 > Task :feature:playback:generateExpectResourceCollectorsForCommonMain SKIPPED
+> Task :playback:api:kmpPartiallyResolvedDependenciesChecker
+> Task :playback:api:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :playback:api:desktopProcessResources NO-SOURCE
+> Task :playback:api:processDesktopMainResources SKIPPED
+> Task :provider:api:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:api:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:api:desktopProcessResources NO-SOURCE
+> Task :provider:api:processDesktopMainResources SKIPPED
 > Task :feature:playback:assembleDesktopMainResources
 > Task :feature:playback:desktopProcessResources
 > Task :feature:playback:processDesktopMainResources SKIPPED
+> Task :feature:providerauth:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:providerauth:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:localplaylist:compileKotlinDesktop
+> Task :feature:localplaylist:compileDesktopMainJava NO-SOURCE
+> Task :feature:localplaylist:desktopMainClasses
+> Task :feature:localplaylist:desktopJar
+> Task :feature:providercatalog:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:providercatalog:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:download:compileKotlinDesktop
+> Task :feature:download:compileDesktopMainJava NO-SOURCE
+> Task :feature:download:desktopMainClasses
+> Task :feature:home:compileKotlinDesktop
+> Task :feature:home:compileDesktopMainJava NO-SOURCE
+> Task :feature:home:desktopMainClasses
+> Task :feature:download:desktopJar
+> Task :feature:providerdetail:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:providerdetail:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:home:desktopJar
 > Task :feature:recognition:kmpPartiallyResolvedDependenciesChecker
 > Task :feature:recognition:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:onboarding:compileKotlinDesktop
+> Task :feature:onboarding:compileDesktopMainJava NO-SOURCE
+> Task :feature:onboarding:desktopProcessResources NO-SOURCE
+> Task :feature:onboarding:processDesktopMainResources SKIPPED
+> Task :feature:onboarding:desktopMainClasses
+> Task :feature:onboarding:desktopJar
+> Task :feature:search:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:search:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :core:model:compileKotlinDesktop
-> Task :shared:kmpPartiallyResolvedDependenciesChecker
-> Task :core:model:compileDesktopMainJava NO-SOURCE
-> Task :core:model:desktopMainClasses
-> Task :core:model:desktopJar
 > Task :feature:providerauth:compileKotlinDesktop
-> Task :feature:providercatalog:compileKotlinDesktop
-> Task :feature:recognition:compileKotlinDesktop
 > Task :feature:providerauth:compileDesktopMainJava NO-SOURCE
 > Task :feature:providerauth:desktopProcessResources NO-SOURCE
 > Task :feature:providerauth:processDesktopMainResources SKIPPED
 > Task :feature:providerauth:desktopMainClasses
 > Task :feature:providerauth:desktopJar
-> Task :feature:providercatalog:compileDesktopMainJava NO-SOURCE
 > Task :feature:providercatalog:desktopProcessResources NO-SOURCE
 > Task :feature:providercatalog:processDesktopMainResources SKIPPED
+> Task :feature:settings:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:settings:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:providercatalog:compileKotlinDesktop
+> Task :feature:providercatalog:compileDesktopMainJava NO-SOURCE
 > Task :feature:providercatalog:desktopMainClasses
 > Task :feature:providercatalog:desktopJar
+> Task :persistence:settings:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:recognition:desktopProcessResources NO-SOURCE
+> Task :feature:recognition:processDesktopMainResources SKIPPED
+> Task :persistence:settings:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:recognition:compileKotlinDesktop
 > Task :feature:providerdetail:desktopProcessResources NO-SOURCE
 > Task :feature:providerdetail:processDesktopMainResources SKIPPED
 > Task :feature:recognition:compileDesktopMainJava NO-SOURCE
-> Task :feature:recognition:desktopProcessResources NO-SOURCE
-> Task :feature:recognition:processDesktopMainResources SKIPPED
 > Task :feature:recognition:desktopMainClasses
 > Task :feature:recognition:desktopJar
-> Task :feature:search:kmpPartiallyResolvedDependenciesChecker
-> Task :feature:search:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :feature:providerdetail:compileKotlinDesktop
-> Task :feature:providerdetail:compileDesktopMainJava NO-SOURCE
-> Task :feature:providerdetail:desktopMainClasses
-> Task :feature:providerdetail:desktopJar
-> Task :feature:settings:kmpPartiallyResolvedDependenciesChecker
-> Task :feature:settings:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :shared:convertXmlValueResourcesForCommonMain NO-SOURCE
-> Task :shared:copyNonXmlValueResourcesForCommonMain NO-SOURCE
-> Task :shared:prepareComposeResourcesTaskForCommonMain NO-SOURCE
-> Task :shared:generateResourceAccessorsForCommonMain SKIPPED
-> Task :shared:convertXmlValueResourcesForDesktopMain NO-SOURCE
-> Task :shared:copyNonXmlValueResourcesForDesktopMain NO-SOURCE
-> Task :shared:prepareComposeResourcesTaskForDesktopMain NO-SOURCE
-> Task :shared:generateResourceAccessorsForDesktopMain SKIPPED
-> Task :shared:generateActualResourceCollectorsForDesktopMain SKIPPED
-> Task :shared:generateComposeResClass SKIPPED
-> Task :shared:generateExpectResourceCollectorsForCommonMain SKIPPED
-> Task :feature:search:desktopProcessResources NO-SOURCE
-> Task :feature:search:processDesktopMainResources SKIPPED
-> Task :feature:settings:desktopProcessResources NO-SOURCE
-> Task :feature:settings:processDesktopMainResources SKIPPED
-> Task :persistence:settings:kmpPartiallyResolvedDependenciesChecker
-> Task :persistence:settings:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :feature:cast:compileKotlinDesktop
-> Task :feature:cast:compileDesktopMainJava NO-SOURCE
-> Task :feature:cast:desktopMainClasses
-> Task :feature:cast:desktopJar
 > Task :playback:runtime:kmpPartiallyResolvedDependenciesChecker
 > Task :playback:runtime:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :playback:runtime:desktopProcessResources NO-SOURCE
 > Task :playback:runtime:processDesktopMainResources SKIPPED
-> Task :feature:search:compileKotlinDesktop
-> Task :feature:search:compileDesktopMainJava NO-SOURCE
-> Task :feature:search:desktopMainClasses
 > Task :provider:bilibili:kmpPartiallyResolvedDependenciesChecker
 > Task :provider:bilibili:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :provider:modeb:kmpPartiallyResolvedDependenciesChecker
 > Task :provider:modeb:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :feature:search:desktopJar
+> Task :feature:providerdetail:compileKotlinDesktop
+> Task :core:model:desktopProcessResources NO-SOURCE
+> Task :core:model:processDesktopMainResources SKIPPED
+> Task :feature:providerdetail:compileDesktopMainJava NO-SOURCE
+> Task :feature:providerdetail:desktopMainClasses
+> Task :feature:providerdetail:desktopJar
 > Task :provider:runtime:kmpPartiallyResolvedDependenciesChecker
 > Task :provider:runtime:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :provider:runtime:desktopProcessResources NO-SOURCE
 > Task :provider:runtime:processDesktopMainResources SKIPPED
-> Task :feature:settings:compileKotlinDesktop
 > Task :provider:bilibili:desktopProcessResources NO-SOURCE
 > Task :provider:bilibili:processDesktopMainResources SKIPPED
-> Task :feature:settings:compileDesktopMainJava NO-SOURCE
-> Task :feature:settings:desktopMainClasses
-> Task :feature:settings:desktopJar
 > Task :provider:changqing:kmpPartiallyResolvedDependenciesChecker
 > Task :provider:changqing:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :provider:changqing:desktopProcessResources NO-SOURCE
 > Task :provider:changqing:processDesktopMainResources SKIPPED
-> Task :provider:jamendo:kmpPartiallyResolvedDependenciesChecker
-> Task :provider:jamendo:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :provider:jamendo:desktopProcessResources NO-SOURCE
-> Task :provider:jamendo:processDesktopMainResources SKIPPED
 > Task :provider:community:kmpPartiallyResolvedDependenciesChecker
 > Task :provider:community:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :provider:community:desktopProcessResources NO-SOURCE
 > Task :provider:community:processDesktopMainResources SKIPPED
+> Task :provider:jamendo:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:jamendo:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:jamendo:desktopProcessResources NO-SOURCE
+> Task :provider:jamendo:processDesktopMainResources SKIPPED
 > Task :provider:lxruntime:kmpPartiallyResolvedDependenciesChecker
 > Task :provider:lxruntime:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :provider:lxruntime:desktopProcessResources NO-SOURCE
-> Task :provider:lxruntime:processDesktopMainResources SKIPPED
 > Task :provider:sourceupdate:kmpPartiallyResolvedDependenciesChecker
 > Task :provider:sourceupdate:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:search:compileKotlinDesktop
+> Task :feature:search:compileDesktopMainJava NO-SOURCE
+> Task :feature:search:desktopProcessResources NO-SOURCE
+> Task :feature:search:processDesktopMainResources SKIPPED
+> Task :feature:search:desktopMainClasses
+> Task :feature:search:desktopJar
+> Task :feature:settings:desktopProcessResources NO-SOURCE
+> Task :feature:settings:processDesktopMainResources SKIPPED
+> Task :provider:lxruntime:desktopProcessResources NO-SOURCE
+> Task :provider:lxruntime:processDesktopMainResources SKIPPED
 > Task :provider:musicfree:kmpPartiallyResolvedDependenciesChecker
 > Task :provider:musicfree:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :provider:musicfree:desktopProcessResources NO-SOURCE
@@ -732,12 +718,14 @@ Consider enabling configuration cache to speed up this build: https://docs.gradl
 > Task :shared:assembleDesktopMainResources
 > Task :shared:desktopProcessResources
 > Task :shared:processDesktopMainResources SKIPPED
-> Task :provider:api:compileKotlinDesktop
-> Task :provider:api:compileDesktopMainJava NO-SOURCE
-> Task :provider:api:desktopMainClasses
 > Task :persistence:listening:kmpPartiallyResolvedDependenciesChecker
 > Task :persistence:listening:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :provider:api:desktopJar
+> Task :feature:settings:compileKotlinDesktop
+> Task :feature:settings:compileDesktopMainJava NO-SOURCE
+> Task :feature:settings:desktopMainClasses
+> Task :feature:settings:desktopJar
+> Task :persistence:settings:desktopProcessResources NO-SOURCE
+> Task :persistence:settings:processDesktopMainResources SKIPPED
 > Task :persistence:listening:desktopProcessResources NO-SOURCE
 > Task :persistence:listening:processDesktopMainResources SKIPPED
 > Task :desktopRuntime:processResources
@@ -756,40 +744,65 @@ Consider enabling configuration cache to speed up this build: https://docs.gradl
 > Task :shared:desktopTestProcessResources
 > Task :shared:processDesktopTestResources SKIPPED
 > Task :shared:koverFindJar
-> Task :playback:api:compileKotlinDesktop
-> Task :playback:api:compileDesktopMainJava NO-SOURCE
-> Task :playback:api:desktopMainClasses
-> Task :playback:api:desktopJar
-> Task :persistence:listening:generateCommonMainListeningHistoryDatabaseInterface
-> Task :persistence:settings:compileKotlinDesktop
-> Task :persistence:settings:compileDesktopMainJava NO-SOURCE
-> Task :persistence:settings:desktopProcessResources NO-SOURCE
-> Task :persistence:settings:processDesktopMainResources SKIPPED
-> Task :persistence:settings:desktopMainClasses
-> Task :persistence:settings:desktopJar
-> Task :core:model:compileTestKotlinDesktop
-> Task :provider:modeb:desktopProcessResources NO-SOURCE
-> Task :provider:modeb:processDesktopMainResources SKIPPED
-> Task :core:model:compileDesktopTestJava NO-SOURCE
 > Task :core:model:desktopTestProcessResources NO-SOURCE
 > Task :core:model:processDesktopTestResources SKIPPED
-> Task :core:model:desktopTestClasses
 > Task :core:model:koverFindJar
-> Task :playback:runtime:compileKotlinDesktop
-> Task :playback:runtime:compileDesktopMainJava NO-SOURCE
-> Task :playback:runtime:desktopMainClasses
-> Task :playback:runtime:desktopJar
+> Task :feature:cast:desktopTestProcessResources NO-SOURCE
+> Task :feature:cast:processDesktopTestResources SKIPPED
+> Task :feature:cast:koverFindJar
+> Task :persistence:listening:generateCommonMainListeningHistoryDatabaseInterface
+> Task :provider:modeb:desktopProcessResources NO-SOURCE
+> Task :provider:modeb:processDesktopMainResources SKIPPED
+> Task :persistence:settings:compileKotlinDesktop
+> Task :persistence:settings:compileDesktopMainJava NO-SOURCE
+> Task :persistence:settings:desktopMainClasses
+> Task :persistence:settings:desktopJar
+> Task :core:model:compileDesktopMainJava NO-SOURCE
+> Task :core:model:desktopMainClasses
+> Task :core:model:desktopJar
 > Task :provider:modeb:compileKotlinDesktop
+> Task :feature:download:compileTestKotlinDesktop
+> Task :feature:localmusic:compileTestKotlinDesktop
 > Task :provider:modeb:compileDesktopMainJava NO-SOURCE
 > Task :provider:modeb:desktopMainClasses
 > Task :provider:modeb:desktopJar
 > Task :provider:sourceupdate:compileKotlinDesktop
-> Task :feature:playback:compileKotlinDesktop
-> Task :core:model:desktopTest
+> Task :feature:home:compileTestKotlinDesktop
+> Task :feature:cast:compileKotlinDesktop
+> Task :feature:cast:compileDesktopMainJava NO-SOURCE
+> Task :feature:cast:desktopMainClasses
+> Task :feature:cast:desktopJar
+> Task :provider:sourceupdate:desktopProcessResources NO-SOURCE
+> Task :provider:sourceupdate:processDesktopMainResources SKIPPED
+> Task :playback:api:compileKotlinDesktop
+> Task :core:model:compileTestKotlinDesktop
+> Task :core:model:compileDesktopTestJava NO-SOURCE
+> Task :core:model:desktopTestClasses
+> Task :playback:api:compileDesktopMainJava NO-SOURCE
+> Task :playback:api:desktopMainClasses
+> Task :playback:api:desktopJar
+> Task :provider:api:compileKotlinDesktop
+> Task :provider:api:compileDesktopMainJava NO-SOURCE
+> Task :provider:api:desktopMainClasses
+> Task :provider:api:desktopJar
 > Task :persistence:listening:compileKotlinDesktop
+
+> Task :provider:sourceupdate:compileKotlinDesktop
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/sourceupdate/src/commonMain/kotlin/org/feeluown/mobile/sourceupdate/CommunityDiscoveryRepository.kt:248:83 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/sourceupdate/src/commonMain/kotlin/org/feeluown/mobile/sourceupdate/SourceCatalogUpdater.kt:105:26 No cast needed.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/sourceupdate/src/commonMain/kotlin/org/feeluown/mobile/sourceupdate/SourceCatalogUpdater.kt:226:69 Unnecessary non-null assertion (!!) on a non-null receiver of type 'CatalogLoad.Loaded'.
+
+> Task :provider:sourceupdate:compileDesktopMainJava NO-SOURCE
+> Task :provider:sourceupdate:desktopMainClasses
+> Task :provider:sourceupdate:desktopJar
 > Task :persistence:listening:compileDesktopMainJava NO-SOURCE
 > Task :persistence:listening:desktopMainClasses
 > Task :persistence:listening:desktopJar
+> Task :feature:download:compileDesktopTestJava NO-SOURCE
+> Task :feature:download:desktopTestProcessResources NO-SOURCE
+> Task :feature:download:processDesktopTestResources SKIPPED
+> Task :feature:download:desktopTestClasses
+> Task :feature:download:koverFindJar
 
 > Task :feature:cast:compileTestKotlinDesktop
 w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:26:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
@@ -878,43 +891,41 @@ w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/fe
 w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastReliabilityTest.kt:297:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
 
 > Task :feature:cast:compileDesktopTestJava NO-SOURCE
-> Task :feature:cast:desktopTestProcessResources NO-SOURCE
-> Task :feature:cast:processDesktopTestResources SKIPPED
 > Task :feature:cast:desktopTestClasses
-> Task :feature:cast:koverFindJar
-> Task :provider:runtime:compileKotlinDesktop
-> Task :feature:download:compileTestKotlinDesktop
-> Task :provider:sourceupdate:desktopProcessResources NO-SOURCE
-> Task :provider:sourceupdate:processDesktopMainResources SKIPPED
-> Task :feature:download:compileDesktopTestJava NO-SOURCE
-> Task :feature:download:desktopTestProcessResources NO-SOURCE
-> Task :feature:download:processDesktopTestResources SKIPPED
-> Task :feature:download:desktopTestClasses
-> Task :feature:cast:desktopTest
+> Task :feature:download:desktopTest
+> Task :feature:home:compileDesktopTestJava NO-SOURCE
 > Task :feature:home:desktopTestProcessResources NO-SOURCE
 > Task :feature:home:processDesktopTestResources SKIPPED
-> Task :feature:download:koverFindJar
-> Task :feature:home:koverFindJar
-> Task :feature:home:compileTestKotlinDesktop
-> Task :feature:home:compileDesktopTestJava NO-SOURCE
 > Task :feature:home:desktopTestClasses
-> Task :feature:home:desktopTest
-
-> Task :provider:sourceupdate:compileKotlinDesktop
-w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/sourceupdate/src/commonMain/kotlin/org/feeluown/mobile/sourceupdate/CommunityDiscoveryRepository.kt:248:83 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
-w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/sourceupdate/src/commonMain/kotlin/org/feeluown/mobile/sourceupdate/SourceCatalogUpdater.kt:105:26 No cast needed.
-w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/sourceupdate/src/commonMain/kotlin/org/feeluown/mobile/sourceupdate/SourceCatalogUpdater.kt:226:69 Unnecessary non-null assertion (!!) on a non-null receiver of type 'CatalogLoad.Loaded'.
-
-> Task :feature:download:desktopTest
-> Task :feature:playback:compileDesktopMainJava NO-SOURCE
-> Task :feature:playback:desktopMainClasses
-> Task :provider:sourceupdate:compileDesktopMainJava NO-SOURCE
-> Task :provider:sourceupdate:desktopMainClasses
-> Task :feature:playback:desktopJar
+> Task :feature:home:koverFindJar
+> Task :core:model:desktopTest
+> Task :feature:localmusic:compileDesktopTestJava NO-SOURCE
 > Task :feature:localmusic:desktopTestProcessResources NO-SOURCE
 > Task :feature:localmusic:processDesktopTestResources SKIPPED
+> Task :feature:localmusic:desktopTestClasses
 > Task :feature:localmusic:koverFindJar
-> Task :provider:sourceupdate:desktopJar
+> Task :playback:runtime:compileKotlinDesktop
+> Task :playback:runtime:compileDesktopMainJava NO-SOURCE
+> Task :playback:runtime:desktopMainClasses
+> Task :playback:runtime:desktopJar
+> Task :feature:home:desktopTest
+> Task :feature:localmusic:desktopTest
+> Task :feature:cast:desktopTest
+> Task :feature:playback:compileKotlinDesktop
+> Task :provider:runtime:compileKotlinDesktop
+> Task :feature:localplaylist:compileTestKotlinDesktop
+> Task :feature:localplaylist:compileDesktopTestJava NO-SOURCE
+> Task :feature:localplaylist:desktopTestProcessResources NO-SOURCE
+> Task :feature:localplaylist:processDesktopTestResources SKIPPED
+> Task :feature:localplaylist:desktopTestClasses
+> Task :feature:localplaylist:koverFindJar
+> Task :feature:onboarding:compileTestKotlinDesktop
+> Task :feature:onboarding:compileDesktopTestJava NO-SOURCE
+> Task :feature:onboarding:desktopTestProcessResources NO-SOURCE
+> Task :feature:onboarding:processDesktopTestResources SKIPPED
+> Task :feature:onboarding:desktopTestClasses
+> Task :feature:onboarding:koverFindJar
+> Task :feature:providerauth:compileTestKotlinDesktop
 > Task :feature:playback:checkDesktopTestComposeLibrariesCompatibility
 > Task :feature:playback:convertXmlValueResourcesForCommonTest NO-SOURCE
 > Task :feature:playback:copyNonXmlValueResourcesForCommonTest NO-SOURCE
@@ -924,36 +935,47 @@ w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/sourceupdate/src/commonMain/kotl
 > Task :feature:playback:copyNonXmlValueResourcesForDesktopTest NO-SOURCE
 > Task :feature:playback:prepareComposeResourcesTaskForDesktopTest NO-SOURCE
 > Task :feature:playback:generateResourceAccessorsForDesktopTest SKIPPED
-> Task :feature:localmusic:compileTestKotlinDesktop
-> Task :feature:localmusic:compileDesktopTestJava NO-SOURCE
-> Task :feature:localmusic:desktopTestClasses
-> Task :feature:localplaylist:compileTestKotlinDesktop
-> Task :feature:localplaylist:compileDesktopTestJava NO-SOURCE
-> Task :feature:localplaylist:desktopTestProcessResources NO-SOURCE
-> Task :feature:localplaylist:processDesktopTestResources SKIPPED
-> Task :feature:localplaylist:desktopTestClasses
+> Task :feature:playback:assembleDesktopTestResources
+> Task :feature:playback:desktopTestProcessResources
+> Task :feature:playback:processDesktopTestResources SKIPPED
+> Task :feature:playback:koverFindJar
+> Task :feature:providerauth:compileDesktopTestJava NO-SOURCE
+> Task :feature:providerauth:desktopTestProcessResources NO-SOURCE
+> Task :feature:providerauth:processDesktopTestResources SKIPPED
+> Task :feature:providerauth:desktopTestClasses
+> Task :feature:providerauth:koverFindJar
+> Task :feature:localplaylist:desktopTest
+> Task :feature:providercatalog:desktopTestProcessResources NO-SOURCE
+> Task :feature:providercatalog:processDesktopTestResources SKIPPED
+> Task :feature:providercatalog:koverFindJar
+> Task :feature:providercatalog:compileTestKotlinDesktop
+> Task :feature:providercatalog:compileDesktopTestJava NO-SOURCE
+> Task :feature:providercatalog:desktopTestClasses
+> Task :feature:onboarding:desktopTest
+> Task :feature:providerauth:desktopTest
+> Task :feature:providercatalog:desktopTest
+> Task :feature:playback:compileDesktopMainJava NO-SOURCE
+> Task :feature:playback:desktopMainClasses
+> Task :feature:playback:desktopJar
 
 > Task :provider:runtime:compileKotlinDesktop
 w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/commonMain/kotlin/org/feeluown/mobile/provider/core/aggregate/ChineseAggregateBackendPool.kt:351:54 Redundant call of conversion method.
 w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/commonMain/kotlin/org/feeluown/mobile/provider/core/aggregate/ChineseAggregateBackendPool.kt:353:52 Redundant call of conversion method.
 w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/commonMain/kotlin/org/feeluown/mobile/provider/core/aggregate/ChineseAggregateBackendPool.kt:354:64 Redundant call of conversion method.
 
-> Task :feature:localplaylist:koverFindJar
-> Task :feature:localmusic:desktopTest
-> Task :feature:onboarding:desktopTestProcessResources NO-SOURCE
-> Task :feature:onboarding:processDesktopTestResources SKIPPED
-> Task :feature:onboarding:koverFindJar
-> Task :feature:onboarding:compileTestKotlinDesktop
-> Task :feature:onboarding:compileDesktopTestJava NO-SOURCE
-> Task :feature:onboarding:desktopTestClasses
+> Task :feature:providerdetail:compileTestKotlinDesktop
+> Task :feature:providerdetail:compileDesktopTestJava NO-SOURCE
+> Task :feature:providerdetail:desktopTestProcessResources NO-SOURCE
+> Task :feature:providerdetail:processDesktopTestResources SKIPPED
+> Task :feature:providerdetail:desktopTestClasses
+> Task :feature:providerdetail:koverFindJar
 > Task :provider:runtime:compileDesktopMainJava NO-SOURCE
 > Task :provider:runtime:desktopMainClasses
 > Task :provider:runtime:desktopJar
-> Task :feature:localplaylist:desktopTest
-> Task :feature:providerauth:compileTestKotlinDesktop
-> Task :feature:onboarding:desktopTest
-> Task :feature:providercatalog:compileTestKotlinDesktop
-> Task :feature:playback:compileTestKotlinDesktop
+> Task :feature:recognition:compileTestKotlinDesktop
+> Task :feature:settings:compileTestKotlinDesktop
+> Task :feature:search:compileTestKotlinDesktop
+> Task :feature:providerdetail:desktopTest
 > Task :provider:changqing:compileKotlinDesktop
 > Task :provider:changqing:compileDesktopMainJava NO-SOURCE
 > Task :provider:changqing:desktopMainClasses
@@ -962,168 +984,136 @@ w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/commonMain/kotlin/or
 > Task :provider:jamendo:compileDesktopMainJava NO-SOURCE
 > Task :provider:jamendo:desktopMainClasses
 > Task :provider:jamendo:desktopJar
+> Task :feature:playback:compileTestKotlinDesktop
 > Task :provider:bilibili:compileKotlinDesktop
 > Task :provider:bilibili:compileDesktopMainJava NO-SOURCE
 > Task :provider:bilibili:desktopMainClasses
 > Task :provider:bilibili:desktopJar
 > Task :provider:community:compileKotlinDesktop
-> Task :provider:publicweb:compileKotlinDesktop
-> Task :provider:publicweb:compileDesktopMainJava NO-SOURCE
-> Task :provider:publicweb:desktopMainClasses
-> Task :provider:publicweb:desktopJar
+
 > Task :provider:lxruntime:compileKotlinDesktop
 w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/lxruntime/src/commonMain/kotlin/org/feeluown/mobile/provider/lx/LxPlatformSearchers.kt:209:56 Unnecessary safe call on a non-null receiver of type 'String'.
 w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/lxruntime/src/commonMain/kotlin/org/feeluown/mobile/provider/lx/LxScriptRuntime.kt:390:85 Expression is unused.
 w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/lxruntime/src/commonMain/kotlin/org/feeluown/mobile/provider/lx/LxScriptRuntime.kt:488:33 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
 
-> Task :provider:lxruntime:compileDesktopMainJava NO-SOURCE
-> Task :provider:lxruntime:desktopMainClasses
-> Task :provider:lxruntime:desktopJar
-> Task :provider:netease:compileKotlinDesktop
-> Task :provider:netease:compileDesktopMainJava NO-SOURCE
-> Task :provider:netease:desktopMainClasses
-> Task :provider:netease:desktopJar
-
 > Task :feature:playback:compileTestKotlinDesktop
 w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/playback/src/commonTest/kotlin/org/feeluown/mobile/K629AutoAdvanceAndFailoverBudgetTest.kt:173:35 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
 w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/playback/src/commonTest/kotlin/org/feeluown/mobile/K629AutoAdvanceAndFailoverBudgetTest.kt:181:37 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
 
+> Task :provider:lxruntime:compileDesktopMainJava NO-SOURCE
+> Task :provider:lxruntime:desktopMainClasses
+> Task :provider:lxruntime:desktopJar
+> Task :provider:publicweb:compileKotlinDesktop
+> Task :provider:publicweb:compileDesktopMainJava NO-SOURCE
+> Task :provider:publicweb:desktopMainClasses
+> Task :provider:publicweb:desktopJar
+> Task :provider:netease:compileKotlinDesktop
+> Task :provider:netease:compileDesktopMainJava NO-SOURCE
+> Task :provider:netease:desktopMainClasses
+> Task :provider:netease:desktopJar
 > Task :provider:quandouya:compileKotlinDesktop
 > Task :provider:quandouya:compileDesktopMainJava NO-SOURCE
 > Task :provider:quandouya:desktopMainClasses
 > Task :provider:quandouya:desktopJar
 > Task :feature:playback:compileDesktopTestJava NO-SOURCE
-> Task :feature:playback:assembleDesktopTestResources
-> Task :feature:playback:desktopTestProcessResources
-> Task :feature:playback:processDesktopTestResources SKIPPED
 > Task :feature:playback:desktopTestClasses
-> Task :feature:playback:koverFindJar
+> Task :provider:qqmusic:compileKotlinDesktop
 > Task :provider:community:compileDesktopMainJava NO-SOURCE
 > Task :provider:community:desktopMainClasses
 > Task :provider:community:desktopJar
-> Task :feature:providerauth:compileDesktopTestJava NO-SOURCE
-> Task :feature:providerauth:desktopTestProcessResources NO-SOURCE
-> Task :feature:providerauth:processDesktopTestResources SKIPPED
-> Task :feature:providerauth:desktopTestClasses
-> Task :feature:providerauth:koverFindJar
-> Task :provider:qqmusic:compileKotlinDesktop
-> Task :feature:providerauth:desktopTest
-> Task :feature:providercatalog:compileDesktopTestJava NO-SOURCE
-> Task :feature:providercatalog:desktopTestProcessResources NO-SOURCE
-> Task :feature:providercatalog:processDesktopTestResources SKIPPED
-> Task :feature:providercatalog:desktopTestClasses
-> Task :feature:providercatalog:koverFindJar
-> Task :provider:musicfree:compileKotlinDesktop
-> Task :feature:providercatalog:desktopTest
-> Task :feature:playback:desktopTest
-> Task :provider:qqmusic:compileDesktopMainJava NO-SOURCE
-> Task :provider:qqmusic:desktopMainClasses
-> Task :provider:qqmusic:desktopJar
-> Task :provider:stellarwave:compileKotlinDesktop
-> Task :provider:ytmusic:compileKotlinDesktop
+> Task :feature:recognition:compileDesktopTestJava NO-SOURCE
+> Task :feature:recognition:desktopTestProcessResources NO-SOURCE
+> Task :feature:recognition:processDesktopTestResources SKIPPED
+> Task :feature:recognition:desktopTestClasses
+> Task :feature:recognition:koverFindJar
 
 > Task :provider:stellarwave:compileKotlinDesktop
 w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/stellarwave/src/commonMain/kotlin/org/feeluown/mobile/provider/stellarwave/StellarWaveProvider.kt:298:43 'companion object Key : AbstractCoroutineContextKey<ContinuationInterceptor, CoroutineDispatcher>' is deprecated. Use ContinuationInterceptor.Key and attempt casting the context element to CoroutineDispatcher instead.
 w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/stellarwave/src/commonMain/kotlin/org/feeluown/mobile/provider/stellarwave/StellarWaveProvider.kt:312:47 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
 
-> Task :provider:stellarwave:compileDesktopMainJava NO-SOURCE
-> Task :provider:stellarwave:desktopMainClasses
-
-> Task :provider:musicfree:compileKotlinDesktop
-w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/musicfree/src/commonMain/kotlin/org/feeluown/mobile/provider/musicfree/MusicFreeSandboxSession.kt:76:85 Expression is unused.
-
-> Task :provider:stellarwave:desktopJar
-> Task :feature:providerdetail:desktopTestProcessResources NO-SOURCE
-> Task :feature:providerdetail:processDesktopTestResources SKIPPED
-> Task :feature:providerdetail:koverFindJar
-> Task :provider:musicfree:compileDesktopMainJava NO-SOURCE
-> Task :provider:musicfree:desktopMainClasses
-> Task :provider:musicfree:desktopJar
-> Task :feature:recognition:desktopTestProcessResources NO-SOURCE
-> Task :feature:recognition:processDesktopTestResources SKIPPED
-> Task :feature:recognition:koverFindJar
-> Task :feature:providerdetail:compileTestKotlinDesktop
-> Task :feature:providerdetail:compileDesktopTestJava NO-SOURCE
-> Task :feature:providerdetail:desktopTestClasses
-> Task :feature:recognition:compileTestKotlinDesktop
-> Task :feature:recognition:compileDesktopTestJava NO-SOURCE
-> Task :feature:recognition:desktopTestClasses
-> Task :feature:search:compileTestKotlinDesktop
+> Task :feature:playback:desktopTest
 > Task :feature:search:compileDesktopTestJava NO-SOURCE
 > Task :feature:search:desktopTestProcessResources NO-SOURCE
 > Task :feature:search:processDesktopTestResources SKIPPED
 > Task :feature:search:desktopTestClasses
 > Task :feature:search:koverFindJar
-> Task :feature:providerdetail:desktopTest
+> Task :provider:musicfree:compileKotlinDesktop
+> Task :provider:stellarwave:compileDesktopMainJava NO-SOURCE
+> Task :provider:stellarwave:desktopMainClasses
+> Task :provider:stellarwave:desktopJar
+> Task :feature:settings:compileDesktopTestJava NO-SOURCE
 > Task :feature:settings:desktopTestProcessResources NO-SOURCE
 > Task :feature:settings:processDesktopTestResources SKIPPED
-> Task :feature:settings:koverFindJar
-> Task :persistence:listening:desktopTestProcessResources NO-SOURCE
-> Task :persistence:listening:processDesktopTestResources SKIPPED
-> Task :persistence:listening:koverFindJar
-> Task :feature:recognition:desktopTest
-> Task :persistence:listening:compileTestKotlinDesktop
-> Task :persistence:listening:compileDesktopTestJava NO-SOURCE
-> Task :persistence:listening:desktopTestClasses
-> Task :feature:settings:compileTestKotlinDesktop
-> Task :feature:settings:compileDesktopTestJava NO-SOURCE
 > Task :feature:settings:desktopTestClasses
+> Task :feature:settings:koverFindJar
+
+> Task :provider:musicfree:compileKotlinDesktop
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/musicfree/src/commonMain/kotlin/org/feeluown/mobile/provider/musicfree/MusicFreeSandboxSession.kt:76:85 Expression is unused.
+
+> Task :feature:recognition:desktopTest
 > Task :feature:search:desktopTest
+> Task :feature:settings:desktopTest
+> Task :provider:musicfree:compileDesktopMainJava NO-SOURCE
+> Task :provider:musicfree:desktopMainClasses
+> Task :provider:musicfree:desktopJar
+> Task :provider:qqmusic:compileDesktopMainJava NO-SOURCE
+> Task :provider:qqmusic:desktopMainClasses
+> Task :provider:qqmusic:desktopJar
+> Task :provider:ytmusic:compileKotlinDesktop
 > Task :provider:ytmusic:compileDesktopMainJava NO-SOURCE
 > Task :provider:ytmusic:desktopMainClasses
 > Task :provider:ytmusic:desktopJar
-> Task :feature:settings:desktopTest
+> Task :persistence:listening:compileTestKotlinDesktop
+> Task :persistence:listening:compileDesktopTestJava NO-SOURCE
+> Task :persistence:listening:desktopTestProcessResources NO-SOURCE
+> Task :persistence:listening:processDesktopTestResources SKIPPED
+> Task :persistence:listening:desktopTestClasses
+> Task :persistence:listening:koverFindJar
+
+> Task :playback:api:compileTestKotlinDesktop
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/playback/api/src/commonTest/kotlin/org/feeluown/mobile/UnifiedPlaybackRouterTest.kt:166:42 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+
+> Task :provider:api:compileTestKotlinDesktop
 > Task :persistence:settings:desktopTestProcessResources NO-SOURCE
 > Task :persistence:settings:processDesktopTestResources SKIPPED
 > Task :persistence:settings:koverFindJar
 > Task :playback:api:desktopTestProcessResources NO-SOURCE
 > Task :playback:api:processDesktopTestResources SKIPPED
 > Task :playback:api:koverFindJar
-> Task :persistence:listening:desktopTest
-
-> Task :playback:api:compileTestKotlinDesktop
-w: file:///E:/mypro/.wb_d_ws/FuoEvolve/playback/api/src/commonTest/kotlin/org/feeluown/mobile/UnifiedPlaybackRouterTest.kt:166:42 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
-
+> Task :playback:runtime:desktopTestProcessResources NO-SOURCE
+> Task :playback:runtime:processDesktopTestResources SKIPPED
+> Task :playback:runtime:koverFindJar
+> Task :provider:api:compileDesktopTestJava NO-SOURCE
+> Task :provider:api:desktopTestProcessResources NO-SOURCE
+> Task :provider:api:processDesktopTestResources SKIPPED
+> Task :provider:api:desktopTestClasses
 > Task :persistence:settings:compileTestKotlinDesktop
 > Task :persistence:settings:compileDesktopTestJava NO-SOURCE
 > Task :persistence:settings:desktopTestClasses
+> Task :provider:api:koverFindJar
+> Task :persistence:listening:desktopTest
 > Task :playback:api:compileDesktopTestJava NO-SOURCE
 > Task :playback:api:desktopTestClasses
 > Task :playback:runtime:compileTestKotlinDesktop
 > Task :playback:runtime:compileDesktopTestJava NO-SOURCE
-> Task :playback:runtime:desktopTestProcessResources NO-SOURCE
-> Task :playback:runtime:processDesktopTestResources SKIPPED
 > Task :playback:runtime:desktopTestClasses
-> Task :playback:runtime:koverFindJar
 > Task :persistence:settings:desktopTest
-> Task :playback:api:desktopTest
-> Task :provider:api:desktopTestProcessResources NO-SOURCE
-> Task :provider:api:processDesktopTestResources SKIPPED
-> Task :provider:api:koverFindJar
-> Task :provider:api:compileTestKotlinDesktop
-> Task :provider:api:compileDesktopTestJava NO-SOURCE
-> Task :provider:api:desktopTestClasses
-> Task :shared:compileKotlinDesktop
-> Task :playback:runtime:desktopTest
-> Task :provider:bilibili:compileTestKotlinDesktop
 > Task :provider:api:desktopTest
+> Task :playback:runtime:desktopTest
+> Task :playback:api:desktopTest
+> Task :shared:compileKotlinDesktop
+> Task :provider:bilibili:compileTestKotlinDesktop
+> Task :provider:bilibili:compileDesktopTestJava NO-SOURCE
 > Task :provider:bilibili:desktopTestProcessResources NO-SOURCE
 > Task :provider:bilibili:processDesktopTestResources SKIPPED
-> Task :provider:bilibili:koverFindJar
-> Task :provider:bilibili:compileDesktopTestJava NO-SOURCE
 > Task :provider:bilibili:desktopTestClasses
+> Task :provider:bilibili:koverFindJar
 > Task :provider:changqing:compileTestKotlinDesktop
-> Task :provider:community:compileTestKotlinDesktop
-> Task :provider:bilibili:desktopTest
+> Task :provider:changqing:compileDesktopTestJava NO-SOURCE
 > Task :provider:changqing:desktopTestProcessResources NO-SOURCE
 > Task :provider:changqing:processDesktopTestResources SKIPPED
-> Task :provider:changqing:koverFindJar
-> Task :provider:changqing:compileDesktopTestJava NO-SOURCE
 > Task :provider:changqing:desktopTestClasses
-> Task :provider:changqing:desktopTest
-> Task :provider:jamendo:desktopTestProcessResources NO-SOURCE
-> Task :provider:jamendo:processDesktopTestResources SKIPPED
-> Task :provider:jamendo:koverFindJar
+> Task :provider:changqing:koverFindJar
 
 > Task :provider:jamendo:compileTestKotlinDesktop
 w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/jamendo/src/desktopTest/kotlin/org/feeluown/mobile/provider/jamendo/JamendoEndToEndTest.kt:108:74 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
@@ -1134,17 +1124,21 @@ w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/jamendo/src/desktopTest/kotlin/o
 w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/jamendo/src/desktopTest/kotlin/org/feeluown/mobile/provider/jamendo/JamendoProductionPathTest.kt:93:46 Unnecessary non-null assertion (!!) on a non-null receiver of type 'JamendoTrack'.
 
 > Task :provider:jamendo:compileDesktopTestJava NO-SOURCE
+> Task :provider:jamendo:desktopTestProcessResources NO-SOURCE
+> Task :provider:jamendo:processDesktopTestResources SKIPPED
 > Task :provider:jamendo:desktopTestClasses
+> Task :provider:bilibili:desktopTest
+> Task :provider:jamendo:koverFindJar
+> Task :provider:changqing:desktopTest
+> Task :provider:community:compileTestKotlinDesktop
 > Task :provider:lxruntime:compileTestKotlinDesktop
 > Task :provider:jamendo:desktopTest
-> Task :provider:modeb:desktopTestProcessResources NO-SOURCE
-> Task :provider:modeb:processDesktopTestResources SKIPPED
-> Task :provider:modeb:koverFindJar
 > Task :provider:modeb:compileTestKotlinDesktop
 > Task :provider:modeb:compileDesktopTestJava NO-SOURCE
+> Task :provider:modeb:desktopTestProcessResources NO-SOURCE
+> Task :provider:modeb:processDesktopTestResources SKIPPED
 > Task :provider:modeb:desktopTestClasses
-> Task :provider:modeb:desktopTest
-> Task :provider:musicfree:compileTestKotlinDesktop
+> Task :provider:modeb:koverFindJar
 > Task :provider:netease:compileTestKotlinDesktop
 > Task :provider:community:desktopTestProcessResources NO-SOURCE
 > Task :provider:community:processDesktopTestResources SKIPPED
@@ -1154,65 +1148,73 @@ w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/jamendo/src/desktopTest/kotlin/o
 > Task :provider:netease:processDesktopTestResources SKIPPED
 > Task :provider:netease:desktopTestClasses
 > Task :provider:netease:koverFindJar
+> Task :provider:modeb:desktopTest
+> Task :provider:musicfree:compileTestKotlinDesktop
+
+> Task :provider:lxruntime:compileTestKotlinDesktop
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/lxruntime/src/commonTest/kotlin/org/feeluown/mobile/provider/lx/LxMultiPlatformProviderTest.kt:43:54 The corresponding parameter in the supertype 'LxSongSearcher' is named 'platform'. This may cause problems when calling this function with named arguments.
+
+> Task :provider:netease:desktopTest
+> Task :provider:community:compileDesktopTestJava NO-SOURCE
+> Task :provider:community:desktopTestClasses
+> Task :provider:lxruntime:desktopTestProcessResources
+> Task :provider:lxruntime:compileDesktopTestJava NO-SOURCE
+> Task :provider:lxruntime:processDesktopTestResources SKIPPED
+> Task :provider:lxruntime:desktopTestClasses
+> Task :provider:lxruntime:koverFindJar
 > Task :provider:publicweb:compileTestKotlinDesktop
 > Task :provider:publicweb:compileDesktopTestJava NO-SOURCE
 > Task :provider:publicweb:desktopTestProcessResources NO-SOURCE
 > Task :provider:publicweb:processDesktopTestResources SKIPPED
 > Task :provider:publicweb:desktopTestClasses
 > Task :provider:publicweb:koverFindJar
-> Task :provider:netease:desktopTest
-> Task :provider:community:compileDesktopTestJava NO-SOURCE
-> Task :provider:community:desktopTestClasses
-> Task :provider:publicweb:desktopTest
-
-> Task :provider:lxruntime:compileTestKotlinDesktop
-w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/lxruntime/src/commonTest/kotlin/org/feeluown/mobile/provider/lx/LxMultiPlatformProviderTest.kt:43:54 The corresponding parameter in the supertype 'LxSongSearcher' is named 'platform'. This may cause problems when calling this function with named arguments.
-
 > Task :provider:musicfree:desktopTestProcessResources
-> Task :provider:musicfree:processDesktopTestResources SKIPPED
-> Task :provider:musicfree:koverFindJar
-> Task :provider:lxruntime:desktopTestProcessResources
-> Task :provider:lxruntime:compileDesktopTestJava NO-SOURCE
-> Task :provider:lxruntime:processDesktopTestResources SKIPPED
-> Task :provider:lxruntime:desktopTestClasses
-> Task :provider:lxruntime:koverFindJar
 > Task :provider:musicfree:compileDesktopTestJava NO-SOURCE
+> Task :provider:musicfree:processDesktopTestResources SKIPPED
 > Task :provider:musicfree:desktopTestClasses
+> Task :provider:musicfree:koverFindJar
 > Task :provider:community:desktopTest
-> Task :provider:qqmusic:compileTestKotlinDesktop
-> Task :provider:quandouya:compileTestKotlinDesktop
-> Task :provider:quandouya:compileDesktopTestJava NO-SOURCE
-> Task :provider:quandouya:desktopTestProcessResources NO-SOURCE
-> Task :provider:quandouya:processDesktopTestResources SKIPPED
-> Task :provider:quandouya:desktopTestClasses
-> Task :provider:quandouya:koverFindJar
-> Task :provider:qqmusic:compileDesktopTestJava NO-SOURCE
 > Task :provider:qqmusic:desktopTestProcessResources NO-SOURCE
 > Task :provider:qqmusic:processDesktopTestResources SKIPPED
-> Task :provider:qqmusic:desktopTestClasses
 > Task :provider:qqmusic:koverFindJar
-> Task :provider:quandouya:desktopTest
+> Task :provider:publicweb:desktopTest
+> Task :provider:qqmusic:compileTestKotlinDesktop
+> Task :provider:qqmusic:compileDesktopTestJava NO-SOURCE
+> Task :provider:qqmusic:desktopTestClasses
 > Task :provider:lxruntime:desktopTest
-> Task :provider:musicfree:desktopTest
 > Task :provider:qqmusic:desktopTest
+> Task :provider:quandouya:desktopTestProcessResources NO-SOURCE
+> Task :provider:quandouya:processDesktopTestResources SKIPPED
+> Task :provider:quandouya:koverFindJar
+> Task :provider:quandouya:compileTestKotlinDesktop
+> Task :provider:quandouya:compileDesktopTestJava NO-SOURCE
+> Task :provider:quandouya:desktopTestClasses
+> Task :provider:quandouya:desktopTest
+> Task :provider:musicfree:desktopTest
 > Task :provider:runtime:compileTestKotlinDesktop
 > Task :provider:sourceupdate:compileTestKotlinDesktop
-> Task :provider:stellarwave:desktopTestProcessResources NO-SOURCE
-> Task :provider:stellarwave:processDesktopTestResources SKIPPED
-> Task :provider:stellarwave:koverFindJar
 
 > Task :provider:stellarwave:compileTestKotlinDesktop
 w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/stellarwave/src/commonTest/kotlin/org/feeluown/mobile/provider/stellarwave/K628BareTitleOriginalTest.kt:77:28 Unnecessary non-null assertion (!!) on a non-null receiver of type 'MusicTrack'.
 w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/stellarwave/src/commonTest/kotlin/org/feeluown/mobile/provider/stellarwave/K628BareTitleOriginalTest.kt:98:29 Unnecessary non-null assertion (!!) on a non-null receiver of type 'MusicTrack'.
 
+> Task :provider:stellarwave:compileDesktopTestJava NO-SOURCE
+> Task :provider:stellarwave:desktopTestProcessResources NO-SOURCE
+> Task :provider:stellarwave:processDesktopTestResources SKIPPED
+> Task :provider:stellarwave:desktopTestClasses
+> Task :provider:stellarwave:koverFindJar
+> Task :provider:ytmusic:compileTestKotlinDesktop
 > Task :provider:runtime:desktopTestProcessResources NO-SOURCE
 > Task :provider:runtime:processDesktopTestResources SKIPPED
 > Task :provider:runtime:koverFindJar
 > Task :provider:sourceupdate:desktopTestProcessResources NO-SOURCE
 > Task :provider:sourceupdate:processDesktopTestResources SKIPPED
 > Task :provider:sourceupdate:koverFindJar
-> Task :provider:stellarwave:compileDesktopTestJava NO-SOURCE
-> Task :provider:stellarwave:desktopTestClasses
+> Task :provider:ytmusic:compileDesktopTestJava NO-SOURCE
+> Task :provider:ytmusic:desktopTestProcessResources NO-SOURCE
+> Task :provider:ytmusic:processDesktopTestResources SKIPPED
+> Task :provider:ytmusic:desktopTestClasses
+> Task :provider:ytmusic:koverFindJar
 
 > Task :provider:sourceupdate:compileTestKotlinDesktop
 w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/sourceupdate/src/commonTest/kotlin/org/feeluown/mobile/sourceupdate/CommunitySourceRegistryTest.kt:137:72 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
@@ -1224,23 +1226,7 @@ w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/sourceupdate/src/desktopTest/kot
 
 > Task :provider:sourceupdate:compileDesktopTestJava NO-SOURCE
 > Task :provider:sourceupdate:desktopTestClasses
-
-> Task :provider:runtime:compileTestKotlinDesktop
-w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/desktopTest/kotlin/org/feeluown/mobile/provider/core/aggregate/AggregateSchedulerTest.kt:203:34 No cast needed.
-w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/desktopTest/kotlin/org/feeluown/mobile/provider/core/aggregate/K625ProductionSchedulerJvmRunner.kt:194:27 Redundant creation of Json format. Creating instances for each usage can be slow.
-w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/desktopTest/kotlin/org/feeluown/mobile/provider/core/aggregate/K628CooldownHalfOpenTest.kt:62:51 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
-w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/desktopTest/kotlin/org/feeluown/mobile/provider/core/aggregate/K628CooldownHalfOpenTest.kt:143:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
-w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/desktopTest/kotlin/org/feeluown/mobile/provider/core/aggregate/StreamPreflightProbeTest.kt:227:42 No cast needed.
-
-> Task :provider:runtime:compileDesktopTestJava NO-SOURCE
-> Task :provider:runtime:desktopTestClasses
-> Task :provider:ytmusic:compileTestKotlinDesktop
-> Task :provider:ytmusic:compileDesktopTestJava NO-SOURCE
-> Task :provider:ytmusic:desktopTestProcessResources NO-SOURCE
-> Task :provider:ytmusic:processDesktopTestResources SKIPPED
-> Task :provider:ytmusic:desktopTestClasses
-> Task :provider:ytmusic:koverFindJar
-> Task :provider:stellarwave:desktopTest
+> Task :provider:ytmusic:desktopTest
 > Task :desktopApp:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :desktopApp:convertXmlValueResourcesForMain NO-SOURCE
 > Task :desktopApp:copyNonXmlValueResourcesForMain NO-SOURCE
@@ -1251,6 +1237,7 @@ w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/desktopTest/kotlin/o
 > Task :desktopApp:assembleMainResources
 > Task :desktopApp:generateAppProperties
 > Task :desktopApp:generateDesktopVersionInfo
+> Task :provider:stellarwave:desktopTest
 > Task :desktopApp:processResources
 > Task :desktopApp:convertXmlValueResourcesForTest NO-SOURCE
 > Task :desktopApp:copyNonXmlValueResourcesForTest NO-SOURCE
@@ -1259,9 +1246,18 @@ w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/desktopTest/kotlin/o
 > Task :desktopApp:koverFindJar
 > Task :desktopApp:assembleTestResources
 > Task :desktopApp:processTestResources
-> Task :provider:sourceupdate:desktopTest
-> Task :provider:ytmusic:desktopTest
+
+> Task :provider:runtime:compileTestKotlinDesktop
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/desktopTest/kotlin/org/feeluown/mobile/provider/core/aggregate/AggregateSchedulerTest.kt:203:34 No cast needed.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/desktopTest/kotlin/org/feeluown/mobile/provider/core/aggregate/K625ProductionSchedulerJvmRunner.kt:194:27 Redundant creation of Json format. Creating instances for each usage can be slow.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/desktopTest/kotlin/org/feeluown/mobile/provider/core/aggregate/K628CooldownHalfOpenTest.kt:62:51 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/desktopTest/kotlin/org/feeluown/mobile/provider/core/aggregate/K628CooldownHalfOpenTest.kt:143:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/desktopTest/kotlin/org/feeluown/mobile/provider/core/aggregate/StreamPreflightProbeTest.kt:227:42 No cast needed.
+
+> Task :provider:runtime:compileDesktopTestJava NO-SOURCE
+> Task :provider:runtime:desktopTestClasses
 > Task :provider:runtime:desktopTest
+> Task :provider:sourceupdate:desktopTest
 
 > Task :shared:compileKotlinDesktop
 w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/commonMain/kotlin/org/feeluown/mobile/feature/playlistmigration/PlaylistMigrationScreen.kt:116:35 Condition is always 'true'.
@@ -1285,14 +1281,15 @@ w: file:///E:/mypro/.wb_d_ws/FuoEvolve/desktopRuntime/src/main/kotlin/org/feeluo
 > Task :desktopRuntime:compileTestKotlin
 > Task :desktopRuntime:compileTestJava NO-SOURCE
 > Task :desktopRuntime:testClasses UP-TO-DATE
+
+> Task :desktopApp:compileKotlin
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/desktopApp/src/main/kotlin/org/feeluown/mobile/nucleus/NucleusMpvVideoSurface.kt:426:20 'val Canvas.nativeCanvas: Canvas' is deprecated. Naming alignment to avoid ambiguity: use [Canvas.skiaCanvas] extension instead.
+
 WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called
 WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by org.feeluown.mobile.desktop.WindowsVideoHostBindings in an unnamed module (file:/E:/mypro/.wb_d_ws/FuoEvolve/desktopRuntime/build/classes/kotlin/main/)
 WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
 WARNING: Restricted methods will be blocked in a future release unless native access is enabled
 
-
-> Task :desktopApp:compileKotlin
-w: file:///E:/mypro/.wb_d_ws/FuoEvolve/desktopApp/src/main/kotlin/org/feeluown/mobile/nucleus/NucleusMpvVideoSurface.kt:426:20 'val Canvas.nativeCanvas: Canvas' is deprecated. Naming alignment to avoid ambiguity: use [Canvas.skiaCanvas] extension instead.
 
 > Task :desktopRuntime:test
 > Task :desktopApp:compileJava
@@ -1301,6 +1298,7 @@ w: file:///E:/mypro/.wb_d_ws/FuoEvolve/desktopApp/src/main/kotlin/org/feeluown/m
 > Task :desktopApp:compileTestKotlin
 > Task :desktopApp:compileTestJava NO-SOURCE
 > Task :desktopApp:testClasses
+> Task :desktopApp:test
 
 > Task :shared:compileTestKotlinDesktop
 w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/commonTest/kotlin/org/feeluown/mobile/LocalPlaylistLocalFileRoundTripTest.kt:20:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
@@ -1347,7 +1345,6 @@ w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/desktopTest/kotlin/org/feeluow
 w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/desktopTest/kotlin/org/feeluown/mobile/K629ColdStartPlaybackJvmRunner.kt:688:49 No cast needed.
 w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/desktopTest/kotlin/org/feeluown/mobile/K629ColdStartPlaybackJvmRunner.kt:836:27 Redundant creation of Json format. Creating instances for each usage can be slow.
 
-> Task :desktopApp:test
 > Task :shared:compileDesktopTestJava NO-SOURCE
 > Task :shared:desktopTestClasses
 > Task :shared:desktopTest
@@ -1361,7 +1358,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.5.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 11m 29s
+BUILD SUCCESSFUL in 10m 19s
 243 actionable tasks: 243 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.5.0/userguide/configuration_cache_enabling.html
 SEG1_EXIT=0

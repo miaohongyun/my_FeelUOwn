@@ -1,4 +1,4 @@
 [
- {"name":"seg1","command":"gradlew.bat ciArchitectureCheck ciAndroidTest --rerun-tasks --no-build-cache","exitCode":0,"startedAt":"2027-01-02T03:44:10Z","endedAt":"2027-01-02T03:52:22Z"},
- {"name":"seg2","command":"gradlew.bat ciDesktopTest :desktopApp:test --rerun-tasks --no-build-cache -Porg.gradle.java.installations.paths=C:/Users/alum/.gradle/jdks/jdk-25.0.5.1+2,D:/Soft/Java/jdk-17.0.5","exitCode":0,"startedAt":"2027-01-02T03:52:22Z","endedAt":"2027-01-02T04:03:52Z"}
+ {"name":"seg1","command":"gradlew.bat ciArchitectureCheck ciAndroidTest --rerun-tasks --no-build-cache","exitCode":0,"startedAt":"2027-01-02T14:34:06Z","endedAt":"2027-01-02T14:41:39Z"},
+ {"name":"seg2","command":"gradlew.bat ciDesktopTest :desktopApp:test --rerun-tasks --no-build-cache -Porg.gradle.java.installations.paths=C:/Users/alum/.gradle/jdks/jdk-25.0.5.1+2,D:/Soft/Java/jdk-17.0.5","exitCode":0,"startedAt":"2027-01-02T14:41:39Z","endedAt":"2027-01-02T14:51:58Z"}
 ]

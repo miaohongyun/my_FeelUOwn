@@ -1,0 +1,21 @@
+{
+ "commit": "be944b65e12fb9ad99b0569f7a09f6560a83371f",
+ "attempt1": {
+  "seg1Exit": 0,
+  "seg2Exit": 1,
+  "failedTask": ":provider:runtime:desktopTest",
+  "failedTest": "K629AggregateUrlPolicyDetailTest DNS超时或空结果或异常在详细校验中归类Network而私网解析IP归类RejectedByPolicy",
+  "message": "DNS超时 必须 fail-closed 拒绝连接 expected null, but was:<https://m801.music.126.net/a.mp3>",
+  "classification": "80ms超时与200ms delay竞态(白名单外 provider/runtime 测试,非本轮改动引入)"
+ },
+ "attempt2": {
+  "seg1Exit": 0,
+  "seg2Exit": 1,
+  "failedTask": ":provider:stellarwave:desktopTest",
+  "failedTest": "K625StellarWaveIdentityAndFallbackTest 网易Top1为RyaVocal翻唱且4平台顺序不同时首选仍为周杰伦原唱",
+  "message": "java.util.NoSuchElementException: Collection contains no element matching the predicate",
+  "classification": "白名单外 provider/stellarwave 测试,上游数据形态波动,非本轮改动引入"
+ },
+ "decision": "按seq=16§3.1分支C:两次门禁尝试失败且轮次2/2硬上限到,禁止第3轮改码/禁止出包/禁止叠UX提交;归档证据+报告+STANDBY",
+ "round2Code": "be944b6 PreloadWindowController.ensurePumpLocked按空闲worker槽即时补位 + 3个不变量单测(并发峰值<=2/token隔离/takeInFlight复用),定向单测21+45全绿,但全量门禁未过故未出包未跑G14"
+}

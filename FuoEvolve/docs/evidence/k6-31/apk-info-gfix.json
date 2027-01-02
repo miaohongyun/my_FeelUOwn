@@ -1,23 +1,21 @@
 {
- "k6_31_gfix_release_apk": {
-  "commit": "7fd41833f5a40f5ad363db9770712ad7532bc3fa",
-  "commitShort": "7fd4183",
+ "k6_31_gfix_r1_release_apk": {
+  "commit": "da7368afda61a38b24a886719c883eaa47dc5cec",
+  "commitShort": "da7368a",
   "path": "E:/mypro/.wb_d_ws/FuoEvolve/androidApp/build/outputs/apk/release/androidApp-release.apk",
-  "sizeBytes": 10669990,
-  "sha256": "1bbfa087e9dc21712c7ab75b1427615f1fb3c185d0bb92ce7da63dadd1dba6ef",
-  "versionName": "7fd4183",
-  "versionCode": 174,
+  "sizeBytes": 10669986,
+  "sha256": "ab51a0a12514bcea4d250d6cf67a9a7ffa794f66d185fac8c60f7f79d0d04208",
+  "versionName": "da7368a",
+  "versionCode": 176,
   "applicationId": "org.feeluown.mobile",
-  "builtAtUtc": "2027-01-02T04:14:15Z",
+  "builtAtUtc": "2027-01-02T14:59:09Z",
   "buildCommand": "source build/k6-27-logs/signing.env + JAVA_HOME=JDK17 ./gradlew.bat :androidApp:assembleRelease",
-  "versionCodeRule": "无 master 引用且与 origin/master 无 merge-base → 回退 HEAD 提交计数 174",
-  "gateTests": 2605,
+  "versionCodeRule": "无 master 引用且与 origin/master 无 merge-base → 回退 HEAD 提交计数 176",
+  "gateTests": 2608,
   "gateSkip": 0,
   "signer": {
-   "sha256": "e31e2f1c3412bba422b02aa3a89defac60904a68e141ee60d2579e13d26b1f9a",
-   "sha1": "7af7243a85f36ba4991e33b8c13fd5dfc287066d"
+   "sha256": "e31e2f1c3412bba422b02aa3a89defac60904a68e141ee60d2579e13d26b1f9a"
   },
-  "certConsistentWithHistory": true,
-  "historyCertSha256": "e31e2f1c3412bba422b02aa3a89defac60904a68e141ee60d2579e13d26b1f9a"
+  "certConsistentWithHistory": true
  }
 }

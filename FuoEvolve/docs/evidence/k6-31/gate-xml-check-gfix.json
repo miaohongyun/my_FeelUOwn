@@ -1,21 +1,21 @@
 {
-  "gateStart": "2027-01-02T03:44:10Z",
-  "gateEnd": "2027-01-02T04:03:52Z",
+  "gateStart": "2027-01-02T14:34:05Z",
+  "gateEnd": "2027-01-02T14:51:58Z",
   "gateWindowValid": true,
   "segments": [
     {
       "name": "seg1",
       "command": "gradlew.bat ciArchitectureCheck ciAndroidTest --rerun-tasks --no-build-cache",
       "exitCode": 0,
-      "startedAt": "2027-01-02T03:44:10Z",
-      "endedAt": "2027-01-02T03:52:22Z"
+      "startedAt": "2027-01-02T14:34:06Z",
+      "endedAt": "2027-01-02T14:41:39Z"
     },
     {
       "name": "seg2",
       "command": "gradlew.bat ciDesktopTest :desktopApp:test --rerun-tasks --no-build-cache -Porg.gradle.java.installations.paths=C:/Users/alum/.gradle/jdks/jdk-25.0.5.1+2,D:/Soft/Java/jdk-17.0.5",
       "exitCode": 0,
-      "startedAt": "2027-01-02T03:52:22Z",
-      "endedAt": "2027-01-02T04:03:52Z"
+      "startedAt": "2027-01-02T14:41:39Z",
+      "endedAt": "2027-01-02T14:51:58Z"
     }
   ],
   "segmentsFromLogFallback": false,
@@ -155,6 +155,7 @@
     "feature/playback/build/test-results/desktopTest/TEST-org.feeluown.mobile.K629AutoAdvanceAndFailoverBudgetTest.xml",
     "feature/playback/build/test-results/desktopTest/TEST-org.feeluown.mobile.K631AutoAdvanceVersionGuardTest.xml",
     "feature/playback/build/test-results/desktopTest/TEST-org.feeluown.mobile.K631GFixIdentityAndLookaheadTest.xml",
+    "feature/playback/build/test-results/desktopTest/TEST-org.feeluown.mobile.K631GFixWrapLookaheadIntegrationTest.xml",
     "feature/playback/build/test-results/desktopTest/TEST-org.feeluown.mobile.ListeningHistoryContextSessionTest.xml",
     "feature/playback/build/test-results/desktopTest/TEST-org.feeluown.mobile.ListeningHistoryIdentityAndStageTest.xml",
     "feature/playback/build/test-results/desktopTest/TEST-org.feeluown.mobile.ListeningHistoryReadModelTest.xml",
@@ -496,21 +497,22 @@
     "shared/build/test-results/desktopTest/TEST-org.feeluown.mobile.source.SourceUpdateHostRuntimeReleaseTest.xml",
     "shared/build/test-results/desktopTest/TEST-org.feeluown.mobile.source.StoreLxInstalledScriptSourceTest.xml"
   ],
-  "xmlFilesTotal": 449,
+  "xmlFilesTotal": 450,
   "excludedAndroidTestXmlCount": 0,
   "excludedAndroidTestXml": [],
   "totals": {
-    "tests": 2605,
+    "tests": 2608,
     "failures": 0,
     "errors": 0,
     "skipped": 0
   },
-  "uniqueTestClasses": 448,
+  "uniqueTestClasses": 449,
   "baselineTestClassCount": 443,
   "missingTestClasses": [],
   "extraTestClasses": [
     "org.feeluown.mobile.K631AutoAdvanceVersionGuardTest",
     "org.feeluown.mobile.K631GFixIdentityAndLookaheadTest",
+    "org.feeluown.mobile.K631GFixWrapLookaheadIntegrationTest",
     "org.feeluown.mobile.K631MiniPlayerAndErrorPresentationTest",
     "org.feeluown.mobile.lossless.LosslessPlaybackBudgetTest",
     "org.feeluown.mobile.provider.core.aggregate.K630XunhuisiM4aDurationGuardTest"
@@ -587,8 +589,8 @@
       "skipped": 0
     },
     ":feature:playback:desktopTest": {
-      "files": 54,
-      "tests": 243,
+      "files": 55,
+      "tests": 246,
       "failures": 0,
       "errors": 0,
       "skipped": 0
@@ -783,10 +785,10 @@
       "skipped": 0
     }
   },
-  "xmlTimestampInGateWindowCount": 449,
-  "xmlTimestampTotal": 449,
-  "xmlTimestampMin": "2027-01-02T03:52:06.032Z",
-  "xmlTimestampMax": "2027-01-02T04:03:34.556Z",
+  "xmlTimestampInGateWindowCount": 450,
+  "xmlTimestampTotal": 450,
+  "xmlTimestampMin": "2027-01-02T14:41:25.658Z",
+  "xmlTimestampMax": "2027-01-02T14:51:46.209Z",
   "timestampsOutOfWindow": [],
   "testTaskLinesTotal": 38,
   "cacheOrUpToDateLineCount": 0,

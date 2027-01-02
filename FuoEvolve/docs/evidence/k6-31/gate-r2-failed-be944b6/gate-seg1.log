@@ -1,0 +1,532 @@
+Starting a Gradle Daemon, 3 stopped Daemons could not be reused, use --status for details
+> Task :feature:onboarding:checkOnboardingFeatureBoundaries
+> Task :feature:download:checkOfflineFeatureBoundaries
+> Task :feature:home:checkHomeFeatureBoundaries
+> Task :feature:providerauth:checkProviderFeatureBoundaries
+> Task :feature:cast:checkCastFeatureBoundaries
+> Task :feature:settings:checkSettingsFeatureBoundaries
+> Task :provider:bilibili:checkP5BilibiliBoundaries
+> Task :provider:netease:checkConcreteProviderBoundaries
+> Task :provider:qqmusic:checkConcreteProviderBoundaries
+> Task :provider:ytmusic:checkConcreteProviderBoundaries
+> Task :persistence:settings:checkP4CloseoutBoundaries
+> Task :androidApp:preBuild UP-TO-DATE
+> Task :androidApp:preReleaseBuild UP-TO-DATE
+> Task :feature:cast:androidPreBuild UP-TO-DATE
+> Task :core:model:androidPreBuild UP-TO-DATE
+> Task :feature:cast:preAndroidMainBuild UP-TO-DATE
+> Task :core:model:preAndroidMainBuild UP-TO-DATE
+> Task :feature:providerdetail:checkProviderDetailFeatureBoundaries
+> Task :feature:download:androidPreBuild UP-TO-DATE
+> Task :feature:download:preAndroidMainBuild UP-TO-DATE
+> Task :feature:download:writeAndroidMainAarMetadata
+> Task :feature:cast:writeAndroidMainAarMetadata
+> Task :feature:home:androidPreBuild UP-TO-DATE
+> Task :feature:home:preAndroidMainBuild UP-TO-DATE
+> Task :feature:localmusic:androidPreBuild UP-TO-DATE
+> Task :feature:localmusic:preAndroidMainBuild UP-TO-DATE
+> Task :core:model:writeAndroidMainAarMetadata
+> Task :feature:localplaylist:androidPreBuild UP-TO-DATE
+> Task :feature:localplaylist:preAndroidMainBuild UP-TO-DATE
+> Task :feature:home:writeAndroidMainAarMetadata
+> Task :feature:onboarding:androidPreBuild UP-TO-DATE
+> Task :feature:onboarding:preAndroidMainBuild UP-TO-DATE
+> Task :feature:localmusic:writeAndroidMainAarMetadata
+> Task :feature:providerauth:androidPreBuild UP-TO-DATE
+> Task :feature:providerauth:preAndroidMainBuild UP-TO-DATE
+> Task :feature:localplaylist:writeAndroidMainAarMetadata
+> Task :feature:providercatalog:androidPreBuild UP-TO-DATE
+> Task :feature:providercatalog:preAndroidMainBuild UP-TO-DATE
+> Task :feature:onboarding:writeAndroidMainAarMetadata
+> Task :feature:providerdetail:androidPreBuild UP-TO-DATE
+> Task :feature:providerdetail:preAndroidMainBuild UP-TO-DATE
+> Task :feature:providerauth:writeAndroidMainAarMetadata
+> Task :feature:providercatalog:writeAndroidMainAarMetadata
+> Task :feature:recognition:androidPreBuild UP-TO-DATE
+> Task :feature:recognition:preAndroidMainBuild UP-TO-DATE
+> Task :feature:search:androidPreBuild UP-TO-DATE
+> Task :feature:search:preAndroidMainBuild UP-TO-DATE
+> Task :feature:providerdetail:writeAndroidMainAarMetadata
+> Task :feature:settings:androidPreBuild UP-TO-DATE
+> Task :feature:settings:preAndroidMainBuild UP-TO-DATE
+> Task :feature:recognition:writeAndroidMainAarMetadata
+> Task :persistence:listening:androidPreBuild UP-TO-DATE
+> Task :persistence:listening:preAndroidMainBuild UP-TO-DATE
+> Task :feature:settings:writeAndroidMainAarMetadata
+> Task :persistence:settings:androidPreBuild UP-TO-DATE
+> Task :persistence:settings:preAndroidMainBuild UP-TO-DATE
+> Task :feature:search:writeAndroidMainAarMetadata
+> Task :playback:api:androidPreBuild UP-TO-DATE
+> Task :playback:api:preAndroidMainBuild UP-TO-DATE
+> Task :persistence:listening:writeAndroidMainAarMetadata
+> Task :playback:runtime:androidPreBuild UP-TO-DATE
+> Task :playback:runtime:preAndroidMainBuild UP-TO-DATE
+> Task :persistence:settings:writeAndroidMainAarMetadata
+> Task :provider:api:androidPreBuild UP-TO-DATE
+> Task :provider:api:preAndroidMainBuild UP-TO-DATE
+> Task :playback:api:writeAndroidMainAarMetadata
+> Task :provider:bilibili:androidPreBuild UP-TO-DATE
+> Task :provider:bilibili:preAndroidMainBuild UP-TO-DATE
+> Task :playback:runtime:writeAndroidMainAarMetadata
+> Task :provider:changqing:androidPreBuild UP-TO-DATE
+> Task :provider:changqing:preAndroidMainBuild UP-TO-DATE
+> Task :provider:api:writeAndroidMainAarMetadata
+> Task :provider:community:androidPreBuild UP-TO-DATE
+> Task :provider:community:preAndroidMainBuild UP-TO-DATE
+> Task :provider:bilibili:writeAndroidMainAarMetadata
+> Task :provider:jamendo:androidPreBuild UP-TO-DATE
+> Task :provider:jamendo:preAndroidMainBuild UP-TO-DATE
+> Task :provider:changqing:writeAndroidMainAarMetadata
+> Task :provider:lxruntime:androidPreBuild UP-TO-DATE
+> Task :provider:lxruntime:preAndroidMainBuild UP-TO-DATE
+> Task :provider:community:writeAndroidMainAarMetadata
+> Task :provider:modeb:androidPreBuild UP-TO-DATE
+> Task :provider:modeb:preAndroidMainBuild UP-TO-DATE
+> Task :provider:jamendo:writeAndroidMainAarMetadata
+> Task :provider:musicfree:androidPreBuild UP-TO-DATE
+> Task :provider:musicfree:preAndroidMainBuild UP-TO-DATE
+> Task :provider:modeb:writeAndroidMainAarMetadata
+> Task :provider:lxruntime:writeAndroidMainAarMetadata
+> Task :provider:publicweb:androidPreBuild UP-TO-DATE
+> Task :provider:netease:androidPreBuild UP-TO-DATE
+> Task :provider:publicweb:preAndroidMainBuild UP-TO-DATE
+> Task :provider:netease:preAndroidMainBuild UP-TO-DATE
+> Task :shared:checkP4ContractBoundaries
+> Task :shared:androidPreBuild UP-TO-DATE
+> Task :shared:preAndroidMainBuild UP-TO-DATE
+> Task :provider:netease:writeAndroidMainAarMetadata
+> Task :provider:qqmusic:androidPreBuild UP-TO-DATE
+> Task :provider:qqmusic:preAndroidMainBuild UP-TO-DATE
+> Task :provider:publicweb:writeAndroidMainAarMetadata
+> Task :provider:musicfree:writeAndroidMainAarMetadata
+> Task :provider:quandouya:androidPreBuild UP-TO-DATE
+> Task :provider:runtime:androidPreBuild UP-TO-DATE
+> Task :provider:quandouya:preAndroidMainBuild UP-TO-DATE
+> Task :provider:runtime:preAndroidMainBuild UP-TO-DATE
+> Task :shared:writeAndroidMainAarMetadata
+> Task :provider:sourceupdate:androidPreBuild UP-TO-DATE
+> Task :provider:sourceupdate:preAndroidMainBuild UP-TO-DATE
+> Task :provider:quandouya:writeAndroidMainAarMetadata
+> Task :provider:stellarwave:androidPreBuild UP-TO-DATE
+> Task :provider:stellarwave:preAndroidMainBuild UP-TO-DATE
+> Task :provider:runtime:writeAndroidMainAarMetadata
+> Task :provider:ytmusic:androidPreBuild UP-TO-DATE
+> Task :provider:ytmusic:preAndroidMainBuild UP-TO-DATE
+> Task :provider:qqmusic:writeAndroidMainAarMetadata
+> Task :androidApp:preDebugBuild UP-TO-DATE
+> Task :provider:sourceupdate:writeAndroidMainAarMetadata
+> Task :provider:stellarwave:writeAndroidMainAarMetadata
+> Task :provider:ytmusic:writeAndroidMainAarMetadata
+> Task :core:model:generateAndroidMainEmptyResourceFiles
+> Task :feature:cast:generateAndroidMainEmptyResourceFiles
+> Task :shared:generateAndroidMainEmptyResourceFiles
+> Task :feature:download:generateAndroidMainEmptyResourceFiles
+> Task :feature:home:generateAndroidMainEmptyResourceFiles
+> Task :feature:localmusic:generateAndroidMainEmptyResourceFiles
+> Task :feature:localplaylist:generateAndroidMainEmptyResourceFiles
+> Task :feature:onboarding:generateAndroidMainEmptyResourceFiles
+> Task :feature:providerauth:generateAndroidMainEmptyResourceFiles
+> Task :feature:providercatalog:generateAndroidMainEmptyResourceFiles
+> Task :feature:providerdetail:generateAndroidMainEmptyResourceFiles
+> Task :androidApp:generateDebugBuildConfig
+> Task :feature:recognition:generateAndroidMainEmptyResourceFiles
+> Task :feature:search:generateAndroidMainEmptyResourceFiles
+> Task :feature:settings:generateAndroidMainEmptyResourceFiles
+> Task :persistence:settings:generateAndroidMainEmptyResourceFiles
+> Task :androidApp:generateDebugResources
+> Task :persistence:listening:generateAndroidMainEmptyResourceFiles
+> Task :playback:api:generateAndroidMainEmptyResourceFiles
+> Task :playback:runtime:generateAndroidMainEmptyResourceFiles
+> Task :provider:bilibili:generateAndroidMainEmptyResourceFiles
+> Task :provider:api:generateAndroidMainEmptyResourceFiles
+> Task :provider:changqing:generateAndroidMainEmptyResourceFiles
+> Task :provider:community:generateAndroidMainEmptyResourceFiles
+> Task :provider:jamendo:generateAndroidMainEmptyResourceFiles
+> Task :provider:lxruntime:generateAndroidMainEmptyResourceFiles
+> Task :provider:modeb:generateAndroidMainEmptyResourceFiles
+> Task :provider:musicfree:generateAndroidMainEmptyResourceFiles
+> Task :provider:publicweb:generateAndroidMainEmptyResourceFiles
+> Task :provider:qqmusic:generateAndroidMainEmptyResourceFiles
+> Task :provider:quandouya:generateAndroidMainEmptyResourceFiles
+> Task :provider:runtime:generateAndroidMainEmptyResourceFiles
+> Task :provider:netease:generateAndroidMainEmptyResourceFiles
+> Task :provider:stellarwave:generateAndroidMainEmptyResourceFiles
+> Task :provider:sourceupdate:generateAndroidMainEmptyResourceFiles
+> Task :provider:ytmusic:generateAndroidMainEmptyResourceFiles
+> Task :core:model:kmpPartiallyResolvedDependenciesChecker
+> Task :core:model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :checkAppLoggerUsage
+> Task :androidApp:packageDebugResources
+> Task :feature:download:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:download:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :checkArchitectureBoundaries
+> Task :feature:home:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:home:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:playback:checkPlaybackFeatureBoundaries
+> Task :ciArchitectureCheck
+> Task :feature:playback:androidPreBuild UP-TO-DATE
+> Task :feature:playback:preAndroidMainBuild UP-TO-DATE
+> Task :feature:playback:writeAndroidMainAarMetadata
+> Task :feature:cast:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:playback:generateAndroidMainEmptyResourceFiles
+> Task :feature:cast:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:localmusic:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:localmusic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :androidApp:checkReleaseAarMetadata
+> Task :androidApp:processDebugNavigationResources
+> Task :shared:kmpPartiallyResolvedDependenciesChecker
+> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :shared:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :shared:generateResourceAccessorsForAndroidMain SKIPPED
+> Task :shared:convertXmlValueResourcesForCommonMain NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForCommonMain NO-SOURCE
+> Task :shared:generateResourceAccessorsForCommonMain SKIPPED
+> Task :shared:generateActualResourceCollectorsForAndroidMain SKIPPED
+> Task :shared:generateComposeResClass SKIPPED
+> Task :shared:generateExpectResourceCollectorsForCommonMain SKIPPED
+> Task :feature:localplaylist:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:localplaylist:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :androidApp:parseDebugLocalResources
+> Task :androidApp:generateDebugRFile
+> Task :feature:onboarding:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:onboarding:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:model:compileAndroidMain
+> Task :feature:download:compileAndroidMain
+> Task :feature:home:compileAndroidMain
+> Task :feature:onboarding:compileAndroidMain
+> Task :feature:localmusic:compileAndroidMain
+> Task :feature:localplaylist:compileAndroidMain
+> Task :feature:localplaylist:bundleAndroidMainClassesToCompileJar
+> Task :feature:playback:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:playback:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:playback:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :feature:playback:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :feature:playback:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :feature:playback:generateResourceAccessorsForAndroidMain SKIPPED
+> Task :feature:playback:convertXmlValueResourcesForCommonMain NO-SOURCE
+> Task :feature:playback:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :feature:playback:prepareComposeResourcesTaskForCommonMain NO-SOURCE
+> Task :feature:playback:generateResourceAccessorsForCommonMain SKIPPED
+> Task :feature:playback:generateActualResourceCollectorsForAndroidMain SKIPPED
+> Task :feature:playback:generateComposeResClass SKIPPED
+> Task :feature:playback:generateExpectResourceCollectorsForCommonMain SKIPPED
+> Task :playback:api:kmpPartiallyResolvedDependenciesChecker
+> Task :playback:api:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:api:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:api:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:download:bundleAndroidMainClassesToCompileJar
+> Task :feature:providercatalog:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:providercatalog:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:onboarding:bundleAndroidMainClassesToCompileJar
+> Task :feature:localmusic:bundleAndroidMainClassesToCompileJar
+> Task :feature:providerdetail:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:providerdetail:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:providerauth:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:providerauth:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:recognition:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:recognition:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:home:bundleAndroidMainClassesToCompileJar
+> Task :feature:search:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:search:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:providerauth:compileAndroidMain
+> Task :feature:providerauth:bundleAndroidMainClassesToCompileJar
+> Task :feature:settings:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:settings:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:providercatalog:compileAndroidMain
+> Task :feature:providercatalog:bundleAndroidMainClassesToCompileJar
+> Task :persistence:settings:kmpPartiallyResolvedDependenciesChecker
+> Task :persistence:settings:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:search:compileAndroidMain
+> Task :feature:search:bundleAndroidMainClassesToCompileJar
+> Task :playback:runtime:kmpPartiallyResolvedDependenciesChecker
+> Task :playback:runtime:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:bilibili:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:bilibili:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:modeb:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:modeb:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:recognition:compileAndroidMain
+> Task :feature:providerdetail:compileAndroidMain
+> Task :feature:recognition:bundleAndroidMainClassesToCompileJar
+> Task :feature:providerdetail:bundleAndroidMainClassesToCompileJar
+> Task :provider:runtime:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:runtime:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:changqing:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:changqing:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:community:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:community:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:jamendo:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:jamendo:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:sourceupdate:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:sourceupdate:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:lxruntime:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:lxruntime:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:musicfree:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:musicfree:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:netease:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:netease:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:publicweb:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:publicweb:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:qqmusic:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:qqmusic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:quandouya:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:quandouya:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:stellarwave:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:stellarwave:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:ytmusic:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:ytmusic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :persistence:listening:kmpPartiallyResolvedDependenciesChecker
+> Task :persistence:listening:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:model:bundleAndroidMainClassesToCompileJar
+> Task :feature:settings:compileAndroidMain
+> Task :persistence:settings:compileAndroidMain
+> Task :persistence:listening:generateCommonMainListeningHistoryDatabaseInterface
+> Task :feature:settings:bundleAndroidMainClassesToCompileJar
+> Task :persistence:settings:bundleAndroidMainClassesToCompileJar
+> Task :provider:modeb:compileAndroidMain
+> Task :provider:modeb:bundleAndroidMainClassesToCompileJar
+> Task :androidApp:javaPreCompileDebug
+> Task :androidApp:checkDebugAarMetadata
+> Task :androidApp:mapDebugSourceSetPaths
+> Task :androidApp:compileDebugNavigationResources
+> Task :feature:cast:compileAndroidMain
+> Task :feature:cast:bundleAndroidMainClassesToCompileJar
+> Task :shared:processAndroidMainManifest
+> Task :core:model:processAndroidMainManifest
+> Task :feature:cast:processAndroidMainManifest
+> Task :playback:api:compileAndroidMain
+> Task :playback:api:bundleAndroidMainClassesToCompileJar
+> Task :feature:download:processAndroidMainManifest
+> Task :feature:home:processAndroidMainManifest
+> Task :feature:localmusic:processAndroidMainManifest
+> Task :feature:localplaylist:processAndroidMainManifest
+> Task :feature:onboarding:processAndroidMainManifest
+> Task :feature:playback:processAndroidMainManifest
+> Task :feature:providerauth:processAndroidMainManifest
+> Task :feature:providercatalog:processAndroidMainManifest
+> Task :feature:providerdetail:processAndroidMainManifest
+> Task :feature:recognition:processAndroidMainManifest
+> Task :feature:search:processAndroidMainManifest
+> Task :persistence:listening:compileAndroidMain
+> Task :persistence:listening:bundleAndroidMainClassesToCompileJar
+> Task :feature:settings:processAndroidMainManifest
+> Task :persistence:listening:processAndroidMainManifest
+> Task :persistence:settings:processAndroidMainManifest
+> Task :playback:api:processAndroidMainManifest
+> Task :provider:api:processAndroidMainManifest
+> Task :playback:runtime:processAndroidMainManifest
+> Task :provider:changqing:processAndroidMainManifest
+> Task :provider:bilibili:processAndroidMainManifest
+> Task :provider:community:processAndroidMainManifest
+> Task :provider:jamendo:processAndroidMainManifest
+> Task :provider:lxruntime:processAndroidMainManifest
+> Task :provider:modeb:processAndroidMainManifest
+> Task :provider:musicfree:processAndroidMainManifest
+> Task :provider:netease:processAndroidMainManifest
+> Task :provider:publicweb:processAndroidMainManifest
+> Task :provider:qqmusic:processAndroidMainManifest
+> Task :provider:quandouya:processAndroidMainManifest
+> Task :provider:sourceupdate:compileAndroidMain
+> Task :provider:sourceupdate:processAndroidMainManifest
+> Task :provider:runtime:processAndroidMainManifest
+> Task :provider:stellarwave:processAndroidMainManifest
+> Task :provider:ytmusic:processAndroidMainManifest
+> Task :feature:cast:bundleAndroidMainClassesToRuntimeJar
+> Task :feature:cast:processAndroidMainJavaRes
+> Task :feature:download:bundleAndroidMainClassesToRuntimeJar
+> Task :feature:download:processAndroidMainJavaRes
+> Task :feature:home:bundleAndroidMainClassesToRuntimeJar
+> Task :feature:home:processAndroidMainJavaRes
+> Task :feature:localmusic:bundleAndroidMainClassesToRuntimeJar
+> Task :feature:localmusic:processAndroidMainJavaRes
+> Task :provider:api:compileAndroidMain
+> Task :feature:localplaylist:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:api:bundleAndroidMainClassesToCompileJar
+> Task :feature:localplaylist:processAndroidMainJavaRes
+> Task :core:model:bundleAndroidMainClassesToRuntimeJar
+> Task :core:model:processAndroidMainJavaRes
+> Task :playback:runtime:compileAndroidMain
+> Task :playback:runtime:bundleAndroidMainClassesToCompileJar
+> Task :feature:onboarding:bundleAndroidMainClassesToRuntimeJar
+> Task :feature:onboarding:processAndroidMainJavaRes
+> Task :feature:providerauth:processAndroidMainJavaRes
+> Task :feature:providerauth:bundleAndroidMainClassesToRuntimeJar
+> Task :feature:providercatalog:processAndroidMainJavaRes
+> Task :feature:providercatalog:bundleAndroidMainClassesToRuntimeJar
+> Task :feature:providerdetail:processAndroidMainJavaRes
+> Task :feature:providerdetail:bundleAndroidMainClassesToRuntimeJar
+> Task :feature:search:bundleAndroidMainClassesToRuntimeJar
+> Task :feature:recognition:processAndroidMainJavaRes
+> Task :feature:recognition:bundleAndroidMainClassesToRuntimeJar
+> Task :feature:search:processAndroidMainJavaRes
+> Task :feature:settings:bundleAndroidMainClassesToRuntimeJar
+> Task :feature:settings:processAndroidMainJavaRes
+> Task :persistence:listening:processAndroidMainJavaRes
+> Task :persistence:listening:bundleAndroidMainClassesToRuntimeJar
+> Task :persistence:settings:processAndroidMainJavaRes
+> Task :persistence:settings:bundleAndroidMainClassesToRuntimeJar
+> Task :playback:api:processAndroidMainJavaRes
+> Task :playback:runtime:bundleAndroidMainClassesToRuntimeJar
+> Task :playback:runtime:processAndroidMainJavaRes
+> Task :playback:api:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:api:processAndroidMainJavaRes
+> Task :provider:api:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:modeb:processAndroidMainJavaRes
+> Task :provider:modeb:bundleAndroidMainClassesToRuntimeJar
+
+> Task :provider:sourceupdate:compileAndroidMain
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/sourceupdate/src/commonMain/kotlin/org/feeluown/mobile/sourceupdate/CommunityDiscoveryRepository.kt:248:83 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/sourceupdate/src/commonMain/kotlin/org/feeluown/mobile/sourceupdate/SourceCatalogUpdater.kt:105:26 No cast needed.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/sourceupdate/src/commonMain/kotlin/org/feeluown/mobile/sourceupdate/SourceCatalogUpdater.kt:226:69 Unnecessary non-null assertion (!!) on a non-null receiver of type 'CatalogLoad.Loaded'.
+
+> Task :provider:sourceupdate:processAndroidMainJavaRes
+> Task :provider:sourceupdate:bundleAndroidMainClassesToCompileJar
+> Task :provider:sourceupdate:bundleAndroidMainClassesToRuntimeJar
+> Task :androidApp:createDebugCompatibleScreenManifests
+> Task :androidApp:extractDeepLinksDebug
+> Task :androidApp:processDebugMainManifest
+> Task :androidApp:processDebugManifest
+> Task :androidApp:preDebugUnitTestBuild UP-TO-DATE
+> Task :androidApp:javaPreCompileDebugUnitTest
+> Task :androidApp:koverFindJar
+> Task :androidApp:processDebugManifestForPackage
+> Task :androidApp:mergeDebugResources
+> Task :androidApp:processDebugResources
+
+> Task :provider:runtime:compileAndroidMain
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/commonMain/kotlin/org/feeluown/mobile/provider/core/aggregate/ChineseAggregateBackendPool.kt:351:54 Redundant call of conversion method.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/commonMain/kotlin/org/feeluown/mobile/provider/core/aggregate/ChineseAggregateBackendPool.kt:353:52 Redundant call of conversion method.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/commonMain/kotlin/org/feeluown/mobile/provider/core/aggregate/ChineseAggregateBackendPool.kt:354:64 Redundant call of conversion method.
+
+> Task :provider:runtime:processAndroidMainJavaRes
+> Task :provider:runtime:bundleAndroidMainClassesToCompileJar
+> Task :provider:runtime:bundleAndroidMainClassesToRuntimeJar
+> Task :feature:playback:compileAndroidMain
+> Task :feature:playback:bundleAndroidMainClassesToCompileJar
+> Task :provider:jamendo:compileAndroidMain
+> Task :provider:jamendo:bundleAndroidMainClassesToCompileJar
+> Task :provider:changqing:compileAndroidMain
+> Task :provider:changqing:bundleAndroidMainClassesToCompileJar
+
+> Task :provider:lxruntime:compileAndroidMain
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/lxruntime/src/commonMain/kotlin/org/feeluown/mobile/provider/lx/LxPlatformSearchers.kt:209:56 Unnecessary safe call on a non-null receiver of type 'String'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/lxruntime/src/commonMain/kotlin/org/feeluown/mobile/provider/lx/LxScriptRuntime.kt:390:85 Expression is unused.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/lxruntime/src/commonMain/kotlin/org/feeluown/mobile/provider/lx/LxScriptRuntime.kt:488:33 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+
+> Task :provider:publicweb:compileAndroidMain
+> Task :provider:publicweb:bundleAndroidMainClassesToCompileJar
+> Task :provider:bilibili:compileAndroidMain
+> Task :provider:bilibili:bundleAndroidMainClassesToCompileJar
+> Task :provider:lxruntime:bundleAndroidMainClassesToCompileJar
+> Task :provider:community:compileAndroidMain
+> Task :provider:quandouya:compileAndroidMain
+> Task :provider:netease:compileAndroidMain
+> Task :provider:community:bundleAndroidMainClassesToCompileJar
+> Task :provider:quandouya:bundleAndroidMainClassesToCompileJar
+> Task :provider:netease:bundleAndroidMainClassesToCompileJar
+> Task :feature:playback:processAndroidMainJavaRes
+> Task :provider:bilibili:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:bilibili:processAndroidMainJavaRes
+> Task :feature:playback:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:changqing:processAndroidMainJavaRes
+> Task :provider:changqing:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:community:processAndroidMainJavaRes
+> Task :provider:jamendo:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:jamendo:processAndroidMainJavaRes
+> Task :provider:lxruntime:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:lxruntime:processAndroidMainJavaRes
+> Task :provider:community:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:netease:processAndroidMainJavaRes
+> Task :provider:netease:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:publicweb:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:publicweb:processAndroidMainJavaRes
+> Task :provider:quandouya:processAndroidMainJavaRes
+> Task :provider:quandouya:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:qqmusic:compileAndroidMain
+> Task :provider:qqmusic:bundleAndroidMainClassesToCompileJar
+> Task :provider:qqmusic:processAndroidMainJavaRes
+> Task :provider:qqmusic:bundleAndroidMainClassesToRuntimeJar
+
+> Task :provider:musicfree:compileAndroidMain
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/musicfree/src/commonMain/kotlin/org/feeluown/mobile/provider/musicfree/MusicFreeSandboxSession.kt:76:85 Expression is unused.
+
+> Task :provider:stellarwave:compileAndroidMain
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/stellarwave/src/commonMain/kotlin/org/feeluown/mobile/provider/stellarwave/StellarWaveProvider.kt:298:43 'companion object Key : AbstractCoroutineContextKey<ContinuationInterceptor, CoroutineDispatcher>' is deprecated. Use ContinuationInterceptor.Key and attempt casting the context element to CoroutineDispatcher instead.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/stellarwave/src/commonMain/kotlin/org/feeluown/mobile/provider/stellarwave/StellarWaveProvider.kt:312:47 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+
+> Task :provider:musicfree:bundleAndroidMainClassesToCompileJar
+> Task :provider:musicfree:processAndroidMainJavaRes
+> Task :provider:musicfree:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:stellarwave:bundleAndroidMainClassesToCompileJar
+> Task :provider:stellarwave:processAndroidMainJavaRes
+> Task :provider:stellarwave:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:ytmusic:compileAndroidMain
+> Task :provider:ytmusic:bundleAndroidMainClassesToCompileJar
+> Task :provider:ytmusic:processAndroidMainJavaRes
+> Task :provider:ytmusic:bundleAndroidMainClassesToRuntimeJar
+> Task :shared:compileAndroidMain
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/androidMain/kotlin/org/feeluown/mobile/SupportedLinksSettings.android.kt:25:13 Expression is unused.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/commonMain/kotlin/org/feeluown/mobile/feature/playlistmigration/PlaylistMigrationScreen.kt:116:35 Condition is always 'true'.
+
+> Task :shared:processAndroidMainJavaRes
+> Task :shared:bundleAndroidMainClassesToCompileJar
+> Task :shared:bundleAndroidMainClassesToRuntimeJar
+> Task :androidApp:compileDebugKotlin
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/main/kotlin/org/feeluown/mobile/AndroidDownloadRepository.kt:329:50 Unnecessary safe call on a non-null receiver of type 'HttpURLConnection'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/main/kotlin/org/feeluown/mobile/AndroidOfflineAwareDownloadRepository.kt:76:49 Unnecessary safe call on a non-null receiver of type 'DownloadTask'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/main/kotlin/org/feeluown/mobile/VerifiedDownloadPipeline.kt:411:67 Java type mismatch: inferred type is 'Class<*>?', but 'Class<*>' was expected.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/main/kotlin/org/feeluown/mobile/VerifiedDownloadPipeline.kt:413:65 Java type mismatch: inferred type is 'Class<*>?', but 'Class<*>' was expected.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/main/kotlin/org/feeluown/mobile/VerifiedDownloadPipeline.kt:423:71 Java type mismatch: inferred type is 'Class<*>?', but 'Class<*>' was expected.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/main/kotlin/org/feeluown/mobile/VerifiedDownloadPipeline.kt:533:18 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'File?'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/main/kotlin/org/feeluown/mobile/VerifiedDownloadPipeline.kt:533:35 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'File?'.
+
+> Task :androidApp:compileDebugJavaWithJavac
+> Task :androidApp:processDebugJavaRes
+> Task :androidApp:bundleDebugClassesToRuntimeJar
+> Task :androidApp:bundleDebugClassesToCompileJar
+
+> Task :androidApp:compileDebugUnitTestKotlin
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/DataUpgradeSafetyTest.kt:71:35 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K627PlaybackTimelineStrategyTest.kt:63:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K627PlaybackTimelineStrategyTest.kt:85:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K627PlaybackTimelineStrategyTest.kt:120:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K627PlaybackTimelineStrategyTest.kt:214:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K627PlaybackTimelineStrategyTest.kt:223:13 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K628PreloadRegistryAndWindowTest.kt:52:82 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K628PreloadRegistryAndWindowTest.kt:55:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K628PreloadRegistryAndWindowTest.kt:76:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K628PreloadRegistryAndWindowTest.kt:79:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K631PreloadPumpSchedulingTest.kt:51:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K631PreloadPumpSchedulingTest.kt:57:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K631PreloadPumpSchedulingTest.kt:63:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K631PreloadPumpSchedulingTest.kt:68:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K631PreloadPumpSchedulingTest.kt:88:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K631PreloadPumpSchedulingTest.kt:91:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K631PreloadPumpSchedulingTest.kt:110:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K631PreloadPumpSchedulingTest.kt:115:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/PermissionRecoveryContractTest.kt:34:35 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/PreloadWindowControllerTest.kt:48:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/PreloadWindowControllerTest.kt:76:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/PreloadWindowControllerTest.kt:96:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/PreloadWindowControllerTest.kt:101:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/PreloadWindowControllerTest.kt:102:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/PreloadWindowControllerTest.kt:121:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/PreloadWindowControllerTest.kt:132:13 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/PreloadWindowControllerTest.kt:143:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/PreloadWindowControllerTest.kt:161:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/PreloadWindowControllerTest.kt:167:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/PreloadWindowControllerTest.kt:174:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/ReleaseConfigurationAuditTest.kt:219:35 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+
+> Task :androidApp:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :androidApp:processDebugUnitTestJavaRes
+> Task :androidApp:testDebugUnitTest
+> Task :ciAndroidTest
+
+[Incubating] Problems report is available at: file:///E:/mypro/.wb_d_ws/FuoEvolve/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 6m 17s
+325 actionable tasks: 325 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.5.0/userguide/configuration_cache_enabling.html

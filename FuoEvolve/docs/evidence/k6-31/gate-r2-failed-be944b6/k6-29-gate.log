@@ -1,0 +1,1301 @@
+Starting a Gradle Daemon, 3 stopped Daemons could not be reused, use --status for details
+> Task :feature:onboarding:checkOnboardingFeatureBoundaries
+> Task :feature:download:checkOfflineFeatureBoundaries
+> Task :feature:home:checkHomeFeatureBoundaries
+> Task :feature:providerauth:checkProviderFeatureBoundaries
+> Task :feature:cast:checkCastFeatureBoundaries
+> Task :feature:settings:checkSettingsFeatureBoundaries
+> Task :provider:bilibili:checkP5BilibiliBoundaries
+> Task :provider:netease:checkConcreteProviderBoundaries
+> Task :provider:qqmusic:checkConcreteProviderBoundaries
+> Task :provider:ytmusic:checkConcreteProviderBoundaries
+> Task :persistence:settings:checkP4CloseoutBoundaries
+> Task :androidApp:preBuild UP-TO-DATE
+> Task :androidApp:preReleaseBuild UP-TO-DATE
+> Task :feature:cast:androidPreBuild UP-TO-DATE
+> Task :core:model:androidPreBuild UP-TO-DATE
+> Task :feature:cast:preAndroidMainBuild UP-TO-DATE
+> Task :core:model:preAndroidMainBuild UP-TO-DATE
+> Task :feature:providerdetail:checkProviderDetailFeatureBoundaries
+> Task :feature:download:androidPreBuild UP-TO-DATE
+> Task :feature:download:preAndroidMainBuild UP-TO-DATE
+> Task :feature:download:writeAndroidMainAarMetadata
+> Task :feature:cast:writeAndroidMainAarMetadata
+> Task :feature:home:androidPreBuild UP-TO-DATE
+> Task :feature:home:preAndroidMainBuild UP-TO-DATE
+> Task :feature:localmusic:androidPreBuild UP-TO-DATE
+> Task :feature:localmusic:preAndroidMainBuild UP-TO-DATE
+> Task :core:model:writeAndroidMainAarMetadata
+> Task :feature:localplaylist:androidPreBuild UP-TO-DATE
+> Task :feature:localplaylist:preAndroidMainBuild UP-TO-DATE
+> Task :feature:home:writeAndroidMainAarMetadata
+> Task :feature:onboarding:androidPreBuild UP-TO-DATE
+> Task :feature:onboarding:preAndroidMainBuild UP-TO-DATE
+> Task :feature:localmusic:writeAndroidMainAarMetadata
+> Task :feature:providerauth:androidPreBuild UP-TO-DATE
+> Task :feature:providerauth:preAndroidMainBuild UP-TO-DATE
+> Task :feature:localplaylist:writeAndroidMainAarMetadata
+> Task :feature:providercatalog:androidPreBuild UP-TO-DATE
+> Task :feature:providercatalog:preAndroidMainBuild UP-TO-DATE
+> Task :feature:onboarding:writeAndroidMainAarMetadata
+> Task :feature:providerdetail:androidPreBuild UP-TO-DATE
+> Task :feature:providerdetail:preAndroidMainBuild UP-TO-DATE
+> Task :feature:providerauth:writeAndroidMainAarMetadata
+> Task :feature:providercatalog:writeAndroidMainAarMetadata
+> Task :feature:recognition:androidPreBuild UP-TO-DATE
+> Task :feature:recognition:preAndroidMainBuild UP-TO-DATE
+> Task :feature:search:androidPreBuild UP-TO-DATE
+> Task :feature:search:preAndroidMainBuild UP-TO-DATE
+> Task :feature:providerdetail:writeAndroidMainAarMetadata
+> Task :feature:settings:androidPreBuild UP-TO-DATE
+> Task :feature:settings:preAndroidMainBuild UP-TO-DATE
+> Task :feature:recognition:writeAndroidMainAarMetadata
+> Task :persistence:listening:androidPreBuild UP-TO-DATE
+> Task :persistence:listening:preAndroidMainBuild UP-TO-DATE
+> Task :feature:settings:writeAndroidMainAarMetadata
+> Task :persistence:settings:androidPreBuild UP-TO-DATE
+> Task :persistence:settings:preAndroidMainBuild UP-TO-DATE
+> Task :feature:search:writeAndroidMainAarMetadata
+> Task :playback:api:androidPreBuild UP-TO-DATE
+> Task :playback:api:preAndroidMainBuild UP-TO-DATE
+> Task :persistence:listening:writeAndroidMainAarMetadata
+> Task :playback:runtime:androidPreBuild UP-TO-DATE
+> Task :playback:runtime:preAndroidMainBuild UP-TO-DATE
+> Task :persistence:settings:writeAndroidMainAarMetadata
+> Task :provider:api:androidPreBuild UP-TO-DATE
+> Task :provider:api:preAndroidMainBuild UP-TO-DATE
+> Task :playback:api:writeAndroidMainAarMetadata
+> Task :provider:bilibili:androidPreBuild UP-TO-DATE
+> Task :provider:bilibili:preAndroidMainBuild UP-TO-DATE
+> Task :playback:runtime:writeAndroidMainAarMetadata
+> Task :provider:changqing:androidPreBuild UP-TO-DATE
+> Task :provider:changqing:preAndroidMainBuild UP-TO-DATE
+> Task :provider:api:writeAndroidMainAarMetadata
+> Task :provider:community:androidPreBuild UP-TO-DATE
+> Task :provider:community:preAndroidMainBuild UP-TO-DATE
+> Task :provider:bilibili:writeAndroidMainAarMetadata
+> Task :provider:jamendo:androidPreBuild UP-TO-DATE
+> Task :provider:jamendo:preAndroidMainBuild UP-TO-DATE
+> Task :provider:changqing:writeAndroidMainAarMetadata
+> Task :provider:lxruntime:androidPreBuild UP-TO-DATE
+> Task :provider:lxruntime:preAndroidMainBuild UP-TO-DATE
+> Task :provider:community:writeAndroidMainAarMetadata
+> Task :provider:modeb:androidPreBuild UP-TO-DATE
+> Task :provider:modeb:preAndroidMainBuild UP-TO-DATE
+> Task :provider:jamendo:writeAndroidMainAarMetadata
+> Task :provider:musicfree:androidPreBuild UP-TO-DATE
+> Task :provider:musicfree:preAndroidMainBuild UP-TO-DATE
+> Task :provider:modeb:writeAndroidMainAarMetadata
+> Task :provider:lxruntime:writeAndroidMainAarMetadata
+> Task :provider:publicweb:androidPreBuild UP-TO-DATE
+> Task :provider:netease:androidPreBuild UP-TO-DATE
+> Task :provider:publicweb:preAndroidMainBuild UP-TO-DATE
+> Task :provider:netease:preAndroidMainBuild UP-TO-DATE
+> Task :shared:checkP4ContractBoundaries
+> Task :shared:androidPreBuild UP-TO-DATE
+> Task :shared:preAndroidMainBuild UP-TO-DATE
+> Task :provider:netease:writeAndroidMainAarMetadata
+> Task :provider:qqmusic:androidPreBuild UP-TO-DATE
+> Task :provider:qqmusic:preAndroidMainBuild UP-TO-DATE
+> Task :provider:publicweb:writeAndroidMainAarMetadata
+> Task :provider:musicfree:writeAndroidMainAarMetadata
+> Task :provider:quandouya:androidPreBuild UP-TO-DATE
+> Task :provider:runtime:androidPreBuild UP-TO-DATE
+> Task :provider:quandouya:preAndroidMainBuild UP-TO-DATE
+> Task :provider:runtime:preAndroidMainBuild UP-TO-DATE
+> Task :shared:writeAndroidMainAarMetadata
+> Task :provider:sourceupdate:androidPreBuild UP-TO-DATE
+> Task :provider:sourceupdate:preAndroidMainBuild UP-TO-DATE
+> Task :provider:quandouya:writeAndroidMainAarMetadata
+> Task :provider:stellarwave:androidPreBuild UP-TO-DATE
+> Task :provider:stellarwave:preAndroidMainBuild UP-TO-DATE
+> Task :provider:runtime:writeAndroidMainAarMetadata
+> Task :provider:ytmusic:androidPreBuild UP-TO-DATE
+> Task :provider:ytmusic:preAndroidMainBuild UP-TO-DATE
+> Task :provider:qqmusic:writeAndroidMainAarMetadata
+> Task :androidApp:preDebugBuild UP-TO-DATE
+> Task :provider:sourceupdate:writeAndroidMainAarMetadata
+> Task :provider:stellarwave:writeAndroidMainAarMetadata
+> Task :provider:ytmusic:writeAndroidMainAarMetadata
+> Task :core:model:generateAndroidMainEmptyResourceFiles
+> Task :feature:cast:generateAndroidMainEmptyResourceFiles
+> Task :shared:generateAndroidMainEmptyResourceFiles
+> Task :feature:download:generateAndroidMainEmptyResourceFiles
+> Task :feature:home:generateAndroidMainEmptyResourceFiles
+> Task :feature:localmusic:generateAndroidMainEmptyResourceFiles
+> Task :feature:localplaylist:generateAndroidMainEmptyResourceFiles
+> Task :feature:onboarding:generateAndroidMainEmptyResourceFiles
+> Task :feature:providerauth:generateAndroidMainEmptyResourceFiles
+> Task :feature:providercatalog:generateAndroidMainEmptyResourceFiles
+> Task :feature:providerdetail:generateAndroidMainEmptyResourceFiles
+> Task :androidApp:generateDebugBuildConfig
+> Task :feature:recognition:generateAndroidMainEmptyResourceFiles
+> Task :feature:search:generateAndroidMainEmptyResourceFiles
+> Task :feature:settings:generateAndroidMainEmptyResourceFiles
+> Task :persistence:settings:generateAndroidMainEmptyResourceFiles
+> Task :androidApp:generateDebugResources
+> Task :persistence:listening:generateAndroidMainEmptyResourceFiles
+> Task :playback:api:generateAndroidMainEmptyResourceFiles
+> Task :playback:runtime:generateAndroidMainEmptyResourceFiles
+> Task :provider:bilibili:generateAndroidMainEmptyResourceFiles
+> Task :provider:api:generateAndroidMainEmptyResourceFiles
+> Task :provider:changqing:generateAndroidMainEmptyResourceFiles
+> Task :provider:community:generateAndroidMainEmptyResourceFiles
+> Task :provider:jamendo:generateAndroidMainEmptyResourceFiles
+> Task :provider:lxruntime:generateAndroidMainEmptyResourceFiles
+> Task :provider:modeb:generateAndroidMainEmptyResourceFiles
+> Task :provider:musicfree:generateAndroidMainEmptyResourceFiles
+> Task :provider:publicweb:generateAndroidMainEmptyResourceFiles
+> Task :provider:qqmusic:generateAndroidMainEmptyResourceFiles
+> Task :provider:quandouya:generateAndroidMainEmptyResourceFiles
+> Task :provider:runtime:generateAndroidMainEmptyResourceFiles
+> Task :provider:netease:generateAndroidMainEmptyResourceFiles
+> Task :provider:stellarwave:generateAndroidMainEmptyResourceFiles
+> Task :provider:sourceupdate:generateAndroidMainEmptyResourceFiles
+> Task :provider:ytmusic:generateAndroidMainEmptyResourceFiles
+> Task :core:model:kmpPartiallyResolvedDependenciesChecker
+> Task :core:model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :checkAppLoggerUsage
+> Task :androidApp:packageDebugResources
+> Task :feature:download:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:download:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :checkArchitectureBoundaries
+> Task :feature:home:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:home:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:playback:checkPlaybackFeatureBoundaries
+> Task :ciArchitectureCheck
+> Task :feature:playback:androidPreBuild UP-TO-DATE
+> Task :feature:playback:preAndroidMainBuild UP-TO-DATE
+> Task :feature:playback:writeAndroidMainAarMetadata
+> Task :feature:cast:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:playback:generateAndroidMainEmptyResourceFiles
+> Task :feature:cast:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:localmusic:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:localmusic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :androidApp:checkReleaseAarMetadata
+> Task :androidApp:processDebugNavigationResources
+> Task :shared:kmpPartiallyResolvedDependenciesChecker
+> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :shared:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :shared:generateResourceAccessorsForAndroidMain SKIPPED
+> Task :shared:convertXmlValueResourcesForCommonMain NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForCommonMain NO-SOURCE
+> Task :shared:generateResourceAccessorsForCommonMain SKIPPED
+> Task :shared:generateActualResourceCollectorsForAndroidMain SKIPPED
+> Task :shared:generateComposeResClass SKIPPED
+> Task :shared:generateExpectResourceCollectorsForCommonMain SKIPPED
+> Task :feature:localplaylist:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:localplaylist:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :androidApp:parseDebugLocalResources
+> Task :androidApp:generateDebugRFile
+> Task :feature:onboarding:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:onboarding:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:model:compileAndroidMain
+> Task :feature:download:compileAndroidMain
+> Task :feature:home:compileAndroidMain
+> Task :feature:onboarding:compileAndroidMain
+> Task :feature:localmusic:compileAndroidMain
+> Task :feature:localplaylist:compileAndroidMain
+> Task :feature:localplaylist:bundleAndroidMainClassesToCompileJar
+> Task :feature:playback:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:playback:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:playback:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :feature:playback:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :feature:playback:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :feature:playback:generateResourceAccessorsForAndroidMain SKIPPED
+> Task :feature:playback:convertXmlValueResourcesForCommonMain NO-SOURCE
+> Task :feature:playback:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :feature:playback:prepareComposeResourcesTaskForCommonMain NO-SOURCE
+> Task :feature:playback:generateResourceAccessorsForCommonMain SKIPPED
+> Task :feature:playback:generateActualResourceCollectorsForAndroidMain SKIPPED
+> Task :feature:playback:generateComposeResClass SKIPPED
+> Task :feature:playback:generateExpectResourceCollectorsForCommonMain SKIPPED
+> Task :playback:api:kmpPartiallyResolvedDependenciesChecker
+> Task :playback:api:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:api:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:api:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:download:bundleAndroidMainClassesToCompileJar
+> Task :feature:providercatalog:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:providercatalog:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:onboarding:bundleAndroidMainClassesToCompileJar
+> Task :feature:localmusic:bundleAndroidMainClassesToCompileJar
+> Task :feature:providerdetail:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:providerdetail:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:providerauth:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:providerauth:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:recognition:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:recognition:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:home:bundleAndroidMainClassesToCompileJar
+> Task :feature:search:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:search:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:providerauth:compileAndroidMain
+> Task :feature:providerauth:bundleAndroidMainClassesToCompileJar
+> Task :feature:settings:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:settings:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:providercatalog:compileAndroidMain
+> Task :feature:providercatalog:bundleAndroidMainClassesToCompileJar
+> Task :persistence:settings:kmpPartiallyResolvedDependenciesChecker
+> Task :persistence:settings:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:search:compileAndroidMain
+> Task :feature:search:bundleAndroidMainClassesToCompileJar
+> Task :playback:runtime:kmpPartiallyResolvedDependenciesChecker
+> Task :playback:runtime:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:bilibili:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:bilibili:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:modeb:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:modeb:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:recognition:compileAndroidMain
+> Task :feature:providerdetail:compileAndroidMain
+> Task :feature:recognition:bundleAndroidMainClassesToCompileJar
+> Task :feature:providerdetail:bundleAndroidMainClassesToCompileJar
+> Task :provider:runtime:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:runtime:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:changqing:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:changqing:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:community:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:community:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:jamendo:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:jamendo:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:sourceupdate:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:sourceupdate:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:lxruntime:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:lxruntime:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:musicfree:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:musicfree:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:netease:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:netease:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:publicweb:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:publicweb:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:qqmusic:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:qqmusic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:quandouya:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:quandouya:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:stellarwave:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:stellarwave:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:ytmusic:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:ytmusic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :persistence:listening:kmpPartiallyResolvedDependenciesChecker
+> Task :persistence:listening:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:model:bundleAndroidMainClassesToCompileJar
+> Task :feature:settings:compileAndroidMain
+> Task :persistence:settings:compileAndroidMain
+> Task :persistence:listening:generateCommonMainListeningHistoryDatabaseInterface
+> Task :feature:settings:bundleAndroidMainClassesToCompileJar
+> Task :persistence:settings:bundleAndroidMainClassesToCompileJar
+> Task :provider:modeb:compileAndroidMain
+> Task :provider:modeb:bundleAndroidMainClassesToCompileJar
+> Task :androidApp:javaPreCompileDebug
+> Task :androidApp:checkDebugAarMetadata
+> Task :androidApp:mapDebugSourceSetPaths
+> Task :androidApp:compileDebugNavigationResources
+> Task :feature:cast:compileAndroidMain
+> Task :feature:cast:bundleAndroidMainClassesToCompileJar
+> Task :shared:processAndroidMainManifest
+> Task :core:model:processAndroidMainManifest
+> Task :feature:cast:processAndroidMainManifest
+> Task :playback:api:compileAndroidMain
+> Task :playback:api:bundleAndroidMainClassesToCompileJar
+> Task :feature:download:processAndroidMainManifest
+> Task :feature:home:processAndroidMainManifest
+> Task :feature:localmusic:processAndroidMainManifest
+> Task :feature:localplaylist:processAndroidMainManifest
+> Task :feature:onboarding:processAndroidMainManifest
+> Task :feature:playback:processAndroidMainManifest
+> Task :feature:providerauth:processAndroidMainManifest
+> Task :feature:providercatalog:processAndroidMainManifest
+> Task :feature:providerdetail:processAndroidMainManifest
+> Task :feature:recognition:processAndroidMainManifest
+> Task :feature:search:processAndroidMainManifest
+> Task :persistence:listening:compileAndroidMain
+> Task :persistence:listening:bundleAndroidMainClassesToCompileJar
+> Task :feature:settings:processAndroidMainManifest
+> Task :persistence:listening:processAndroidMainManifest
+> Task :persistence:settings:processAndroidMainManifest
+> Task :playback:api:processAndroidMainManifest
+> Task :provider:api:processAndroidMainManifest
+> Task :playback:runtime:processAndroidMainManifest
+> Task :provider:changqing:processAndroidMainManifest
+> Task :provider:bilibili:processAndroidMainManifest
+> Task :provider:community:processAndroidMainManifest
+> Task :provider:jamendo:processAndroidMainManifest
+> Task :provider:lxruntime:processAndroidMainManifest
+> Task :provider:modeb:processAndroidMainManifest
+> Task :provider:musicfree:processAndroidMainManifest
+> Task :provider:netease:processAndroidMainManifest
+> Task :provider:publicweb:processAndroidMainManifest
+> Task :provider:qqmusic:processAndroidMainManifest
+> Task :provider:quandouya:processAndroidMainManifest
+> Task :provider:sourceupdate:compileAndroidMain
+> Task :provider:sourceupdate:processAndroidMainManifest
+> Task :provider:runtime:processAndroidMainManifest
+> Task :provider:stellarwave:processAndroidMainManifest
+> Task :provider:ytmusic:processAndroidMainManifest
+> Task :feature:cast:bundleAndroidMainClassesToRuntimeJar
+> Task :feature:cast:processAndroidMainJavaRes
+> Task :feature:download:bundleAndroidMainClassesToRuntimeJar
+> Task :feature:download:processAndroidMainJavaRes
+> Task :feature:home:bundleAndroidMainClassesToRuntimeJar
+> Task :feature:home:processAndroidMainJavaRes
+> Task :feature:localmusic:bundleAndroidMainClassesToRuntimeJar
+> Task :feature:localmusic:processAndroidMainJavaRes
+> Task :provider:api:compileAndroidMain
+> Task :feature:localplaylist:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:api:bundleAndroidMainClassesToCompileJar
+> Task :feature:localplaylist:processAndroidMainJavaRes
+> Task :core:model:bundleAndroidMainClassesToRuntimeJar
+> Task :core:model:processAndroidMainJavaRes
+> Task :playback:runtime:compileAndroidMain
+> Task :playback:runtime:bundleAndroidMainClassesToCompileJar
+> Task :feature:onboarding:bundleAndroidMainClassesToRuntimeJar
+> Task :feature:onboarding:processAndroidMainJavaRes
+> Task :feature:providerauth:processAndroidMainJavaRes
+> Task :feature:providerauth:bundleAndroidMainClassesToRuntimeJar
+> Task :feature:providercatalog:processAndroidMainJavaRes
+> Task :feature:providercatalog:bundleAndroidMainClassesToRuntimeJar
+> Task :feature:providerdetail:processAndroidMainJavaRes
+> Task :feature:providerdetail:bundleAndroidMainClassesToRuntimeJar
+> Task :feature:search:bundleAndroidMainClassesToRuntimeJar
+> Task :feature:recognition:processAndroidMainJavaRes
+> Task :feature:recognition:bundleAndroidMainClassesToRuntimeJar
+> Task :feature:search:processAndroidMainJavaRes
+> Task :feature:settings:bundleAndroidMainClassesToRuntimeJar
+> Task :feature:settings:processAndroidMainJavaRes
+> Task :persistence:listening:processAndroidMainJavaRes
+> Task :persistence:listening:bundleAndroidMainClassesToRuntimeJar
+> Task :persistence:settings:processAndroidMainJavaRes
+> Task :persistence:settings:bundleAndroidMainClassesToRuntimeJar
+> Task :playback:api:processAndroidMainJavaRes
+> Task :playback:runtime:bundleAndroidMainClassesToRuntimeJar
+> Task :playback:runtime:processAndroidMainJavaRes
+> Task :playback:api:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:api:processAndroidMainJavaRes
+> Task :provider:api:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:modeb:processAndroidMainJavaRes
+> Task :provider:modeb:bundleAndroidMainClassesToRuntimeJar
+
+> Task :provider:sourceupdate:compileAndroidMain
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/sourceupdate/src/commonMain/kotlin/org/feeluown/mobile/sourceupdate/CommunityDiscoveryRepository.kt:248:83 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/sourceupdate/src/commonMain/kotlin/org/feeluown/mobile/sourceupdate/SourceCatalogUpdater.kt:105:26 No cast needed.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/sourceupdate/src/commonMain/kotlin/org/feeluown/mobile/sourceupdate/SourceCatalogUpdater.kt:226:69 Unnecessary non-null assertion (!!) on a non-null receiver of type 'CatalogLoad.Loaded'.
+
+> Task :provider:sourceupdate:processAndroidMainJavaRes
+> Task :provider:sourceupdate:bundleAndroidMainClassesToCompileJar
+> Task :provider:sourceupdate:bundleAndroidMainClassesToRuntimeJar
+> Task :androidApp:createDebugCompatibleScreenManifests
+> Task :androidApp:extractDeepLinksDebug
+> Task :androidApp:processDebugMainManifest
+> Task :androidApp:processDebugManifest
+> Task :androidApp:preDebugUnitTestBuild UP-TO-DATE
+> Task :androidApp:javaPreCompileDebugUnitTest
+> Task :androidApp:koverFindJar
+> Task :androidApp:processDebugManifestForPackage
+> Task :androidApp:mergeDebugResources
+> Task :androidApp:processDebugResources
+
+> Task :provider:runtime:compileAndroidMain
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/commonMain/kotlin/org/feeluown/mobile/provider/core/aggregate/ChineseAggregateBackendPool.kt:351:54 Redundant call of conversion method.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/commonMain/kotlin/org/feeluown/mobile/provider/core/aggregate/ChineseAggregateBackendPool.kt:353:52 Redundant call of conversion method.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/commonMain/kotlin/org/feeluown/mobile/provider/core/aggregate/ChineseAggregateBackendPool.kt:354:64 Redundant call of conversion method.
+
+> Task :provider:runtime:processAndroidMainJavaRes
+> Task :provider:runtime:bundleAndroidMainClassesToCompileJar
+> Task :provider:runtime:bundleAndroidMainClassesToRuntimeJar
+> Task :feature:playback:compileAndroidMain
+> Task :feature:playback:bundleAndroidMainClassesToCompileJar
+> Task :provider:jamendo:compileAndroidMain
+> Task :provider:jamendo:bundleAndroidMainClassesToCompileJar
+> Task :provider:changqing:compileAndroidMain
+> Task :provider:changqing:bundleAndroidMainClassesToCompileJar
+
+> Task :provider:lxruntime:compileAndroidMain
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/lxruntime/src/commonMain/kotlin/org/feeluown/mobile/provider/lx/LxPlatformSearchers.kt:209:56 Unnecessary safe call on a non-null receiver of type 'String'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/lxruntime/src/commonMain/kotlin/org/feeluown/mobile/provider/lx/LxScriptRuntime.kt:390:85 Expression is unused.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/lxruntime/src/commonMain/kotlin/org/feeluown/mobile/provider/lx/LxScriptRuntime.kt:488:33 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+
+> Task :provider:publicweb:compileAndroidMain
+> Task :provider:publicweb:bundleAndroidMainClassesToCompileJar
+> Task :provider:bilibili:compileAndroidMain
+> Task :provider:bilibili:bundleAndroidMainClassesToCompileJar
+> Task :provider:lxruntime:bundleAndroidMainClassesToCompileJar
+> Task :provider:community:compileAndroidMain
+> Task :provider:quandouya:compileAndroidMain
+> Task :provider:netease:compileAndroidMain
+> Task :provider:community:bundleAndroidMainClassesToCompileJar
+> Task :provider:quandouya:bundleAndroidMainClassesToCompileJar
+> Task :provider:netease:bundleAndroidMainClassesToCompileJar
+> Task :feature:playback:processAndroidMainJavaRes
+> Task :provider:bilibili:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:bilibili:processAndroidMainJavaRes
+> Task :feature:playback:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:changqing:processAndroidMainJavaRes
+> Task :provider:changqing:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:community:processAndroidMainJavaRes
+> Task :provider:jamendo:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:jamendo:processAndroidMainJavaRes
+> Task :provider:lxruntime:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:lxruntime:processAndroidMainJavaRes
+> Task :provider:community:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:netease:processAndroidMainJavaRes
+> Task :provider:netease:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:publicweb:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:publicweb:processAndroidMainJavaRes
+> Task :provider:quandouya:processAndroidMainJavaRes
+> Task :provider:quandouya:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:qqmusic:compileAndroidMain
+> Task :provider:qqmusic:bundleAndroidMainClassesToCompileJar
+> Task :provider:qqmusic:processAndroidMainJavaRes
+> Task :provider:qqmusic:bundleAndroidMainClassesToRuntimeJar
+
+> Task :provider:musicfree:compileAndroidMain
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/musicfree/src/commonMain/kotlin/org/feeluown/mobile/provider/musicfree/MusicFreeSandboxSession.kt:76:85 Expression is unused.
+
+> Task :provider:stellarwave:compileAndroidMain
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/stellarwave/src/commonMain/kotlin/org/feeluown/mobile/provider/stellarwave/StellarWaveProvider.kt:298:43 'companion object Key : AbstractCoroutineContextKey<ContinuationInterceptor, CoroutineDispatcher>' is deprecated. Use ContinuationInterceptor.Key and attempt casting the context element to CoroutineDispatcher instead.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/stellarwave/src/commonMain/kotlin/org/feeluown/mobile/provider/stellarwave/StellarWaveProvider.kt:312:47 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+
+> Task :provider:musicfree:bundleAndroidMainClassesToCompileJar
+> Task :provider:musicfree:processAndroidMainJavaRes
+> Task :provider:musicfree:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:stellarwave:bundleAndroidMainClassesToCompileJar
+> Task :provider:stellarwave:processAndroidMainJavaRes
+> Task :provider:stellarwave:bundleAndroidMainClassesToRuntimeJar
+> Task :provider:ytmusic:compileAndroidMain
+> Task :provider:ytmusic:bundleAndroidMainClassesToCompileJar
+> Task :provider:ytmusic:processAndroidMainJavaRes
+> Task :provider:ytmusic:bundleAndroidMainClassesToRuntimeJar
+> Task :shared:compileAndroidMain
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/androidMain/kotlin/org/feeluown/mobile/SupportedLinksSettings.android.kt:25:13 Expression is unused.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/commonMain/kotlin/org/feeluown/mobile/feature/playlistmigration/PlaylistMigrationScreen.kt:116:35 Condition is always 'true'.
+
+> Task :shared:processAndroidMainJavaRes
+> Task :shared:bundleAndroidMainClassesToCompileJar
+> Task :shared:bundleAndroidMainClassesToRuntimeJar
+> Task :androidApp:compileDebugKotlin
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/main/kotlin/org/feeluown/mobile/AndroidDownloadRepository.kt:329:50 Unnecessary safe call on a non-null receiver of type 'HttpURLConnection'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/main/kotlin/org/feeluown/mobile/AndroidOfflineAwareDownloadRepository.kt:76:49 Unnecessary safe call on a non-null receiver of type 'DownloadTask'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/main/kotlin/org/feeluown/mobile/VerifiedDownloadPipeline.kt:411:67 Java type mismatch: inferred type is 'Class<*>?', but 'Class<*>' was expected.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/main/kotlin/org/feeluown/mobile/VerifiedDownloadPipeline.kt:413:65 Java type mismatch: inferred type is 'Class<*>?', but 'Class<*>' was expected.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/main/kotlin/org/feeluown/mobile/VerifiedDownloadPipeline.kt:423:71 Java type mismatch: inferred type is 'Class<*>?', but 'Class<*>' was expected.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/main/kotlin/org/feeluown/mobile/VerifiedDownloadPipeline.kt:533:18 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'File?'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/main/kotlin/org/feeluown/mobile/VerifiedDownloadPipeline.kt:533:35 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'File?'.
+
+> Task :androidApp:compileDebugJavaWithJavac
+> Task :androidApp:processDebugJavaRes
+> Task :androidApp:bundleDebugClassesToRuntimeJar
+> Task :androidApp:bundleDebugClassesToCompileJar
+
+> Task :androidApp:compileDebugUnitTestKotlin
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/DataUpgradeSafetyTest.kt:71:35 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K627PlaybackTimelineStrategyTest.kt:63:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K627PlaybackTimelineStrategyTest.kt:85:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K627PlaybackTimelineStrategyTest.kt:120:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K627PlaybackTimelineStrategyTest.kt:214:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K627PlaybackTimelineStrategyTest.kt:223:13 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K628PreloadRegistryAndWindowTest.kt:52:82 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K628PreloadRegistryAndWindowTest.kt:55:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K628PreloadRegistryAndWindowTest.kt:76:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K628PreloadRegistryAndWindowTest.kt:79:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K631PreloadPumpSchedulingTest.kt:51:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K631PreloadPumpSchedulingTest.kt:57:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K631PreloadPumpSchedulingTest.kt:63:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K631PreloadPumpSchedulingTest.kt:68:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K631PreloadPumpSchedulingTest.kt:88:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K631PreloadPumpSchedulingTest.kt:91:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K631PreloadPumpSchedulingTest.kt:110:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/K631PreloadPumpSchedulingTest.kt:115:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/PermissionRecoveryContractTest.kt:34:35 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/PreloadWindowControllerTest.kt:48:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/PreloadWindowControllerTest.kt:76:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/PreloadWindowControllerTest.kt:96:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/PreloadWindowControllerTest.kt:101:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/PreloadWindowControllerTest.kt:102:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/PreloadWindowControllerTest.kt:121:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/PreloadWindowControllerTest.kt:132:13 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/PreloadWindowControllerTest.kt:143:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/PreloadWindowControllerTest.kt:161:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/PreloadWindowControllerTest.kt:167:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/PreloadWindowControllerTest.kt:174:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/androidApp/src/test/kotlin/org/feeluown/mobile/ReleaseConfigurationAuditTest.kt:219:35 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+
+> Task :androidApp:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :androidApp:processDebugUnitTestJavaRes
+> Task :androidApp:testDebugUnitTest
+> Task :ciAndroidTest
+
+[Incubating] Problems report is available at: file:///E:/mypro/.wb_d_ws/FuoEvolve/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 6m 17s
+325 actionable tasks: 325 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.5.0/userguide/configuration_cache_enabling.html
+> Task :desktopRuntime:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:model:kmpPartiallyResolvedDependenciesChecker
+> Task :core:model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:download:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:download:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:localmusic:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:localmusic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:home:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:home:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :shared:checkDesktopMainComposeLibrariesCompatibility
+> Task :feature:localmusic:compileKotlinDesktop
+> Task :feature:download:desktopProcessResources NO-SOURCE
+> Task :feature:download:processDesktopMainResources SKIPPED
+> Task :feature:home:desktopProcessResources NO-SOURCE
+> Task :feature:home:processDesktopMainResources SKIPPED
+> Task :feature:localmusic:compileDesktopMainJava NO-SOURCE
+> Task :feature:localmusic:desktopProcessResources NO-SOURCE
+> Task :feature:localmusic:processDesktopMainResources SKIPPED
+> Task :feature:localmusic:desktopMainClasses
+> Task :feature:localmusic:desktopJar
+> Task :feature:localplaylist:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:localplaylist:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:download:compileKotlinDesktop
+> Task :feature:download:compileDesktopMainJava NO-SOURCE
+> Task :feature:download:desktopMainClasses
+> Task :feature:download:desktopJar
+> Task :feature:onboarding:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:onboarding:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:cast:kmpPartiallyResolvedDependenciesChecker
+> Task :core:model:desktopProcessResources NO-SOURCE
+> Task :core:model:processDesktopMainResources SKIPPED
+> Task :feature:cast:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:cast:desktopProcessResources NO-SOURCE
+> Task :feature:cast:processDesktopMainResources SKIPPED
+> Task :feature:playback:checkDesktopMainComposeLibrariesCompatibility
+> Task :feature:playback:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:playback:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:playback:convertXmlValueResourcesForCommonMain NO-SOURCE
+> Task :feature:playback:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :feature:playback:prepareComposeResourcesTaskForCommonMain NO-SOURCE
+> Task :feature:playback:generateResourceAccessorsForCommonMain SKIPPED
+> Task :feature:playback:convertXmlValueResourcesForDesktopMain NO-SOURCE
+> Task :feature:playback:copyNonXmlValueResourcesForDesktopMain NO-SOURCE
+> Task :feature:playback:prepareComposeResourcesTaskForDesktopMain NO-SOURCE
+> Task :feature:playback:generateResourceAccessorsForDesktopMain SKIPPED
+> Task :feature:playback:generateActualResourceCollectorsForDesktopMain SKIPPED
+> Task :feature:playback:generateComposeResClass SKIPPED
+> Task :feature:playback:generateExpectResourceCollectorsForCommonMain SKIPPED
+> Task :playback:api:kmpPartiallyResolvedDependenciesChecker
+> Task :playback:api:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :playback:api:desktopProcessResources NO-SOURCE
+> Task :playback:api:processDesktopMainResources SKIPPED
+> Task :provider:api:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:api:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:api:desktopProcessResources NO-SOURCE
+> Task :provider:api:processDesktopMainResources SKIPPED
+> Task :feature:home:compileKotlinDesktop
+> Task :feature:home:compileDesktopMainJava NO-SOURCE
+> Task :feature:home:desktopMainClasses
+> Task :feature:home:desktopJar
+> Task :feature:providerauth:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:providerauth:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:playback:assembleDesktopMainResources
+> Task :feature:playback:desktopProcessResources
+> Task :feature:playback:processDesktopMainResources SKIPPED
+> Task :feature:providercatalog:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:providercatalog:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :shared:kmpPartiallyResolvedDependenciesChecker
+> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :shared:convertXmlValueResourcesForCommonMain NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForCommonMain NO-SOURCE
+> Task :shared:generateResourceAccessorsForCommonMain SKIPPED
+> Task :shared:convertXmlValueResourcesForDesktopMain NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForDesktopMain NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForDesktopMain NO-SOURCE
+> Task :shared:generateResourceAccessorsForDesktopMain SKIPPED
+> Task :shared:generateActualResourceCollectorsForDesktopMain SKIPPED
+> Task :shared:generateComposeResClass SKIPPED
+> Task :shared:generateExpectResourceCollectorsForCommonMain SKIPPED
+> Task :feature:localplaylist:desktopProcessResources NO-SOURCE
+> Task :feature:localplaylist:processDesktopMainResources SKIPPED
+> Task :feature:onboarding:desktopProcessResources NO-SOURCE
+> Task :feature:onboarding:processDesktopMainResources SKIPPED
+> Task :feature:providerauth:desktopProcessResources NO-SOURCE
+> Task :feature:providerauth:processDesktopMainResources SKIPPED
+> Task :feature:providercatalog:desktopProcessResources NO-SOURCE
+> Task :feature:providercatalog:processDesktopMainResources SKIPPED
+> Task :feature:providerdetail:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:providerdetail:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:onboarding:compileKotlinDesktop
+> Task :feature:onboarding:compileDesktopMainJava NO-SOURCE
+> Task :feature:onboarding:desktopMainClasses
+> Task :feature:onboarding:desktopJar
+> Task :feature:recognition:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:recognition:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:localplaylist:compileKotlinDesktop
+> Task :feature:localplaylist:compileDesktopMainJava NO-SOURCE
+> Task :feature:localplaylist:desktopMainClasses
+> Task :feature:localplaylist:desktopJar
+> Task :feature:search:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:search:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:providercatalog:compileKotlinDesktop
+> Task :feature:providercatalog:compileDesktopMainJava NO-SOURCE
+> Task :feature:providercatalog:desktopMainClasses
+> Task :feature:providercatalog:desktopJar
+> Task :feature:providerdetail:desktopProcessResources NO-SOURCE
+> Task :feature:providerdetail:processDesktopMainResources SKIPPED
+> Task :feature:settings:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:settings:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:providerauth:compileKotlinDesktop
+> Task :feature:providerauth:compileDesktopMainJava NO-SOURCE
+> Task :feature:providerauth:desktopMainClasses
+> Task :feature:providerauth:desktopJar
+> Task :persistence:settings:kmpPartiallyResolvedDependenciesChecker
+> Task :feature:search:desktopProcessResources NO-SOURCE
+> Task :feature:search:processDesktopMainResources SKIPPED
+> Task :feature:recognition:desktopProcessResources NO-SOURCE
+> Task :feature:recognition:processDesktopMainResources SKIPPED
+> Task :persistence:settings:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:providerdetail:compileKotlinDesktop
+> Task :feature:providerdetail:compileDesktopMainJava NO-SOURCE
+> Task :feature:providerdetail:desktopMainClasses
+> Task :feature:providerdetail:desktopJar
+> Task :feature:settings:desktopProcessResources NO-SOURCE
+> Task :feature:settings:processDesktopMainResources SKIPPED
+> Task :persistence:settings:desktopProcessResources NO-SOURCE
+> Task :persistence:settings:processDesktopMainResources SKIPPED
+> Task :playback:runtime:kmpPartiallyResolvedDependenciesChecker
+> Task :playback:runtime:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :playback:runtime:desktopProcessResources NO-SOURCE
+> Task :playback:runtime:processDesktopMainResources SKIPPED
+> Task :provider:bilibili:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:bilibili:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:modeb:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:modeb:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:model:compileKotlinDesktop
+> Task :feature:search:compileKotlinDesktop
+> Task :feature:search:compileDesktopMainJava NO-SOURCE
+> Task :feature:search:desktopMainClasses
+> Task :feature:search:desktopJar
+> Task :provider:runtime:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:runtime:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:runtime:desktopProcessResources NO-SOURCE
+> Task :provider:runtime:processDesktopMainResources SKIPPED
+> Task :provider:bilibili:desktopProcessResources NO-SOURCE
+> Task :provider:bilibili:processDesktopMainResources SKIPPED
+> Task :provider:changqing:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:changqing:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:changqing:desktopProcessResources NO-SOURCE
+> Task :provider:changqing:processDesktopMainResources SKIPPED
+> Task :provider:community:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:community:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:community:desktopProcessResources NO-SOURCE
+> Task :provider:community:processDesktopMainResources SKIPPED
+> Task :provider:jamendo:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:jamendo:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:jamendo:desktopProcessResources NO-SOURCE
+> Task :provider:jamendo:processDesktopMainResources SKIPPED
+> Task :provider:lxruntime:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:lxruntime:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:sourceupdate:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:sourceupdate:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:recognition:compileKotlinDesktop
+> Task :feature:recognition:compileDesktopMainJava NO-SOURCE
+> Task :feature:recognition:desktopMainClasses
+> Task :feature:recognition:desktopJar
+> Task :provider:modeb:desktopProcessResources NO-SOURCE
+> Task :provider:modeb:processDesktopMainResources SKIPPED
+> Task :provider:lxruntime:desktopProcessResources NO-SOURCE
+> Task :provider:lxruntime:processDesktopMainResources SKIPPED
+> Task :provider:musicfree:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:musicfree:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:musicfree:desktopProcessResources NO-SOURCE
+> Task :provider:musicfree:processDesktopMainResources SKIPPED
+> Task :provider:netease:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:netease:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:netease:desktopProcessResources NO-SOURCE
+> Task :provider:netease:processDesktopMainResources SKIPPED
+> Task :provider:publicweb:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:publicweb:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:publicweb:desktopProcessResources NO-SOURCE
+> Task :provider:publicweb:processDesktopMainResources SKIPPED
+> Task :provider:qqmusic:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:qqmusic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:qqmusic:desktopProcessResources NO-SOURCE
+> Task :provider:qqmusic:processDesktopMainResources SKIPPED
+> Task :provider:quandouya:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:quandouya:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:quandouya:desktopProcessResources NO-SOURCE
+> Task :provider:quandouya:processDesktopMainResources SKIPPED
+> Task :provider:stellarwave:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:stellarwave:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:stellarwave:desktopProcessResources NO-SOURCE
+> Task :provider:stellarwave:processDesktopMainResources SKIPPED
+> Task :provider:ytmusic:kmpPartiallyResolvedDependenciesChecker
+> Task :provider:ytmusic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :provider:ytmusic:desktopProcessResources NO-SOURCE
+> Task :provider:ytmusic:processDesktopMainResources SKIPPED
+> Task :shared:assembleDesktopMainResources
+> Task :shared:desktopProcessResources
+> Task :shared:processDesktopMainResources SKIPPED
+> Task :persistence:listening:kmpPartiallyResolvedDependenciesChecker
+> Task :persistence:listening:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:settings:compileKotlinDesktop
+> Task :feature:settings:compileDesktopMainJava NO-SOURCE
+> Task :feature:settings:desktopMainClasses
+> Task :feature:settings:desktopJar
+> Task :persistence:listening:desktopProcessResources NO-SOURCE
+> Task :persistence:listening:processDesktopMainResources SKIPPED
+> Task :persistence:settings:compileKotlinDesktop
+> Task :persistence:settings:compileDesktopMainJava NO-SOURCE
+> Task :persistence:settings:desktopMainClasses
+> Task :persistence:settings:desktopJar
+> Task :desktopRuntime:processResources
+> Task :desktopRuntime:koverFindJar
+> Task :desktopRuntime:processTestResources NO-SOURCE
+> Task :core:model:desktopTestProcessResources NO-SOURCE
+> Task :core:model:processDesktopTestResources SKIPPED
+> Task :core:model:koverFindJar
+> Task :feature:cast:desktopTestProcessResources NO-SOURCE
+> Task :feature:cast:processDesktopTestResources SKIPPED
+> Task :shared:checkDesktopTestComposeLibrariesCompatibility
+> Task :shared:convertXmlValueResourcesForCommonTest NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForCommonTest NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForCommonTest NO-SOURCE
+> Task :shared:generateResourceAccessorsForCommonTest SKIPPED
+> Task :shared:convertXmlValueResourcesForDesktopTest NO-SOURCE
+> Task :feature:cast:koverFindJar
+> Task :shared:copyNonXmlValueResourcesForDesktopTest NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForDesktopTest NO-SOURCE
+> Task :shared:generateResourceAccessorsForDesktopTest SKIPPED
+> Task :shared:assembleDesktopTestResources
+> Task :shared:desktopTestProcessResources
+> Task :shared:processDesktopTestResources SKIPPED
+> Task :shared:koverFindJar
+> Task :core:model:compileDesktopMainJava NO-SOURCE
+> Task :core:model:desktopMainClasses
+> Task :core:model:desktopJar
+> Task :provider:modeb:compileKotlinDesktop
+> Task :persistence:listening:generateCommonMainListeningHistoryDatabaseInterface
+> Task :feature:download:compileTestKotlinDesktop
+> Task :provider:modeb:compileDesktopMainJava NO-SOURCE
+> Task :provider:modeb:desktopMainClasses
+> Task :provider:modeb:desktopJar
+> Task :provider:sourceupdate:desktopProcessResources NO-SOURCE
+> Task :provider:sourceupdate:processDesktopMainResources SKIPPED
+> Task :feature:home:compileTestKotlinDesktop
+> Task :feature:cast:compileKotlinDesktop
+> Task :feature:cast:compileDesktopMainJava NO-SOURCE
+> Task :feature:cast:desktopMainClasses
+> Task :feature:cast:desktopJar
+
+> Task :feature:cast:compileTestKotlinDesktop
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:26:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:47:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:66:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:83:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:115:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:138:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:159:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:182:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:184:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:207:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:211:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:216:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:237:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:239:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:262:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:264:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:282:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:284:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:289:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:297:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:312:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:314:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:319:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:325:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:341:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:344:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:350:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:365:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:367:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:373:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:380:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:402:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:404:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:408:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:414:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:430:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:432:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:437:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:457:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:459:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:465:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:474:13 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:478:13 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:488:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:503:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:505:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:516:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:521:13 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:525:13 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:534:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:549:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:551:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:555:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:561:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:581:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:583:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastControllerTest.kt:588:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastReliabilityTest.kt:50:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastReliabilityTest.kt:76:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastReliabilityTest.kt:97:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastReliabilityTest.kt:115:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastReliabilityTest.kt:131:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastReliabilityTest.kt:136:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastReliabilityTest.kt:147:13 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastReliabilityTest.kt:156:13 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastReliabilityTest.kt:162:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastReliabilityTest.kt:171:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastReliabilityTest.kt:186:13 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastReliabilityTest.kt:190:13 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastReliabilityTest.kt:195:17 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastReliabilityTest.kt:198:17 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastReliabilityTest.kt:208:13 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastReliabilityTest.kt:223:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastReliabilityTest.kt:227:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastReliabilityTest.kt:230:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastReliabilityTest.kt:238:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastReliabilityTest.kt:252:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastReliabilityTest.kt:255:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastReliabilityTest.kt:259:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastReliabilityTest.kt:266:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastReliabilityTest.kt:280:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastReliabilityTest.kt:282:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastReliabilityTest.kt:286:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/cast/src/commonTest/kotlin/org/feeluown/mobile/CastReliabilityTest.kt:297:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+
+> Task :provider:api:compileKotlinDesktop
+> Task :provider:api:compileDesktopMainJava NO-SOURCE
+> Task :provider:api:desktopMainClasses
+> Task :provider:api:desktopJar
+> Task :feature:download:compileDesktopTestJava NO-SOURCE
+> Task :feature:download:desktopTestProcessResources NO-SOURCE
+> Task :feature:download:processDesktopTestResources SKIPPED
+> Task :feature:download:desktopTestClasses
+> Task :feature:download:koverFindJar
+> Task :provider:sourceupdate:compileKotlinDesktop
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/sourceupdate/src/commonMain/kotlin/org/feeluown/mobile/sourceupdate/CommunityDiscoveryRepository.kt:248:83 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/sourceupdate/src/commonMain/kotlin/org/feeluown/mobile/sourceupdate/SourceCatalogUpdater.kt:105:26 No cast needed.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/sourceupdate/src/commonMain/kotlin/org/feeluown/mobile/sourceupdate/SourceCatalogUpdater.kt:226:69 Unnecessary non-null assertion (!!) on a non-null receiver of type 'CatalogLoad.Loaded'.
+
+> Task :feature:cast:compileDesktopTestJava NO-SOURCE
+> Task :feature:cast:desktopTestClasses
+> Task :core:model:compileTestKotlinDesktop
+> Task :core:model:compileDesktopTestJava NO-SOURCE
+> Task :core:model:desktopTestClasses
+> Task :persistence:listening:compileKotlinDesktop
+> Task :persistence:listening:compileDesktopMainJava NO-SOURCE
+> Task :persistence:listening:desktopMainClasses
+> Task :persistence:listening:desktopJar
+> Task :feature:home:compileDesktopTestJava NO-SOURCE
+> Task :feature:home:desktopTestProcessResources NO-SOURCE
+> Task :feature:home:processDesktopTestResources SKIPPED
+> Task :feature:home:desktopTestClasses
+> Task :feature:home:koverFindJar
+> Task :playback:api:compileKotlinDesktop
+> Task :playback:api:compileDesktopMainJava NO-SOURCE
+> Task :playback:api:desktopMainClasses
+> Task :playback:api:desktopJar
+> Task :feature:download:desktopTest
+> Task :feature:home:desktopTest
+> Task :provider:sourceupdate:compileDesktopMainJava NO-SOURCE
+> Task :provider:sourceupdate:desktopMainClasses
+> Task :provider:sourceupdate:desktopJar
+> Task :feature:cast:desktopTest
+> Task :core:model:desktopTest
+> Task :feature:localmusic:desktopTestProcessResources NO-SOURCE
+> Task :feature:localmusic:processDesktopTestResources SKIPPED
+> Task :playback:runtime:compileKotlinDesktop
+> Task :playback:runtime:compileDesktopMainJava NO-SOURCE
+> Task :playback:runtime:desktopMainClasses
+> Task :feature:localmusic:koverFindJar
+> Task :playback:runtime:desktopJar
+> Task :feature:localmusic:compileTestKotlinDesktop
+> Task :feature:localmusic:compileDesktopTestJava NO-SOURCE
+> Task :feature:localmusic:desktopTestClasses
+> Task :feature:localplaylist:compileTestKotlinDesktop
+> Task :feature:localplaylist:compileDesktopTestJava NO-SOURCE
+> Task :feature:localplaylist:desktopTestProcessResources NO-SOURCE
+> Task :feature:localplaylist:processDesktopTestResources SKIPPED
+> Task :feature:localplaylist:desktopTestClasses
+> Task :feature:localplaylist:koverFindJar
+> Task :feature:playback:compileKotlinDesktop
+> Task :feature:onboarding:compileTestKotlinDesktop
+> Task :feature:onboarding:compileDesktopTestJava NO-SOURCE
+> Task :feature:onboarding:desktopTestProcessResources NO-SOURCE
+> Task :feature:onboarding:processDesktopTestResources SKIPPED
+> Task :feature:onboarding:desktopTestClasses
+> Task :feature:onboarding:koverFindJar
+> Task :provider:runtime:compileKotlinDesktop
+> Task :feature:providerauth:compileTestKotlinDesktop
+> Task :feature:playback:checkDesktopTestComposeLibrariesCompatibility
+> Task :feature:playback:convertXmlValueResourcesForCommonTest NO-SOURCE
+> Task :feature:playback:copyNonXmlValueResourcesForCommonTest NO-SOURCE
+> Task :feature:playback:prepareComposeResourcesTaskForCommonTest NO-SOURCE
+> Task :feature:playback:generateResourceAccessorsForCommonTest SKIPPED
+> Task :feature:playback:convertXmlValueResourcesForDesktopTest NO-SOURCE
+> Task :feature:playback:copyNonXmlValueResourcesForDesktopTest NO-SOURCE
+> Task :feature:playback:prepareComposeResourcesTaskForDesktopTest NO-SOURCE
+> Task :feature:playback:generateResourceAccessorsForDesktopTest SKIPPED
+> Task :feature:playback:assembleDesktopTestResources
+> Task :feature:playback:desktopTestProcessResources
+> Task :feature:playback:processDesktopTestResources SKIPPED
+> Task :feature:playback:koverFindJar
+> Task :feature:providerauth:compileDesktopTestJava NO-SOURCE
+> Task :feature:providerauth:desktopTestProcessResources NO-SOURCE
+> Task :feature:providerauth:processDesktopTestResources SKIPPED
+> Task :feature:providerauth:desktopTestClasses
+> Task :feature:providerauth:koverFindJar
+> Task :feature:localmusic:desktopTest
+> Task :feature:localplaylist:desktopTest
+> Task :feature:onboarding:desktopTest
+> Task :feature:providercatalog:desktopTestProcessResources NO-SOURCE
+> Task :feature:providercatalog:processDesktopTestResources SKIPPED
+> Task :feature:providerauth:desktopTest
+> Task :feature:providerdetail:desktopTestProcessResources NO-SOURCE
+> Task :feature:providerdetail:processDesktopTestResources SKIPPED
+> Task :feature:providercatalog:koverFindJar
+> Task :feature:providerdetail:koverFindJar
+> Task :feature:providercatalog:compileTestKotlinDesktop
+> Task :feature:providercatalog:compileDesktopTestJava NO-SOURCE
+> Task :feature:providercatalog:desktopTestClasses
+> Task :feature:providerdetail:compileTestKotlinDesktop
+> Task :feature:providerdetail:compileDesktopTestJava NO-SOURCE
+> Task :feature:providerdetail:desktopTestClasses
+> Task :feature:playback:compileDesktopMainJava NO-SOURCE
+> Task :feature:playback:desktopMainClasses
+> Task :feature:playback:desktopJar
+
+> Task :provider:runtime:compileKotlinDesktop
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/commonMain/kotlin/org/feeluown/mobile/provider/core/aggregate/ChineseAggregateBackendPool.kt:351:54 Redundant call of conversion method.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/commonMain/kotlin/org/feeluown/mobile/provider/core/aggregate/ChineseAggregateBackendPool.kt:353:52 Redundant call of conversion method.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/commonMain/kotlin/org/feeluown/mobile/provider/core/aggregate/ChineseAggregateBackendPool.kt:354:64 Redundant call of conversion method.
+
+> Task :feature:providercatalog:desktopTest
+> Task :provider:runtime:compileDesktopMainJava NO-SOURCE
+> Task :provider:runtime:desktopMainClasses
+> Task :provider:runtime:desktopJar
+> Task :feature:providerdetail:desktopTest
+> Task :feature:recognition:compileTestKotlinDesktop
+> Task :feature:search:compileTestKotlinDesktop
+> Task :feature:playback:compileTestKotlinDesktop
+> Task :feature:settings:compileTestKotlinDesktop
+> Task :provider:changqing:compileKotlinDesktop
+> Task :provider:changqing:compileDesktopMainJava NO-SOURCE
+> Task :provider:changqing:desktopMainClasses
+> Task :provider:changqing:desktopJar
+> Task :provider:jamendo:compileKotlinDesktop
+> Task :provider:jamendo:compileDesktopMainJava NO-SOURCE
+> Task :provider:jamendo:desktopMainClasses
+> Task :provider:jamendo:desktopJar
+> Task :provider:bilibili:compileKotlinDesktop
+> Task :provider:bilibili:compileDesktopMainJava NO-SOURCE
+> Task :provider:bilibili:desktopMainClasses
+> Task :provider:bilibili:desktopJar
+> Task :provider:publicweb:compileKotlinDesktop
+> Task :provider:publicweb:compileDesktopMainJava NO-SOURCE
+> Task :provider:publicweb:desktopMainClasses
+> Task :provider:publicweb:desktopJar
+
+> Task :provider:lxruntime:compileKotlinDesktop
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/lxruntime/src/commonMain/kotlin/org/feeluown/mobile/provider/lx/LxPlatformSearchers.kt:209:56 Unnecessary safe call on a non-null receiver of type 'String'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/lxruntime/src/commonMain/kotlin/org/feeluown/mobile/provider/lx/LxScriptRuntime.kt:390:85 Expression is unused.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/lxruntime/src/commonMain/kotlin/org/feeluown/mobile/provider/lx/LxScriptRuntime.kt:488:33 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+
+> Task :provider:quandouya:compileKotlinDesktop
+> Task :provider:quandouya:compileDesktopMainJava NO-SOURCE
+> Task :provider:quandouya:desktopMainClasses
+> Task :provider:quandouya:desktopJar
+> Task :provider:lxruntime:compileDesktopMainJava NO-SOURCE
+> Task :provider:lxruntime:desktopMainClasses
+> Task :provider:lxruntime:desktopJar
+> Task :provider:netease:compileKotlinDesktop
+> Task :provider:netease:compileDesktopMainJava NO-SOURCE
+> Task :provider:netease:desktopMainClasses
+> Task :provider:netease:desktopJar
+
+> Task :feature:playback:compileTestKotlinDesktop
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/playback/src/commonTest/kotlin/org/feeluown/mobile/K629AutoAdvanceAndFailoverBudgetTest.kt:173:35 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/feature/playback/src/commonTest/kotlin/org/feeluown/mobile/K629AutoAdvanceAndFailoverBudgetTest.kt:181:37 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+
+> Task :feature:playback:compileDesktopTestJava NO-SOURCE
+> Task :feature:playback:desktopTestClasses
+> Task :provider:community:compileKotlinDesktop
+> Task :provider:community:compileDesktopMainJava NO-SOURCE
+> Task :provider:community:desktopMainClasses
+> Task :provider:community:desktopJar
+> Task :feature:recognition:compileDesktopTestJava NO-SOURCE
+> Task :feature:recognition:desktopTestProcessResources NO-SOURCE
+> Task :feature:recognition:processDesktopTestResources SKIPPED
+> Task :feature:recognition:desktopTestClasses
+> Task :feature:recognition:koverFindJar
+> Task :provider:qqmusic:compileKotlinDesktop
+> Task :provider:qqmusic:compileDesktopMainJava NO-SOURCE
+> Task :provider:qqmusic:desktopMainClasses
+> Task :provider:qqmusic:desktopJar
+> Task :feature:search:compileDesktopTestJava NO-SOURCE
+> Task :feature:search:desktopTestProcessResources NO-SOURCE
+> Task :feature:search:processDesktopTestResources SKIPPED
+> Task :feature:search:desktopTestClasses
+> Task :feature:search:koverFindJar
+
+> Task :provider:stellarwave:compileKotlinDesktop
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/stellarwave/src/commonMain/kotlin/org/feeluown/mobile/provider/stellarwave/StellarWaveProvider.kt:298:43 'companion object Key : AbstractCoroutineContextKey<ContinuationInterceptor, CoroutineDispatcher>' is deprecated. Use ContinuationInterceptor.Key and attempt casting the context element to CoroutineDispatcher instead.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/stellarwave/src/commonMain/kotlin/org/feeluown/mobile/provider/stellarwave/StellarWaveProvider.kt:312:47 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+
+> Task :feature:recognition:desktopTest
+> Task :feature:settings:compileDesktopTestJava NO-SOURCE
+> Task :feature:settings:desktopTestProcessResources NO-SOURCE
+> Task :feature:settings:processDesktopTestResources SKIPPED
+> Task :feature:settings:desktopTestClasses
+> Task :feature:settings:koverFindJar
+
+> Task :provider:musicfree:compileKotlinDesktop
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/musicfree/src/commonMain/kotlin/org/feeluown/mobile/provider/musicfree/MusicFreeSandboxSession.kt:76:85 Expression is unused.
+
+> Task :provider:ytmusic:compileKotlinDesktop
+> Task :provider:ytmusic:compileDesktopMainJava NO-SOURCE
+> Task :provider:ytmusic:desktopMainClasses
+> Task :provider:ytmusic:desktopJar
+> Task :feature:playback:desktopTest
+> Task :provider:stellarwave:compileDesktopMainJava NO-SOURCE
+> Task :provider:stellarwave:desktopMainClasses
+> Task :provider:stellarwave:desktopJar
+> Task :provider:musicfree:compileDesktopMainJava NO-SOURCE
+> Task :provider:musicfree:desktopMainClasses
+> Task :provider:musicfree:desktopJar
+> Task :feature:settings:desktopTest
+> Task :feature:search:desktopTest
+> Task :persistence:listening:compileTestKotlinDesktop
+> Task :persistence:listening:compileDesktopTestJava NO-SOURCE
+> Task :persistence:listening:desktopTestProcessResources NO-SOURCE
+> Task :persistence:listening:processDesktopTestResources SKIPPED
+> Task :persistence:listening:desktopTestClasses
+> Task :persistence:listening:koverFindJar
+
+> Task :playback:api:compileTestKotlinDesktop
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/playback/api/src/commonTest/kotlin/org/feeluown/mobile/UnifiedPlaybackRouterTest.kt:166:42 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+
+> Task :persistence:settings:compileTestKotlinDesktop
+> Task :persistence:settings:compileDesktopTestJava NO-SOURCE
+> Task :persistence:settings:desktopTestProcessResources NO-SOURCE
+> Task :persistence:settings:processDesktopTestResources SKIPPED
+> Task :persistence:settings:desktopTestClasses
+> Task :persistence:settings:koverFindJar
+> Task :playback:runtime:compileTestKotlinDesktop
+> Task :playback:api:desktopTestProcessResources NO-SOURCE
+> Task :playback:api:processDesktopTestResources SKIPPED
+> Task :playback:api:koverFindJar
+> Task :playback:runtime:compileDesktopTestJava NO-SOURCE
+> Task :playback:runtime:desktopTestProcessResources NO-SOURCE
+> Task :playback:runtime:processDesktopTestResources SKIPPED
+> Task :playback:runtime:desktopTestClasses
+> Task :playback:runtime:koverFindJar
+> Task :playback:api:compileDesktopTestJava NO-SOURCE
+> Task :playback:api:desktopTestClasses
+> Task :persistence:listening:desktopTest
+> Task :provider:api:compileTestKotlinDesktop
+> Task :provider:api:desktopTestProcessResources NO-SOURCE
+> Task :provider:api:compileDesktopTestJava NO-SOURCE
+> Task :provider:api:processDesktopTestResources SKIPPED
+> Task :provider:api:desktopTestClasses
+> Task :provider:api:koverFindJar
+> Task :persistence:settings:desktopTest
+> Task :provider:api:desktopTest
+> Task :playback:runtime:desktopTest
+> Task :provider:bilibili:desktopTestProcessResources NO-SOURCE
+> Task :provider:bilibili:processDesktopTestResources SKIPPED
+> Task :provider:bilibili:koverFindJar
+> Task :playback:api:desktopTest
+> Task :shared:compileKotlinDesktop
+> Task :provider:bilibili:compileTestKotlinDesktop
+> Task :provider:bilibili:compileDesktopTestJava NO-SOURCE
+> Task :provider:bilibili:desktopTestClasses
+> Task :provider:changqing:compileTestKotlinDesktop
+> Task :provider:changqing:compileDesktopTestJava NO-SOURCE
+> Task :provider:changqing:desktopTestProcessResources NO-SOURCE
+> Task :provider:changqing:processDesktopTestResources SKIPPED
+> Task :provider:changqing:desktopTestClasses
+> Task :provider:changqing:koverFindJar
+
+> Task :provider:jamendo:compileTestKotlinDesktop
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/jamendo/src/desktopTest/kotlin/org/feeluown/mobile/provider/jamendo/JamendoEndToEndTest.kt:108:74 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/jamendo/src/desktopTest/kotlin/org/feeluown/mobile/provider/jamendo/JamendoEndToEndTest.kt:140:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'MatchResult'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/jamendo/src/desktopTest/kotlin/org/feeluown/mobile/provider/jamendo/JamendoEndToEndTest.kt:179:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'JamendoTrack'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/jamendo/src/desktopTest/kotlin/org/feeluown/mobile/provider/jamendo/JamendoEndToEndTest.kt:184:42 Unnecessary non-null assertion (!!) on a non-null receiver of type 'JamendoTrack'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/jamendo/src/desktopTest/kotlin/org/feeluown/mobile/provider/jamendo/JamendoProductionPathTest.kt:86:49 Unnecessary non-null assertion (!!) on a non-null receiver of type 'JamendoTrack'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/jamendo/src/desktopTest/kotlin/org/feeluown/mobile/provider/jamendo/JamendoProductionPathTest.kt:93:46 Unnecessary non-null assertion (!!) on a non-null receiver of type 'JamendoTrack'.
+
+> Task :provider:bilibili:desktopTest
+> Task :provider:jamendo:desktopTestProcessResources NO-SOURCE
+> Task :provider:jamendo:processDesktopTestResources SKIPPED
+> Task :provider:jamendo:koverFindJar
+> Task :provider:community:desktopTestProcessResources NO-SOURCE
+> Task :provider:community:processDesktopTestResources SKIPPED
+> Task :provider:community:koverFindJar
+> Task :provider:jamendo:compileDesktopTestJava NO-SOURCE
+> Task :provider:jamendo:desktopTestClasses
+> Task :provider:changqing:desktopTest
+> Task :provider:community:compileTestKotlinDesktop
+> Task :provider:lxruntime:compileTestKotlinDesktop
+> Task :provider:jamendo:desktopTest
+> Task :provider:modeb:compileTestKotlinDesktop
+> Task :provider:modeb:compileDesktopTestJava NO-SOURCE
+> Task :provider:modeb:desktopTestProcessResources NO-SOURCE
+> Task :provider:modeb:processDesktopTestResources SKIPPED
+> Task :provider:modeb:desktopTestClasses
+> Task :provider:modeb:koverFindJar
+
+> Task :provider:lxruntime:compileTestKotlinDesktop
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/lxruntime/src/commonTest/kotlin/org/feeluown/mobile/provider/lx/LxMultiPlatformProviderTest.kt:43:54 The corresponding parameter in the supertype 'LxSongSearcher' is named 'platform'. This may cause problems when calling this function with named arguments.
+
+> Task :provider:lxruntime:desktopTestProcessResources
+> Task :provider:lxruntime:processDesktopTestResources SKIPPED
+> Task :provider:community:compileDesktopTestJava NO-SOURCE
+> Task :provider:community:desktopTestClasses
+> Task :provider:lxruntime:koverFindJar
+> Task :provider:lxruntime:compileDesktopTestJava NO-SOURCE
+> Task :provider:lxruntime:desktopTestClasses
+> Task :provider:modeb:desktopTest
+> Task :provider:musicfree:desktopTestProcessResources
+> Task :provider:musicfree:processDesktopTestResources SKIPPED
+> Task :provider:musicfree:koverFindJar
+> Task :provider:netease:desktopTestProcessResources NO-SOURCE
+> Task :provider:netease:processDesktopTestResources SKIPPED
+> Task :provider:netease:koverFindJar
+> Task :provider:musicfree:compileTestKotlinDesktop
+> Task :provider:netease:compileTestKotlinDesktop
+> Task :provider:netease:compileDesktopTestJava NO-SOURCE
+> Task :provider:netease:desktopTestClasses
+> Task :provider:publicweb:compileTestKotlinDesktop
+> Task :provider:publicweb:compileDesktopTestJava NO-SOURCE
+> Task :provider:publicweb:desktopTestProcessResources NO-SOURCE
+> Task :provider:publicweb:processDesktopTestResources SKIPPED
+> Task :provider:publicweb:desktopTestClasses
+> Task :provider:publicweb:koverFindJar
+> Task :provider:musicfree:compileDesktopTestJava NO-SOURCE
+> Task :provider:musicfree:desktopTestClasses
+> Task :provider:community:desktopTest
+> Task :provider:publicweb:desktopTest
+> Task :provider:netease:desktopTest
+> Task :provider:lxruntime:desktopTest
+> Task :provider:quandouya:compileTestKotlinDesktop
+> Task :provider:qqmusic:desktopTestProcessResources NO-SOURCE
+> Task :provider:qqmusic:processDesktopTestResources SKIPPED
+> Task :provider:qqmusic:koverFindJar
+> Task :provider:quandouya:compileDesktopTestJava NO-SOURCE
+> Task :provider:quandouya:desktopTestProcessResources NO-SOURCE
+> Task :provider:quandouya:processDesktopTestResources SKIPPED
+> Task :provider:quandouya:desktopTestClasses
+> Task :provider:quandouya:koverFindJar
+> Task :provider:qqmusic:compileTestKotlinDesktop
+> Task :provider:qqmusic:compileDesktopTestJava NO-SOURCE
+> Task :provider:qqmusic:desktopTestClasses
+> Task :provider:quandouya:desktopTest
+> Task :provider:musicfree:desktopTest
+> Task :provider:qqmusic:desktopTest
+> Task :provider:runtime:desktopTestProcessResources NO-SOURCE
+> Task :provider:runtime:processDesktopTestResources SKIPPED
+> Task :provider:runtime:koverFindJar
+> Task :provider:sourceupdate:desktopTestProcessResources NO-SOURCE
+> Task :provider:sourceupdate:processDesktopTestResources SKIPPED
+> Task :provider:sourceupdate:koverFindJar
+> Task :provider:runtime:compileTestKotlinDesktop
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/desktopTest/kotlin/org/feeluown/mobile/provider/core/aggregate/AggregateSchedulerTest.kt:203:34 No cast needed.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/desktopTest/kotlin/org/feeluown/mobile/provider/core/aggregate/K625ProductionSchedulerJvmRunner.kt:194:27 Redundant creation of Json format. Creating instances for each usage can be slow.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/desktopTest/kotlin/org/feeluown/mobile/provider/core/aggregate/K628CooldownHalfOpenTest.kt:62:51 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/desktopTest/kotlin/org/feeluown/mobile/provider/core/aggregate/K628CooldownHalfOpenTest.kt:143:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/runtime/src/desktopTest/kotlin/org/feeluown/mobile/provider/core/aggregate/StreamPreflightProbeTest.kt:227:42 No cast needed.
+
+> Task :provider:ytmusic:compileTestKotlinDesktop
+> Task :provider:stellarwave:desktopTestProcessResources NO-SOURCE
+> Task :provider:stellarwave:processDesktopTestResources SKIPPED
+
+> Task :provider:stellarwave:compileTestKotlinDesktop
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/stellarwave/src/commonTest/kotlin/org/feeluown/mobile/provider/stellarwave/K628BareTitleOriginalTest.kt:77:28 Unnecessary non-null assertion (!!) on a non-null receiver of type 'MusicTrack'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/stellarwave/src/commonTest/kotlin/org/feeluown/mobile/provider/stellarwave/K628BareTitleOriginalTest.kt:98:29 Unnecessary non-null assertion (!!) on a non-null receiver of type 'MusicTrack'.
+
+> Task :provider:ytmusic:compileDesktopTestJava NO-SOURCE
+> Task :provider:ytmusic:desktopTestProcessResources NO-SOURCE
+> Task :provider:ytmusic:processDesktopTestResources SKIPPED
+> Task :provider:ytmusic:desktopTestClasses
+> Task :provider:ytmusic:koverFindJar
+
+> Task :provider:sourceupdate:compileTestKotlinDesktop
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/sourceupdate/src/commonTest/kotlin/org/feeluown/mobile/sourceupdate/CommunitySourceRegistryTest.kt:137:72 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/sourceupdate/src/commonTest/kotlin/org/feeluown/mobile/sourceupdate/CommunitySourceRegistryTest.kt:140:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/sourceupdate/src/commonTest/kotlin/org/feeluown/mobile/sourceupdate/CommunityStaticReauditTest.kt:32:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/sourceupdate/src/commonTest/kotlin/org/feeluown/mobile/sourceupdate/PhaseG1RegistryTest.kt:22:32 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/sourceupdate/src/desktopTest/kotlin/org/feeluown/mobile/sourceupdate/K62StaticAuditHarness.kt:76:40 Unnecessary non-null assertion (!!) on a non-null receiver of type 'DomainGateResult'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/sourceupdate/src/desktopTest/kotlin/org/feeluown/mobile/sourceupdate/K62StaticAuditHarness.kt:77:43 Unnecessary non-null assertion (!!) on a non-null receiver of type 'DomainGateResult'.
+
+> Task :provider:runtime:compileDesktopTestJava NO-SOURCE
+> Task :provider:runtime:desktopTestClasses
+> Task :provider:stellarwave:koverFindJar
+> Task :provider:stellarwave:compileDesktopTestJava NO-SOURCE
+> Task :provider:stellarwave:desktopTestClasses
+> Task :provider:sourceupdate:compileDesktopTestJava NO-SOURCE
+> Task :provider:sourceupdate:desktopTestClasses
+
+> Task :provider:stellarwave:desktopTest
+
+K625StellarWaveIdentityAndFallbackTest[desktop] > 网易Top1为RyaVocal翻唱且4平台顺序不同时首选仍为周杰伦原唱[desktop] FAILED
+    java.util.NoSuchElementException at K625StellarWaveIdentityAndFallbackTest.kt:117
+
+> Task :provider:ytmusic:desktopTest
+> Task :desktopApp:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :desktopApp:convertXmlValueResourcesForMain NO-SOURCE
+> Task :desktopApp:copyNonXmlValueResourcesForMain NO-SOURCE
+> Task :desktopApp:prepareComposeResourcesTaskForMain NO-SOURCE
+> Task :desktopApp:generateResourceAccessorsForMain SKIPPED
+> Task :desktopApp:generateActualResourceCollectorsForMain SKIPPED
+> Task :desktopApp:generateComposeResClass SKIPPED
+> Task :desktopApp:assembleMainResources
+> Task :desktopApp:generateAppProperties
+> Task :desktopApp:generateDesktopVersionInfo
+> Task :desktopApp:processResources
+> Task :desktopApp:convertXmlValueResourcesForTest NO-SOURCE
+> Task :desktopApp:copyNonXmlValueResourcesForTest NO-SOURCE
+> Task :desktopApp:prepareComposeResourcesTaskForTest NO-SOURCE
+> Task :desktopApp:generateResourceAccessorsForTest SKIPPED
+> Task :desktopApp:koverFindJar
+> Task :desktopApp:assembleTestResources
+> Task :desktopApp:processTestResources
+> Task :provider:runtime:desktopTest
+
+> Task :provider:stellarwave:desktopTest FAILED
+
+53 tests completed, 1 failed
+
+> Task :provider:sourceupdate:desktopTest
+
+> Task :shared:compileKotlinDesktop
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/commonMain/kotlin/org/feeluown/mobile/feature/playlistmigration/PlaylistMigrationScreen.kt:116:35 Condition is always 'true'.
+w: file:///E:/mypro/.wb_d_ws/FuoEvolve/shared/src/desktopMain/kotlin/org/feeluown/mobile/DesktopDownloadRepository.kt:361:40 Unnecessary safe call on a non-null receiver of type 'HttpURLConnection'.
+
+[Incubating] Problems report is available at: file:///E:/mypro/.wb_d_ws/FuoEvolve/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':provider:stellarwave:desktopTest'.
+> There were failing tests. See the report at: file:///E:/mypro/.wb_d_ws/FuoEvolve/provider/stellarwave/build/reports/tests/desktopTest/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.5.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 8m 9s
+231 actionable tasks: 231 executed
+SEG1_EXIT=0
+SEG2_EXIT=1
