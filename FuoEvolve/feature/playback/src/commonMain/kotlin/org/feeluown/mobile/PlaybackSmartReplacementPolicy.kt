@@ -200,7 +200,12 @@ private class DefaultPlaybackProviderPort(
                         null
                     } else {
                         // K6.29-A1：播放链路专用入口，保证聚合失败原因不被塌缩成裸 null。
-                        source.resolveTrackForPlayback(candidateTrack, excluded)
+                        val resolved = source.resolveTrackForPlayback(candidateTrack, excluded)
+                        // K6.31 G-FIX-1：候选音频身份一致性对称复核（与 SmartReplace 候选同口径）。
+                        // 上游把 A 条目解析成 B 录音（G14a 实锤：搜索行「晴天(加速挑战版)」解析出原唱
+                        // 「晴天」流且元数据为「晴天/RyaVocal」，后端媒体 ID 相同）时，视为该候选解析
+                        // 失败返回 null，由 failover 推进下一候选；绝不把错配元数据回写队列曲目。
+                        resolveCandidatePayloadWithIdentityGate(candidateTrack, resolved)
                     }
                 },
             )
@@ -483,6 +488,46 @@ internal fun isReplacementCompatible(origin: MusicTrack, candidate: MusicTrack):
 
 internal fun originVersionKinds(track: MusicTrack): Set<SongVersionKind> =
     SongVersionMatcher.kindsOf(track.title, track.album)
+
+/**
+ * K6.31 G-FIX-1：resolve 阶段对候选 payload 做身份一致性门禁（纯函数，便于 JVM 单测）。
+ *
+ * - [resolved] 为 null 或分段 payload（parts 非空，顶层 title 不对应单曲身份）→ 原样放行；
+ * - 其余情况走 [isPlaybackCandidateIdentityCompatible]：判冲突时返回 null，由 failover
+ *   按「该候选解析失败/不匹配」语义推进下一候选。
+ */
+internal fun resolveCandidatePayloadWithIdentityGate(
+    requested: MusicTrack,
+    resolved: PlaybackPayload?,
+): PlaybackPayload? =
+    resolved?.takeIf { payload ->
+        payload.parts.isNotEmpty() || isPlaybackCandidateIdentityCompatible(requested, payload)
+    }
+
+/**
+ * K6.31 G-FIX-1：resolve 返回的 payload 与请求候选曲目之间的身份一致性对称复核。
+ *
+ * SmartReplace 候选在打分前已经过 [isReplacementCompatible] 门禁，但 ORIGINAL 直命中路径
+ * （含用户显式点播）此前不做解析后身份复核，上游把 A 条目映射到 B 录音时（G14a 实锤：
+ * 搜索行「晴天(加速挑战版)」解析出原唱「晴天」流，后端媒体 ID 相同），错配元数据会被
+ * [FuoPlaybackService.resolvePlayback] 无条件回写队列曲目。
+ *
+ * 本函数把 payload 元数据视为候选曲目，与请求曲目走 [isReplacementCompatible] 同口径判定
+ * （双向版本 kinds + 封面标注 + 身份锚点 + 歌手分）；payload 元数据缺失（blank）视为未知
+ * 不误杀，时长缺失同样跳过时长门禁。判冲突时调用方应把该候选按「解析失败/不匹配」处理。
+ */
+internal fun isPlaybackCandidateIdentityCompatible(
+    requested: MusicTrack,
+    payload: PlaybackPayload,
+): Boolean {
+    val payloadAsCandidate = requested.copy(
+        title = payload.title.ifBlank { requested.title },
+        artists = payload.artists.ifBlank { requested.artists },
+        album = payload.album.ifBlank { requested.album },
+        durationMs = payload.durationMs ?: requested.durationMs,
+    )
+    return isReplacementCompatible(requested, payloadAsCandidate)
+}
 
 /**
  * Title and album are the primary version evidence; platform tags are only consulted when the

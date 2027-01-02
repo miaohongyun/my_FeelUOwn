@@ -192,6 +192,30 @@ internal class PlaybackQueueController {
 
     fun displayQueueIndex(): Int = if (currentTrack() != null) 0 else -1
 
+    /**
+     * K6.31 G-FIX-2：QUEUE 循环模式下自然推进的「绕回首项」。
+     *
+     * 仅当同时满足以下条件才返回队列首项，否则返回 null（不引入额外预载）：
+     * - repeatMode == [RepeatMode.QUEUE]（SINGLE 单曲循环与非循环 OFF 不环绕）；
+     * - 当前曲不是 upNext 临时队列项，且位于主队列末位（自然推进才会绕回）；
+     * - 无 shuffle 乱序（乱序推进有自己的顺序，绕回目标不可按主队列下标推断）；
+     * - 主队列非空且首项不是当前曲（空队列/单首队列防御）。
+     */
+    fun wrapAroundEntry(): PlaybackQueueEntry? {
+        ensureQueueEntryIdsAligned()
+        val state = mutableState.value
+        if (state.repeatMode != RepeatMode.QUEUE) return null
+        if (state.currentIsUpNext) return null
+        if (state.shuffleEnabled) return null
+        if (state.upNextQueue.isNotEmpty()) return null
+        if (state.mainQueue.isEmpty()) return null
+        if (state.mainQueueIndex != state.mainQueue.lastIndex) return null
+        val id = mainQueueEntryIds.getOrNull(0) ?: return null
+        val track = state.mainQueue.firstOrNull() ?: return null
+        if (id == currentQueueEntryId()) return null
+        return PlaybackQueueEntry(id = id, track = track)
+    }
+
     /** 定位队列项所处子队列（是否 upNext）与下标；不存在时返回 null。 */
     fun locateEntry(entryId: Long): Pair<Boolean, Int>? {
         ensureQueueEntryIdsAligned()

@@ -23,6 +23,29 @@ private const val LOOKAHEAD_DEBOUNCE_MS = 500L
 /** K6.27-C1：自然播完推进到非预载命中曲目时的解析预算上限（≤5s，避免播完干等过久）。 */
 private const val NATURAL_ADVANCE_RESOLVE_TIMEOUT_MS = 5_000L
 
+/**
+ * K6.31 G-FIX-2：预载窗口构建纯函数（便于 JVM 单测）。
+ *
+ * 窗口 = 当前曲之后的前向 [windowSize] 项；当 [wrapEntry]（QUEUE 循环下的主队列首项，
+ * 由 [PlaybackQueueController.wrapAroundEntry] 按模式/位置/乱序条件给出）存在且不在窗口、
+ * 也不是当前曲时，追加到窗口尾部，保证循环队列自然绕回目标在曲目结束前已被预载。
+ * 前向窗口已满（≥windowSize）或无 wrapEntry 时保持原行为（SINGLE/OFF 模式由控制器
+ * 直接返回 null wrapEntry，天然不环绕）。
+ */
+internal fun buildLookaheadWindowEntries(
+    currentEntryId: Long?,
+    afterCurrent: List<PlaybackQueueEntry>,
+    wrapEntry: PlaybackQueueEntry?,
+    windowSize: Int = 8,
+): List<PlaybackQueueEntry> {
+    val forward = afterCurrent.take(windowSize)
+    if (forward.size >= windowSize) return forward
+    if (wrapEntry == null) return forward
+    if (wrapEntry.id == currentEntryId) return forward
+    if (forward.any { it.id == wrapEntry.id }) return forward
+    return forward + wrapEntry
+}
+
 private data class PlaybackOwnerPendingManualReplacement(
     val requestSerial: Long,
     val previousTrack: MusicTrack?,
@@ -991,11 +1014,11 @@ private class DefaultPlaybackFeatureOwner(
     private fun maybePublishLookaheadWindow(force: Boolean = false) {
         if (!playbackEngine.resolvesResourcesInternally || queueState.repeatMode == RepeatMode.SINGLE) return
         if (lookaheadDebounceJob?.isActive == true && !force) return
-        val afterCurrent = queueState.displayQueueEntries().drop(1)
-        val proposed = afterCurrent.take(8)
+        val windowEntries = lookaheadWindowEntries()
+        val proposed = windowEntries
         val proposedIds = proposed.mapNotNullTo(mutableSetOf()) { it.id }
         val tailId = proposed.lastOrNull()?.id
-        val unconsumedCount = afterCurrent.count { it.id in lastLookaheadSentIds }
+        val unconsumedCount = windowEntries.count { it.id in lastLookaheadSentIds }
         if (!force && unconsumedCount >= 4) return
         if (!force && proposedIds.isEmpty()) return
         if (!force && tailId == lastLookaheadTailEntryId && proposedIds == lastLookaheadSentIds) return
@@ -1015,20 +1038,32 @@ private class DefaultPlaybackFeatureOwner(
         lookaheadDebounceJob = null
         if (!playbackEngine.resolvesResourcesInternally || queueState.repeatMode == RepeatMode.SINGLE) return
         val currentTrack = queueState.currentTrack() ?: return
-        val afterCurrent = queueState.displayQueueEntries().drop(1)
-        val proposedIds = afterCurrent.take(8).mapNotNullTo(mutableSetOf()) { it.id }
+        val windowEntries = lookaheadWindowEntries()
+        val proposedIds = windowEntries.mapNotNullTo(mutableSetOf()) { it.id }
         if (proposedIds.isEmpty()) return
         val plan = startOwner.buildLookaheadPlan(
             generation = queueState.activePlaybackTransaction()?.id ?: 0L,
             currentTrack = currentTrack,
             currentEntryId = queueState.currentQueueEntryId(),
-            afterEntries = afterCurrent,
+            afterEntries = windowEntries,
         )
-        lastLookaheadTailEntryId = afterCurrent.take(8).lastOrNull()?.id
+        lastLookaheadTailEntryId = windowEntries.lastOrNull()?.id
         lastLookaheadSentIds = proposedIds
         lastLookaheadSentAtMs = nowMillis()
         playbackEngine.updateLookaheadPlan(plan)
     }
+
+    /**
+     * K6.31 G-FIX-2：预载窗口 = 当前曲之后的前向项；QUEUE 循环且当前位于主队列末位时，
+     * 环绕纳入主队列首项，保证自然绕回目标在曲目结束前已进入预载（G14b v3a 夜曲→晴天
+     * 12s 空窗的根因是绕回目标从未被预载、5s 冷解析超时后被守卫换到其他候选）。
+     */
+    private fun lookaheadWindowEntries(): List<PlaybackQueueEntry> =
+        buildLookaheadWindowEntries(
+            currentEntryId = queueState.currentQueueEntryId(),
+            afterCurrent = queueState.displayQueueEntries().drop(1),
+            wrapEntry = queueState.wrapAroundEntry(),
+        )
 
     private fun currentResumePositionMs(trackId: String, fallbackPositionMs: Long): Long {
         val stored = lastPositionByTrackId[trackId] ?: fallbackPositionMs
