@@ -1,0 +1,8 @@
+{
+ "runId": "20270102T041419Z",
+ "finalPass": false,
+ "instrumentationStatus": "FAIL",
+ "rootCause": "Gradle daemon JVM OOM(系统内存不足,malloc失败 Chunk::new),instrumented 7用例全部未执行;G14a主曲PASS(9492ms/速率0.9989),secondTrack同签名失败(晴天/RyaVocal)",
+ "branch": "env-jitter",
+ "evidence": "hs_err_pid22364.log"
+}

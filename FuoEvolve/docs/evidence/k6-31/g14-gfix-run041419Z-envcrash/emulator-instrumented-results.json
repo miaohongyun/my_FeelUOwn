@@ -1,0 +1,503 @@
+{
+  "generatedAt": "2027-01-02T04:14:19Z",
+  "runId": "20270102T041419Z",
+  "screenshotDir": "docs/evidence/k6-29/screenshots/run-20270102T041419Z",
+  "avd": "Medium_Phone",
+  "releaseApk": {
+    "path": "E:\\mypro\\.wb_d_ws\\FuoEvolve\\androidApp\\build\\outputs\\apk\\release\\androidApp-release.apk",
+    "sizeBytes": 10669990,
+    "sha256": "1bbfa087e9dc21712c7ab75b1427615f1fb3c185d0bb92ce7da63dadd1dba6ef",
+    "packageLine": "package: name='org.feeluown.mobile' versionCode='174' versionName='7fd4183' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'",
+    "versionName": "7fd4183",
+    "aapt2Exit": 0,
+    "apksignerVerify": "Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): false\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\nVerified using v3.2 scheme (APK Signature Scheme v3.2): false\nVerified using v4 scheme (APK Signature Scheme v4): false\nVerified for SourceStamp: false\nNumber of signers: 1",
+    "apksignerExit": 0,
+    "signatureVerifies": true,
+    "v2Scheme": true
+  },
+  "instrumentationStatus": "FAIL",
+  "releaseDirectStatus": "FAIL",
+  "serial": "emulator-5554",
+  "emulatorStartedByScript": true,
+  "adbKeyboardAvailable": true,
+  "adbKeyboardNote": "already_installed",
+  "adbDevices": "List of devices attached\nemulator-5554\tdevice",
+  "androidRelease": "17",
+  "sdkInt": "37",
+  "originalProxy": ":0",
+  "originalIme": "com.android.adbkeyboard/.AdbIME",
+  "releaseInstallExit": 0,
+  "releaseInstallOutput": "Performing Streamed Install\nSuccess",
+  "releaseProxySetting": ":0",
+  "releaseDirect": {
+    "proxyLabel": "direct",
+    "searchTyped": true,
+    "clickedTitle": "晴天",
+    "playedTitle": "晴天",
+    "playedArtist": "周杰伦",
+    "pass": false,
+    "proxySettingAfter": ":0",
+    "homeScreenshot": "docs/evidence/k6-29/screenshots/run-20270102T041419Z/release-direct-home.png",
+    "inputNote": "ADBKeyboard",
+    "inputMethod": "ADBKeyboard",
+    "inputReadback": "晴天 周杰伦",
+    "inputAttempts": "[{\"attempt\": 1, \"method\": \"ADBKeyboard\", \"readback\": \"晴天 周杰伦\"}]",
+    "onlineTabSwitch": {
+      "ok": true,
+      "note": "tapped 在线音乐 tab bounds=(205, 128)"
+    },
+    "searchResultReadback": [
+      "晴天",
+      "晴天(加速挑战版)",
+      "晴天(抒情钢琴版)"
+    ],
+    "searchResultScreenshot": "docs/evidence/k6-29/screenshots/run-20270102T041419Z/release-search-result.png",
+    "clickedRow": {
+      "x1": 16,
+      "y1": 340,
+      "x2": 304,
+      "y2": 419,
+      "cx": 160,
+      "cy": 379,
+      "top": 340,
+      "bottom": 419,
+      "title": "晴天",
+      "texts": [
+        "晴天",
+        "周杰伦 · 叶惠美",
+        "在线音乐"
+      ],
+      "joined": "晴天 周杰伦 · 叶惠美 在线音乐   晴天     更多操作  "
+    },
+    "clickDetail": "晴天 | 周杰伦 · 叶惠美 | 在线音乐",
+    "playingScreenshot": "docs/evidence/k6-29/screenshots/run-20270102T041419Z/release-playing.png",
+    "clickAttempts": [
+      {
+        "attempt": 1,
+        "atWallMs": 1798863424812.4
+      }
+    ],
+    "releaseSamples": [
+      {
+        "wallMs": 483.1,
+        "state": 0,
+        "positionMs": 0,
+        "title": "",
+        "artist": "",
+        "clickAttempt": 1
+      },
+      {
+        "wallMs": 1446.3,
+        "state": 0,
+        "positionMs": 0,
+        "title": "",
+        "artist": "",
+        "clickAttempt": 1
+      },
+      {
+        "wallMs": 2397.0,
+        "state": 0,
+        "positionMs": 0,
+        "title": "",
+        "artist": "",
+        "clickAttempt": 1
+      },
+      {
+        "wallMs": 3453.6,
+        "state": 0,
+        "positionMs": 0,
+        "title": "",
+        "artist": "",
+        "clickAttempt": 1
+      },
+      {
+        "wallMs": 4378.9,
+        "state": 0,
+        "positionMs": 0,
+        "title": "",
+        "artist": "",
+        "clickAttempt": 1
+      },
+      {
+        "wallMs": 5434.1,
+        "state": 0,
+        "positionMs": 0,
+        "title": "",
+        "artist": "",
+        "clickAttempt": 1
+      },
+      {
+        "wallMs": 6378.7,
+        "state": 0,
+        "positionMs": 0,
+        "title": "",
+        "artist": "",
+        "clickAttempt": 1
+      },
+      {
+        "wallMs": 7417.9,
+        "state": 6,
+        "positionMs": 0,
+        "title": "晴天",
+        "artist": "周杰伦",
+        "clickAttempt": 1
+      },
+      {
+        "wallMs": 8517.1,
+        "state": 6,
+        "positionMs": 0,
+        "title": "晴天",
+        "artist": "周杰伦",
+        "clickAttempt": 1
+      },
+      {
+        "wallMs": 9492.6,
+        "state": 3,
+        "positionMs": 13,
+        "title": "晴天",
+        "artist": "周杰伦",
+        "clickAttempt": 1
+      },
+      {
+        "wallMs": 10498.5,
+        "state": 3,
+        "positionMs": 1033,
+        "title": "晴天",
+        "artist": "周杰伦",
+        "clickAttempt": 1
+      },
+      {
+        "wallMs": 11391.7,
+        "state": 3,
+        "positionMs": 1923,
+        "title": "晴天",
+        "artist": "周杰伦",
+        "clickAttempt": 1
+      },
+      {
+        "wallMs": 12376.6,
+        "state": 3,
+        "positionMs": 2913,
+        "title": "晴天",
+        "artist": "周杰伦",
+        "clickAttempt": 1
+      },
+      {
+        "wallMs": 13375.5,
+        "state": 3,
+        "positionMs": 3668,
+        "title": "晴天",
+        "artist": "周杰伦",
+        "clickAttempt": 1
+      },
+      {
+        "wallMs": 15413.2,
+        "state": 3,
+        "positionMs": 5698,
+        "title": "晴天",
+        "artist": "周杰伦",
+        "clickAttempt": 1
+      },
+      {
+        "wallMs": 16426.0,
+        "state": 3,
+        "positionMs": 6716,
+        "title": "晴天",
+        "artist": "周杰伦",
+        "clickAttempt": 1
+      },
+      {
+        "wallMs": 17389.1,
+        "state": 3,
+        "positionMs": 7676,
+        "title": "晴天",
+        "artist": "周杰伦",
+        "clickAttempt": 1
+      },
+      {
+        "wallMs": 18602.4,
+        "state": 3,
+        "positionMs": 8888,
+        "title": "晴天",
+        "artist": "周杰伦",
+        "clickAttempt": 1
+      },
+      {
+        "wallMs": 19399.0,
+        "state": 3,
+        "positionMs": 9688,
+        "title": "晴天",
+        "artist": "周杰伦",
+        "clickAttempt": 1
+      },
+      {
+        "wallMs": 20411.9,
+        "state": 3,
+        "positionMs": 10698,
+        "title": "晴天",
+        "artist": "周杰伦",
+        "clickAttempt": 1
+      },
+      {
+        "wallMs": 22237.5,
+        "state": 3,
+        "positionMs": 12526,
+        "title": "晴天",
+        "artist": "周杰伦",
+        "clickAttempt": 1
+      },
+      {
+        "wallMs": 22425.2,
+        "state": 3,
+        "positionMs": 12716,
+        "title": "晴天",
+        "artist": "周杰伦",
+        "clickAttempt": 1
+      },
+      {
+        "wallMs": 23455.4,
+        "state": 3,
+        "positionMs": 13746,
+        "title": "晴天",
+        "artist": "周杰伦",
+        "clickAttempt": 1
+      },
+      {
+        "wallMs": 24452.0,
+        "state": 3,
+        "positionMs": 14736,
+        "title": "晴天",
+        "artist": "周杰伦",
+        "clickAttempt": 1
+      }
+    ],
+    "releaseStartLatencyMs": 9492.61083984375,
+    "steadyRateCount": 11,
+    "steadyRateMedian": 0.9989,
+    "steadyRateMin": 0.7558,
+    "steadyRateMax": 1.014,
+    "mainTrackPass": true,
+    "secondTrack": {
+      "attempted": true,
+      "clicked": true,
+      "expectedTitle": "晴天(加速挑战版)",
+      "titleSwitched": false,
+      "state3": false,
+      "positionGrowthMs": 0,
+      "steadyRateMedian": -1,
+      "steadyRateMin": -1,
+      "steadyRateMax": -1,
+      "steadyRateCount": 0,
+      "pass": false,
+      "note": "clicked=True switched=False state3=False growth=0ms median=-1",
+      "rowTexts": [
+        "晴天(加速挑战版)",
+        "周杰伦",
+        "在线音乐"
+      ],
+      "samples": [
+        {
+          "wallMs": 1798863485843.6,
+          "state": 1,
+          "positionMs": 0,
+          "title": "null",
+          "artist": "null"
+        },
+        {
+          "wallMs": 1798863486868.1,
+          "state": 6,
+          "positionMs": 0,
+          "title": "晴天",
+          "artist": "RyaVocal"
+        },
+        {
+          "wallMs": 1798863487891.7,
+          "state": 3,
+          "positionMs": 333,
+          "title": "晴天",
+          "artist": "RyaVocal"
+        },
+        {
+          "wallMs": 1798863488804.6,
+          "state": 3,
+          "positionMs": 1253,
+          "title": "晴天",
+          "artist": "RyaVocal"
+        },
+        {
+          "wallMs": 1798863489786.3,
+          "state": 3,
+          "positionMs": 2233,
+          "title": "晴天",
+          "artist": "RyaVocal"
+        },
+        {
+          "wallMs": 1798863490853.4,
+          "state": 3,
+          "positionMs": 3085,
+          "title": "晴天",
+          "artist": "RyaVocal"
+        },
+        {
+          "wallMs": 1798863491847.0,
+          "state": 3,
+          "positionMs": 4075,
+          "title": "晴天",
+          "artist": "RyaVocal"
+        },
+        {
+          "wallMs": 1798863492879.9,
+          "state": 3,
+          "positionMs": 5105,
+          "title": "晴天",
+          "artist": "RyaVocal"
+        },
+        {
+          "wallMs": 1798863493802.1,
+          "state": 3,
+          "positionMs": 6030,
+          "title": "晴天",
+          "artist": "RyaVocal"
+        },
+        {
+          "wallMs": 1798863494774.5,
+          "state": 3,
+          "positionMs": 7000,
+          "title": "晴天",
+          "artist": "RyaVocal"
+        },
+        {
+          "wallMs": 1798863495804.8,
+          "state": 3,
+          "positionMs": 8030,
+          "title": "晴天",
+          "artist": "RyaVocal"
+        },
+        {
+          "wallMs": 1798863497600.5,
+          "state": 3,
+          "positionMs": 9830,
+          "title": "晴天",
+          "artist": "RyaVocal"
+        },
+        {
+          "wallMs": 1798863497955.9,
+          "state": 3,
+          "positionMs": 10170,
+          "title": "晴天",
+          "artist": "RyaVocal"
+        },
+        {
+          "wallMs": 1798863499077.3,
+          "state": 3,
+          "positionMs": 11300,
+          "title": "晴天",
+          "artist": "RyaVocal"
+        },
+        {
+          "wallMs": 1798863499803.2,
+          "state": 3,
+          "positionMs": 12032,
+          "title": "晴天",
+          "artist": "RyaVocal"
+        },
+        {
+          "wallMs": 1798863500794.6,
+          "state": 3,
+          "positionMs": 13032,
+          "title": "晴天",
+          "artist": "RyaVocal"
+        },
+        {
+          "wallMs": 1798863501824.3,
+          "state": 3,
+          "positionMs": 14052,
+          "title": "晴天",
+          "artist": "RyaVocal"
+        },
+        {
+          "wallMs": 1798863502840.9,
+          "state": 3,
+          "positionMs": 15055,
+          "title": "晴天",
+          "artist": "RyaVocal"
+        },
+        {
+          "wallMs": 1798863503797.9,
+          "state": 3,
+          "positionMs": 16025,
+          "title": "晴天",
+          "artist": "RyaVocal"
+        },
+        {
+          "wallMs": 1798863504822.5,
+          "state": 3,
+          "positionMs": 17045,
+          "title": "晴天",
+          "artist": "RyaVocal"
+        },
+        {
+          "wallMs": 1798863505797.8,
+          "state": 3,
+          "positionMs": 18033,
+          "title": "晴天",
+          "artist": "RyaVocal"
+        }
+      ]
+    },
+    "repeatUi": {
+      "attempted": true,
+      "labelBefore": "全部循环",
+      "labelAfter": "单曲循环",
+      "tapCount": 1,
+      "pass": true,
+      "note": "",
+      "screenshot": "docs/evidence/k6-29/screenshots/run-20270102T041419Z/release-direct-repeat-single.png"
+    },
+    "resultRows": [
+      {
+        "title": "晴天",
+        "top": 340
+      },
+      {
+        "title": "晴天(加速挑战版)",
+        "top": 423
+      },
+      {
+        "title": "晴天(抒情钢琴版)",
+        "top": 506
+      }
+    ]
+  },
+  "releaseDirectNetworkErrorLogcat": "W/TrustedTime( 1319): Unable to resolve NTP server to request new instant java.net.UnknownHostException: Unable to resolve host \"time.google.com\": No address associated with hostname [CONTEXT service_id=326 ]\nD/NetworkMonitor/100( 1061): PROBE_FALLBACK http://www.google.com/gen_204 Probe failed with exception java.net.UnknownHostException: Unable to resolve host \"www.google.com\": No address associated with hostname\nD/NetworkMonitor/100( 1061): PROBE_HTTPS https://www.google.com/generate_204 Probe failed with exception java.net.UnknownHostException: Unable to resolve host \"www.google.com\": No address associated with hostname\nD/NetworkMonitor/100( 1061): PROBE_HTTP http://connectivitycheck.gstatic.com/generate_204 Probe failed with exception java.net.UnknownHostException: Unable to resolve host \"connectivitycheck.gstatic.com\": No address associated with hostname\nD/NetworkMonitor/100( 1061): PROBE_HTTPS https://www.google.com/generate_204 Probe failed with exception java.net.UnknownHostException: Unable to resolve host \"www.google.com\": No address associated with hostname\nD/NetworkMonitor/100( 1061): PROBE_HTTP http://connectivitycheck.gstatic.com/generate_204 Probe failed with exception java.net.UnknownHostException: Unable to resolve host \"connectivitycheck.gstatic.com\": No address associated with hostname\nD/NetworkMonitor/100( 1061): PROBE_FALLBACK http://www.google.com/gen_204 Probe failed with exception java.net.UnknownHostException: Unable to resolve host \"www.google.com\": No address associated with hostname\nD/NetworkMonitor/100( 1061): PROBE_HTTP http://connectivitycheck.gstatic.com/generate_204 Probe failed with exception java.net.UnknownHostException: Unable to resolve host \"connectivitycheck.gstatic.com\": No address associated with hostname\nD/NetworkMonitor/100( 1061): PROBE_HTTPS https://www.google.com/generate_204 Probe failed with exception java.net.UnknownHostException: Unable to resolve host \"www.google.com\": No address associated with hostname\nD/NetworkMonitor/100( 1061): PROBE_FALLBACK http://play.googleapis.com/generate_204 Probe failed with exception java.net.UnknownHostException: Unable to resolve host \"play.googleapis.com\": No address associated with hostname\nD/NetworkMonitor/103( 1061): PROBE_FALLBACK http://www.google.com/gen_204 Probe failed with exception java.net.SocketTimeoutException: failed to connect to www.google.com/31.13.92.37 (port 80) from /10.0.2.15 (port 43486) after 10000ms\nD/SntpClient(  693): request time failed: java.net.SocketTimeoutException: Poll timed out\nD/SntpClient(  693): request time failed: java.net.SocketTimeoutException: Poll timed out\nD/SntpClient(  693): request time failed: java.net.SocketTimeoutException: Poll timed out\nD/NetworkMonitor/103( 1061): PROBE_FALLBACK http://play.googleapis.com/generate_204 Probe failed with exception java.net.SocketTimeoutException: failed to connect to play.googleapis.com/2001:4860:4842:400:: (port 80) from /fec0::5054:ff:fe12:3456 (port 33002) after 10000ms\nD/NetworkMonitor/103( 1061): PROBE_HTTPS https://www.google.com/generate_204 Probe failed with exception java.net.SocketTimeoutException: failed to connect to www.google.com/2001::1 (port 443) from /fec0::5054:ff:fe12:3456 (port 36346) after 10000ms\nD/NetworkMonitor/103( 1061): PROBE_FALLBACK http://www.google.com/gen_204 Probe failed with exception java.net.SocketTimeoutException: failed to connect to www.google.com/31.13.92.37 (port 80) from /10.0.2.15 (port 35428) after 10000ms\nD/NetworkMonitor/103( 1061): PROBE_HTTPS https://www.google.com/generate_204 Probe failed with exception java.net.SocketTimeoutException: failed to connect to www.google.com/2001::1 (port 443) from /fec0::5054:ff:fe12:3456 (port 42508) after 10000ms\nD/NetworkMonitor/103( 1061): PROBE_FALLBACK http://play.googleapis.com/generate_204 Probe failed with exception java.net.SocketTimeoutException: failed to connect to play.googleapis.com/2001:4860:4845:400:: (port 80) from /fec0::5054:ff:fe12:3456 (port 57972) after 10000ms\nW/LosslessArchive( 2762): java.net.SocketTimeoutException: Read timed out\nD/NetworkMonitor/103( 1061): PROBE_HTTPS https://www.google.com/generate_204 Probe failed with exception java.net.SocketTimeoutException: failed to connect to www.google.com/2001::1 (port 443) from /fec0::5054:ff:fe12:3456 (port 50658) after 10000ms\nD/NetworkMonitor/103( 1061): PROBE_FALLBACK http://www.google.com/gen_204 Probe failed with exception java.net.SocketTimeoutException: failed to connect to www.google.com/2001::1 (port 80) from /fec0::5054:ff:fe12:3456 (port 36410) after 10000ms\nI/adbd    (  510): adbd service requested 'shell,v2,TERM=dumb,raw:logcat -d -v brief | grep -iE 'UnknownHostException|ConnectException|SocketTimeout|SSLException' | tail -40'",
+  "releaseDirectFailureClass": "PlaybackFailure",
+  "releaseDirectBlockedByNetwork": false,
+  "releaseStatus": "FAIL",
+  "proxyBeforeInstrumentation": ":0",
+  "instrumentationStartWallMs": 1798863531599,
+  "instrumentationEndWallMs": 1798863566368,
+  "instrumentedLogcat": "build/k6-29-logs/emulator-instrumented-logcat.log",
+  "connectedAndroidTestExit": 1,
+  "log": "build/k6-29-logs/emulator-connectedDebugAndroidTest.log",
+  "suites": [],
+  "tests": 0,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "xmlTimestamps": [],
+  "xmlTimestampInWindow": false,
+  "instrumentedPayloadFiles": [],
+  "instrumentedAssertions": {},
+  "instrumentationNote": "xml_pass=False missing_or_failed=v1RealSearchTop1ClickPlaysOriginalContinuously,v2SingleRepeatWrapsAtRealTrackEnd,v3aNaturalTransitionsHaveMeasuredAudibleGap,v3bSub1PreloadedNoSourceIsSkippedWithoutAudiblePlayback,v3bSub2TimeoutTrackGetsRealAuditionThenAdvances,v3bSub3ConsecutiveNoSourceGuardVisitsN1ToN5ThenStops,v4BackgroundNaturalTransitionAndRepeatCommandVerified",
+  "screenshots": [
+    "docs/evidence/k6-29/screenshots/run-20270102T041419Z/release-direct-home.png",
+    "docs/evidence/k6-29/screenshots/run-20270102T041419Z/release-direct-repeat-single.png",
+    "docs/evidence/k6-29/screenshots/run-20270102T041419Z/release-playing.png",
+    "docs/evidence/k6-29/screenshots/run-20270102T041419Z/release-search-result.png"
+  ],
+  "releaseReinstalledAfterTests": true,
+  "releaseReinstalledFocus": "mCurrentFocus=Window{810ef74 u0 org.feeluown.mobile/org.feeluown.mobile.MainActivity}\n  mFocusedApp=ActivityRecord{201237520 u0 org.feeluown.mobile/.MainActivity t16}",
+  "releaseReinstallOutput": "Performing Streamed Install\nSuccess",
+  "emulatorFinalState": "kept serial=emulator-5554",
+  "finalPass": false
+}

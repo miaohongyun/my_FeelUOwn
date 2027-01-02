@@ -1,0 +1,23 @@
+{
+ "k6_31_gfix_release_apk": {
+  "commit": "7fd41833f5a40f5ad363db9770712ad7532bc3fa",
+  "commitShort": "7fd4183",
+  "path": "E:/mypro/.wb_d_ws/FuoEvolve/androidApp/build/outputs/apk/release/androidApp-release.apk",
+  "sizeBytes": 10669990,
+  "sha256": "1bbfa087e9dc21712c7ab75b1427615f1fb3c185d0bb92ce7da63dadd1dba6ef",
+  "versionName": "7fd4183",
+  "versionCode": 174,
+  "applicationId": "org.feeluown.mobile",
+  "builtAtUtc": "2027-01-02T04:14:15Z",
+  "buildCommand": "source build/k6-27-logs/signing.env + JAVA_HOME=JDK17 ./gradlew.bat :androidApp:assembleRelease",
+  "versionCodeRule": "无 master 引用且与 origin/master 无 merge-base → 回退 HEAD 提交计数 174",
+  "gateTests": 2605,
+  "gateSkip": 0,
+  "signer": {
+   "sha256": "e31e2f1c3412bba422b02aa3a89defac60904a68e141ee60d2579e13d26b1f9a",
+   "sha1": "7af7243a85f36ba4991e33b8c13fd5dfc287066d"
+  },
+  "certConsistentWithHistory": true,
+  "historyCertSha256": "e31e2f1c3412bba422b02aa3a89defac60904a68e141ee60d2579e13d26b1f9a"
+ }
+}

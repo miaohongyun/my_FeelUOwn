@@ -1,0 +1,8 @@
+{
+ "runId": "20270102T042152Z",
+ "finalPass": false,
+ "g14b": "v1/v2/v3bSub1/v3bSub2/v4/repeatUi PASS; v3a gap=2788ms>2500ms(较基线12s大幅改善,差288ms); v3bSub3 守卫停滞超40s(疑环境慢,N2起播后17s无后续日志)",
+ "g14a_secondTrack": "G-FIX-1门禁按设计拦截:探针实锤点击晴天(加速挑战版)后 resolve failed trackId=stellarwave-aggregate:kw:199556587 -> 播放候选全部失败EXCEPTION -> 没有可播放的来源;守卫跳过2个失败条目后落到同队列自洽的RyaVocal翻唱行(UI实拍晴天/RyaVocal·晴天/贝斯:陈任佑,trackId=wy:*与点击行不同)——脚本朴素标题断言把守卫落点误判为第二行错配播放",
+ "conclusion": "UPSTREAM_NO_TRUE_SOURCE(上游无真身可播源)+门禁工作正常;不放宽护栏不改断言",
+ "probeEvidence": "g14a-probe2-logcat.log.sanitized(40s窗口含play source/guard skip全链,Binder token已脱敏)+g14a_probe.py"
+}

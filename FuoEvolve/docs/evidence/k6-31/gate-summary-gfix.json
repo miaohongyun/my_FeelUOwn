@@ -1,0 +1,34 @@
+{
+ "report": "K6.31 G-FIX (7fd4183) 零缓存门禁摘要",
+ "commit": "7fd41833f5a40f5ad363db9770712ad7532bc3fa",
+ "commitShort": "7fd4183",
+ "gateStart": "2027-01-02T03:44:10Z",
+ "gateEnd": "2027-01-02T04:03:52Z",
+ "segments": [
+  {
+   "name": "seg1",
+   "command": "gradlew.bat ciArchitectureCheck ciAndroidTest --rerun-tasks --no-build-cache",
+   "exitCode": 0,
+   "startedAt": "2027-01-02T03:44:10Z",
+   "endedAt": "2027-01-02T03:52:22Z"
+  },
+  {
+   "name": "seg2",
+   "command": "gradlew.bat ciDesktopTest :desktopApp:test --rerun-tasks --no-build-cache -Porg.gradle.java.installations.paths=C:/Users/alum/.gradle/jdks/jdk-25.0.5.1+2,D:/Soft/Java/jdk-17.0.5",
+   "exitCode": 0,
+   "startedAt": "2027-01-02T03:52:22Z",
+   "endedAt": "2027-01-02T04:03:52Z"
+  }
+ ],
+ "pass": true,
+ "xmlFilesTotal": 449,
+ "totals": {
+  "tests": 2605,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0
+ },
+ "gateWindowValid": true,
+ "cacheOrUpToDateLineCount": 0,
+ "note": "W1 门禁沿用 73ae213 已跑通的 A1 两段命令与参数，--rerun-tasks --no-build-cache；K631GFixIdentityAndLookaheadTest XML(18 tests) 在窗口内"
+}

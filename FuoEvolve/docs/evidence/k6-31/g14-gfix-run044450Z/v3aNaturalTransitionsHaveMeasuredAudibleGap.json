@@ -1,0 +1,588 @@
+{
+  "startAttempts": 1,
+  "expectedOrder": [
+    "晴天 -> 七里香",
+    "七里香 -> 夜曲",
+    "夜曲 -> 晴天"
+  ],
+  "preloadHitCount": 2,
+  "preloadFailedCount": 0,
+  "gapStateReadyMs": [
+    653,
+    544,
+    1353
+  ],
+  "gapAudibleMs": [
+    653,
+    544,
+    1353
+  ],
+  "gapAudibleConservativeMs": [
+    851,
+    682,
+    1489
+  ],
+  "gapAudibleMedianMs": 653,
+  "gapAudibleMaxMs": 1353,
+  "transitions": [
+    {
+      "transition": "晴天 -> 七里香",
+      "lastOldAudibleAtMs": 4759,
+      "oldEndedAtMs": 0,
+      "newReadyAtMs": 5412,
+      "newAudibleAtMs": 5412,
+      "confirmedAudibleAtMs": 5610,
+      "samples": [
+        {
+          "tMs": 2829,
+          "title": "晴天",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 267971
+        },
+        {
+          "tMs": 2930,
+          "title": "晴天",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 268072
+        },
+        {
+          "tMs": 3032,
+          "title": "晴天",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 268173
+        },
+        {
+          "tMs": 3133,
+          "title": "晴天",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 268275
+        },
+        {
+          "tMs": 3234,
+          "title": "晴天",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 268376
+        },
+        {
+          "tMs": 3335,
+          "title": "晴天",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 268476
+        },
+        {
+          "tMs": 3436,
+          "title": "晴天",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 268577
+        },
+        {
+          "tMs": 3538,
+          "title": "晴天",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 268680
+        },
+        {
+          "tMs": 3639,
+          "title": "晴天",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 268781
+        },
+        {
+          "tMs": 3740,
+          "title": "晴天",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 268881
+        },
+        {
+          "tMs": 3842,
+          "title": "晴天",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 268983
+        },
+        {
+          "tMs": 3944,
+          "title": "晴天",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 269085
+        },
+        {
+          "tMs": 4045,
+          "title": "晴天",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 269187
+        },
+        {
+          "tMs": 4147,
+          "title": "晴天",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 269289
+        },
+        {
+          "tMs": 4248,
+          "title": "晴天",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 269289
+        },
+        {
+          "tMs": 4352,
+          "title": "晴天",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 269393
+        },
+        {
+          "tMs": 4455,
+          "title": "晴天",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 269494
+        },
+        {
+          "tMs": 4556,
+          "title": "晴天",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 269595
+        },
+        {
+          "tMs": 4657,
+          "title": "晴天",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 269697
+        },
+        {
+          "tMs": 4759,
+          "title": "晴天",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 269798
+        },
+        {
+          "tMs": 4863,
+          "title": "七里香",
+          "state": 2,
+          "isPlaying": true,
+          "positionMs": 175
+        },
+        {
+          "tMs": 5412,
+          "title": "七里香",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 374
+        },
+        {
+          "tMs": 5610,
+          "title": "七里香",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 477
+        }
+      ]
+    },
+    {
+      "transition": "七里香 -> 夜曲",
+      "lastOldAudibleAtMs": 4813,
+      "oldEndedAtMs": 0,
+      "newReadyAtMs": 5357,
+      "newAudibleAtMs": 5357,
+      "confirmedAudibleAtMs": 5495,
+      "samples": [
+        {
+          "tMs": 2872,
+          "title": "七里香",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 297375
+        },
+        {
+          "tMs": 2973,
+          "title": "七里香",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 297476
+        },
+        {
+          "tMs": 3075,
+          "title": "七里香",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 297578
+        },
+        {
+          "tMs": 3176,
+          "title": "七里香",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 297679
+        },
+        {
+          "tMs": 3278,
+          "title": "七里香",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 297781
+        },
+        {
+          "tMs": 3381,
+          "title": "七里香",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 297883
+        },
+        {
+          "tMs": 3482,
+          "title": "七里香",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 297984
+        },
+        {
+          "tMs": 3583,
+          "title": "七里香",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 298087
+        },
+        {
+          "tMs": 3686,
+          "title": "七里香",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 298189
+        },
+        {
+          "tMs": 3788,
+          "title": "七里香",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 298291
+        },
+        {
+          "tMs": 3890,
+          "title": "七里香",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 298393
+        },
+        {
+          "tMs": 3992,
+          "title": "七里香",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 298496
+        },
+        {
+          "tMs": 4095,
+          "title": "七里香",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 298598
+        },
+        {
+          "tMs": 4197,
+          "title": "七里香",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 298700
+        },
+        {
+          "tMs": 4299,
+          "title": "七里香",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 298715
+        },
+        {
+          "tMs": 4402,
+          "title": "七里香",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 298819
+        },
+        {
+          "tMs": 4505,
+          "title": "七里香",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 298922
+        },
+        {
+          "tMs": 4609,
+          "title": "七里香",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 299025
+        },
+        {
+          "tMs": 4710,
+          "title": "七里香",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 299127
+        },
+        {
+          "tMs": 4813,
+          "title": "七里香",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 299230
+        },
+        {
+          "tMs": 4920,
+          "title": "夜曲",
+          "state": 2,
+          "isPlaying": true,
+          "positionMs": 178
+        },
+        {
+          "tMs": 5357,
+          "title": "夜曲",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 313
+        },
+        {
+          "tMs": 5495,
+          "title": "夜曲",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 414
+        }
+      ]
+    },
+    {
+      "transition": "夜曲 -> 晴天",
+      "lastOldAudibleAtMs": 4448,
+      "oldEndedAtMs": 0,
+      "newReadyAtMs": 5801,
+      "newAudibleAtMs": 5801,
+      "confirmedAudibleAtMs": 5937,
+      "samples": [
+        {
+          "tMs": 2512,
+          "title": "夜曲",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 225004
+        },
+        {
+          "tMs": 2615,
+          "title": "夜曲",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 225107
+        },
+        {
+          "tMs": 2717,
+          "title": "夜曲",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 225209
+        },
+        {
+          "tMs": 2818,
+          "title": "夜曲",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 225310
+        },
+        {
+          "tMs": 2919,
+          "title": "夜曲",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 225411
+        },
+        {
+          "tMs": 3020,
+          "title": "夜曲",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 225512
+        },
+        {
+          "tMs": 3121,
+          "title": "夜曲",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 225613
+        },
+        {
+          "tMs": 3223,
+          "title": "夜曲",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 225715
+        },
+        {
+          "tMs": 3325,
+          "title": "夜曲",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 225817
+        },
+        {
+          "tMs": 3426,
+          "title": "夜曲",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 225918
+        },
+        {
+          "tMs": 3528,
+          "title": "夜曲",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 226020
+        },
+        {
+          "tMs": 3630,
+          "title": "夜曲",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 226124
+        },
+        {
+          "tMs": 3732,
+          "title": "夜曲",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 226226
+        },
+        {
+          "tMs": 3834,
+          "title": "夜曲",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 226327
+        },
+        {
+          "tMs": 3937,
+          "title": "夜曲",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 226350
+        },
+        {
+          "tMs": 4040,
+          "title": "夜曲",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 226453
+        },
+        {
+          "tMs": 4142,
+          "title": "夜曲",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 226555
+        },
+        {
+          "tMs": 4244,
+          "title": "夜曲",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 226657
+        },
+        {
+          "tMs": 4346,
+          "title": "夜曲",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 226760
+        },
+        {
+          "tMs": 4448,
+          "title": "夜曲",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 226862
+        },
+        {
+          "tMs": 4551,
+          "title": "夜曲",
+          "state": 4,
+          "isPlaying": false,
+          "positionMs": 226881
+        },
+        {
+          "tMs": 4663,
+          "title": "夜曲",
+          "state": 4,
+          "isPlaying": false,
+          "positionMs": 226881
+        },
+        {
+          "tMs": 4765,
+          "title": "夜曲",
+          "state": 4,
+          "isPlaying": false,
+          "positionMs": 226881
+        },
+        {
+          "tMs": 4867,
+          "title": "夜曲",
+          "state": 4,
+          "isPlaying": false,
+          "positionMs": 226881
+        },
+        {
+          "tMs": 4968,
+          "title": "夜曲",
+          "state": 4,
+          "isPlaying": false,
+          "positionMs": 226881
+        },
+        {
+          "tMs": 5069,
+          "title": "夜曲",
+          "state": 4,
+          "isPlaying": false,
+          "positionMs": 226881
+        },
+        {
+          "tMs": 5170,
+          "title": "晴天",
+          "state": 2,
+          "isPlaying": true,
+          "positionMs": 250
+        },
+        {
+          "tMs": 5801,
+          "title": "晴天",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 386
+        },
+        {
+          "tMs": 5937,
+          "title": "晴天",
+          "state": 3,
+          "isPlaying": true,
+          "positionMs": 487
+        }
+      ]
+    }
+  ],
+  "mediaItemCount": 1,
+  "pass": true,
+  "testMethod": "v3aNaturalTransitionsHaveMeasuredAudibleGap",
+  "collectedAtMs": 2888522
+}

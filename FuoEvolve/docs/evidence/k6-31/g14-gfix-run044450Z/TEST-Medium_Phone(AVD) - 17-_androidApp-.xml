@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuites tests="7" failures="1" errors="0" skipped="0" time="220.91" timestamp="2027-01-02T04:52:05" hostname="localhost">
+  <testsuite name="org.feeluown.mobile.K629PlaybackInstrumentedTest" tests="7" failures="1" errors="0" skipped="0" time="216.715" timestamp="2027-01-02T04:52:05" hostname="localhost">
+    <properties>
+      <property name="device" value="Medium_Phone(AVD) - 17" />
+      <property name="flavor" value="" />
+      <property name="project" value=":androidApp" />
+    </properties>
+    <testcase name="v3aNaturalTransitionsHaveMeasuredAudibleGap" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="50.979">
+      <failure>java.lang.AssertionError: 3 次 gapAudibleMs 最大须 ≤2500ms，实际=3007
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at org.feeluown.mobile.K629PlaybackInstrumentedTest.v3aNaturalTransitionsHaveMeasuredAudibleGap(K629PlaybackInstrumentedTest.kt:753)
+</failure>
+    </testcase>
+    <testcase name="v4BackgroundNaturalTransitionAndRepeatCommandVerified" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="29.792" />
+    <testcase name="v3bSub1PreloadedNoSourceIsSkippedWithoutAudiblePlayback" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="27.292" />
+    <testcase name="v1RealSearchTop1ClickPlaysOriginalContinuously" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="33.64" />
+    <testcase name="v3bSub3ConsecutiveNoSourceGuardVisitsN1ToN5ThenStops" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="28.084" />
+    <testcase name="v3bSub2TimeoutTrackGetsRealAuditionThenAdvances" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="30.333" />
+    <testcase name="v2SingleRepeatWrapsAtRealTrackEnd" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="16.595" />
+  </testsuite>
+</testsuites>

@@ -1,0 +1,321 @@
+{
+  "from": "七里香",
+  "to": "夜曲",
+  "nextPreloadReadyBeforeSeek": false,
+  "ownerStateDiag": "owner=Playing errorKind=- err=- preloadReady=0 preloadFailed=0 skippable=0",
+  "lastOldAudibleAtMs": 4216,
+  "oldEndedAtMs": 0,
+  "newReadyAtMs": 4317,
+  "firstGrowingWall": 4317,
+  "stateDiag": "title=夜曲 artist=周杰伦 state=3 pos=125 duration=226905 playing=true",
+  "pass": true,
+  "queueTitles": [
+    "夜曲"
+  ],
+  "queueIndex": 0,
+  "samples": [
+    {
+      "tMs": 0,
+      "title": "七里香",
+      "state": 2,
+      "isPlaying": false,
+      "positionMs": 295781
+    },
+    {
+      "tMs": 220,
+      "title": "七里香",
+      "state": 2,
+      "isPlaying": false,
+      "positionMs": 295781
+    },
+    {
+      "tMs": 334,
+      "title": "七里香",
+      "state": 2,
+      "isPlaying": false,
+      "positionMs": 295781
+    },
+    {
+      "tMs": 437,
+      "title": "七里香",
+      "state": 2,
+      "isPlaying": false,
+      "positionMs": 295781
+    },
+    {
+      "tMs": 540,
+      "title": "七里香",
+      "state": 2,
+      "isPlaying": false,
+      "positionMs": 295781
+    },
+    {
+      "tMs": 643,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 295805
+    },
+    {
+      "tMs": 756,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 295906
+    },
+    {
+      "tMs": 857,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 296007
+    },
+    {
+      "tMs": 958,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 296108
+    },
+    {
+      "tMs": 1059,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 296210
+    },
+    {
+      "tMs": 1161,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 296312
+    },
+    {
+      "tMs": 1263,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 296413
+    },
+    {
+      "tMs": 1363,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 296514
+    },
+    {
+      "tMs": 1464,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 296614
+    },
+    {
+      "tMs": 1566,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 296716
+    },
+    {
+      "tMs": 1667,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 296818
+    },
+    {
+      "tMs": 1768,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 296920
+    },
+    {
+      "tMs": 1871,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 297022
+    },
+    {
+      "tMs": 1972,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 297123
+    },
+    {
+      "tMs": 2073,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 297224
+    },
+    {
+      "tMs": 2176,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 297326
+    },
+    {
+      "tMs": 2277,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 297428
+    },
+    {
+      "tMs": 2379,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 297529
+    },
+    {
+      "tMs": 2481,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 297631
+    },
+    {
+      "tMs": 2583,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 297733
+    },
+    {
+      "tMs": 2684,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 297834
+    },
+    {
+      "tMs": 2786,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 297937
+    },
+    {
+      "tMs": 2889,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 298040
+    },
+    {
+      "tMs": 2992,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 298144
+    },
+    {
+      "tMs": 3095,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 298247
+    },
+    {
+      "tMs": 3199,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 298350
+    },
+    {
+      "tMs": 3302,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 298452
+    },
+    {
+      "tMs": 3403,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 298554
+    },
+    {
+      "tMs": 3505,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 298655
+    },
+    {
+      "tMs": 3607,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 298757
+    },
+    {
+      "tMs": 3708,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 298730
+    },
+    {
+      "tMs": 3810,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 298831
+    },
+    {
+      "tMs": 3911,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 298933
+    },
+    {
+      "tMs": 4013,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 299035
+    },
+    {
+      "tMs": 4114,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 299136
+    },
+    {
+      "tMs": 4216,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 299237
+    },
+    {
+      "tMs": 4317,
+      "title": "夜曲",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 10
+    },
+    {
+      "tMs": 4791,
+      "title": "夜曲",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 125
+    }
+  ],
+  "testMethod": "v3a-transition-七里香-to-夜曲",
+  "collectedAtMs": 2068142
+}

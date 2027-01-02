@@ -1,0 +1,599 @@
+{
+  "titleBefore": "晴天",
+  "gapStateReadyMs": 292,
+  "gapAudibleMs": 292,
+  "stateDiag": "title=七里香 artist=周杰伦 state=3 pos=114 duration=299281 playing=true",
+  "pass": true,
+  "samples": [
+    {
+      "tMs": 0,
+      "title": "晴天",
+      "state": 2,
+      "isPlaying": false,
+      "positionMs": 261815
+    },
+    {
+      "tMs": 176,
+      "title": "晴天",
+      "state": 2,
+      "isPlaying": false,
+      "positionMs": 261815
+    },
+    {
+      "tMs": 278,
+      "title": "晴天",
+      "state": 2,
+      "isPlaying": false,
+      "positionMs": 261815
+    },
+    {
+      "tMs": 386,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 261874
+    },
+    {
+      "tMs": 522,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 261911
+    },
+    {
+      "tMs": 623,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 262014
+    },
+    {
+      "tMs": 725,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 262116
+    },
+    {
+      "tMs": 828,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 262218
+    },
+    {
+      "tMs": 930,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 262320
+    },
+    {
+      "tMs": 1032,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 262422
+    },
+    {
+      "tMs": 1134,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 262524
+    },
+    {
+      "tMs": 1235,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 262625
+    },
+    {
+      "tMs": 1338,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 262727
+    },
+    {
+      "tMs": 1440,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 262829
+    },
+    {
+      "tMs": 1542,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 262931
+    },
+    {
+      "tMs": 1644,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 263033
+    },
+    {
+      "tMs": 1746,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 263136
+    },
+    {
+      "tMs": 1848,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 263238
+    },
+    {
+      "tMs": 1951,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 263341
+    },
+    {
+      "tMs": 2053,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 263442
+    },
+    {
+      "tMs": 2154,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 263544
+    },
+    {
+      "tMs": 2256,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 263645
+    },
+    {
+      "tMs": 2357,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 263748
+    },
+    {
+      "tMs": 2460,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 263851
+    },
+    {
+      "tMs": 2563,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 263953
+    },
+    {
+      "tMs": 2665,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 264055
+    },
+    {
+      "tMs": 2767,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 264159
+    },
+    {
+      "tMs": 2871,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 264263
+    },
+    {
+      "tMs": 2974,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 264365
+    },
+    {
+      "tMs": 3076,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 264466
+    },
+    {
+      "tMs": 3199,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 264592
+    },
+    {
+      "tMs": 3314,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 264704
+    },
+    {
+      "tMs": 3442,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 264796
+    },
+    {
+      "tMs": 3637,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 264998
+    },
+    {
+      "tMs": 3805,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 265106
+    },
+    {
+      "tMs": 3911,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 265211
+    },
+    {
+      "tMs": 4016,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 265313
+    },
+    {
+      "tMs": 4118,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 265414
+    },
+    {
+      "tMs": 4219,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 265515
+    },
+    {
+      "tMs": 4324,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 265625
+    },
+    {
+      "tMs": 4431,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 265727
+    },
+    {
+      "tMs": 4532,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 265829
+    },
+    {
+      "tMs": 4634,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 265930
+    },
+    {
+      "tMs": 4736,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 266032
+    },
+    {
+      "tMs": 4838,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 266134
+    },
+    {
+      "tMs": 4939,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 266235
+    },
+    {
+      "tMs": 5040,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 266336
+    },
+    {
+      "tMs": 5142,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 266438
+    },
+    {
+      "tMs": 5243,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 266539
+    },
+    {
+      "tMs": 5344,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 266641
+    },
+    {
+      "tMs": 5446,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 266742
+    },
+    {
+      "tMs": 5547,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 266844
+    },
+    {
+      "tMs": 5649,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 266945
+    },
+    {
+      "tMs": 5750,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 267047
+    },
+    {
+      "tMs": 5852,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 267148
+    },
+    {
+      "tMs": 5953,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 267249
+    },
+    {
+      "tMs": 6055,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 267351
+    },
+    {
+      "tMs": 6156,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 267452
+    },
+    {
+      "tMs": 6256,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 267553
+    },
+    {
+      "tMs": 6358,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 267654
+    },
+    {
+      "tMs": 6459,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 267755
+    },
+    {
+      "tMs": 6560,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 267851
+    },
+    {
+      "tMs": 6661,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 267951
+    },
+    {
+      "tMs": 6764,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 268054
+    },
+    {
+      "tMs": 6866,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 268156
+    },
+    {
+      "tMs": 6967,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 268258
+    },
+    {
+      "tMs": 7069,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 268359
+    },
+    {
+      "tMs": 7170,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 268460
+    },
+    {
+      "tMs": 7271,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 268561
+    },
+    {
+      "tMs": 7374,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 268664
+    },
+    {
+      "tMs": 7477,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 268767
+    },
+    {
+      "tMs": 7578,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 268868
+    },
+    {
+      "tMs": 7679,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 268969
+    },
+    {
+      "tMs": 7780,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 269070
+    },
+    {
+      "tMs": 7882,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 269172
+    },
+    {
+      "tMs": 7983,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 269274
+    },
+    {
+      "tMs": 8085,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 269375
+    },
+    {
+      "tMs": 8187,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 269478
+    },
+    {
+      "tMs": 8289,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 269581
+    },
+    {
+      "tMs": 8392,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 269683
+    },
+    {
+      "tMs": 8494,
+      "title": "晴天",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 269786
+    },
+    {
+      "tMs": 8598,
+      "title": "七里香",
+      "state": 2,
+      "isPlaying": false,
+      "positionMs": 0
+    },
+    {
+      "tMs": 8786,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 10
+    },
+    {
+      "tMs": 9001,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 114
+    }
+  ],
+  "testMethod": "v4-full-timeline",
+  "collectedAtMs": 2099764
+}
