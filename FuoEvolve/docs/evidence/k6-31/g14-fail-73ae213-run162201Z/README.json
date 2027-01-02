@@ -1,0 +1,23 @@
+{
+  "runId": "20270101T162201Z",
+  "finalPass": false,
+  "archived": [
+    "emulator-instrumented-results.json",
+    "instrumented-K629-TEST-XML.xml",
+    "gate-xml-check.json",
+    "v1RealSearchTop1ClickPlaysOriginalContinuously.json",
+    "v2SingleRepeatWrapsAtRealTrackEnd.json",
+    "v3a-transition-七里香-to-夜曲.json",
+    "v3a-transition-夜曲-to-晴天.json",
+    "v3a-transition-晴天-to-七里香.json",
+    "v3bSub1PreloadedNoSourceIsSkippedWithoutAudiblePlayback.json",
+    "v3bSub2TimeoutTrackGetsRealAuditionThenAdvances.json",
+    "v3bSub3ConsecutiveNoSourceGuardVisitsN1ToN5ThenStops.json",
+    "v4-full-timeline.json",
+    "v4BackgroundNaturalTransitionAndRepeatCommandVerified.json",
+    "screenshots/run-20270101T160931Z",
+    "screenshots/run-20270101T162201Z"
+  ],
+  "sanitizedHitCount": 4,
+  "note": "G14 失败现场归档（commit 73ae213, APK 4c1961db…），含 G14a secondTrack FAIL 与 G14b v3a 夜曲→晴天 FAIL"
+}

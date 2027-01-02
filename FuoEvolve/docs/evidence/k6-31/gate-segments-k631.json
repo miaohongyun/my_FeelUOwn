@@ -1,0 +1,16 @@
+[
+  {
+    "name": "seg1",
+    "command": "gradlew.bat ciArchitectureCheck ciAndroidTest --rerun-tasks --no-build-cache",
+    "exitCode": 0,
+    "startedAt": "2027-01-01T15:56:52Z",
+    "endedAt": "2027-01-01T16:00:05Z"
+  },
+  {
+    "name": "seg2",
+    "command": "gradlew.bat ciDesktopTest :desktopApp:test --rerun-tasks --no-build-cache -Porg.gradle.java.installations.paths=C:/Users/alum/.gradle/jdks/jdk-25.0.5.1+2,D:/Soft/Java/jdk-17.0.5",
+    "exitCode": 0,
+    "startedAt": "2027-01-01T16:00:05Z",
+    "endedAt": "2027-01-01T16:05:15Z"
+  }
+]

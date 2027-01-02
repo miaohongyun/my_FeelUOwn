@@ -1,0 +1,35 @@
+{
+  "k6_31_final_release_apk": {
+    "commit": "73ae213dbdbb673215fccd21855f66e2e61d9452",
+    "commitShort": "73ae213",
+    "path": "E:/mypro/.wb_d_ws/FuoEvolve/androidApp/build/outputs/apk/release/androidApp-release.apk",
+    "sizeBytes": 10669990,
+    "sha256": "4c1961db9fad92e9f5325557bc1d3703922892076b3e3217218365a5c39e4638",
+    "versionName": "73ae213",
+    "versionCode": 169,
+    "applicationId": "org.feeluown.mobile",
+    "builtAtUtc": "2027-01-01T16:08:19Z",
+    "buildCommand": "source build/k6-27-logs/signing.env + JAVA_HOME=JDK17 ./gradlew.bat :androidApp:assembleRelease",
+    "versionCodeRule": "无 master 引用且与 origin/master 无 merge-base → 回退 HEAD 提交计数 169",
+    "signer": {
+      "dn": "CN=FuoEvolve K6.18 Test, OU=Local Test, O=FuoEvolve, L=Local, ST=Local, C=CN",
+      "sha256": "e31e2f1c3412bba422b02aa3a89defac60904a68e141ee60d2579e13d26b1f9a",
+      "sha1": "7af7243a85f36ba4991e33b8c13fd5dfc287066d",
+      "md5": "6fe0f15e9cd6432a4e2ff85db5d9da13",
+      "keyAlgorithm": "RSA",
+      "keySizeBits": 4096,
+      "publicKeySha256": "97cf80b3b0e0c3dfba778a71f3b13f8c46506de0f1ba6dbd6982e43619d3a49e",
+      "schemes": {
+        "v1": false,
+        "v2": true,
+        "v3": false,
+        "v31": false,
+        "v4": false
+      },
+      "apksignerExit": 0,
+      "verifies": true
+    },
+    "certConsistentWithHistory": true,
+    "historyCertSha256": "e31e2f1c3412bba422b02aa3a89defac60904a68e141ee60d2579e13d26b1f9a"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "report": "K6.31 A1 最终 HEAD 零缓存门禁摘要（含补充批次 F-1~F-4）",
+  "commit": "73ae213dbdbb673215fccd21855f66e2e61d9452",
+  "commitShort": "73ae213",
+  "gateStart": "2027-01-01T15:56:51Z",
+  "gateEnd": "2027-01-01T16:05:15Z",
+  "segments": [
+    {
+      "name": "seg1",
+      "command": "gradlew.bat ciArchitectureCheck ciAndroidTest --rerun-tasks --no-build-cache",
+      "exitCode": 0,
+      "startedAt": "2027-01-01T15:56:52Z",
+      "endedAt": "2027-01-01T16:00:05Z"
+    },
+    {
+      "name": "seg2",
+      "command": "gradlew.bat ciDesktopTest :desktopApp:test --rerun-tasks --no-build-cache -Porg.gradle.java.installations.paths=C:/Users/alum/.gradle/jdks/jdk-25.0.5.1+2,D:/Soft/Java/jdk-17.0.5",
+      "exitCode": 0,
+      "startedAt": "2027-01-01T16:00:05Z",
+      "endedAt": "2027-01-01T16:05:15Z"
+    }
+  ],
+  "pass": true,
+  "xmlFilesTotal": 448,
+  "uniqueTestClasses": 447,
+  "baselineTestClassCount": 443,
+  "missingTestClasses": [],
+  "extraTestClasses": [
+    "org.feeluown.mobile.K631AutoAdvanceVersionGuardTest",
+    "org.feeluown.mobile.K631MiniPlayerAndErrorPresentationTest",
+    "org.feeluown.mobile.lossless.LosslessPlaybackBudgetTest",
+    "org.feeluown.mobile.provider.core.aggregate.K630XunhuisiM4aDurationGuardTest"
+  ],
+  "totals": {
+    "tests": 2587,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "xmlTimestampInGateWindowCount": 448,
+  "xmlTimestampTotal": 448,
+  "timestampsOutOfWindow": [],
+  "testTaskLinesTotal": 38,
+  "cacheOrUpToDateLineCount": 0,
+  "gateLogBuildSuccessfulCount": 2,
+  "gateLogBuildFailedCount": 0,
+  "gateLogSha256": "767a77e011fa5c36f5eb5d87721282f001f1d971f908f7e62549a616025c9106",
+  "gateXmlCheckSha256": "4926a08e8e2800d1c5b4b29486363d82b68cc648f091801981a4df70139fa52b",
+  "noteSeg2": "seg2 追加 -Porg.gradle.java.installations.paths=... 仅声明本机 JDK25 toolchain 路径（desktopRuntime/desktopApp 要求 Java 25），未放宽任何测试/构建任务；命令原文记录于 segments[1].command",
+  "preSupplementRun": {
+    "commit": "918a558e648095be7ec2b1209bc6dbf90613a7f3",
+    "note": "补充任务书下达时正在运行的 918a558 门禁已跑完并 pass=true（448 XML/2583 tests/0 fail/0 skip），按补充单第 0 节留作对照（本地 build/presupplement-918a558/），最终以本 HEAD 结果交付"
+  }
+}

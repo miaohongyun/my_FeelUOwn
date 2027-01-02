@@ -1,0 +1,300 @@
+{
+  "from": "七里香",
+  "to": "夜曲",
+  "nextPreloadReadyBeforeSeek": false,
+  "ownerStateDiag": "owner=Playing errorKind=- err=- preloadReady=0 preloadFailed=0 skippable=0",
+  "lastOldAudibleAtMs": 3748,
+  "oldEndedAtMs": 0,
+  "newReadyAtMs": 4037,
+  "firstGrowingWall": 4037,
+  "stateDiag": "title=夜曲 artist=周杰伦 state=3 pos=130 duration=226905 playing=true",
+  "pass": true,
+  "queueTitles": [
+    "夜曲"
+  ],
+  "queueIndex": 0,
+  "samples": [
+    {
+      "tMs": 0,
+      "title": "七里香",
+      "state": 2,
+      "isPlaying": false,
+      "positionMs": 295781
+    },
+    {
+      "tMs": 178,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 295802
+    },
+    {
+      "tMs": 296,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 295910
+    },
+    {
+      "tMs": 400,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 296012
+    },
+    {
+      "tMs": 502,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 296113
+    },
+    {
+      "tMs": 603,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 296213
+    },
+    {
+      "tMs": 705,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 296315
+    },
+    {
+      "tMs": 806,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 296417
+    },
+    {
+      "tMs": 907,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 296517
+    },
+    {
+      "tMs": 1008,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 296618
+    },
+    {
+      "tMs": 1109,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 296720
+    },
+    {
+      "tMs": 1211,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 296821
+    },
+    {
+      "tMs": 1312,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 296922
+    },
+    {
+      "tMs": 1414,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 297024
+    },
+    {
+      "tMs": 1515,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 297125
+    },
+    {
+      "tMs": 1616,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 297226
+    },
+    {
+      "tMs": 1717,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 297327
+    },
+    {
+      "tMs": 1820,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 297430
+    },
+    {
+      "tMs": 1921,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 297531
+    },
+    {
+      "tMs": 2023,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 297633
+    },
+    {
+      "tMs": 2125,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 297735
+    },
+    {
+      "tMs": 2227,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 297837
+    },
+    {
+      "tMs": 2328,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 297938
+    },
+    {
+      "tMs": 2429,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 298039
+    },
+    {
+      "tMs": 2530,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 298141
+    },
+    {
+      "tMs": 2632,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 298242
+    },
+    {
+      "tMs": 2735,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 298345
+    },
+    {
+      "tMs": 2836,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 298446
+    },
+    {
+      "tMs": 2938,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 298548
+    },
+    {
+      "tMs": 3039,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 298649
+    },
+    {
+      "tMs": 3141,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 298751
+    },
+    {
+      "tMs": 3242,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 298731
+    },
+    {
+      "tMs": 3344,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 298833
+    },
+    {
+      "tMs": 3444,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 298933
+    },
+    {
+      "tMs": 3545,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 299034
+    },
+    {
+      "tMs": 3646,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 299135
+    },
+    {
+      "tMs": 3748,
+      "title": "七里香",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 299237
+    },
+    {
+      "tMs": 3857,
+      "title": "七里香",
+      "state": 2,
+      "isPlaying": false,
+      "positionMs": 0
+    },
+    {
+      "tMs": 4037,
+      "title": "夜曲",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 1
+    },
+    {
+      "tMs": 4164,
+      "title": "夜曲",
+      "state": 3,
+      "isPlaying": true,
+      "positionMs": 129
+    }
+  ],
+  "testMethod": "v3a-transition-七里香-to-夜曲",
+  "collectedAtMs": 1016753
+}
