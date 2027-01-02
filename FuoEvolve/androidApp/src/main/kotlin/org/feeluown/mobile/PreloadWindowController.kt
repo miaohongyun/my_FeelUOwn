@@ -55,7 +55,8 @@ class PreloadWindowController<T>(
     private val attemptCounts = mutableMapOf<Long, Int>()
     private val failedPreloadsById = mutableMapOf<Long, PreloadFailureRecord>()
     private val readyIds = mutableSetOf<Long>()
-    private var pumpJob: Job? = null
+    /** K6.31 G-FIX 修复轮 2：按活跃 worker 计数管理并发槽，滚动窗口追加时即时补位。 */
+    private val workerJobs = mutableListOf<Job>()
     private var currentToken: Long = 0L
     private var inFlightIdField: Long? = null
 
@@ -182,8 +183,8 @@ class PreloadWindowController<T>(
     }
 
     private fun cancelPumpAndInFlightLocked() {
-        pumpJob?.cancel()
-        pumpJob = null
+        workerJobs.forEach { it.cancel() }
+        workerJobs.clear()
         inFlightIdField = null
         inFlight.values.forEach { entry ->
             entry.deferred.cancel()
@@ -200,19 +201,16 @@ class PreloadWindowController<T>(
     }
 
     private fun ensurePumpLocked() {
-        if (pumpJob?.isActive == true) return
         if (pendingQueue.isEmpty()) return
+        // K6.28-A3 / K6.31 G-FIX 修复轮 2：小并发预载（并发度 2），按空闲 worker 槽即时补位；
+        // 滚动窗口在途追加环绕项时可立即启用空闲 worker，不再等待旧 pumpJob 全部 worker 结束。
+        val freeSlots = MAX_CONCURRENT_PRELOADS - workerJobs.count { it.isActive }
+        if (freeSlots <= 0) return
         val token = currentToken
-        // K6.28-A3：小并发预载（并发度 2）——两个 worker 各自从队首领取并 await 自己的 Deferred；
-        // 第 1 项慢 8s 不阻塞第 2 项 1s 就绪；takeInFlight 接管只移除登记表，不取消 worker 的 await。
-        pumpJob = scope.launch {
-            val workers = List(MAX_CONCURRENT_PRELOADS) {
-                launch { pumpWorker(token) }
-            }
-            workers.forEach { it.join() }
-            synchronized(lock) {
-                if (token == currentToken) pumpJob = null
-            }
+        repeat(minOf(freeSlots, pendingQueue.size)) {
+            val job = scope.launch { pumpWorker(token) }
+            workerJobs += job
+            job.invokeOnCompletion { synchronized(lock) { workerJobs.remove(job) } }
         }
     }
 

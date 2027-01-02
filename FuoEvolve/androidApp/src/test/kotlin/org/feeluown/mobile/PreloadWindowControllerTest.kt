@@ -1,5 +1,6 @@
 package org.feeluown.mobile
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -141,5 +142,36 @@ class PreloadWindowControllerTest {
         controller.updateLookaheadPlan(windowPlan.copy(repeatMode = RepeatMode.SINGLE))
         advanceUntilIdle()
         assertEquals(beforeSingleCalls, attemptsById)
+    }
+
+    @Test
+    fun `pump在途时滚动追加环绕首项须立即启用空闲worker`() = runTest {
+        val slowResolve = CompletableDeferred<String>()
+        val attempts = mutableListOf<Long>()
+        val controller = PreloadWindowController<String>(
+            scope = this,
+            resolveAndPrepare = { req ->
+                val id = req.queueEntryId!!
+                attempts += id
+                if (id == 2L) slowResolve.await() else "prepared-$id"
+            },
+            onReady = { _, _, _ -> },
+        )
+        controller.reset(token = 21L, requests = listOf(request(2)), autoStart = true)
+        advanceUntilIdle()
+        assertEquals(listOf(2L), attempts)
+
+        // 模拟倒数第 2 首起播后滚动窗口追加环绕首项：原 2 号冷解析仍在途，
+        // 空闲 worker 必须立刻启动 3 号，不能等整个 pumpJob 结束（G14b v3a 根因）。
+        controller.updateWindowPreservingStats(21L, listOf(request(2), request(3)))
+        advanceUntilIdle()
+        assertEquals(
+            listOf(2L, 3L),
+            attempts,
+            "滚动追加的环绕项须在原预载在途时立即启动空闲 worker，不得排队等待原解析结束",
+        )
+        slowResolve.complete("prepared-2")
+        advanceUntilIdle()
+        assertEquals(setOf(2L, 3L), controller.readyEntryIds)
     }
 }
