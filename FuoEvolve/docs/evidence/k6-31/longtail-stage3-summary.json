@@ -1,0 +1,21 @@
+{
+  "total": 40,
+  "top1OriginalCount": 37,
+  "top1OriginalRate": 0.925,
+  "l1Count": 10,
+  "l1Top1OriginalRate": 1.0,
+  "firstClickStartedCount": 37,
+  "firstClickStartRate": 0.925,
+  "retryPassCount": 1,
+  "singleFullPassCount": 32,
+  "startLatencyMsP50": 7339.8,
+  "startLatencyMsMax": 17192.8,
+  "startedWithBadRateIndices": [
+    27
+  ],
+  "resolveSwappedIndices": [
+    33
+  ],
+  "fatalExceptionTotal": 0,
+  "updatedAt": "2027-01-02T10:54:16+0800"
+}
