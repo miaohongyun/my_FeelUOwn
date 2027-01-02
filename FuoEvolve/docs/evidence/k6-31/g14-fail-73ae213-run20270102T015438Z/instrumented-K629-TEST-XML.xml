@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuites tests="7" failures="1" errors="0" skipped="0" time="261.0" timestamp="2027-01-02T02:06:21" hostname="localhost">
+  <testsuite name="org.feeluown.mobile.K629PlaybackInstrumentedTest" tests="7" failures="1" errors="0" skipped="0" time="256.165" timestamp="2027-01-02T02:06:21" hostname="localhost">
+    <properties>
+      <property name="device" value="Medium_Phone(AVD) - 17" />
+      <property name="flavor" value="" />
+      <property name="project" value=":androidApp" />
+    </properties>
+    <testcase name="v3aNaturalTransitionsHaveMeasuredAudibleGap" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="90.603">
+      <failure>java.lang.AssertionError: 过渡须观测到 晴天 READY，实际=title=七里香 artist=周杰伦 state=3 pos=30054 duration=299281 playing=true | owner=Playing errorKind=- err=- preloadReady=1 preloadFailed=0 skippable=0 | nextPreloadReadyBeforeSeek=false
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at org.feeluown.mobile.K629PlaybackInstrumentedTest.measureTransition(K629PlaybackInstrumentedTest.kt:685)
+at org.feeluown.mobile.K629PlaybackInstrumentedTest.measureTransition$default(K629PlaybackInstrumentedTest.kt:620)
+at org.feeluown.mobile.K629PlaybackInstrumentedTest.v3aNaturalTransitionsHaveMeasuredAudibleGap(K629PlaybackInstrumentedTest.kt:742)
+</failure>
+    </testcase>
+    <testcase name="v4BackgroundNaturalTransitionAndRepeatCommandVerified" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="27.889" />
+    <testcase name="v3bSub1PreloadedNoSourceIsSkippedWithoutAudiblePlayback" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="33.376" />
+    <testcase name="v1RealSearchTop1ClickPlaysOriginalContinuously" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="33.248" />
+    <testcase name="v3bSub3ConsecutiveNoSourceGuardVisitsN1ToN5ThenStops" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="25.39" />
+    <testcase name="v3bSub2TimeoutTrackGetsRealAuditionThenAdvances" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="31.817" />
+    <testcase name="v2SingleRepeatWrapsAtRealTrackEnd" classname="org.feeluown.mobile.K629PlaybackInstrumentedTest" time="13.842" />
+  </testsuite>
+</testsuites>

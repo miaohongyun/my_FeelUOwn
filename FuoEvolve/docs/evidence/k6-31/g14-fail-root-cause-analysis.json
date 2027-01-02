@@ -1,0 +1,26 @@
+{
+  "report": "K6.31 G14 两处失败根因分析（commit 73ae213, APK sha256 4c1961db…）",
+  "g14a_secondTrack": {
+    "verdict": "上游条目数据不一致（搜索行标题与 resolve payload 元数据不匹配），非生产代码缺陷，非护栏误杀",
+    "evidence": [
+      "脚本 k6-29-emulator-verify.py:628-647 second_row=rows[anchor_idx+1]，第二行内容完全取决于上游实时搜索结果排序",
+      "K6.30 通过现场(build/backup-k630-emulator-instrumented-results.json): 期望=晴天 (Live)，rowTexts=[晴天 (Live), 周杰伦 · 地表巡演]，titleSwitched=true，pass=true",
+      "K6.31 失败现场: 期望=晴天(加速挑战版)，rowTexts=[晴天(加速挑战版), 周杰伦, 在线音乐]，实播 title=晴天 artist=RyaVocal（state=3, pos 正常增长，1s 内即出元数据→排除智能替换链路耗时特征）",
+      "全仓 fixture 检索: 「加速挑战版」仅存在于失败证据 JSON，仓库无此数据；RyaVocal 仅出现在 SongVersionMatch.kt 注释用例与历史 real-network 证据 → 两者均为真实上游数据",
+      "点播路径非自动推进，42d8e58 失败推进护栏不参与；元数据 1s 内即出说明 payload 直接来自该条目 resolve，而非候选替换"
+    ],
+    "conclusion": "上游搜索行与 resolve 元数据不一致（上游数据漂移，K6.30 与 K6.31 两次运行第二行上游条目不同）。按 seq=9 第 2 步纪律：上游条目异常不改码不改断言。"
+  },
+  "g14b_v3a": {
+    "verdict": "QUEUE 绕回目标不在前向预载窗口 + 冷解析超 5s 自然推进预算 → 守卫按序选候选七里香；预载窗口设计盲区+上游延迟，非 42d8e58 护栏误杀",
+    "evidence": [
+      "PlaybackFeatureOwner.maybePublishLookaheadWindow/dispatchLookaheadWindow: afterCurrent=displayQueueEntries().drop(1).take(8)，当前为队尾时窗口为空 → 绕回目标(mainQueue[0])永不预载（913a98d 引入，K6.30 已存在同盲区）",
+      "NATURAL_ADVANCE_RESOLVE_TIMEOUT_MS=5000 在 K6.30(42041a4) 已存在，git -S 确认非 K6.31 新增",
+      "K6.30 通过现场: 夜曲 t=4551 ENDED → 晴天 t=5170 即 buffering（0.6s），说明当时该次冷解析偶然 <1s；K6.31 失败现场: 夜曲 t=3820 ENDED → 12s 空窗 → t=15837 播七里香（≈5s 解析超时 + ≈7s 候选解析），三次 nextPreloadReadyBeforeSeek=false",
+      "失败时 ownerStateDiag preloadReady=1 preloadFailed=0 skippable=0 → 非预载失败标记，绕回目标从未进入预载",
+      "晴天上游数据在仓库 fixture 中不存在（realTrackOf(SONG_QING_TIAN) 走真实上游），解析延迟受上游实时状态影响"
+    ],
+    "conclusion": "修复方向（若后续放行）：为 RepeatMode.QUEUE 在队尾时把绕回首项纳入预载窗口（不改 5s/8s 预算、不改 Skip/护栏语义）。本轮不改码：G14a 属上游问题改码无法全绿，新 APK G14 仍 FAIL 将按纪律失去 A3 数据窗口。"
+  },
+  "decision": "APK 保持 73ae213 产物 4c1961db9fad92e9f5325557bc1d3703922892076b3e3217218365a5c39e4638 不变，按 seq=9 第 3 步完整脚本干净重跑 G14（≤2 轮），失败则 G14_BLOCKED 并继续 A3"
+}
